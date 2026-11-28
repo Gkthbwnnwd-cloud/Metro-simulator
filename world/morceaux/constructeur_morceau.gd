@@ -61,10 +61,10 @@ static func _raccords(plan: PlanLigne, m: MaillageMonde, origine: Vector3, a: fl
 		var pk_h := pk_bout - sens * 4.0
 		if pk_bout >= a - 0.01 and pk_bout <= b + 0.01:
 			var tf := Balayage.repere_de(ligne, origine, pk_bout)
-			var z := plan.zone_a(pk_bout)
+			var zb := plan.zone_a(pk_bout)
 			var pts := SectionTunnel.profil()
-			if not z.is_empty():
-				pts = SectionStation.profil(SectionStation.demi_largeur(z, ligne.entraxe))
+			if not zb.is_empty():
+				pts = SectionStation.profil(SectionStation.demi_largeur(zb, ligne.entraxe))
 			Raccords.fond(m, tf, pts, tf.basis.z * sens, plan.ambiance(pk_bout))
 		if pk_h >= a and pk_h < b:
 			var tfh := Balayage.repere_de(ligne, origine, pk_h)

@@ -38,3 +38,14 @@ Tous les sons sont générés par les scripts de `tools/audio_synth/` (`python3 
   Source : paquet npm `@fontsource/atkinson-hyperlegible` 5.3.0 (https://fontsource.org/fonts/atkinson-hyperlegible).
   Utilisée par les menus HTML (`web/shell.html`, incluse en base64 par `tools/web/assembler_shell.py`)
   et par l'interface de conduite Godot.
+
+## Textures et modèles
+
+Tout le décor 3D (tunnels, stations, voies, quais, panneaux, cabine) est **généré par code**
+pour le projet (`world/`, `trains/`) : géométrie calculée à l'exécution et motifs procéduraux
+(carrelage biseauté, maçonnerie, salissures) dans `world/environment/monde.gdshader`.
+Aucune image ni modèle extérieur — licence **CC0**.
+
+- Aucun logo, police, pictogramme ni charte graphique RATP / IDFM : les cartouches de nom
+  de station (bleu foncé, filet jaune, texte blanc) et le repère d'arrêt « STOP » sont des
+  créations originales du projet. Les textes 3D utilisent Atkinson Hyperlegible (voir « Polices »).
