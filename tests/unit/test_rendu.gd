@@ -101,8 +101,8 @@ func test_reglages_des_niveaux() -> void:
 	verifier_proche(beau["echelle"], 1.0, 1e-6, "beau : 100 %")
 	verifier_proche(eco["echelle"], 0.8, 1e-6, "économie : 80 %")
 	verifier_proche(beau["distance"], 400.0, 1e-3, "beau : 400 m")
-	verifier_proche(normal["distance"], 300.0, 1e-3, "normal : 300 m")
-	verifier_proche(eco["distance"], 200.0, 1e-3, "économie : 200 m")
+	verifier_proche(normal["distance"], 350.0, 1e-3, "normal : 350 m")
+	verifier_proche(eco["distance"], 250.0, 1e-3, "économie : 250 m")
 	verifier(not eco["halo"] and normal["halo"], "halo selon le niveau")
 
 

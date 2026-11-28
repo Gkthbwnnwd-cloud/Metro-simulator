@@ -35,13 +35,14 @@ static func reglages(nom: String) -> Dictionary:
 			return {"echelle": 1.0, "msaa": Viewport.MSAA_4X, "distance": 400.0,
 				"halo": true, "brouillard": 0.010, "relief": true}
 		"reduit":
-			return {"echelle": 1.0, "msaa": Viewport.MSAA_2X, "distance": 200.0,
-				"halo": true, "brouillard": 0.016, "relief": true}
+			# Au moins 300 m : la station doit rester visible au loin (point lumineux).
+			return {"echelle": 1.0, "msaa": Viewport.MSAA_2X, "distance": 300.0,
+				"halo": true, "brouillard": 0.014, "relief": false}
 		"economie":
-			return {"echelle": 0.8, "msaa": Viewport.MSAA_DISABLED, "distance": 200.0,
+			return {"echelle": 0.8, "msaa": Viewport.MSAA_DISABLED, "distance": 250.0,
 				"halo": false, "brouillard": 0.016, "relief": false}
 		_:
-			return {"echelle": 1.0, "msaa": Viewport.MSAA_2X, "distance": 300.0,
+			return {"echelle": 1.0, "msaa": Viewport.MSAA_2X, "distance": 350.0,
 				"halo": true, "brouillard": 0.012, "relief": true}
 
 

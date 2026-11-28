@@ -65,8 +65,9 @@ Niveaux `economie`, `normal`, `beau`, `auto` (défaut). Appliqué à la fenêtre
 | Niveau | Résolution 3D | MSAA | Distance chargée | Halo |
 |---|---|---|---|---|
 | beau | 100 % | 4× | 400 m | oui |
-| normal | 100 % | 2× | 300 m | oui |
-| economie | 80 % | aucun | 200 m | non |
+| normal | 100 % | 2× | 350 m | oui |
+| reduit (auto) | 100 % | 2× | 300 m | oui |
+| economie | 80 % | aucun | 250 m | non |
 
 `auto` démarre en `normal`, passe en `economie` si moins de 28 images/s pendant 5 s, en `beau`
 si plus de 55 images/s pendant 10 s. On baisse la distance avant la résolution.
