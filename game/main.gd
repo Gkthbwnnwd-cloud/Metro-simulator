@@ -159,7 +159,7 @@ func _physics_process(delta: float) -> void:
 	if _minuterie_telemetrie <= 0.0 and WebBridge.sur_le_web():
 		_minuterie_telemetrie = 0.25
 		WebBridge.envoyer({"type": "telemetrie", "r": s.dyn.position, "vitesse_kmh": s.vitesse_kmh(),
-			"distance_repere": s.arrets.distance_repere(), "portes": s.portes.etat, "arret": s.dyn.est_arrete(),
+			"distance_repere": minf(s.arrets.distance_repere(), 99999.0), "portes": s.portes.etat, "arret": s.dyn.est_arrete(),
 			"erreur": s.erreur_en_cours.get("code", ""), "zone": zone})
 	if not s.bloquee():
 		_minuterie_sauvegarde -= delta
