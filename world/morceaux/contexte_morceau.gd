@@ -13,13 +13,15 @@ var formes := MaillageMonde.new()
 var racine: Node3D
 var noeud_formes: Node3D
 var origine := Vector3.ZERO
+var materiau: Material # matériau partagé du monde (voyageurs, etc.)
 var signaux := 0 # nombre de signaux construits dans ce morceau
 var voyageurs := 0
 
 
-func _init(p_racine: Node3D, p_origine: Vector3) -> void:
+func _init(p_racine: Node3D, p_origine: Vector3, p_materiau: Material) -> void:
 	racine = p_racine
 	origine = p_origine
+	materiau = p_materiau
 	noeud_formes = Node3D.new()
 	noeud_formes.name = "Formes"
 	racine.add_child(noeud_formes)

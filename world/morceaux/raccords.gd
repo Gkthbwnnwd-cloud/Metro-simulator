@@ -2,11 +2,11 @@ class_name Raccords
 extends RefCounted
 ## Raccords ponctuels : tympans (tunnel ↔ station), murs de fin de ligne, heurtoirs.
 
-const C_TYMPAN := Color(0.93, 0.93, 0.9, 1.0)
-const C_FOND := Color(0.5, 0.47, 0.43, 0.5)
-const C_ROUGE := Color(1.0, 0.12, 0.05, 0.0)
-const C_BLANC := Color(1.0, 1.0, 1.0, 0.0)
-const C_POTEAU := Color(0.12, 0.12, 0.12, 0.0)
+const C_TYMPAN := Color(0.93, 0.93, 0.9, 0.25) # CARRELAGE (tête de station, côté quai)
+const C_FOND := Color(0.55, 0.53, 0.5, 0.125) # MACONNERIE
+const C_ROUGE := Color(1.0, 0.12, 0.05, 1.0) # EMISSIF
+const C_BLANC := Color(1.0, 1.0, 1.0, 1.0) # EMISSIF
+const C_POTEAU := Color(0.12, 0.12, 0.12, 0.5) # ACIER
 
 
 static func _p(tf: Transform3D, v: Vector2) -> Vector3:
@@ -22,7 +22,7 @@ static func tympan(m: MaillageMonde, tf: Transform3D, ext: PackedVector2Array, i
 		var base := m.sommets.size()
 		for v in [inte[j], inte[j + 1], ext[j + 1], ext[j]]:
 			var v2: Vector2 = v
-			m.sommet(_p(tf, v2), normale, C_TYMPAN, v2, amb, 0.0)
+			m.sommet(_p(tf, v2), normale, C_TYMPAN, v2, maxf(amb, 0.6), 0.0)
 		m.quad_idx(base, base + 1, base + 2, base + 3)
 
 
@@ -50,7 +50,7 @@ static func heurtoir(m: MaillageMonde, tf: Transform3D, x_voie: float, vers_trai
 	for i in 5:
 		var c := C_ROUGE if i % 2 == 0 else C_BLANC
 		var pos := centre + lateral * (float(i) - 2.0) * 0.44
-		m.boite(Transform3D(base, pos), Vector3(0.22, 0.25, 0.2), c, 0.3, 1.0)
+		m.boite(Transform3D(base, pos), Vector3(0.22, 0.25, 0.2), c, 0.3, 0.8)
 	for dx in [-1.0, 1.0]:
 		var d: float = dx
 		m.boite(Transform3D(base, _p(tf, Vector2(x_voie + d * 1.0, 0.4))), Vector3(0.08, 0.55, 0.15), C_POTEAU, 0.4, 0.0)
