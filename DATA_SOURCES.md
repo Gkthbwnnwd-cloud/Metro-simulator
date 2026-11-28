@@ -71,9 +71,10 @@ Mesuré dans OSM :
   c'est une bretelle ; sinon une aiguille simple, classée d'après les tags
   (`service=yard` ou nom « Atelier » → atelier, `ref` d'une autre ligne →
   raccord, `service=siding/spur/crossover` → voie de service). Bretelles à
-  La Défense (arrière-gare, 2), Esplanade, Argentine/Étoile, Château de Vincennes ;
+  La Défense (arrière-gare, 2), Esplanade, Charles de Gaulle - Étoile, Château de
+  Vincennes ; accès en V à l'atelier depuis Les Sablons ;
   accès aux ateliers de Porte-Maillot ; raccord M9 à Franklin D. Roosevelt.
-  Aucun nœud `railway=railway_crossing` sur la ligne 1. La couverture OSM est
+  Aucun nœud `railway=railway_crossing` sur les voies de la ligne 1 ni entre elles. La couverture OSM est
   incomplète (nombreuses communications réelles absentes, surtout à l'est) ;
 - signaux (`signaux`, 26) : nœuds `railway=signal` des deux itinéraires, sens
   d'après `railway:signal:direction` et l'orientation de la way ; tous entre

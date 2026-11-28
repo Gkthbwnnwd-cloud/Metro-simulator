@@ -23,7 +23,7 @@ ORDRE_M1 = [
 ]
 CLES = ["id", "nom", "epoque", "version_donnees", "sources", "origine_lambert93",
         "entraxe_voies_m", "axe", "stations", "limites_vitesse", "courbes", "profil",
-        "voies_extremites"]
+        "voies_extremites", "aiguillages", "signaux"]
 CLES_STATION = ["id", "nom", "pk", "type_quai", "cote_quai_sens1", "cote_quai_sens2",
                 "longueur_quai_m", "profondeur_m", "terminus", "correspondances",
                 "style", "estime"]
@@ -173,6 +173,88 @@ def test_correspondances_principales():
     assert st["berault"]["correspondances"] == []
     # Époque 2010 : le T3 n'atteint Porte de Vincennes qu'en 2012.
     assert not any(c.startswith("T3") for c in st["porte_de_vincennes"]["correspondances"])
+
+
+PROTOTYPE = ("saint_mande", "berault", "chateau_de_vincennes")
+
+
+def test_aiguillages_schema():
+    l_ = ligne()
+    longueur = longueur_axe()
+    for a in l_["aiguillages"]:
+        assert a["type"] in ("simple", "croisement", "bretelle"), a
+        assert a["voie"] in (0, 1, 2) and a["cote"] in ("gauche", "droite", None), a
+        assert isinstance(a["estime"], bool) and a.get("methode"), a
+        if not a["hors_axe"]:
+            assert 0 <= a["pk"] <= longueur, a
+        if a["type"] == "bretelle":
+            assert a["voie"] == 0
+            assert abs(a["pk"] - (a["pk_voie1"] + a["pk_voie2"]) / 2) < 0.2
+            assert 12 <= a["longueur_m"] <= 160
+        if a["type"] == "simple":
+            assert a["vers"] in ("atelier", "voie_de_service", "raccord", "inconnu")
+            assert a["voie"] in (1, 2)
+    pks = [a["pk"] for a in l_["aiguillages"]]
+    assert pks == sorted(pks)
+
+
+def test_aiguillages_connus():
+    app = ligne()["aiguillages"]
+    st = {s["id"]: s for s in ligne()["stations"]}
+    # Arrière-gare de La Défense : bretelles avant le quai (PK < 0).
+    assert sum(a["type"] == "bretelle" and a["pk"] < 0 for a in app) >= 2
+    # Château de Vincennes : communication voie 1 → voie 2 au-delà du quai.
+    cdv = st["chateau_de_vincennes"]["pk"]
+    assert any(a["type"] == "bretelle" and abs(a["pk"] - cdv) < 100 for a in app)
+    # Accès à l'atelier de Porte-Maillot et raccord avec la ligne 9.
+    assert any(a.get("vers") == "atelier" for a in app)
+    assert any(a.get("ligne") == "M9" for a in app)
+
+
+def test_signaux_schema():
+    sig = ligne()["signaux"]
+    assert isinstance(sig, list)
+    for s in sig:
+        assert s["voie"] in (1, 2) and s["sens"] in (1, 2), s
+        assert s["type"] in ("principal", "avertissement", "limitation_vitesse",
+                             "manoeuvre", "inconnu"), s
+        assert 0 <= s["pk"] <= longueur_axe() or s["hors_axe"]
+        if "vitesse_kmh" in s:
+            assert 0 < s["vitesse_kmh"] <= 80
+
+
+def test_configuration_stations_prototype():
+    st = {s["id"]: s for s in ligne()["stations"]}
+    for ident in PROTOTYPE:
+        c = st[ident].get("configuration")
+        assert c, f"{ident} : configuration absente"
+        assert c["voies_a_quai"] >= 2, ident
+        assert {q["voie"] for q in c["quais"]} == {1, 2}, ident
+        for q in c["quais"]:
+            assert q["plausible"] == (75 <= q["longueur_m"] <= 110)
+            assert q["pk_fin"] > q["pk_debut"]
+        lq = c["longueur_quai_osm_m"]
+        assert lq is None or 75 <= lq <= 110
+        if not c["longueur_quai_osm_concordante"]:
+            assert st[ident]["estime"]["longueur_quai_m"] is True
+        assert c["sorties"], f"{ident} : aucune sortie"
+        for s in c["sorties"]:
+            assert abs(s["distance_centre_m"]) < 250, s
+            assert s["cote"] in ("gauche", "droite")
+            assert abs(s["pk_surface"] - st[ident]["pk"] - s["distance_centre_m"]) < 0.2
+        for a in c["acces_quai"]:
+            assert a["type"] in ("escalier", "escalier_mecanique", "ascenseur")
+            assert a["voie"] in (1, 2) and abs(a["distance_centre_m"]) < 150
+        assert c["tags_osm"].get("wikidata", "").startswith("Q")
+    for s in st.values():
+        if s["id"] not in PROTOTYPE:
+            assert "configuration" not in s
+
+
+def test_berault_sorties_osm():
+    c = {s["id"]: s for s in ligne()["stations"]}["berault"]["configuration"]
+    assert sorted(s["ref"] for s in c["sorties"]) == ["1", "2", "3", "4"]
+    assert c["tags_osm"]["wikidata"] == "Q1019487"
 
 
 def _lancer() -> int:

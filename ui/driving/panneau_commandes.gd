@@ -1,14 +1,16 @@
 class_name PanneauCommandes
 extends Control
-## Commandes secondaires (phares, klaxon), ouvertes par le bouton « Commandes ».
-## S'affiche par-dessus la vue ; la rangée de boutons du bas reste toujours visible.
+## Commandes secondaires (phares forts, klaxon, fermer), ouvertes par le bouton « Menu ».
+## Panneau temporaire : une colonne de petits boutons au-dessus du bouton Menu, hors du
+## centre de l'écran quand la place le permet. Aucun fond en dehors des boutons.
 
 signal phares
 signal klaxon
+signal ferme
 
-var bouton_phares: GrosBouton
-var bouton_klaxon: GrosBouton
-var bouton_fermer: GrosBouton
+var bouton_phares := BoutonCompact.new("Phares forts", "phares")
+var bouton_klaxon := BoutonCompact.new("Klaxon", "klaxon")
+var bouton_fermer := BoutonCompact.new("Fermer", "retour")
 
 
 func _init() -> void:
@@ -17,41 +19,48 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	bouton_phares = GrosBouton.new("Phares forts", "phares")
-	bouton_klaxon = GrosBouton.new("Klaxon", "klaxon")
-	bouton_fermer = GrosBouton.new("Fermer", "retour")
-	bouton_phares.active.connect(func(): phares.emit())
-	bouton_klaxon.active.connect(func(): klaxon.emit())
-	bouton_fermer.active.connect(func(): visible = false)
-	for b in [bouton_phares, bouton_klaxon, bouton_fermer]:
+	bouton_phares.active.connect(_sur_phares)
+	bouton_klaxon.active.connect(_sur_klaxon)
+	bouton_fermer.active.connect(fermer)
+	for b in boutons():
 		add_child(b)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and is_node_ready():
-		var n := 3
-		var esp := StyleConduite.ESPACE
-		var l := (size.x - esp * (n + 1)) / n
-		var h := minf(size.y - 2 * esp, 140.0)
-		var i := 0
-		for b in [bouton_phares, bouton_klaxon, bouton_fermer]:
-			b.position = Vector2(esp + i * (l + esp), (size.y - h) * 0.5)
-			b.size = Vector2(l, h)
-			i += 1
+func boutons() -> Array[BoutonCompact]:
+	return [bouton_phares, bouton_klaxon, bouton_fermer]
 
 
-func toucher_debut(_p: Vector2) -> void:
-	pass
+func _sur_phares() -> void:
+	phares.emit()
 
 
-func toucher_glisse(_p: Vector2) -> void:
-	pass
+func _sur_klaxon() -> void:
+	klaxon.emit()
 
 
-func toucher_fin(_p: Vector2, _d: bool) -> void:
-	pass
+func fermer() -> void:
+	if visible:
+		visible = false
+		ferme.emit()
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), StyleConduite.NOIR)
-	draw_rect(Rect2(Vector2.ZERO, size).grow(-2), StyleConduite.BLANC, false, 4)
+## rects : rectangles des 3 boutons (coordonnées de l'écran), du haut vers le bas.
+func disposer(rects: Array, taille_mot: int, opacite: float) -> void:
+	if rects.size() < 3:
+		return
+	var r0: Rect2 = rects[0]
+	var tout := r0
+	for r in rects:
+		var rr: Rect2 = r
+		tout = tout.merge(rr)
+	position = tout.position
+	size = tout.size
+	var liste := boutons()
+	for i in 3:
+		var rb: Rect2 = rects[i]
+		var b := liste[i]
+		b.position = rb.position - tout.position
+		b.size = rb.size
+		b.taille_mot = taille_mot
+		b.opacite = opacite
+		b.queue_redraw()

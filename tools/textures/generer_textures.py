@@ -49,7 +49,7 @@ def calculer() -> dict:
     return images
 
 
-def texte_import(nom_fichier: str, normale: bool) -> str:
+def texte_import(nom_fichier: str) -> str:
     """Fichier .import de Godot 4 (importeur « texture ») : mipmaps, sans perte."""
     chemin = RES + nom_fichier
     dest = "res://.godot/imported/%s-%s.ctex" % (nom_fichier, hashlib.md5(chemin.encode()).hexdigest())
@@ -74,7 +74,7 @@ def texte_import(nom_fichier: str, normale: bool) -> str:
         "compress/high_quality=false",
         "compress/lossy_quality=0.7",
         "compress/hdr_compression=1",
-        "compress/normal_map=%d" % (1 if normale else 2),
+        "compress/normal_map=2",  # jamais de conversion RG (le shader lit RGB)
         "compress/channel_pack=0",
         "mipmaps/generate=true",
         "mipmaps/limit=-1",
@@ -98,7 +98,7 @@ def generer(dossier: Path = DOSSIER) -> list:
         chemin = dossier / (nom + ".png")
         tc.enregistrer(chemin, pixels)
         imp = chemin.with_name(chemin.name + ".import")
-        imp.write_text(texte_import(chemin.name, nom.endswith("_normales")), encoding="utf-8")
+        imp.write_text(texte_import(chemin.name), encoding="utf-8")
         ecrits.append(chemin)
     return ecrits
 
