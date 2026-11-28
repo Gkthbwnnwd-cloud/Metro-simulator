@@ -282,7 +282,13 @@ const GODOT_CONFIG = null;
     notation: "indulgente",
     lecture_menus: "annonce",
     economie_batterie: false,
-    secousses_camera: true
+    secousses_camera: true,
+    // Volume de chaque couche sonore (1.0 = normal, de 0 à 1.5).
+    volume_moteurs: 1.0,
+    volume_roulement: 1.0,
+    volume_ambiance: 1.0,
+    volume_voix: 1.0,
+    volume_reperes: 1.0
   });
 
   // Valeurs permises pour les réglages à choix.
@@ -299,6 +305,15 @@ const GODOT_CONFIG = null;
   });
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;
+  // Plages des volumes (les autres curseurs vont de CURSEUR_MIN à CURSEUR_MAX).
+  const VOLUME_MIN = 0;
+  const VOLUME_MAX = 1.5;
+
+  // Plage permise d'un réglage chiffré : { min, max }.
+  function plage(cle) {
+    if (/^volume_/.test(cle)) return { min: VOLUME_MIN, max: VOLUME_MAX };
+    return { min: CURSEUR_MIN, max: CURSEUR_MAX };
+  }
 
   const memoire = {}; // secours si localStorage est indisponible
 
@@ -328,8 +343,10 @@ const GODOT_CONFIG = null;
     if (typeof defaut === "boolean") return typeof v === "boolean" ? v : defaut;
     if (typeof defaut === "number") {
       const n = Number(v);
-      if (!isFinite(n)) return defaut;
-      return Math.round(Math.min(CURSEUR_MAX, Math.max(CURSEUR_MIN, n)) * 100) / 100;
+      if (typeof v !== "number" && typeof v !== "string") return defaut;
+      if (v === "" || !isFinite(n)) return defaut;
+      const p = plage(cle);
+      return Math.round(Math.min(p.max, Math.max(p.min, n)) * 100) / 100;
     }
     return defaut;
   }
@@ -369,6 +386,7 @@ const GODOT_CONFIG = null;
     CHOIX: CHOIX,
     CURSEUR_MIN: CURSEUR_MIN,
     CURSEUR_MAX: CURSEUR_MAX,
+    plage: plage,
     reglages: reglages,
     changerReglage: changerReglage,
     reinitialiserReglages: reinitialiserReglages,
@@ -446,6 +464,14 @@ const GODOT_CONFIG = null;
     try { return window.MetroStockage.reglages().debit_voix; } catch (e) { return 1.0; }
   }
 
+  // Volume de la voix de la page : réglage « volume_voix », au plus 1 (limite du navigateur).
+  function volumeVoix() {
+    let v = 1;
+    try { v = Number(window.MetroStockage.reglages().volume_voix); } catch (e) { v = 1; }
+    if (!isFinite(v)) v = 1;
+    return Math.min(1, Math.max(0, v));
+  }
+
   // Dit un texte.
   // options : { debit, interrompre (défaut true), fin: function(raison) }
   function parler(texte, options) {
@@ -473,7 +499,7 @@ const GODOT_CONFIG = null;
     if (voixChoisie) u.voice = voixChoisie;
     u.rate = debit;
     u.pitch = 1;
-    u.volume = 1;
+    u.volume = volumeVoix();
     const controle = { terminer: terminer, enonce: u };
     u.onend = function () { enCours.delete(controle); terminer("fin"); };
     u.onerror = function (ev) { enCours.delete(controle); terminer("erreur:" + (ev && ev.error)); };
@@ -511,6 +537,7 @@ const GODOT_CONFIG = null;
     disponible: function () { return !!synthese; },
     parler: parler,
     couper: couper,
+    volume: volumeVoix,
     journal: journal,
     voix: function () { return voixChoisie ? (voixChoisie.name + " (" + voixChoisie.lang + ")") : ""; },
     dernier: function () { return journal.length ? journal[journal.length - 1] : ""; }
@@ -526,6 +553,7 @@ const GODOT_CONFIG = null;
 
   let contexte = null;
   let voixDeverrouillee = false;
+  let dernierVolume = 1; // volume du dernier bip (pour les tests)
 
   function regleSessionAudio() {
     // iOS 17 et plus : « playback » joue le son même si le bouton silencieux est activé.
@@ -551,8 +579,11 @@ const GODOT_CONFIG = null;
     return contexte;
   }
 
-  // Bip court (environ 0,15 s), pas trop fort.
-  function bip(frequence) {
+  // Bip court (environ 0,15 s), pas trop fort. volume : 1 = normal (de 0 à 1,5).
+  function bip(frequence, volume) {
+    const v = volume === undefined ? 1 : Math.min(1.5, Math.max(0, Number(volume) || 0));
+    dernierVolume = v;
+    if (v <= 0) return true; // volume à zéro : rien à jouer
     const ctx = obtenirContexte();
     if (!ctx) return false;
     try {
@@ -562,7 +593,7 @@ const GODOT_CONFIG = null;
       osc.type = "sine";
       osc.frequency.value = frequence || 880;
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.35 * v, t0 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -591,6 +622,7 @@ const GODOT_CONFIG = null;
   window.MetroSon = {
     deverrouiller: deverrouiller,
     bip: bip,
+    dernierVolume: function () { return dernierVolume; },
     // "running", "suspended", "closed", "interrupted" ou "absent"
     etat: function () { return contexte ? contexte.state : "absent"; },
     marquerVoixDeverrouillee: function () { voixDeverrouillee = true; }
@@ -1221,6 +1253,11 @@ const GODOT_CONFIG = null;
       choix: [["annonce", "Lire chaque écran"], ["toucher_pour_lire", "Lire le bouton touché"], ["non", "Ne pas lire"]] },
     { cle: "debit_voix", titre: "Vitesse de la voix", icone: "son", section: "voix", curseur: true },
     { cle: "sous_titres", titre: "Sous-titres de la voix", icone: "soustitres", section: "voix", bascule: true },
+    { cle: "volume_moteurs", titre: "Moteurs", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_roulement", titre: "Roulement", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_ambiance", titre: "Ambiance", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_voix", titre: "Voix", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_reperes", titre: "Repères sonores", icone: "son", section: "voix", curseur: true },
     { cle: "qualite_graphique", titre: "Qualité graphique", icone: "image", section: "image",
       choix: [["auto", "Automatique"], ["economie", "Économie"], ["normal", "Normale"], ["beau", "Belle"]] },
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
@@ -1260,7 +1297,8 @@ const GODOT_CONFIG = null;
     const valeur = E.el("p", { classe: "valeur", id: "v-" + d.cle, texte: pourcent(r[d.cle]) });
     function pas(sens) {
       const avant = S.reglages()[d.cle];
-      const apres = Math.round(Math.min(S.CURSEUR_MAX, Math.max(S.CURSEUR_MIN, avant + sens * PAS)) * 100) / 100;
+      const p = S.plage(d.cle);
+      const apres = Math.round(Math.min(p.max, Math.max(p.min, avant + sens * PAS)) * 100) / 100;
       valeur.textContent = pourcent(apres);
       if (apres === avant) {
         E.annoncer(d.titre + " : " + pourcentDit(apres) + (sens > 0 ? ", c'est le maximum." : ", c'est le minimum."));
@@ -1290,16 +1328,28 @@ const GODOT_CONFIG = null;
     return groupe;
   }
 
+  // « Écouter un exemple » : le bip de test et une phrase, aux volumes choisis (sans le jeu).
+  function boutonExemple() {
+    return E.grille([E.bouton({ icone: "son", mot: "Écouter un exemple", id: "bouton-exemple", action: function () {
+      const r = S.reglages();
+      window.MetroSon.deverrouiller();
+      window.MetroSon.bip(880, r.volume_reperes);
+      window.MetroVoix.parler("Exemple de son et de voix, aux volumes choisis.", { interrompre: true });
+    } })]);
+  }
+
   // Écran d'une section. retour = fonction de retour de l'écran Réglages.
   M.sectionReglages = function (id, retour) {
     const sec = SECTIONS.filter(function (x) { return x.id === id; })[0];
     const r = S.reglages();
     const liste = reglagesDe(id);
     const noms = liste.map(function (d) { return d.titre; }).join(", ");
+    const contenu = liste.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); });
+    if (id === "voix") contenu.push(boutonExemple());
     E.afficher({ id: "reglages_" + id, titre: sec.titre, retour: function () { M.reglages(retour); },
       texteLu: sec.titre + ". " + liste.length + " réglages : " + noms + ". Chaque réglage a ses boutons. " +
-        "Le bouton Retour est en haut.",
-      contenu: liste.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); }) });
+        (id === "voix" ? "En bas : Écouter un exemple. " : "") + "Le bouton Retour est en haut.",
+      contenu: contenu });
   };
 
   M.reglages = function (retour) {

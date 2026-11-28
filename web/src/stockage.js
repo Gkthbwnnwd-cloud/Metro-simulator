@@ -27,7 +27,13 @@
     notation: "indulgente",
     lecture_menus: "annonce",
     economie_batterie: false,
-    secousses_camera: true
+    secousses_camera: true,
+    // Volume de chaque couche sonore (1.0 = normal, de 0 à 1.5).
+    volume_moteurs: 1.0,
+    volume_roulement: 1.0,
+    volume_ambiance: 1.0,
+    volume_voix: 1.0,
+    volume_reperes: 1.0
   });
 
   // Valeurs permises pour les réglages à choix.
@@ -44,6 +50,15 @@
   });
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;
+  // Plages des volumes (les autres curseurs vont de CURSEUR_MIN à CURSEUR_MAX).
+  const VOLUME_MIN = 0;
+  const VOLUME_MAX = 1.5;
+
+  // Plage permise d'un réglage chiffré : { min, max }.
+  function plage(cle) {
+    if (/^volume_/.test(cle)) return { min: VOLUME_MIN, max: VOLUME_MAX };
+    return { min: CURSEUR_MIN, max: CURSEUR_MAX };
+  }
 
   const memoire = {}; // secours si localStorage est indisponible
 
@@ -73,8 +88,10 @@
     if (typeof defaut === "boolean") return typeof v === "boolean" ? v : defaut;
     if (typeof defaut === "number") {
       const n = Number(v);
-      if (!isFinite(n)) return defaut;
-      return Math.round(Math.min(CURSEUR_MAX, Math.max(CURSEUR_MIN, n)) * 100) / 100;
+      if (typeof v !== "number" && typeof v !== "string") return defaut;
+      if (v === "" || !isFinite(n)) return defaut;
+      const p = plage(cle);
+      return Math.round(Math.min(p.max, Math.max(p.min, n)) * 100) / 100;
     }
     return defaut;
   }
@@ -114,6 +131,7 @@
     CHOIX: CHOIX,
     CURSEUR_MIN: CURSEUR_MIN,
     CURSEUR_MAX: CURSEUR_MAX,
+    plage: plage,
     reglages: reglages,
     changerReglage: changerReglage,
     reinitialiserReglages: reinitialiserReglages,

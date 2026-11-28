@@ -2,6 +2,8 @@
 // Utilisé par parcours.js.
 "use strict";
 
+const V = require("./parcours_volumes");
+
 const SECTIONS = ["conduite", "affichage", "voix", "image"];
 
 // Taille calculée (px) du texte d'un bouton et du titre de l'écran affiché.
@@ -47,6 +49,7 @@ async function reglages(T) {
   r = await choisir(T, "sous_titres", "Oui");
   verifier(r && r.reglages.sous_titres === true, orientation + " : sous_titres = Oui envoyé");
   verifier(/Sous-titres de la voix : Oui/.test(await T.voixDites()), orientation + " : sous-titres annoncés");
+  await V.volumes(T);
   await T.toucherId("bouton-retour");
   // Image.
   await ouvrirSection(T, "image");
@@ -79,7 +82,8 @@ async function reglages(T) {
   await T.attendreEcran("reglages");
   r = await T.derniere("reglages");
   verifier(r && r.reglages.debit_voix === 1 && r.reglages.contour_trains === false && r.reglages.mode_commande === "complet" &&
-    r.reglages.taille_menus === "normale" && r.reglages.sous_titres === false && r.reglages.qualite_graphique === "auto",
+    r.reglages.taille_menus === "normale" && r.reglages.sous_titres === false && r.reglages.qualite_graphique === "auto" &&
+    V.VOLUMES.every(function (v) { return r.reglages[v[0]] === 1; }),
     orientation + " : la réinitialisation remet les valeurs par défaut");
   await T.toucherId("bouton-retour");
   await T.attendreEcran("principal");
@@ -117,13 +121,19 @@ async function migration(T) {
   const { page, verifier, orientation } = T;
   const cas = [
     { ancien: { taille_texte: "tres_grand", lecture_menus: "non", debit_voix: 1.5, main: "gauche" }, menus: "grande" },
-    { ancien: { taille_texte: "grand", contour_trains: true, taille_interface: "enorme" }, menus: "normale" }
+    { ancien: { taille_texte: "grand", contour_trains: true, taille_interface: "enorme" }, menus: "normale" },
+    // Réglages de l'étape précédente (17 clés, sans volumes).
+    { ancien: { taille_menus: "petite", taille_interface: "petite", transparence_panneaux: "legere", sous_titres: false,
+      qualite_graphique: "auto" }, menus: "petite" },
+    // Volumes abîmés ou hors plage : corrigés.
+    { ancien: { volume_moteurs: "fort", volume_voix: 9, volume_reperes: -1, volume_ambiance: null, volume_roulement: 0.5 },
+      menus: "normale", volumes: { volume_moteurs: 1, volume_voix: 1.5, volume_reperes: 0, volume_ambiance: 1, volume_roulement: 0.5 } }
   ];
   for (const c of cas) {
     const base = { main: "droite", mode_commande: "complet", luminosite_tunnel: 1.0, puissance_phares: 1.0,
       contour_trains: false, formes_signaux: true, debit_voix: 1.0, taille_texte: "grand", notation: "indulgente",
       lecture_menus: "annonce", economie_batterie: false, secousses_camera: true };
-    const ancien = Object.assign(base, c.ancien);
+    const ancien = Object.assign({}, base, c.ancien);
     await page.evaluate(function (j) { localStorage.setItem("metro_reglages", j); }, JSON.stringify(ancien));
     await page.reload();
     await T.attendreEcran("accueil");
@@ -131,7 +141,11 @@ async function migration(T) {
       return { r: JSON.parse(window.MetroShell.getSettings()), attr: document.documentElement.getAttribute("data-taille-menus") };
     });
     const r = res.r;
-    verifier(Object.keys(r).length === 17, orientation + " : migration : 17 clés (" + Object.keys(r).length + ")");
+    verifier(Object.keys(r).length === 22, orientation + " : migration : 22 clés (" + Object.keys(r).length + ")");
+    V.VOLUMES.forEach(function (v) {
+      const attendu = c.volumes ? c.volumes[v[0]] : 1;
+      verifier(r[v[0]] === attendu, orientation + " : migration : " + v[0] + " = " + attendu + " (" + r[v[0]] + ")");
+    });
     Object.keys(base).forEach(function (k) {
       if (k === "taille_interface") return;
       verifier(r[k] === ancien[k], orientation + " : migration : " + k + " conservé (" + r[k] + ")");

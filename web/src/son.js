@@ -6,6 +6,7 @@
 
   let contexte = null;
   let voixDeverrouillee = false;
+  let dernierVolume = 1; // volume du dernier bip (pour les tests)
 
   function regleSessionAudio() {
     // iOS 17 et plus : « playback » joue le son même si le bouton silencieux est activé.
@@ -31,8 +32,11 @@
     return contexte;
   }
 
-  // Bip court (environ 0,15 s), pas trop fort.
-  function bip(frequence) {
+  // Bip court (environ 0,15 s), pas trop fort. volume : 1 = normal (de 0 à 1,5).
+  function bip(frequence, volume) {
+    const v = volume === undefined ? 1 : Math.min(1.5, Math.max(0, Number(volume) || 0));
+    dernierVolume = v;
+    if (v <= 0) return true; // volume à zéro : rien à jouer
     const ctx = obtenirContexte();
     if (!ctx) return false;
     try {
@@ -42,7 +46,7 @@
       osc.type = "sine";
       osc.frequency.value = frequence || 880;
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.35 * v, t0 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -71,6 +75,7 @@
   window.MetroSon = {
     deverrouiller: deverrouiller,
     bip: bip,
+    dernierVolume: function () { return dernierVolume; },
     // "running", "suspended", "closed", "interrupted" ou "absent"
     etat: function () { return contexte ? contexte.state : "absent"; },
     marquerVoixDeverrouillee: function () { voixDeverrouillee = true; }

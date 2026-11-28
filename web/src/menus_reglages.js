@@ -29,6 +29,11 @@
       choix: [["annonce", "Lire chaque écran"], ["toucher_pour_lire", "Lire le bouton touché"], ["non", "Ne pas lire"]] },
     { cle: "debit_voix", titre: "Vitesse de la voix", icone: "son", section: "voix", curseur: true },
     { cle: "sous_titres", titre: "Sous-titres de la voix", icone: "soustitres", section: "voix", bascule: true },
+    { cle: "volume_moteurs", titre: "Moteurs", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_roulement", titre: "Roulement", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_ambiance", titre: "Ambiance", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_voix", titre: "Voix", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_reperes", titre: "Repères sonores", icone: "son", section: "voix", curseur: true },
     { cle: "qualite_graphique", titre: "Qualité graphique", icone: "image", section: "image",
       choix: [["auto", "Automatique"], ["economie", "Économie"], ["normal", "Normale"], ["beau", "Belle"]] },
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
@@ -68,7 +73,8 @@
     const valeur = E.el("p", { classe: "valeur", id: "v-" + d.cle, texte: pourcent(r[d.cle]) });
     function pas(sens) {
       const avant = S.reglages()[d.cle];
-      const apres = Math.round(Math.min(S.CURSEUR_MAX, Math.max(S.CURSEUR_MIN, avant + sens * PAS)) * 100) / 100;
+      const p = S.plage(d.cle);
+      const apres = Math.round(Math.min(p.max, Math.max(p.min, avant + sens * PAS)) * 100) / 100;
       valeur.textContent = pourcent(apres);
       if (apres === avant) {
         E.annoncer(d.titre + " : " + pourcentDit(apres) + (sens > 0 ? ", c'est le maximum." : ", c'est le minimum."));
@@ -98,16 +104,28 @@
     return groupe;
   }
 
+  // « Écouter un exemple » : le bip de test et une phrase, aux volumes choisis (sans le jeu).
+  function boutonExemple() {
+    return E.grille([E.bouton({ icone: "son", mot: "Écouter un exemple", id: "bouton-exemple", action: function () {
+      const r = S.reglages();
+      window.MetroSon.deverrouiller();
+      window.MetroSon.bip(880, r.volume_reperes);
+      window.MetroVoix.parler("Exemple de son et de voix, aux volumes choisis.", { interrompre: true });
+    } })]);
+  }
+
   // Écran d'une section. retour = fonction de retour de l'écran Réglages.
   M.sectionReglages = function (id, retour) {
     const sec = SECTIONS.filter(function (x) { return x.id === id; })[0];
     const r = S.reglages();
     const liste = reglagesDe(id);
     const noms = liste.map(function (d) { return d.titre; }).join(", ");
+    const contenu = liste.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); });
+    if (id === "voix") contenu.push(boutonExemple());
     E.afficher({ id: "reglages_" + id, titre: sec.titre, retour: function () { M.reglages(retour); },
       texteLu: sec.titre + ". " + liste.length + " réglages : " + noms + ". Chaque réglage a ses boutons. " +
-        "Le bouton Retour est en haut.",
-      contenu: liste.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); }) });
+        (id === "voix" ? "En bas : Écouter un exemple. " : "") + "Le bouton Retour est en haut.",
+      contenu: contenu });
   };
 
   M.reglages = function (retour) {

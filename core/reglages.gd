@@ -21,6 +21,11 @@ const DEFAUTS := {
 	"sous_titres": false,
 	"qualite_graphique": "auto",
 	"taille_menus": "normale",
+	"volume_moteurs": 1.0,
+	"volume_roulement": 1.0,
+	"volume_ambiance": 1.0,
+	"volume_voix": 1.0,
+	"volume_reperes": 1.0,
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()

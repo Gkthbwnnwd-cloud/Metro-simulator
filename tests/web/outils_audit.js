@@ -119,8 +119,11 @@ const CLES_REGLAGES = {
   taille_menus: ["petite", "normale", "grande", "tres_grande"], sous_titres: "bool",
   notation: ["indulgente", "stricte"], lecture_menus: ["non", "annonce", "toucher_pour_lire"],
   luminosite_tunnel: "curseur", puissance_phares: "curseur", debit_voix: "curseur",
-  contour_trains: "bool", formes_signaux: "bool", economie_batterie: "bool", secousses_camera: "bool"
+  contour_trains: "bool", formes_signaux: "bool", economie_batterie: "bool", secousses_camera: "bool",
+  volume_moteurs: "volume", volume_roulement: "volume", volume_ambiance: "volume", volume_voix: "volume",
+  volume_reperes: "volume"
 };
+const NB_CLES = Object.keys(CLES_REGLAGES).length; // 22
 const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes"];
 
 function erreursReglages(r) {
@@ -131,10 +134,13 @@ function erreursReglages(r) {
     const v = r[k];
     if (Array.isArray(t)) { if (t.indexOf(v) < 0) err.push(k + " invalide : " + v); }
     else if (t === "bool") { if (typeof v !== "boolean") err.push(k + " non booléen"); }
+    else if (t === "volume") {
+      if (typeof v !== "number" || v < 0 || v > 1.5 || Math.round(v * 4) !== v * 4) err.push(k + " hors de 0..1.5 (pas 0.25) : " + v);
+    }
     else if (typeof v !== "number" || v < 0.5 || v > 2.0) err.push(k + " hors de 0.5..2.0 : " + v);
   });
   Object.keys(r).forEach(function (k) { if (!(k in CLES_REGLAGES)) err.push("clé inconnue : " + k); });
-  if (Object.keys(r).length !== 17) err.push(Object.keys(r).length + " clés au lieu de 17");
+  if (Object.keys(r).length !== NB_CLES) err.push(Object.keys(r).length + " clés au lieu de " + NB_CLES);
   return err;
 }
 
@@ -156,4 +162,4 @@ function erreursCommande(c) {
   }
 }
 
-module.exports = { auditDansPage, LIMITES, erreursCommande, erreursReglages, CLES_REGLAGES, TRAJETS };
+module.exports = { auditDansPage, LIMITES, erreursCommande, erreursReglages, CLES_REGLAGES, NB_CLES, TRAJETS };

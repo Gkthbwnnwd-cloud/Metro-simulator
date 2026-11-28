@@ -54,7 +54,12 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
   "notation": "indulgente",
   "lecture_menus": "annonce",
   "economie_batterie": false,
-  "secousses_camera": true
+  "secousses_camera": true,
+  "volume_moteurs": 1.0,
+  "volume_roulement": 1.0,
+  "volume_ambiance": 1.0,
+  "volume_voix": 1.0,
+  "volume_reperes": 1.0
 }
 ```
 
@@ -66,7 +71,14 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 `taille_menus` ∈ {"petite", "normale", "grande", "tres_grande"} (taille du texte des menus HTML) ;
 `taille_texte` est conservé pour compatibilité (ancien réglage) ;
 `lecture_menus` ∈ {"non", "annonce", "toucher_pour_lire"}.
-Les curseurs vont de 0.5 à 2.0.
+Les curseurs vont de 0.5 à 2.0, sauf les volumes.
+
+Volumes par couche sonore (section « Voix et son ») : `volume_moteurs`, `volume_roulement`,
+`volume_ambiance`, `volume_voix`, `volume_reperes` vont de 0.0 à 1.5 par pas de 0.25
+(1.0 = normal, affiché « 100 % »). Le jeu les reçoit avec la commande `reglages`
+(`AudioDirector.regler_volumes`). `volume_voix` règle aussi la voix de la page
+(speechSynthesis : `utterance.volume = min(1, volume_voix)`). Anciens réglages sans ces
+clés : elles prennent la valeur 1.0.
 
 ## Trajets du prototype 1A
 

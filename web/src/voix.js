@@ -51,6 +51,14 @@
     try { return window.MetroStockage.reglages().debit_voix; } catch (e) { return 1.0; }
   }
 
+  // Volume de la voix de la page : réglage « volume_voix », au plus 1 (limite du navigateur).
+  function volumeVoix() {
+    let v = 1;
+    try { v = Number(window.MetroStockage.reglages().volume_voix); } catch (e) { v = 1; }
+    if (!isFinite(v)) v = 1;
+    return Math.min(1, Math.max(0, v));
+  }
+
   // Dit un texte.
   // options : { debit, interrompre (défaut true), fin: function(raison) }
   function parler(texte, options) {
@@ -78,7 +86,7 @@
     if (voixChoisie) u.voice = voixChoisie;
     u.rate = debit;
     u.pitch = 1;
-    u.volume = 1;
+    u.volume = volumeVoix();
     const controle = { terminer: terminer, enonce: u };
     u.onend = function () { enCours.delete(controle); terminer("fin"); };
     u.onerror = function (ev) { enCours.delete(controle); terminer("erreur:" + (ev && ev.error)); };
@@ -116,6 +124,7 @@
     disponible: function () { return !!synthese; },
     parler: parler,
     couper: couper,
+    volume: volumeVoix,
     journal: journal,
     voix: function () { return voixChoisie ? (voixChoisie.name + " (" + voixChoisie.lang + ")") : ""; },
     dernier: function () { return journal.length ? journal[journal.length - 1] : ""; }

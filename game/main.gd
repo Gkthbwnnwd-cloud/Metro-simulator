@@ -202,6 +202,8 @@ func _sur_reglages(v: Dictionary) -> void:
 		monde.regler(v)
 		if str(v.get("qualite_graphique", "auto")) != qualite.niveau:
 			qualite.appliquer(str(v.get("qualite_graphique", "auto")), get_viewport(), monde)
+	if audio != null and audio.has_method("regler_volumes"):
+		audio.call("regler_volumes", v)
 
 
 func _notification(what: int) -> void:
