@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import heapq
 import math
+import re
 
 import numpy as np
 
@@ -94,16 +95,19 @@ def _point_a_distance(res, chemin: list[int], distance: float) -> tuple[float, f
     return res.coords[chemin[-1]]
 
 
-def _destination(res, chemin: list[int]) -> tuple[str, str | None]:
+def _destination(res, chemin: list[int], ref_ligne: str = "1") -> tuple[str, str | None]:
     """Nature de la voie déviée d'après les tags des voies parcourues."""
     voies = [res.voies[w] for a, b in zip(chemin, chemin[1:])
              for w in res.voies_du_noeud.get(a, set()) & res.voies_du_noeud.get(b, set())]
     for v in voies:
         t = v["tags"]
         ref = t.get("ref")
-        if ref and ref != "1":
-            return "raccord", f"M{ref}"
         nom = t.get("name", "")
+        if ref and ref != ref_ligne:
+            return "raccord", f"M{ref}"
+        autres = [x for x in re.findall(r"\d+", nom) if x != ref_ligne]
+        if nom.startswith("Raccordement") and autres:  # « Raccordement lignes 6 et 7 »
+            return "raccord", f"M{autres[0]}"
         if t.get("service") == "yard" or "telier" in nom:
             return "atelier", None
     for v in voies:
@@ -117,7 +121,7 @@ def _tag_aiguille(res, n: int) -> bool:
 
 
 def construire(res: reseau_voies.Reseau, rep: Repere, voie1: list[int],
-               voie2: list[int]) -> list[dict]:
+               voie2: list[int], ref_ligne: str = "1") -> list[dict]:
     chaines = {1: voie1, 2: voie2}
     ensembles = {k: set(c) for k, c in chaines.items()}
     adj = {k: _chaine_adjacente(c) for k, c in chaines.items()}
@@ -189,7 +193,7 @@ def construire(res: reseau_voies.Reseau, rep: Repere, voie1: list[int],
                                + ("" if connus else " (aiguilles non taguées railway=switch : "
                                   "jonctions de voies)")})
                 continue
-            vers, ligne = _destination(res, chemin)
+            vers, ligne = _destination(res, chemin, ref_ligne)
             if atteint is not None and vers == "inconnu":
                 vers = "voie_de_service"  # voie déviée qui revient sur une voie principale
             app = {"pk": round(pk, 1), "type": "simple", "voie": voie, "cote": cote,

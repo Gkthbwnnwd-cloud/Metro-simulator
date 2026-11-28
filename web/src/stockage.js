@@ -33,7 +33,11 @@
     volume_roulement: 1.0,
     volume_ambiance: 1.0,
     volume_voix: 1.0,
-    volume_reperes: 1.0
+    volume_reperes: 1.0,
+    // Accessibilité : commandes de conduite pour VoiceOver (couche HTML par-dessus le jeu),
+    // et baisse du son du jeu pendant que la voix parle.
+    voiceover_conduite: false,
+    baisser_sons_voix: true
   });
 
   // Valeurs permises pour les réglages à choix.

@@ -4,7 +4,7 @@
 
 const V = require("./parcours_volumes");
 
-const SECTIONS = ["conduite", "affichage", "voix", "image"];
+const SECTIONS = ["conduite", "affichage", "voix", "image", "accessibilite"];
 
 // Taille calculée (px) du texte d'un bouton et du titre de l'écran affiché.
 async function tailles(page) {
@@ -31,7 +31,7 @@ async function reglages(T) {
   await T.toucher("Réglages");
   await T.attendreEcran("reglages");
   await T.auditer({ verifierFocus: true });
-  verifier(/Quatre sections/.test(await T.voixDites()), orientation + " : l'écran Réglages est lu à voix haute");
+  verifier(/Cinq sections/.test(await T.voixDites()), orientation + " : l'écran Réglages est lu à voix haute");
   // Chaque section : un écran avec Retour, focus sur le titre, lu à voix haute.
   for (const id of SECTIONS) {
     await ouvrirSection(T, id);
@@ -141,7 +141,7 @@ async function migration(T) {
       return { r: JSON.parse(window.MetroShell.getSettings()), attr: document.documentElement.getAttribute("data-taille-menus") };
     });
     const r = res.r;
-    verifier(Object.keys(r).length === 22, orientation + " : migration : 22 clés (" + Object.keys(r).length + ")");
+    verifier(Object.keys(r).length === 24, orientation + " : migration : 24 clés (" + Object.keys(r).length + ")");
     V.VOLUMES.forEach(function (v) {
       const attendu = c.volumes ? c.volumes[v[0]] : 1;
       verifier(r[v[0]] === attendu, orientation + " : migration : " + v[0] + " = " + attendu + " (" + r[v[0]] + ")");
@@ -152,7 +152,8 @@ async function migration(T) {
     });
     verifier(r.taille_menus === c.menus && res.attr === c.menus, orientation + " : migration : taille_menus = " + c.menus);
     verifier(r.taille_interface === "petite" && r.transparence_panneaux === "legere" && r.sous_titres === false &&
-      r.qualite_graphique === "auto", orientation + " : migration : nouvelles clés par défaut");
+      r.qualite_graphique === "auto" && r.voiceover_conduite === false && r.baisser_sons_voix === true,
+      orientation + " : migration : nouvelles clés par défaut");
   }
   await page.evaluate(function () { localStorage.removeItem("metro_reglages"); });
 }

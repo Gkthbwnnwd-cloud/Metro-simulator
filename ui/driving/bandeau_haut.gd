@@ -1,7 +1,7 @@
 class_name BandeauHaut
 extends Control
 ## Bandeau fin du haut, fond noir semi-transparent :
-## vitesse (« 25 km/h ») · limite dans un petit rond rouge · au centre « Bérault · 388 m · quai à droite ».
+## tachymètre à aiguille + vitesse (« 25 km/h ») · limite dans un petit rond rouge · au centre « Bérault · 388 m · quai à droite ».
 ## À l'approche d'une station, le nom grossit (dans le bandeau, jamais au centre de l'écran).
 ## Appui long (0,5 s) : signal loupe_demandee. Un mot expliqué (appui long sur un bouton)
 ## s'affiche aussi ici, en grand, pendant 2 s.
@@ -134,7 +134,10 @@ func _dessiner_vitesse() -> void:
 	var fv := _police("vitesse", 20)
 	var fp := _police("petite", 12)
 	var p := S.police()
-	var x := r.position.x + 4.0
+	# Tachymètre à aiguille (MP89CC), puis les chiffres.
+	var wg := roundf(r.size.y * 1.6)
+	TableauBord.dessiner_tachymetre(self, Rect2(r.position.x + 2.0, r.position.y + 2.0, wg, r.size.y - 2.0), vitesse, limite)
+	var x := r.position.x + wg + 6.0
 	var base := r.position.y + (r.size.y + p.get_ascent(fv) - p.get_descent(fv)) * 0.5
 	var chiffres := str(vitesse)
 	# Chiffres alignés à droite dans leur case : « km/h » ne bouge pas.

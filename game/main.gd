@@ -28,7 +28,7 @@ func _ready() -> void:
 	trajets = d if typeof(d) == TYPE_DICTIONARY else {}
 	audio = AudioDirector.new()
 	add_child(audio)
-	Voix.parole_active.connect(audio.baisser_pour_voix)
+	Voix.parole_active.connect(_sur_parole_active)
 	Reglages.change.connect(_sur_reglages)
 	WebBridge.commande.connect(_sur_commande)
 	if not WebBridge.sur_le_web():
@@ -66,6 +66,8 @@ func _sur_commande(c: Dictionary) -> void:
 		"visibilite":
 			if not bool(c.get("visible", true)):
 				_mettre_en_pause(true)
+		"conduite": # couche VoiceOver de la page (game/commandes_externes.gd)
+			CommandesExternes.executer(self, c)
 
 
 func demarrer(id: String) -> void:
@@ -149,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		_minuterie_telemetrie = 0.25
 		WebBridge.envoyer({"type": "telemetrie", "r": s.dyn.position, "vitesse_kmh": s.vitesse_kmh(),
 			"distance_repere": minf(s.arrets.distance_repere(), 99999.0), "portes": s.portes.etat, "arret": s.dyn.est_arrete(),
-			"erreur": s.erreur_en_cours.get("code", ""), "zone": zone})
+			"erreur": s.erreur_en_cours.get("code", ""), "zone": zone}.merged(CommandesExternes.telemetrie(s)))
 	if not s.bloquee():
 		_minuterie_sauvegarde -= delta
 		if _minuterie_sauvegarde <= 0.0:
@@ -194,7 +196,14 @@ func _sur_fin(resume: Dictionary) -> void:
 		Voix.dire("Trajet terminé. Note moyenne des arrêts : %d sur 100." % resume["note_moyenne"], 1, "fin")
 
 
+## Réglage « baisser_sons_voix » : le son du jeu ne baisse sous la voix que s'il est vrai.
+func _sur_parole_active(actif: bool) -> void:
+	audio.baisser_pour_voix(actif and bool(Reglages.get_val("baisser_sons_voix")))
+
+
 func _sur_reglages(v: Dictionary) -> void:
+	if audio != null and not bool(v.get("baisser_sons_voix", true)):
+		audio.baisser_pour_voix(false)
 	if session != null:
 		session.notation = str(v.get("notation", "indulgente"))
 		session.mode_simple = str(v.get("mode_commande", "complet")) == "simple"

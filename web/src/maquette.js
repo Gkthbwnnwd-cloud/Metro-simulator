@@ -8,6 +8,22 @@
   const journal = [];
   let enPartie = false;
   let trajet = null;
+  let cran = 0;
+
+  // Fausse télémétrie (mêmes champs que le jeu, voir docs/contrats/pont_web.md).
+  function telemetrie() {
+    versPage({ type: "telemetrie", r: 100, vitesse_kmh: cran > 0 ? 10 * cran : 0, distance_repere: 350,
+      portes: 0, arret: cran <= 0, erreur: "", zone: "tunnel", cran: cran,
+      cran_libelle: cran > 0 ? "Traction " + cran : (cran < 0 ? "Freinage " + (-cran) : "Neutre"),
+      cran_min: -4, cran_max: 4, limite_kmh: 60, station: "Bérault", urgence: false, en_pause: false });
+  }
+
+  // Commandes de la couche VoiceOver ({"type":"conduite"}).
+  function conduite(cmd) {
+    if (cmd.action === "cran") cran = Math.max(-4, Math.min(4, Number(cmd.valeur) || 0));
+    if (cmd.action === "pause") { versPage({ type: "demande_pause" }); return; }
+    telemetrie();
+  }
 
   function versPage(obj) {
     setTimeout(function () { window.MetroShell.fromGame(JSON.stringify(obj)); }, 0);
@@ -67,6 +83,11 @@
         trajet = cmd.trajet; enPartie = true;
         window.MetroShell.writeSave(JSON.stringify({ trajet: trajet, position_m: 0 }));
         versPage({ type: "etat", en_partie: true });
+        cran = 0;
+        telemetrie();
+        break;
+      case "conduite":
+        conduite(cmd);
         break;
       case "reprendre_sauvegarde":
         try { trajet = JSON.parse(window.MetroShell.loadSave()).trajet; } catch (e) { trajet = null; }

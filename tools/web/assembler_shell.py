@@ -5,7 +5,8 @@ Godot ne copie que le fichier shell.html : tout doit donc être EN LIGNE.
 Ce script lit les sources lisibles de web/src/ et produit :
   - web/shell.html    : modèle pour l'export Godot (marqueurs $GODOT_... intacts) ;
   - web/maquette.html : même page, marqueurs remplacés, pour tester les menus sans Godot.
-Les polices Atkinson Hyperlegible (assets/fonts/*.woff2) sont incluses en base64.
+Les polices Atkinson Hyperlegible (assets/fonts/*.woff2) sont incluses en base64, et les
+crédits (web/src/credits.json, refait ici à partir de CREDITS.md par generer_credits.py) en JSON.
 
 Lancement : python3 tools/web/assembler_shell.py   (option --verifier : échoue si
 les fichiers générés ne sont pas à jour).
@@ -16,6 +17,9 @@ import base64
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generer_credits  # noqa: E402
+
 RACINE = Path(__file__).resolve().parents[2]
 SRC = RACINE / "web" / "src"
 POLICES = RACINE / "assets" / "fonts"
@@ -23,7 +27,8 @@ POLICES = RACINE / "assets" / "fonts"
 # Ordre de concaténation des scripts (les dépendances d'abord).
 SCRIPTS = [
     "stockage.js", "voix.js", "son.js", "icones.js", "ecrans.js",
-    "menus_accueil.js", "menus_jeu.js", "menus_reglages.js", "maquette.js", "shell.js",
+    "menus_accueil.js", "menus_jeu.js", "menus_reglages.js", "menus_credits.js", "conduite_vo.js",
+    "maquette.js", "shell.js",
 ]
 
 # Plages Unicode reprises du paquet @fontsource/atkinson-hyperlegible.
@@ -77,6 +82,8 @@ def assembler() -> tuple[str, str]:
         texte = (SRC / nom).read_text(encoding="utf-8")
         verifier_source(nom, texte)
         morceaux.append(f"// ===== {nom} =====\n{texte}")
+    credits = generer_credits.texte_json().strip().replace("</", "<\\/")
+    morceaux.insert(0, f"// ===== credits.json (CREDITS.md) =====\nwindow.MetroCreditsDonnees = {credits};")
     js = "\n".join(morceaux)
     page = (base.replace("/*@@POLICES@@*/", css_polices())
                 .replace("/*@@CSS@@*/", css)
@@ -89,14 +96,15 @@ def assembler() -> tuple[str, str]:
 
 def main(argv: list[str]) -> int:
     page, maquette = assembler()
-    sorties = {RACINE / "web" / "shell.html": page, RACINE / "web" / "maquette.html": maquette}
+    sorties = {RACINE / "web" / "shell.html": page, RACINE / "web" / "maquette.html": maquette,
+               generer_credits.SORTIE: generer_credits.texte_json()}
     if "--verifier" in argv:
         perimes = [str(p.relative_to(RACINE)) for p, t in sorties.items()
                    if not p.exists() or p.read_text(encoding="utf-8") != t]
         if perimes:
             print("Pas à jour : " + ", ".join(perimes) + " (lancez tools/web/assembler_shell.py)")
             return 1
-        print("web/shell.html et web/maquette.html sont à jour.")
+        print("web/shell.html, web/maquette.html et web/src/credits.json sont à jour.")
         return 0
     for chemin, texte in sorties.items():
         chemin.write_text(texte, encoding="utf-8")

@@ -25,6 +25,18 @@ RELATION_SENS1 = 3328692   # La Défense (Grande Arche) → Château de Vincenne
 RELATION_SENS2 = 123784    # Château de Vincennes → La Défense (Grande Arche)
 RELATION_MAITRE = 3328695  # route_master
 
+# Relations OSM de la ligne 6 (route=subway, ref=6) : seul le tronçon
+# Nation ⇄ Place d'Italie est exploité (construire_ligne6.py).
+RELATION_M6_SENS1 = 3328764   # Nation → Charles de Gaulle - Étoile
+RELATION_M6_SENS2 = 123912    # Charles de Gaulle - Étoile → Nation
+RELATION_M6_MAITRE = 3328765  # route_master
+RELATION_SEINE = 10837211     # multipolygone natural=water « La Seine »
+
+# Altitudes du sol : service d'altimétrie de l'IGN (Géoplateforme), RGE ALTI.
+URL_ALTI_IGN = "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json"
+RESSOURCE_ALTI_IGN = "ign_rge_alti_wld"
+DOSSIER_IGN = DOSSIER_BRUT / "ign"
+
 HORS_LIGNE = os.environ.get("METRO_HORS_LIGNE", "") == "1"
 ENTETE = {"User-Agent": "metro-simulator-data-pipeline/1.0 (usage ponctuel)"}
 
@@ -88,6 +100,36 @@ def carte_autour(lon: float, lat: float, nom: str, demi_m: float = 150.0) -> dic
     dlon = demi_m / (111_200.0 * 0.6583)  # cos(48,85°)
     bbox = f"{lon - dlon:.6f},{lat - dlat:.6f},{lon + dlon:.6f},{lat + dlat:.6f}"
     return json_en_cache(f"{API_OSM}/map.json?bbox={bbox}", f"carte_{nom}.json")
+
+
+def altitudes_ign(points_lonlat, nom: str, lot: int = 100) -> list[float]:
+    """Altitude du sol (m, NGF-IGN69, RGE ALTI) en chaque point (lon, lat).
+
+    Résultat mis en cache dans data/raw/ign/altitudes_<nom>.json avec les points
+    demandés : le cache n'est relu que si les points sont identiques."""
+    points = [[round(float(lon), 6), round(float(lat), 6)] for lon, lat in points_lonlat]
+    chemin = DOSSIER_IGN / f"altitudes_{nom}.json"
+    if chemin.exists():
+        cache = json.loads(chemin.read_text(encoding="utf-8"))
+        if cache["points"] == points:
+            return cache["z"]
+    if HORS_LIGNE:
+        raise CacheAbsent(f"Hors ligne et absent du cache : {chemin}")
+    z: list[float] = []
+    for i in range(0, len(points), lot):
+        morceau = points[i:i + lot]
+        lons = "|".join(f"{p[0]:.6f}" for p in morceau)
+        lats = "|".join(f"{p[1]:.6f}" for p in morceau)
+        url = (f"{URL_ALTI_IGN}?lon={lons}&lat={lats}&resource={RESSOURCE_ALTI_IGN}"
+               "&zonly=true")
+        temporaire = DOSSIER_IGN / f"_lot_{nom}.json"
+        _telecharger(url, temporaire)
+        z += [float(v) for v in json.loads(temporaire.read_text())["elevations"]]
+        temporaire.unlink()
+    DOSSIER_IGN.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(json.dumps({"ressource": RESSOURCE_ALTI_IGN, "points": points, "z": z}),
+                      encoding="utf-8")
+    return z
 
 
 def chemin_gtfs() -> Path:

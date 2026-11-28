@@ -2,6 +2,8 @@ extends Node
 ## Autoload « WebBridge » : dialogue avec la page web (menus HTML, voix, sauvegarde).
 ## Voir docs/contrats/pont_web.md. Hors navigateur, tout passe par des fichiers user://.
 
+## Commande reçue de la page (type « demarrer », « pause », « conduite »… : voir le contrat).
+## Les commandes « conduite » (couche VoiceOver) sont exécutées par game/commandes_externes.gd.
 signal commande(d: Dictionary)
 
 const FICHIER_SAUVEGARDE := "user://sauvegarde.json"

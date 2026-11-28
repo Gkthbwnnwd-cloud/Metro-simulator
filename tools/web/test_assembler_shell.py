@@ -28,3 +28,13 @@ def test_tout_est_en_ligne():
 
 def test_fichiers_generes_a_jour():
     assert A.main(["--verifier"]) == 0
+
+
+def test_credits_texte_simple_et_inclus():
+    import generer_credits as G
+    d = G.convertir(G.SOURCE.read_text(encoding="utf-8"))
+    assert d["sections"] and all(s["titre"] and s["lignes"] for s in d["sections"])
+    tout = " ".join(l for s in d["sections"] for l in s["lignes"])
+    assert "**" not in tout and "`" not in tout and "Atkinson Hyperlegible" in tout
+    page, _ = A.assembler()
+    assert "window.MetroCreditsDonnees = " in page

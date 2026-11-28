@@ -22,8 +22,9 @@ def identifiant(nom: str) -> str:
 
 
 def _quais_candidats(arret: osm.Arret, quais_relations: dict[int, int],
-                     tous: bool = False) -> list[dict]:
-    carte = sources.carte_autour(arret.lon, arret.lat, "station_" + identifiant(arret.nom_osm))
+                     tous: bool = False, prefixe: str = "") -> list[dict]:
+    carte = sources.carte_autour(arret.lon, arret.lat,
+                                 prefixe + "station_" + identifiant(arret.nom_osm))
     resultat = []
     for quai in osm.quais_de_la_carte(carte):
         if quai["tags"].get("railway") == "platform_edge" or len(quai["points"]) < 2:
@@ -36,22 +37,26 @@ def _quais_candidats(arret: osm.Arret, quais_relations: dict[int, int],
 
 
 def analyser(arret: osm.Arret, axe: np.ndarray, voie2: np.ndarray,
-             quais_relations: dict[int, int], entraxe: float) -> dict:
+             quais_relations: dict[int, int], entraxe: float, prefixe: str = "") -> dict:
     """Mesure une station : PK, côtés des quais, type de quai, quais retenus.
 
     La voie 1 est à -entraxe/2 de l'axe (à droite en sens 1) ; la voie 2 est
     mesurée sur l'itinéraire OSM du sens 2 (elle peut s'écarter, ex. La Défense).
     Chaque quai est rattaché à la voie la plus proche puis classé à gauche ou à
-    droite de cette voie dans son propre sens de circulation."""
+    droite de cette voie dans son propre sens de circulation.
+    `prefixe` distingue les tuiles OSM de lignes différentes (ex. « m6_ » : la
+    station Nation de la ligne 6 n'est pas centrée comme celle de la ligne 1)."""
     point_arret = geometrie.projeter([(arret.lon, arret.lat)])[0]
     pk_arret, _ = geometrie.projeter_sur_axe(axe, point_arret)
     s_axe = geometrie.abscisses(axe)
     i = int(np.argmin(np.abs(s_axe - pk_arret)))
     _, dec_v2 = geometrie.projeter_sur_axe(axe, voie2[_plus_proche(voie2, axe[i])])
     dec_v1 = -entraxe / 2
-    retenus = _retenir(arret, axe, quais_relations, False, pk_arret, dec_v1, dec_v2)
+    retenus = _retenir(arret, axe, quais_relations, False, pk_arret, dec_v1, dec_v2,
+                       prefixe=prefixe)
     if not retenus:  # quais non étiquetés « subway » : on accepte les plus proches
-        retenus = _retenir(arret, axe, quais_relations, True, pk_arret, dec_v1, dec_v2, 7.0)
+        retenus = _retenir(arret, axe, quais_relations, True, pk_arret, dec_v1, dec_v2, 7.0,
+                           prefixe)
     cote1, cote2 = (_cote_unique([q for q in retenus if q["voie"] == v]) for v in (1, 2))
     connus = {c for c in (cote1, cote2) if c}
     type_quai = None
@@ -68,9 +73,9 @@ def analyser(arret: osm.Arret, axe: np.ndarray, voie2: np.ndarray,
 
 
 def _retenir(arret, axe, quais_relations, tous, pk_arret, dec_v1, dec_v2,
-             ecart_max: float = DECALAGE_MAX_QUAI_M) -> list[dict]:
+             ecart_max: float = DECALAGE_MAX_QUAI_M, prefixe: str = "") -> list[dict]:
     retenus = []
-    for quai in _quais_candidats(arret, quais_relations, tous):
+    for quai in _quais_candidats(arret, quais_relations, tous, prefixe):
         pts = geometrie.projeter(quai["points"])
         proj = np.array([geometrie.projeter_sur_axe(axe, p) for p in pts])
         pk_min, pk_max = proj[:, 0].min(), proj[:, 0].max()

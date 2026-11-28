@@ -74,12 +74,27 @@
       "La taille des boutons de conduite se règle dans Réglages, section Affichage."
   ];
 
+  // Conduire avec VoiceOver (réglage « VoiceOver pendant la conduite », web/src/conduite_vo.js).
+  const AIDE_VO = [
+    "Conduire avec VoiceOver : dans Réglages, section Accessibilité, mettez « VoiceOver pendant la conduite » " +
+      "sur Oui. Pendant le trajet, l'écran du jeu est alors couvert de commandes invisibles que VoiceOver lit.",
+    "Le manipulateur est un curseur, sur toute la hauteur du côté gauche de l'écran. Touchez-le une fois, puis " +
+      "balayez un doigt vers le haut pour plus de traction, vers le bas pour freiner. VoiceOver dit le cran : " +
+      "Traction 2, Neutre, Freinage 1.",
+    "Balayez vers la droite pour passer aux boutons : Portes, Urgence, Aide, Répéter, État du train, Klaxon, " +
+      "Phares, Caméra, Bien reçu et Pause. Touchez deux fois pour activer un bouton.",
+    "État du train lit la vitesse, la limite, la prochaine station et sa distance. Les alertes importantes " +
+      "sont lues toutes seules. Bien reçu répond à la radio ou à un message d'erreur.",
+    "Sans VoiceOver, laissez ce réglage sur Non : l'écran du jeu répond alors directement au doigt."
+  ];
+
   M.commentJouer = function () {
+    const tout = AIDE.concat(AIDE_VO);
     E.afficher({ id: "comment_jouer", titre: "Comment jouer", retour: M.principal, lire: true,
-      texteLu: "Comment jouer. " + AIDE.join(" "),
-      contenu: [E.el("div", { classe: "texte-fort" }, AIDE.map(function (t) { return E.para(t); })),
+      texteLu: "Comment jouer. " + tout.join(" "),
+      contenu: [E.el("div", { classe: "texte-fort" }, tout.map(function (t) { return E.para(t); })),
         E.grille([E.bouton({ icone: "son", mot: "Réécouter", action: function () {
-          window.MetroVoix.parler(AIDE.join(" "), { interrompre: true });
+          window.MetroVoix.parler(tout.join(" "), { interrompre: true });
         } })])] });
   };
 

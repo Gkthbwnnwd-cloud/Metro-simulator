@@ -26,6 +26,8 @@ const DEFAUTS := {
 	"volume_ambiance": 1.0,
 	"volume_voix": 1.0,
 	"volume_reperes": 1.0,
+	"voiceover_conduite": false,
+	"baisser_sons_voix": true,
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()

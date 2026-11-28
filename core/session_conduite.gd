@@ -70,6 +70,9 @@ func bloquee() -> bool:
 
 func placer_cran(index: int) -> void:
 	if manip.placer(index):
+		if manip.est_urgence():
+			urgence_manuelle() # cran Urgence, tout en bas de la manette
+			return
 		son.emit("cran_neutre" if manip.est_neutre() else "cran")
 		dire(manip.cran()["libelle"], PRIO_GUIDAGE, "cran")
 

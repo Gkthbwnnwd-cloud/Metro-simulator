@@ -25,13 +25,13 @@ func _conduire_jusqu_au_repere(s: SessionConduite, duree_max: float = 200.0) -> 
 		if not baisse.is_empty():
 			cible = minf(cible, float(baisse["kmh"]))
 		if d < 1.0 and v < 0.6:
-			s.placer_cran(6)
+			s.placer_cran(Manipulateur.index_de("F4"))
 		elif d <= besoin + 2.0 or v * 3.6 > cible - 2.0:
-			s.placer_cran(5)
+			s.placer_cran(Manipulateur.index_de("F2"))
 		elif v * 3.6 < cible - 6.0:
-			s.placer_cran(1)
+			s.placer_cran(Manipulateur.index_de("T3"))
 		else:
-			s.placer_cran(3)
+			s.placer_cran(Manipulateur.index_de("N"))
 		s.avancer(1.0 / 60.0)
 		t += 1.0 / 60.0
 		if v > 1.0:
@@ -50,7 +50,7 @@ func _quitter_quai(s: SessionConduite) -> void:
 func test_depart_portes_ouvertes_bloque() -> void:
 	var s := Fab.session()
 	_ecouter(s)
-	s.placer_cran(0)
+	s.placer_cran(Manipulateur.index_de("T4"))
 	Fab.avancer(s, 3.0)
 	verifier_proche(s.dyn.vitesse, 0.0, 0.01, "pas de départ portes ouvertes")
 	verifier(messages.any(func(m): return "traction est bloquée" in m), "explication donnée")
@@ -91,9 +91,9 @@ func test_portes_hors_quai_refusees() -> void:
 	var s := Fab.session()
 	_ecouter(s)
 	_quitter_quai(s)
-	s.placer_cran(1)
+	s.placer_cran(Manipulateur.index_de("T3"))
 	Fab.avancer(s, 12.0)
-	s.placer_cran(6)
+	s.placer_cran(Manipulateur.index_de("F4"))
 	Fab.avancer(s, 25.0)
 	s.commande_portes()
 	verifier(s.portes.fermees(), "pas d'ouverture entre deux stations")
@@ -104,7 +104,7 @@ func test_survitesse_urgence_puis_explication() -> void:
 	var s := Fab.session()
 	_ecouter(s)
 	_quitter_quai(s)
-	s.placer_cran(0)
+	s.placer_cran(Manipulateur.index_de("T4"))
 	var t := 0.0
 	while s.erreur_en_cours.is_empty() and t < 120.0:
 		s.avancer(1.0 / 60.0)
@@ -123,7 +123,7 @@ func test_survitesse_urgence_puis_explication() -> void:
 func test_sauvegarde_reprise() -> void:
 	var s := Fab.session()
 	_quitter_quai(s)
-	s.placer_cran(1)
+	s.placer_cran(Manipulateur.index_de("T3"))
 	Fab.avancer(s, 8.0)
 	var d := s.vers_dict()
 	var s2 := SessionConduite.new(Fab.trajet(), Fab.spec())
@@ -147,7 +147,7 @@ func test_limiteur_mode_simple() -> void:
 	var s := Fab.session()
 	s.mode_simple = true
 	_quitter_quai(s)
-	s.placer_cran(1)
+	s.placer_cran(Manipulateur.index_de("T3"))
 	Fab.avancer(s, 30.0)
 	verifier(s.vitesse_kmh() <= s.limite_kmh(), "vitesse sous la limite en tenant Avancer")
 	verifier(s.controle.niveau == ControleVitesse.Niveau.OK, "jamais de survitesse en mode simple")
@@ -166,7 +166,7 @@ func test_limitation_annoncee_une_fois() -> void:
 	var s := _session_depuis_bravo()
 	_ecouter(s)
 	_quitter_quai(s)
-	s.placer_cran(2)
+	s.placer_cran(Manipulateur.index_de("T1"))
 	Fab.avancer(s, 30.0)
 	var n := messages.filter(func(m): return m.begins_with("Limitation")).size()
 	verifier_entre(float(n), 1.0, 1.0, "une seule annonce de la limitation à 30")
@@ -176,7 +176,7 @@ func test_mode_simple_anticipe_les_limitations() -> void:
 	var s := _session_depuis_bravo()
 	s.mode_simple = true
 	_quitter_quai(s)
-	s.placer_cran(1)
+	s.placer_cran(Manipulateur.index_de("T3"))
 	for i in 45 * 60:
 		s.avancer(1.0 / 60.0)
 		if s.dyn.position > 520.0:
@@ -196,3 +196,35 @@ func test_bilan_lisible() -> void:
 	var b := Bilan.lignes(s)
 	verifier_egal(b.size(), 4, "quatre rubriques")
 	verifier(str(b[0]["titre"]).begins_with("Note des arrêts"), "la note vient en premier")
+
+
+## Manipulateur MP89CC : 4 crans de traction, neutre, 4 de freinage, puis l'urgence à part.
+func test_crans_manipulateur() -> void:
+	var m := Manipulateur.new()
+	verifier_egal(Manipulateur.CRANS.size(), 10, "T4…T1, N, F1…F4, Urgence")
+	verifier_egal(Manipulateur.CRANS[Manipulateur.NEUTRE]["code"], "N", "index du neutre")
+	verifier_egal(Manipulateur.index_de("T4"), 0, "pleine puissance tout en haut")
+	verifier_egal(Manipulateur.index_de("U"), Manipulateur.URGENCE, "urgence tout en bas")
+	m.placer(0)
+	verifier_proche(m.traction(), 1.0, 0.001, "T4 = pleine puissance")
+	m.relacher()
+	verifier(m.est_neutre(), "doigt levé = neutre")
+	var avant := -1.0
+	for i in range(Manipulateur.NEUTRE + 1, Manipulateur.URGENCE):
+		var f: float = Manipulateur.CRANS[i]["frein"]
+		verifier(f > avant, "freinage croissant vers le bas")
+		avant = f
+
+
+func test_cran_urgence_declenche_le_freinage() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	_quitter_quai(s)
+	s.placer_cran(Manipulateur.index_de("T3"))
+	Fab.avancer(s, 6.0)
+	s.placer_cran(Manipulateur.URGENCE)
+	verifier(s.dyn.urgence, "cran Urgence = freinage d'urgence")
+	verifier(sons.has("urgence"), "son d'urgence")
+	s.relacher_manipulateur()
+	Fab.avancer(s, 20.0)
+	verifier(not s.dyn.urgence, "réarmé à l'arrêt, manette au neutre")

@@ -30,15 +30,20 @@ static func appliquer(e: EcranConduite, d: Dictionary, opacite: float) -> void:
 	e.sous_titres.opacite = opacite
 	if not e.sous_titres.actif:
 		e.sous_titres.effacer()
-	# Manipulateur ou boutons Avancer / Freiner (mode simple).
+	# Grande manette ou boutons Avancer / Freiner (mode simple).
 	var r_manip: Rect2 = d["manip"]
 	_placer(e.manip, r_manip)
-	var crans: Array[Rect2] = []
-	var crans_ecran: Array = d["crans"]
-	for rc in crans_ecran:
-		var rr: Rect2 = rc
-		crans.append(_local(rr, r_manip))
-	e.manip.crans_dessin = crans
+	var bandes_ecran: Array = d["crans"]
+	var captures_ecran: Array = d["captures"]
+	e.manip.bandes = _locaux(bandes_ecran, r_manip)
+	e.manip.captures = _locaux(captures_ecran, r_manip)
+	var r_barre: Rect2 = d["barre"]
+	var r_poignee: Rect2 = d["poignee"]
+	var r_libelle: Rect2 = d["libelle"]
+	e.manip.barre = _local(r_barre, r_manip)
+	e.manip.taille_poignee = r_poignee.size
+	e.manip.zone_libelle = _local(r_libelle, r_manip)
+	e.manip.seuil_urgence = float(d["seuil_urgence"]) - r_manip.position.y
 	e.manip.taille_police = taille_cran
 	e.manip.opacite = opacite
 	if e.manip.visible == simple:
@@ -60,6 +65,11 @@ static func appliquer(e: EcranConduite, d: Dictionary, opacite: float) -> void:
 		var rt: Rect2 = touches[i]
 		var rd: Rect2 = dessins[i]
 		_bouton(rangee[i], rt, rd, taille_mot, opacite)
+	# Petit tableau de bord (voyants, horloge, retard), contre la manette.
+	var r_tab: Rect2 = d["tableau"]
+	_placer(e.tableau, r_tab)
+	e.tableau.taille_police = taille_mot
+	e.tableau.opacite = opacite
 	# Panneau Menu, loupe, fenêtre d'erreur.
 	var menu: Array = d["menu"]
 	e.commandes.disposer(menu, taille_mot, opacite)
@@ -81,6 +91,14 @@ static func _placer(c: Control, r: Rect2) -> void:
 
 static func _local(r: Rect2, parent: Rect2) -> Rect2:
 	return Rect2(r.position - parent.position, r.size)
+
+
+static func _locaux(rects: Array, parent: Rect2) -> Array[Rect2]:
+	var r: Array[Rect2] = []
+	for rc in rects:
+		var rr: Rect2 = rc
+		r.append(_local(rr, parent))
+	return r
 
 
 static func _bouton(b: BoutonCompact, toucher: Rect2, dessin: Rect2, taille_mot: int, opacite: float) -> void:

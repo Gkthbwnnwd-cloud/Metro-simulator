@@ -42,6 +42,9 @@
   function entrerEnPartie() {
     etat.enPartie = true;
     document.body.classList.add("en-partie");
+    // Réglage « VoiceOver pendant la conduite » : couche HTML par-dessus le canvas (conduite_vo.js).
+    // Le canvas reste alors caché à VoiceOver ; sinon il reçoit les touchers comme avant.
+    if (window.MetroConduiteVO && window.MetroConduiteVO.montrer()) return;
     const c = document.getElementById("canvas");
     if (c) {
       c.removeAttribute("aria-hidden");
@@ -51,6 +54,7 @@
 
   function sortirDePartie() {
     etat.enPartie = false;
+    if (window.MetroConduiteVO) window.MetroConduiteVO.cacher();
     document.body.classList.remove("en-partie");
     const c = document.getElementById("canvas");
     if (c) c.setAttribute("aria-hidden", "true");
@@ -116,8 +120,9 @@
         case "etat":
           etat.jeuEnPartie = !!m.en_partie;
           break;
-        case "telemetrie": // état de conduite, lu par les essais automatiques
+        case "telemetrie": // état de conduite : essais automatiques et couche VoiceOver
           window.MetroTelemetrie = m;
+          if (window.MetroConduiteVO) window.MetroConduiteVO.telemetrie(m);
           break;
         default:
           break;

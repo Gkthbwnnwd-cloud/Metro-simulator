@@ -1,4 +1,4 @@
-# Contrat : écran de conduite (version « grande vue »)
+# Contrat : écran de conduite (version « grande vue », manette à gauche)
 
 Agent **Interface** (dossier `ui/driving/`). Décisions du joueur du 28/11/2026 :
 la vue de cabine est la priorité numéro 1.
@@ -11,14 +11,36 @@ la vue de cabine est la priorité numéro 1.
   rectangle central (de 25 % à 75 % de la largeur, de 15 % à 80 % de la hauteur), sauf les
   fenêtres d'erreur (jeu en pause), la loupe (3 s, demandée par le joueur) et le panneau Menu.
 - **En haut** : bandeau fin (≤ 10 % de la hauteur), fond noir semi-transparent :
-  vitesse (« 25 km/h ») · limite dans un petit rond rouge · au centre « Bérault · 388 m · quai à droite »
-  · à droite petit bouton Pause. À l'approche d'une station, le nom grossit dans le bandeau
-  (jamais au centre de l'écran).
-- **À droite** : manipulateur compact, ≤ 12 % de la largeur : Trac. 3, 2, 1, Neutre,
-  Frein 1, 2, 3, Urgence ; cran actif surligné en jaune ; crans séparés par des espaces.
-  Mode simple : deux boutons compacts Avancer / Freiner à la même place.
-- **En bas** : rangée fine de petits boutons à icône (Portes, Urgence, Aide, Répéter, Vue dégagée,
-  Menu), mot en tout petit dessous. Appui long : le mot s'affiche en grand et est dit.
+  contre la manette, tachymètre à aiguille (demi-cadran 0–80 km/h, zone rouge au-delà de la
+  limite) + vitesse en chiffres (« 25 km/h ») + limite dans un petit rond rouge ; au centre
+  « Bérault · 388 m · quai à droite » ; au bord opposé, petit bouton Pause. À l'approche d'une
+  station, le nom grossit dans le bandeau (jamais au centre de l'écran).
+- **Manette (décision du joueur du 28/11/2026)** : une seule grande manette verticale,
+  **à gauche par défaut** (réglage `main` = `gauche` : à droite, tout l'écran en miroir).
+  Hauteur quasi totale de l'écran, colonne de toucher **≤ 14 % de la largeur**. Crans de type
+  MP89CC (`physics/manipulateur.gd`) : **T4** (tout en haut, pleine puissance « très vite »),
+  T3, T2, T1, **N**, F1, F2, F3, F4, puis **Urgence**, cran à part tout en bas (séparé par un
+  espace, rouge, protégé : il faut descendre au moins jusqu'au milieu de son cran).
+  Barre fine graduée (traction en vert, neutre blanc et plus long, freinage en rouge, cran
+  actif en jaune) ; poignée jaune qui suit le doigt ; petit libellé à côté (« T3 », « N »,
+  « F2 », « URG »). Son et vibration de cran : par la session (signal `son`).
+  **Doigt levé = neutre.** Sur 390 pt de haut, 10 crans font environ 38 pt chacun : chaque
+  cran a donc une **zone de maintien ≥ 44 pt** (le cran ne change pas tant que le doigt y
+  reste), et la manette entière est une seule zone de toucher glissée bien plus grande que
+  44 × 44 pt. Mode simple : deux boutons Avancer (= T3) / Freiner (= F2) à la même place.
+- **En bas** : rangée fine de petits boutons à icône, **boutons de base seulement** (aucun
+  autre bouton de vitesse) : Portes, Urgence, Aide, Répéter, Caméra (signal
+  `camera_demandee`), Menu, et **Bien reçu**, à un emplacement fixe, visible seulement quand la
+  radio attend une réponse (`montrer_bien_recu(actif)`, signal `bien_recu_donne`). Mot en tout
+  petit dessous. Appui long : le mot s'affiche en grand et est dit.
+- **Menu** (panneau temporaire au-dessus du bouton Menu) : Phares forts, Klaxon, Vue dégagée,
+  Loupe, Fermer.
+- **Tableau de bord MP89CC** : petit cadran en bas, contre la manette (hors du centre) :
+  5 voyants (P portes fermées, M frein de maintien, U urgence, T traction coupée, R radio ;
+  allumé = carré plein coloré, éteint = contour gris), horloge (heure du jeu) et avance /
+  retard (« +0:30 » = 30 s de retard, en jaune au-delà d'une minute). La session peut fournir
+  `heure_jeu_s` et `ecart_horaire_s` ; sans eux : 6 h 30 + temps écoulé, retard non affiché.
+  Tailles selon `Reglages.echelle_texte()`.
 - **Plus de grande barre de sous-titres.** Les sous-titres deviennent un réglage (`sous_titres`,
   désactivé par défaut) : une ligne fine sous le bandeau du haut.
 

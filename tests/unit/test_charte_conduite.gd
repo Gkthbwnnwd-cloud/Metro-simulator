@@ -24,8 +24,9 @@ func test_constantes() -> void:
 	verifier(StyleConduite.VITESSE_MIN >= 20, "vitesse ≥ 20 pt")
 
 
-func _reglages(taille: String, main: String, mode: String, sous: bool) -> Dictionary:
-	return {"taille_interface": taille, "main": main, "mode_commande": mode, "sous_titres": sous}
+func _reglages(taille: String, main: String, mode: String, sous: bool, bien_recu: bool = false) -> Dictionary:
+	return {"taille_interface": taille, "main": main, "mode_commande": mode, "sous_titres": sous,
+		"bien_recu": bien_recu}
 
 
 ## Toutes les combinaisons en paysage : 4 tailles, droitier / gaucher, complet / simple.
@@ -58,18 +59,44 @@ func _verifier_paysage(d: Dictionary, nom: String) -> void:
 	for cle in ["bandeau_vitesse", "bandeau_station", "pause_dessin"]:
 		var rb: Rect2 = d[cle]
 		verifier(rb.end.y <= H * 0.10 + 0.01, "%s : %s ≤ 10 %% de la hauteur" % [nom, cle])
-	# Manipulateur compact : ≤ 12 % de la largeur, crans ≥ 44 pt de haut.
-	var manip: Rect2 = d["manip"]
-	verifier(manip.size.x <= W * 0.12 + 0.01, "%s : manipulateur ≤ 12 %% de la largeur" % nom)
-	verifier(manip.size.y / DispositionConduite.NB_CRANS >= 44.0, "%s : cran ≥ 44 pt de haut" % nom)
-	var crans: Array[Rect2] = d["crans"]
-	verifier(crans.size() == 8, "%s : 8 crans (dont Urgence)" % nom)
-	for i in crans.size() - 1:
-		verifier(crans[i + 1].position.y - crans[i].end.y >= 8.0, "%s : crans séparés" % nom)
+	_verifier_manette(d, nom)
 	_verifier_polices(d, nom)
-	# Gaucher : le manipulateur est à gauche, sinon à droite.
+	# Manette à gauche par défaut ; réglage main = gauche : à droite.
+	var manip: Rect2 = d["manip"]
 	var gaucher: bool = d["gaucher"]
-	verifier((manip.get_center().x < W * 0.5) == gaucher, "%s : côté du manipulateur" % nom)
+	verifier((manip.get_center().x < W * 0.5) != gaucher, "%s : côté de la manette" % nom)
+	# Tableau de bord : en bas, contre la manette, hors du centre.
+	var tab: Rect2 = d["tableau"]
+	verifier(tab.has_area() and tab.position.y >= H * 0.8, "%s : tableau de bord en bas" % nom)
+	verifier((tab.get_center().x < W * 0.5) != gaucher, "%s : tableau près de la manette" % nom)
+
+
+## Grande manette verticale : quasi toute la hauteur, ≤ 14 % de la largeur, 10 crans
+## (T4…T1, N, F1…F4, Urgence), zone de maintien de chaque cran ≥ 44 pt, urgence à part.
+func _verifier_manette(d: Dictionary, nom: String) -> void:
+	var W := PAYSAGE.x
+	var H := PAYSAGE.y
+	var manip: Rect2 = d["manip"]
+	verifier(manip.size.x <= W * 0.14 + 0.01, "%s : manette ≤ 14 %% de la largeur" % nom)
+	verifier(manip.size.x >= 44.0, "%s : manette ≥ 44 pt de large" % nom)
+	verifier(manip.size.y >= H * 0.95, "%s : manette sur quasi toute la hauteur" % nom)
+	var crans: Array[Rect2] = d["crans"]
+	var captures: Array[Rect2] = d["captures"]
+	verifier_egal(crans.size(), Manipulateur.CRANS.size(), "%s : un cran par cran du manipulateur" % nom)
+	verifier_egal(crans.size(), 10, "%s : T4…T1, N, F1…F4, Urgence" % nom)
+	for i in captures.size():
+		verifier(captures[i].size.y >= 44.0, "%s : cran %d, zone de maintien ≥ 44 pt" % [nom, i])
+		verifier(captures[i].encloses(crans[i]) or i == 0 or i == crans.size() - 1, "%s : la zone contient le cran" % nom)
+		verifier(not captures[i].intersects(DispositionConduite.rect_central(PAYSAGE)), "%s : cran hors du centre" % nom)
+	for i in crans.size() - 1:
+		verifier(crans[i + 1].position.y >= crans[i].end.y - 0.01, "%s : crans dans l'ordre, de haut en bas" % nom)
+	var u := Manipulateur.URGENCE
+	verifier(crans[u].position.y - crans[u - 1].end.y >= DispositionConduite.ESPACE_URGENCE - 0.01, "%s : urgence à part" % nom)
+	var seuil: float = d["seuil_urgence"]
+	verifier(seuil >= crans[u].get_center().y - 0.01, "%s : urgence protégée (aller au bout)" % nom)
+	for cle in ["barre", "poignee", "libelle"]:
+		var r: Rect2 = d[cle]
+		verifier(manip.encloses(r), "%s : %s dans la colonne de la manette" % [nom, cle])
 
 
 func _verifier_touchers(touchers: Array[Rect2], nom: String) -> void:
@@ -140,6 +167,31 @@ func test_menu() -> void:
 	for taille in TAILLES:
 		var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false))
 		var menu: Array[Rect2] = d["menu"]
-		verifier(menu.size() == 3, "%s : 3 boutons dans le menu" % taille)
+		verifier(menu.size() == 5, "%s : 5 boutons dans le menu (phares, klaxon, vue, loupe, fermer)" % taille)
 		_verifier_touchers(menu, "menu " + taille)
 		verifier(Rect2(Vector2.ZERO, PAYSAGE).encloses(menu[0]), "%s : menu dans l'écran" % taille)
+
+
+## Rangée du bas : seulement les boutons de base, aucun bouton de vitesse.
+func test_boutons_de_base() -> void:
+	var ids: Array = []
+	for b in DispositionConduite.BOUTONS:
+		ids.append(str(b["id"]))
+	verifier_egal(ids, ["bien_recu", "portes", "urgence", "aide", "repeter", "camera", "menu"], "boutons de base")
+	var d := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
+	var boutons: Array[Rect2] = d["boutons"]
+	verifier_egal(boutons.size(), DispositionConduite.BOUTONS.size(), "une zone par bouton")
+
+
+## « Bien reçu » (temporaire, quand la radio attend) : la vue reste ≥ 85 % aux deux plus
+## petites tailles, et son emplacement est fixe (les autres boutons ne bougent pas).
+func test_bien_recu() -> void:
+	for taille in ["tres_petite", "petite"]:
+		for main in ["droite", "gauche"]:
+			var avec := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false, true))
+			var sans := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false))
+			verifier(DispositionConduite.part_libre(avec, PAYSAGE) >= 0.85, "%s/%s : vue libre ≥ 85 %% avec Bien reçu" % [taille, main])
+			verifier(DispositionConduite.part_libre(avec, PAYSAGE) < DispositionConduite.part_libre(sans, PAYSAGE), "Bien reçu compté quand il est affiché")
+			var ba: Array[Rect2] = avec["boutons"]
+			var bs: Array[Rect2] = sans["boutons"]
+			verifier(ba == bs, "%s/%s : les boutons ne bougent pas" % [taille, main])

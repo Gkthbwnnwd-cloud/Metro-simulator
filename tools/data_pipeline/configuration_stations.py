@@ -65,9 +65,12 @@ def _zones(idx: dict, arret: osm.Arret, ids_quais: set[int]) -> list[dict]:
 
 
 def configurer(arret: osm.Arret, station: dict, quais_retenus: list[dict],
-               rep: aiguillages.Repere, res, autres_pk: list[float]) -> dict:
+               rep: aiguillages.Repere, res, autres_pk: list[float], prefixe: str = "",
+               plausible: tuple[float, float] = LONGUEUR_PLAUSIBLE_M) -> dict:
+    """`prefixe` : tuiles OSM de la ligne (voir stations.analyser) ; `plausible` :
+    longueurs de quai admises (ligne 1 : 75–110 m ; ligne 6 : 65–110 m)."""
     carte = sources.carte_autour(arret.lon, arret.lat,
-                                 "station_" + st_mod.identifiant(arret.nom_osm))
+                                 prefixe + "station_" + st_mod.identifiant(arret.nom_osm))
     idx = osm.indexer(carte)
     pk_st = station["pk"]
 
@@ -88,7 +91,7 @@ def configurer(arret: osm.Arret, station: dict, quais_retenus: list[dict],
             "voie": q["voie"], "cote": q["cote"], "pk_debut": round(pk_min, 1),
             "pk_fin": round(pk_max, 1), "longueur_m": round(longueur, 1),
             "emprise_m": round(pk_max - pk_min, 1), "source_longueur": source,
-            "plausible": LONGUEUR_PLAUSIBLE_M[0] <= longueur <= LONGUEUR_PLAUSIBLE_M[1],
+            "plausible": plausible[0] <= longueur <= plausible[1],
             "osm_way": q["id"], "tags_osm": {k: tags[k] for k in TAGS_QUAI if k in tags},
             "geometrie_osm": "surface" if way["nodes"][0] == way["nodes"][-1] else "ligne"})
     # Quai représentatif par voie : surface OSM de préférence (plus détaillée), sinon ligne.

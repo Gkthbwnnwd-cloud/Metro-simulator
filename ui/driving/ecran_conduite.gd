@@ -2,11 +2,14 @@ class_name EcranConduite
 extends Control
 ## Écran de conduite « grande vue » (docs/contrats/interface_conduite.md) : la vue 3D est
 ## rendue derrière, plein écran ; cet écran ne dessine que ses petits panneaux
-## (bandeau fin en haut, manipulateur compact sur le côté, rangée fine en bas).
+## (bandeau fin en haut, grande manette verticale à gauche, rangée fine en bas avec le
+## petit tableau de bord MP89CC contre la manette).
 ## Le centre reste libre. Les boutons ne bougent jamais pendant la conduite ;
 ## la disposition (DispositionConduite) ne change qu'à la rotation ou avec les réglages.
 
 signal pause_demandee
+signal camera_demandee # bouton Caméra (branché par game/main.gd)
+signal bien_recu_donne # bouton « Bien reçu » : réponse à la radio
 
 var session: SessionConduite
 var routeur := RouteurTactile.new()
@@ -21,7 +24,9 @@ var b_portes := BoutonCompact.new("Portes", "portes")
 var b_urgence := BoutonCompact.new("Urgence", "urgence")
 var b_aide := BoutonCompact.new("Aide", "aide")
 var b_repeter := BoutonCompact.new("Répéter", "repeter")
-var b_vue := BoutonCompact.new("Vue dégagée", "vue")
+var b_camera := BoutonCompact.new("Caméra", "camera")
+var b_bien_recu := BoutonCompact.new("Bien reçu", "ok")
+var tableau := TableauBord.new()
 var b_menu := BoutonCompact.new("Menu", "menu")
 var commandes := PanneauCommandes.new()
 var loupe := Loupe.new()
@@ -29,6 +34,7 @@ var dialogue := DialogueErreur.new()
 var disposition: Dictionary = {}
 var phares_forts := false
 var vue_degagee := false
+var radio_attend := false # la radio attend « Bien reçu »
 
 
 func _ready() -> void:
@@ -36,12 +42,15 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneaux.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b_urgence.couleur_contour = StyleConduite.ROUGE
+	b_bien_recu.couleur_contour = StyleConduite.JAUNE
+	b_bien_recu.visible = false
 	add_child(panneaux)
-	for n: Control in [bandeau, sous_titres, manip, b_avancer, b_freiner, b_pause]:
+	for n: Control in [bandeau, sous_titres, tableau, manip, b_avancer, b_freiner, b_pause]:
 		panneaux.add_child(n)
 	for b in rangee():
 		panneaux.add_child(b)
 	panneaux.add_child(commandes)
+	commandes.bouton_menu = b_menu
 	add_child(loupe)
 	add_child(dialogue)
 	# Ordre du routeur : le dernier widget de la liste passe au-dessus des autres.
@@ -63,7 +72,7 @@ func _ready() -> void:
 
 ## Rangée du bas, dans l'ordre de DispositionConduite.BOUTONS.
 func rangee() -> Array[BoutonCompact]:
-	return [b_portes, b_urgence, b_aide, b_repeter, b_vue, b_menu]
+	return [b_bien_recu, b_portes, b_urgence, b_aide, b_repeter, b_camera, b_menu]
 
 
 func brancher(s: SessionConduite) -> void:
@@ -76,7 +85,6 @@ func brancher(s: SessionConduite) -> void:
 
 func _brancher_boutons() -> void:
 	manip.cran_demande.connect(_sur_cran)
-	manip.urgence_demandee.connect(urgence)
 	manip.relache.connect(_sur_relache)
 	b_avancer.maintenu.connect(_avancer_simple)
 	b_freiner.maintenu.connect(_freiner_simple)
@@ -84,7 +92,8 @@ func _brancher_boutons() -> void:
 	b_urgence.active.connect(urgence)
 	b_aide.active.connect(aide)
 	b_repeter.active.connect(Voix.repeter)
-	b_vue.active.connect(activer_vue_degagee)
+	b_camera.active.connect(demander_camera)
+	b_bien_recu.active.connect(_sur_bien_recu)
 	b_menu.active.connect(basculer_menu)
 	b_pause.active.connect(demander_pause)
 	var expliquants: Array[BoutonCompact] = rangee()
@@ -94,7 +103,8 @@ func _brancher_boutons() -> void:
 		bc.explique.connect(_expliquer)
 	commandes.phares.connect(_basculer_phares)
 	commandes.klaxon.connect(_klaxon)
-	commandes.ferme.connect(_menu_ferme)
+	commandes.vue.connect(activer_vue_degagee)
+	commandes.loupe.connect(montrer_loupe)
 	bandeau.loupe_demandee.connect(montrer_loupe)
 	routeur.reveil.connect(reveler)
 	dialogue.compris.connect(compris_erreur)
@@ -114,11 +124,11 @@ func _sur_relache() -> void:
 
 
 func _avancer_simple(appuye: bool) -> void:
-	_simple(appuye, 1)
+	_simple(appuye, Manipulateur.index_de("T3"))
 
 
 func _freiner_simple(appuye: bool) -> void:
-	_simple(appuye, 5)
+	_simple(appuye, Manipulateur.index_de("F2"))
 
 
 func _simple(appuye: bool, cran: int) -> void:
@@ -148,6 +158,10 @@ func aide() -> void:
 func _klaxon() -> void:
 	if session != null:
 		session.klaxon()
+
+
+func demander_camera() -> void:
+	camera_demandee.emit()
 
 
 func demander_pause() -> void:
@@ -186,17 +200,19 @@ func _basculer_phares() -> void:
 
 
 func basculer_menu() -> void:
-	if commandes.visible:
-		commandes.fermer()
-		return
-	commandes.visible = true
-	b_menu.allumer(true)
-	Voix.dire("Menu : phares forts, klaxon, fermer.", 1, "menu")
+	commandes.basculer()
 
 
-func _menu_ferme() -> void:
-	b_menu.allumer(false)
-	Voix.dire("Menu fermé.", 1, "menu")
+## La radio attend une réponse : le bouton « Bien reçu » apparaît (emplacement fixe dans la
+## rangée du bas) et le voyant Radio s'allume. Appelé par game/main.gd.
+func montrer_bien_recu(actif: bool) -> void:
+	radio_attend = actif
+	b_bien_recu.visible = actif
+
+
+func _sur_bien_recu() -> void:
+	montrer_bien_recu(false)
+	bien_recu_donne.emit()
 
 
 ## Appui long sur un bouton : le mot s'affiche en grand (dans le bandeau) et est dit.
@@ -215,6 +231,7 @@ func montrer_loupe() -> void:
 
 ## Vue dégagée : tous les panneaux disparaissent ; le manipulateur caché revient au neutre.
 func activer_vue_degagee() -> void:
+	commandes.fermer(false)
 	routeur.tout_relacher()
 	vue_degagee = true
 	routeur.degage = true
@@ -262,6 +279,7 @@ func _process(delta: float) -> void:
 	var infos := BandeauHaut.infos(session)
 	bandeau.mettre_a_jour(infos)
 	loupe.mettre_a_jour(infos)
+	tableau.mettre_a_jour(TableauBord.infos(session, radio_attend))
 
 
 # ---------- Disposition ----------

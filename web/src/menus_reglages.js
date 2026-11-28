@@ -1,4 +1,4 @@
-// Écran Réglages : quatre sections (Conduite, Affichage, Voix et son, Image),
+// Écran Réglages : cinq sections (Conduite, Affichage, Voix et son, Image, Accessibilité) puis Crédits,
 // chacune sur son écran avec Retour. Boutons − / +, choix à état et Oui / Non. Chaque changement est dit à voix haute, écrit dans
 // la zone aria-live et envoyé au jeu (commande « reglages »).
 (function () {
@@ -39,7 +39,12 @@
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
     { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
     { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
-    { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true }
+    { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true },
+    { cle: "voiceover_conduite", titre: "VoiceOver pendant la conduite", icone: "lecture", section: "accessibilite",
+      bascule: true, aide: "Oui : les commandes de conduite deviennent des boutons lus par VoiceOver, par-dessus " +
+        "le jeu. Sans VoiceOver, laissez Non : l'écran du jeu répond alors directement au doigt." },
+    { cle: "baisser_sons_voix", titre: "Baisser le son du jeu quand une voix parle", icone: "son",
+      section: "accessibilite", bascule: true }
   ];
 
   // Sections : bouton dans l'écran Réglages, puis un écran avec Retour.
@@ -47,7 +52,8 @@
     { id: "conduite", mot: "Conduite", titre: "Réglages de conduite", icone: "train" },
     { id: "affichage", mot: "Affichage", titre: "Réglages d'affichage", icone: "interface" },
     { id: "voix", mot: "Voix et son", titre: "Réglages de la voix et du son", icone: "son" },
-    { id: "image", mot: "Image", titre: "Réglages de l'image", icone: "image" }
+    { id: "image", mot: "Image", titre: "Réglages de l'image", icone: "image" },
+    { id: "accessibilite", mot: "Accessibilité", titre: "Réglages d'accessibilité", icone: "oeil" }
   ];
 
   function reglagesDe(section) { return LISTE.filter(function (d) { return d.section === section; }); }
@@ -101,6 +107,7 @@
     }, "r-" + d.cle);
     groupe.className = "reglage";
     groupe.setAttribute("data-cle", d.cle);
+    if (d.aide) groupe.insertBefore(E.para(d.aide, "petit"), groupe.lastChild);
     return groupe;
   }
 
@@ -150,10 +157,13 @@
         }, function () { M.reglages(ret); });
       } })
     ]);
+    // Crédits : discret, tout en bas (jamais pendant la conduite).
+    const credits = E.grille([E.bouton({ icone: "etoile", mot: "Crédits", classe: "discret", id: "bouton-credits",
+      action: function () { M.credits(function () { M.reglages(ret); }); } })]);
     E.afficher({ id: "reglages", titre: "Réglages", retour: ret,
-      texteLu: "Réglages. Quatre sections : Conduite, Affichage, Voix et son, Image. " +
-        "Puis : Tester le son et la voix, Réinitialiser les réglages. Le bouton Retour est en haut.",
-      contenu: [E.para("Choisissez une section.", "lu"), sections, autres] });
+      texteLu: "Réglages. Cinq sections : Conduite, Affichage, Voix et son, Image, Accessibilité. " +
+        "Puis : Tester le son et la voix, Réinitialiser les réglages, Crédits. Le bouton Retour est en haut.",
+      contenu: [E.para("Choisissez une section.", "lu"), sections, autres, credits] });
   };
 
   M.LISTE_REGLAGES = LISTE;

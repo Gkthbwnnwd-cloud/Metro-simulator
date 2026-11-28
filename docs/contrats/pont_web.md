@@ -22,6 +22,7 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 - `{"type":"demande_pause"}` : le joueur a touché « Pause » → la page affiche le menu Pause.
 - `{"type":"trajet_termine","resume":{...}}` : fin du trajet → la page affiche le bilan.
 - `{"type":"etat","en_partie":true}` : état courant (pour le bouton « Reprendre »).
+- `{"type":"telemetrie", ...}` : état de conduite, 4 fois par seconde (voir plus bas).
 
 ## Côté jeu : `window.MetroGame.command(json)` (créé par `core/web_bridge.gd`)
 
@@ -33,6 +34,43 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 - `{"type":"quitter_vers_menu"}`
 - `{"type":"fin_parole","id":12}`
 - `{"type":"visibilite","visible":false}` (page cachée → pause + sauvegarde)
+- `{"type":"conduite","action":"<action>", ...}` : commandes de la couche VoiceOver (ci-dessous)
+
+## Couche « VoiceOver pendant la conduite » (`web/src/conduite_vo.js`)
+
+Réglage `voiceover_conduite` (défaut `false`). Sur `true`, pendant la partie, la page pose
+par-dessus le canvas des éléments HTML invisibles à l'œil (opacité 0) mais lus par VoiceOver :
+un curseur vertical (`<input type="range">`, rôle ARIA `slider`, `aria-valuetext` « Traction 2 »,
+« Neutre », « Freinage 1 »…) et des boutons. Le canvas reste alors `aria-hidden`. Sur `false`,
+rien ne change : la couche est cachée et le canvas reçoit les touchers.
+
+Commandes envoyées au jeu (`game/commandes_externes.gd`, appelé par `game/main.gd`) :
+
+| Commande | Effet dans le jeu |
+|---|---|
+| `{"type":"conduite","action":"cran","valeur":v}` | `session.placer_cran(...)` (ignoré si la session est bloquée) |
+| `"portes"` / `"urgence"` / `"klaxon"` | `commande_portes()` / `urgence_manuelle()` / `klaxon()` |
+| `"aide"` / `"repeter"` | conseil du `Conseiller` dit à voix haute / `Voix.repeter()` |
+| `"phares"` | bascule phares forts / normaux |
+| `"bien_recu"` | acquitte l'erreur affichée, sinon répond à la radio (« Bien reçu ») |
+| `"camera"` | change de vue si le monde le permet, sinon le dit |
+| `"pause"` | comme le bouton Pause : le jeu répond `demande_pause` |
+
+**Cran logique** `valeur` : entier de −4 à 4, indépendant de l'écran de conduite.
+`0` = neutre ; `1..4` = traction (4 = la plus forte) ; `−1..−4` = freinage (−4 = le plus fort).
+L'urgence n'est pas un cran logique (action `urgence`) ; si le manipulateur est sur Urgence,
+la télémétrie donne `cran` = `cran_min` et `cran_libelle` = « Urgence ».
+Une valeur au-delà des crans de la rame est ramenée au cran le plus proche (une rame à 3 crans
+de traction ferait de 4 Traction 3). Correspondance avec `Manipulateur.CRANS` par le code
+du cran (`T4` ↔ 4, `N` ↔ 0, `F2` ↔ −2).
+
+## Télémétrie (`{"type":"telemetrie"}`, jeu → page, gardée dans `window.MetroTelemetrie`)
+
+`r` (m), `vitesse_kmh`, `distance_repere` (m), `portes` (état), `arret` (booléen), `erreur`
+(code ou `""`), `zone`, et pour la couche VoiceOver : `cran` (cran logique), `cran_libelle`,
+`cran_min` / `cran_max` (bornes réelles de la rame), `limite_kmh`, `station` (prochain arrêt),
+`urgence`, `en_pause`. La couche lit l'état à la demande (bouton « État du train ») et annonce
+seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
 
 ## Réglages (clé → valeur par défaut)
 
@@ -59,7 +97,9 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
   "volume_roulement": 1.0,
   "volume_ambiance": 1.0,
   "volume_voix": 1.0,
-  "volume_reperes": 1.0
+  "volume_reperes": 1.0,
+  "voiceover_conduite": false,
+  "baisser_sons_voix": true
 }
 ```
 
@@ -79,6 +119,16 @@ Volumes par couche sonore (section « Voix et son ») : `volume_moteurs`, `volum
 (`AudioDirector.regler_volumes`). `volume_voix` règle aussi la voix de la page
 (speechSynthesis : `utterance.volume = min(1, volume_voix)`). Anciens réglages sans ces
 clés : elles prennent la valeur 1.0.
+
+Section « Accessibilité » : `voiceover_conduite` (couche VoiceOver ci-dessus) et
+`baisser_sons_voix` (vrai : le son du jeu baisse pendant que la voix parle ;
+`game/main.gd` relie `Voix.parole_active` à `AudioDirector.baisser_pour_voix` seulement si vrai).
+
+## Crédits
+
+Réglages → « Crédits » (dernier bouton, jamais pendant la conduite) : texte simple tiré de
+`CREDITS.md` par `tools/web/generer_credits.py` → `web/src/credits.json`, inclus dans la page
+par `tools/web/assembler_shell.py` (`window.MetroCreditsDonnees`).
 
 ## Trajets du prototype 1A
 

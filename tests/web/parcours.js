@@ -2,6 +2,7 @@
 "use strict";
 
 const R = require("./parcours_reglages");
+const VO = require("./parcours_voiceover");
 
 async function premierLancement(T) {
   const { page, verifier, orientation } = T;
@@ -156,7 +157,7 @@ async function pont(T) {
     s.clearSave();
     return { nb: Object.keys(r).length, lu: lu, apres: s.loadSave() };
   });
-  verifier(res.nb === 22 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
+  verifier(res.nb === 24 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
 }
 
 async function toucherPourLire(T) {
@@ -226,6 +227,7 @@ async function toutParcourir(T) {
   await R.reglages(T);
   await partie(T);
   await pont(T);
+  await VO.voiceover(T);
   await toucherPourLire(T);
   await texteAgrandi(T);
   const journal = await T.journal(); // avant le rechargement (qui vide le journal)

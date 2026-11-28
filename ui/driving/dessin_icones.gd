@@ -33,6 +33,12 @@ static func dessiner(ci: CanvasItem, nom: String, zone: Rect2, c: Color) -> void
 				ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), c, e)
 		"vue":
 			_oeil(ci, r, c, e)
+		"camera":
+			ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.3), Vector2(r.size.x * 0.62, r.size.y * 0.45)), c, false, e)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + r.size.x * 0.68, centre.y), Vector2(r.end.x, r.position.y + r.size.y * 0.28), Vector2(r.end.x, r.position.y + r.size.y * 0.78)]), c)
+		"loupe":
+			ci.draw_arc(centre - Vector2(cote, cote) * 0.12, cote * 0.3, 0, TAU, 24, c, e)
+			ci.draw_line(centre + Vector2(cote, cote) * 0.1, r.end, c, e * 1.3)
 		"pause":
 			ci.draw_rect(Rect2(r.position + Vector2(r.size.x * 0.2, 0), Vector2(r.size.x * 0.2, r.size.y)), c)
 			ci.draw_rect(Rect2(r.position + Vector2(r.size.x * 0.6, 0), Vector2(r.size.x * 0.2, r.size.y)), c)
