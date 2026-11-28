@@ -14,10 +14,16 @@ téléchargements bruts sont mis en cache dans `data/raw/` (non versionné) ; av
   `route_master` 3328695 ; voies `railway=subway` (géométrie, tags `tunnel` /
   `bridge`), points d'arrêt (`stop_position`) et quais (`railway=platform`,
   `public_transport=platform`) des 25 stations ; voie d'accès aux ateliers de
-  Fontenay au-delà de Château de Vincennes.
+  Fontenay au-delà de Château de Vincennes ; aiguillages (`railway=switch`,
+  jonctions de voies), traversées (`railway=railway_crossing`), signaux
+  (`railway=signal`), bouches (`railway=subway_entrance`), escaliers / escaliers
+  mécaniques au niveau des quais et zones d'arrêt (`public_transport=stop_area`)
+  des stations du prototype.
 - **Accès** : API OSM 0.6, `https://api.openstreetmap.org/api/0.6/`
   (`relation/<id>/full.json`, `map.json?bbox=…` autour de chaque station et des
-  terminus). Les serveurs Overpass (overpass-api.de, overpass.kumi.systems,
+  terminus, et 20 tuiles `carte_interstation_*.json` de ±170 m posées par
+  `reseau_voies.py` là où l'itinéraire sortait des tuiles existantes, pour avoir
+  toutes les voies raccordées à la ligne). Les serveurs Overpass (overpass-api.de, overpass.kumi.systems,
   overpass.private.coffee) étaient injoignables le jour de l'extraction.
 - **Date de récupération** : 28 novembre 2026.
 - **Licence** : Open Database License (ODbL) 1.0 —
@@ -58,6 +64,29 @@ Mesuré dans OSM :
 - voies au-delà des terminus : arrière-gare de La Défense (voie de l'itinéraire
   à l'ouest du quai), voie d'accès aux ateliers de Fontenay (≈ 1,85 km).
 
+- aiguillages (`aiguillages`, 17 appareils) : graphe des voies `railway=subway`
+  de toutes les tuiles ; un appareil = nœud d'une voie principale de degré ≥ 3 ou
+  tagué `railway=switch`. La voie déviée est suivie : si elle rejoint l'autre voie
+  principale en 12 à 160 m sans rebroussement (écart de PK ≥ 0,6 × longueur),
+  c'est une bretelle ; sinon une aiguille simple, classée d'après les tags
+  (`service=yard` ou nom « Atelier » → atelier, `ref` d'une autre ligne →
+  raccord, `service=siding/spur/crossover` → voie de service). Bretelles à
+  La Défense (arrière-gare, 2), Esplanade, Argentine/Étoile, Château de Vincennes ;
+  accès aux ateliers de Porte-Maillot ; raccord M9 à Franklin D. Roosevelt.
+  Aucun nœud `railway=railway_crossing` sur la ligne 1. La couverture OSM est
+  incomplète (nombreuses communications réelles absentes, surtout à l'est) ;
+- signaux (`signaux`, 26) : nœuds `railway=signal` des deux itinéraires, sens
+  d'après `railway:signal:direction` et l'orientation de la way ; tous entre
+  PK ≈ 1 080 et 8 500 (aucun sur la section du prototype). État actuel d'OSM ;
+- configuration des stations du prototype (`stations[].configuration`) : quais
+  OSM (voie, côté, longueur), voies à quai, débouchés des escaliers au niveau
+  des quais, bouches en surface (membres de la zone d'arrêt), tags wikidata /
+  wikipedia / ref RATP-STIF, façades de quai (`barrier=platform_doors`).
+  Longueurs de quai OSM discordantes : Saint-Mandé 104,6 m (surfaces) contre
+  97–200 m (lignes) ; Bérault `length=80` contre 158 m d'emprise ; Château de
+  Vincennes : quais en lignes de 261 m, non plausibles. `longueur_quai_m` reste
+  donc à 90 m (estimé) pour les trois.
+
 Estimé (champ `estime: true` et `methode` dans le JSON) :
 - **limites de vitesse** : 70 km/h maximum ; en courbe v = 3,6·√(0,65·R) arrondi
   aux 5 km/h inférieurs (minimum 20) ; 30 km/h dans les zones terminus
@@ -82,3 +111,10 @@ Estimé (champ `estime: true` et `methode` dans le JSON) :
   tracé OSM est celui d'aujourd'hui (la ligne n'a pas changé de tracé depuis 1992).
   Noms : noms IDFM actuels, sauf « La Défense (Grande Arche) » et « Porte Maillot »
   (noms d'avant 2010 ; IDFM : « La Défense », « Neuilly - Porte Maillot »).
+- **aiguillages non tagués** `railway=switch` (jonctions de voies seules) :
+  `estime: true` (raccord M9, voie de service de Gare de Lyon, bretelle de
+  Château de Vincennes) ;
+- **sorties** : position de la bouche en surface projetée sur l'axe ; le chemin
+  des couloirs jusqu'au quai n'est pas cartographié (`estime.sorties_position_quai`) ;
+- **façades de quai** de Bérault : présentes dans OSM aujourd'hui, présence en
+  2010 non vérifiée.

@@ -21,7 +21,8 @@ var ligne: LineData
 var zones: Array[Dictionary] = []
 ## Signaux de sortie : {pk, sens (+1/-1), station (id), etat ("voie_libre")}.
 var signaux: Array[Dictionary] = []
-## Aiguillages (si les données en ont) : {pk, type, voie (1 ou 2)}.
+## Aiguillages (si les données en ont) : {pk, type ("bretelle"/"simple"), voie (0 = les deux,
+## 1, 2), cote ("droite"/"gauche"), pointe ("sens1"/"sens2"), pk_voie1, pk_voie2}.
 var aiguillages: Array[Dictionary] = []
 var pk_min := 0.0
 var pk_max := 0.0
@@ -67,8 +68,15 @@ func _lire_aiguillages() -> void:
 		if typeof(e) != TYPE_DICTIONARY:
 			continue
 		var d: Dictionary = e
-		var voie: int = 2 if str(d.get("voie", "1")) == "2" else 1
-		aiguillages.append({"pk": float(d.get("pk", 0.0)), "type": str(d.get("type", "")), "voie": voie})
+		if bool(d.get("hors_axe", false)):
+			continue
+		var pk: float = float(d.get("pk", 0.0))
+		var entree := {"pk": pk, "type": str(d.get("type", "")), "voie": int(d.get("voie", 0)),
+				"cote": str(d.get("cote", "droite")), "pointe": str(d.get("pointe", "sens1"))}
+		var longueur: float = float(d.get("longueur_m", 30.0))
+		entree["pk_voie1"] = float(d.get("pk_voie1", pk - longueur * 0.5))
+		entree["pk_voie2"] = float(d.get("pk_voie2", pk + longueur * 0.5))
+		aiguillages.append(entree)
 
 
 ## Zone de station (géométrie) contenant pk, ou {} en tunnel.

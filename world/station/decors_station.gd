@@ -45,6 +45,33 @@ static func decor(station: Dictionary) -> Dictionary:
 	return d
 
 
+## Accès aux quais : d'abord les données (configuration.acces_quai, OSM), sinon le décor.
+## Renvoie [[fraction du demi-quai (-0,9..0,9), "droite"/"gauche"], ...].
+static func sorties(station: Dictionary, d: Dictionary) -> Array:
+	var conf: Variant = station.get("configuration", {})
+	var demi: float = float(station.get("longueur_quai_m", 90.0)) * 0.5
+	var liste: Array = []
+	if typeof(conf) == TYPE_DICTIONARY:
+		var acces: Variant = (conf as Dictionary).get("acces_quai", [])
+		if typeof(acces) == TYPE_ARRAY:
+			for e in acces:
+				if typeof(e) != TYPE_DICTIONARY:
+					continue
+				var ac: Dictionary = e
+				var f: float = clampf(float(ac.get("distance_centre_m", 0.0)) / maxf(demi, 1.0), -0.9, 0.9)
+				var cote: String = "gauche" if int(ac.get("voie", 1)) == 2 else "droite"
+				var deja := false
+				for x in liste:
+					var xa: Array = x
+					if str(xa[1]) == cote and absf(float(xa[0]) - f) < 0.15:
+						deja = true
+				if not deja:
+					liste.append([f, cote])
+	if liste.is_empty():
+		liste = d["sorties"]
+	return liste
+
+
 ## Nom du terminus vers lequel roule le train d'un sens (+1 : PK croissants).
 static func direction(ligne: LineData, sens: float) -> String:
 	if ligne.stations.is_empty():

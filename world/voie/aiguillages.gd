@@ -1,74 +1,88 @@
 class_name Aiguillages
 extends RefCounted
-## Aiguillages simplifiés (seulement si le champ « aiguillages » existe dans les données) :
-## - « bretelle » / « communication » / « croisement » : voie diagonale complète d'une voie
-##   à l'autre sur LONGUEUR m (pistes, rail central, traverses), dans le sens des PK croissants ;
-## - autre type : départ d'aiguille (lames et début de diagonale sur la moitié de la longueur).
+## Aiguillages simplifiés (seulement si les données en ont : PlanLigne.aiguillages) :
+## - « bretelle » : voie diagonale de la voie 1 (à pk_voie1) à la voie 2 (à pk_voie2) :
+##   pistes, rails de sécurité, traverses longues ;
+## - « simple » : départ de voie déviée sur la voie indiquée, vers le côté `cote`,
+##   dans le sens de la pointe, sur LONGUEUR_DEVIEE m (écart latéral limité au tunnel).
 ## Plus un moteur d'aiguille (boîtier) et une petite plaque blanche au pied.
 ## Construits par le morceau qui contient le PK de départ (ils peuvent déborder un peu).
 
-const LONGUEUR := 32.0
 const TRONCONS := 4
+const LONGUEUR_DEVIEE := 16.0
+const ECART_DEVIEE := 0.9
 
 const C_MOTEUR := Color(0.2, 0.22, 0.2, 0.0) # UNI
 const C_PLAQUE := Color(0.9, 0.9, 0.86, 0.0) # UNI
 
 
 static func construire(m: MaillageMonde, plan: PlanLigne, origine: Vector3, a: float, b: float) -> void:
+	var demi_e := plan.ligne.entraxe * 0.5
 	for e in plan.aiguillages:
 		var d: Dictionary = e
-		var pk: float = float(d["pk"])
-		if pk < a or pk >= b:
-			continue
-		var type: String = str(d["type"]).to_lower()
-		var complete := type.contains("bretelle") or type.contains("communication") or type.contains("croisement")
-		var depart: float = 1.0 if int(d["voie"]) == 1 else -1.0
-		var fraction := 1.0 if complete else 0.5
-		_diagonale(m, plan, origine, pk, depart, fraction)
+		var type: String = str(d["type"])
+		if type == "bretelle":
+			var p1: float = float(d["pk_voie1"])
+			var p2: float = float(d["pk_voie2"])
+			if minf(p1, p2) < a or minf(p1, p2) >= b:
+				continue
+			_troncons(m, plan, origine, p1, demi_e, p2, -demi_e)
+			_moteur(m, plan, origine, p1, 1.0)
+			_moteur(m, plan, origine, p2, -1.0)
+		else:
+			var pk: float = float(d["pk"])
+			if pk < a or pk >= b:
+				continue
+			var voie: float = -1.0 if int(d["voie"]) == 2 else 1.0
+			var vers: float = 1.0 if str(d["cote"]) == "droite" else -1.0
+			var sens: float = -1.0 if str(d["pointe"]) == "sens2" else 1.0
+			var x0 := voie * demi_e
+			_troncons(m, plan, origine, pk, x0, pk + sens * LONGUEUR_DEVIEE, x0 + vers * ECART_DEVIEE)
+			_moteur(m, plan, origine, pk, voie)
 
 
-## Diagonale de la voie `depart` (+1 / -1) vers l'autre, découpée en TRONCONS boîtes.
-static func _diagonale(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk0: float,
-		depart: float, fraction: float) -> void:
+## Voie droite approchée par TRONCONS boîtes entre (pk_a, x_a) et (pk_b, x_b).
+static func _troncons(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk_a: float, x_a: float,
+		pk_b: float, x_b: float) -> void:
 	var ligne := plan.ligne
-	var demi_e := ligne.entraxe * 0.5
-	var n := maxi(1, roundi(float(TRONCONS) * fraction))
-	var longueur := LONGUEUR * fraction
-	for i in n:
-		var t0 := float(i) / float(n)
-		var t1 := float(i + 1) / float(n)
-		var pa := _point(ligne, origine, pk0 + longueur * t0, depart * demi_e * (1.0 - 2.0 * t0 * fraction))
-		var pb := _point(ligne, origine, pk0 + longueur * t1, depart * demi_e * (1.0 - 2.0 * t1 * fraction))
+	var amb := plan.ambiance(pk_a)
+	for i in TRONCONS:
+		var t0 := float(i) / float(TRONCONS)
+		var t1 := float(i + 1) / float(TRONCONS)
+		var pa := _point(ligne, origine, lerpf(pk_a, pk_b, t0), lerpf(x_a, x_b, t0))
+		var pb := _point(ligne, origine, lerpf(pk_a, pk_b, t1), lerpf(x_a, x_b, t1))
 		var avant := pb - pa
-		var long := avant.length()
-		if long < 0.01:
+		var longueur := avant.length()
+		if longueur < 0.01:
 			continue
-		var z := avant / long
+		var z := avant / longueur
 		var x := Vector3.UP.cross(z).normalized()
 		var base := Basis(x, Vector3.UP, z)
 		var milieu := (pa + pb) * 0.5
-		var amb := plan.ambiance(pk0)
 		for c in [-1.0, 1.0]:
 			var cf: float = c
-			# Pistes de la diagonale (lames comprises) et rails de sécurité.
 			m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_PISTE) + Vector3.UP * -0.09),
-					Vector3(SectionVoie.DEMI_PISTE, 0.09, long * 0.5), SectionVoie.C_PISTE, amb, 0.0)
+					Vector3(SectionVoie.DEMI_PISTE, 0.09, longueur * 0.5), SectionVoie.C_PISTE, amb, 0.0)
 			m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_RAIL) + Vector3.UP * -0.105),
-					Vector3(0.035, 0.075, long * 0.5), SectionVoie.C_RAIL, amb, 0.0)
-		# Traverses longues sous la diagonale.
-		var k := 0.0
-		while k < long:
+					Vector3(0.035, 0.075, longueur * 0.5), SectionVoie.C_RAIL, amb, 0.0)
+		var k := 0.75
+		while k < longueur:
 			var p := pa + z * k + Vector3.UP * (SectionVoie.Y_TRAVERSE - 0.03)
 			m.boite_vue(Transform3D(base, p), Vector3(1.4, 0.03, 0.11), SectionVoie.C_TRAVERSE, amb, 0.0)
 			k += 1.5
-	# Moteur d'aiguille et plaque au départ, à l'extérieur de la voie de départ.
-	var tf := Balayage.repere_de(ligne, origine, pk0)
-	var xm := depart * (demi_e + 1.6)
-	var face := tf.basis.z * depart
-	m.boite_vue(Transform3D(Signaletique.base_face(face), tf.origin + tf.basis.x * xm + Vector3.UP * -0.1),
-			Vector3(0.3, 0.18, 0.25), C_MOTEUR, plan.ambiance(pk0), 0.0)
-	m.panneau(Transform3D(Signaletique.base_face(face), tf.origin + tf.basis.x * (xm + depart * 0.25) + Vector3.UP * 0.35),
-			Vector2(0.12, 0.12), C_PLAQUE, plan.ambiance(pk0), 0.0)
+
+
+## Moteur d'aiguille et plaque blanche, à l'extérieur de la voie (+1 : voie 1, -1 : voie 2).
+static func _moteur(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk: float, voie: float) -> void:
+	var ligne := plan.ligne
+	var tf := Balayage.repere_de(ligne, origine, pk)
+	var xm := voie * (ligne.entraxe * 0.5 + 1.55)
+	var base := Signaletique.base_face(tf.basis.z * voie)
+	var amb := plan.ambiance(pk)
+	m.boite_vue(Transform3D(base, tf.origin + tf.basis.x * xm + Vector3.UP * -0.12),
+			Vector3(0.3, 0.16, 0.25), C_MOTEUR, amb, 0.0)
+	m.panneau(Transform3D(base, tf.origin + tf.basis.x * (xm + voie * 0.25) + Vector3.UP * 0.3),
+			Vector2(0.1, 0.1), C_PLAQUE, amb, 0.0)
 
 
 static func _point(ligne: LineData, origine: Vector3, pk: float, x: float) -> Vector3:
