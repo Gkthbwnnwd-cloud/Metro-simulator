@@ -78,10 +78,13 @@ def _roulement_grave():
 
 def _moteur():
     y, kmh = _a_vitesse_fixe(105.0, 114.5, f_depart=190.0)
-    x = boucler(partie_tonale(y, 150, 4000, 3.0), 6.0, 0.8)
+    # Raies des moteurs + un peu du souffle magnétique voisin (évite un son « sinus pur »).
+    raies = partie_tonale(y, 150, 4000, 3.0)
+    souffle = filtrer(y, produit(passe_bande(180, 2500, 2), resonance(460, 1.5)))
+    x = boucler(norm_rms(raies) + 0.45 * norm_rms(souffle), 6.0, 0.8)
     return x, {"boucle": True, "gain_db": -10.0, "vitesse_ref_kmh": kmh, "niveau_rms_dbfs": -18.0,
                "sources": _ref(105.0, 114.5, "anti-voix, vitesse rendue constante, raies des "
-                               "moteurs isolées (souffle retiré), boucle")}
+                               "moteurs isolées plus un peu de souffle filtré, boucle")}
 
 
 def roues_guidage():

@@ -24,7 +24,7 @@ jobs:
 
       - name: Tests Python (sons, données, page web)
         run: |
-          pip install --quiet numpy pytest
+          pip install --quiet numpy scipy pytest
           python3 tools/web/assembler_shell.py --verifier
           python3 -m pytest -q tools
 

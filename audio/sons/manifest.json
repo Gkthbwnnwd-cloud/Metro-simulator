@@ -114,19 +114,19 @@
   },
   "moteur_traction.wav": {
     "boucle": true,
-    "duree_s": 5.9857,
-    "echantillons": 131984,
+    "duree_s": 5.9768,
+    "echantillons": 131788,
     "frequence": 22050,
-    "gain_db": -15.0,
+    "gain_db": -15.08,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 32.9
   },
   "moteur_traction_air_libre.wav": {
     "boucle": true,
-    "duree_s": 5.9857,
-    "echantillons": 131984,
+    "duree_s": 5.9768,
+    "echantillons": 131788,
     "frequence": 22050,
-    "gain_db": -19.87,
+    "gain_db": -18.15,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 32.9
   },
@@ -139,10 +139,10 @@
   },
   "moteur_traction_station.wav": {
     "boucle": true,
-    "duree_s": 5.9857,
-    "echantillons": 131984,
+    "duree_s": 5.9768,
+    "echantillons": 131788,
     "frequence": 22050,
-    "gain_db": -15.27,
+    "gain_db": -14.75,
     "lieu": "station",
     "vitesse_ref_kmh": 32.9
   },

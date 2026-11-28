@@ -2,32 +2,30 @@
 
 ## Sons
 
-Les sons sont produits par les scripts de `tools/audio_synth/` (`python3 tools/audio_synth/generer_tout.py`).
-La provenance de chaque fichier est détaillée dans `audio/sons/sources_sons.json` (versionné).
-Aucune annonce, voix, sonnerie ni jingle RATP / IDFM n'est utilisé : les annonces enregistrées
-par-dessus la source ont été effacées (traitement « anti-voix »), et la sonnerie de fermeture,
-le carillon et les signaux sont des créations originales.
+Les sons sont produits par les scripts de `tools/audio_synth/` (`python3 tools/audio_synth/generer_tout.py`,
+qui réécrit aussi cette section). La provenance de chaque fichier est détaillée dans
+`audio/sons/sources_sons.json` (versionné). Aucune annonce, voix, sonnerie ni jingle RATP / IDFM
+n'est utilisé : les annonces enregistrées par-dessus la source ont été effacées (traitement
+« anti-voix »), et la sonnerie de fermeture, le carillon et les signaux sont des créations originales.
 
 ### Sons tirés d'enregistrements réels
 
-Source : **« Paris Métro Line 14 ride between two stations (I) »**, par **Mxsmanic**,
-https://freesound.org/people/Mxsmanic/sounds/141591/ — licence **CC0 1.0** (domaine public,
-vérifiée sur la page le 2026-11-28). Rame MP 89 CA (pneus), enregistrée dans la voiture.
-Fichier utilisé : aperçu MP3 de Freesound (l'original 96 kHz / 24 bits demande un compte).
+Licences vérifiées sur la page de chaque son le 2026-11-28. Fichiers utilisés : aperçus MP3 de
+Freesound (les originaux demandent un compte).
 
-- `audio/sons/chuintement_air.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 98.2-99.75 s ; modifications : passe-haut 600 Hz, fondus d'entrée et de sortie
-- `audio/sons/freinage_electrique.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 153.0-161.4 s ; modifications : annonce effacée (anti-voix fort puis seules les raies fixes gardées), vitesse rendue constante, boucle
-- `audio/sons/moteur_traction.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « tunnel » pré-calculée
-- `audio/sons/moteur_traction_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « air_libre » pré-calculée
-- `audio/sons/moteur_traction_haut.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 102.1-104.8 s ; modifications : anti-voix, raies des onduleurs isolées, boucle
-- `audio/sons/moteur_traction_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « station » pré-calculée
-- `audio/sons/roulement_pneus.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « tunnel » pré-calculée
-- `audio/sons/roulement_pneus_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « air_libre » pré-calculée
-- `audio/sons/roulement_pneus_grave.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « tunnel » pré-calculée
-- `audio/sons/roulement_pneus_grave_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « air_libre » pré-calculée
-- `audio/sons/roulement_pneus_grave_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « station » pré-calculée
-- `audio/sons/roulement_pneus_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « station » pré-calculée
-- `audio/sons/ventilation_cabine.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, CC0 1.0 — extrait 99.45-100.35 s ; modifications : spectre moyen mesuré seulement ; bruit et raies recréés par synthèse
+- `audio/sons/chuintement_air.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 98.2-99.75 s ; modifications : passe-haut 600 Hz, fondus d'entrée et de sortie
+- `audio/sons/freinage_electrique.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 153.0-161.4 s ; modifications : annonce effacée (anti-voix fort puis seules les raies fixes gardées), vitesse rendue constante, boucle
+- `audio/sons/moteur_traction.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « tunnel » pré-calculée
+- `audio/sons/moteur_traction_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « air_libre » pré-calculée
+- `audio/sons/moteur_traction_haut.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 102.1-104.8 s ; modifications : anti-voix, raies des onduleurs isolées, boucle
+- `audio/sons/moteur_traction_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « station » pré-calculée
+- `audio/sons/roulement_pneus.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « tunnel » pré-calculée
+- `audio/sons/roulement_pneus_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « air_libre » pré-calculée
+- `audio/sons/roulement_pneus_grave.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « tunnel » pré-calculée
+- `audio/sons/roulement_pneus_grave_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « air_libre » pré-calculée
+- `audio/sons/roulement_pneus_grave_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 105.0-114.5 s ; modifications : anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « station » pré-calculée
+- `audio/sons/roulement_pneus_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 130.0-140.0 s ; modifications : anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « station » pré-calculée
+- `audio/sons/ventilation_cabine.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 99.45-100.35 s ; modifications : spectre moyen mesuré seulement ; bruit et raies recréés par synthèse
 
 ### Sons créés par synthèse pour le projet (licence CC0)
 

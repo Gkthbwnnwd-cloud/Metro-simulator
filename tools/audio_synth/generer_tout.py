@@ -82,7 +82,42 @@ def generer_tout(dossier: Path = DOSSIER_SONS) -> dict:
     with open(dossier / "sources_sons.json", "w", encoding="utf-8") as f:
         json.dump(origines, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")
+    ecrire_credits(origines)
     return manifeste
+
+
+ENTETE_CREDITS = """## Sons
+
+Les sons sont produits par les scripts de `tools/audio_synth/` (`python3 tools/audio_synth/generer_tout.py`,
+qui réécrit aussi cette section). La provenance de chaque fichier est détaillée dans
+`audio/sons/sources_sons.json` (versionné). Aucune annonce, voix, sonnerie ni jingle RATP / IDFM
+n'est utilisé : les annonces enregistrées par-dessus la source ont été effacées (traitement
+« anti-voix »), et la sonnerie de fermeture, le carillon et les signaux sont des créations originales.
+
+### Sons tirés d'enregistrements réels
+
+Licences vérifiées sur la page de chaque son le 2026-11-28. Fichiers utilisés : aperçus MP3 de
+Freesound (les originaux demandent un compte).
+
+"""
+
+
+def ecrire_credits(origines: dict, chemin: Path = RACINE / "CREDITS.md") -> None:
+    """Réécrit la section « Sons » de CREDITS.md : une ligne par son réel."""
+    texte = ENTETE_CREDITS
+    for fichier, o in sorted(origines.items()):
+        for s in o.get("sources", []):
+            a, b = s["extrait_s"]
+            texte += (f"- `audio/sons/{fichier}` : « {s['titre']} », {s['auteur']}, {s['url']}, "
+                      f"licence {s['licence']} — extrait {a}-{b} s ; modifications : "
+                      f"{s['modifications']}\n")
+    texte += "\n### Sons créés par synthèse pour le projet (licence CC0)\n\n"
+    for fichier, o in sorted(origines.items()):
+        if o["type"] == "synthese":
+            texte += f"- `audio/sons/{fichier}` : créé par synthèse pour le projet — licence CC0\n"
+    actuel = chemin.read_text(encoding="utf-8")
+    debut, fin = actuel.index("## Sons"), actuel.index("## Polices")
+    chemin.write_text(actuel[:debut] + texte + "\n" + actuel[fin:], encoding="utf-8")
 
 
 def _origine(meta: dict) -> dict:
