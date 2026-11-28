@@ -115,7 +115,7 @@ func test_chargement_borne() -> void:
 	var m := _monde()
 	var plus_grand := 0
 	var r := 0.0
-	while r <= 2000.0:
+	while r <= 1600.0: # reste dans la plage construite du trajet de test
 		m.mettre_a_jour(r, 1.0 / 60.0, {"vitesse_ms": 11.0})
 		plus_grand = maxi(plus_grand, m.nombre_morceaux())
 		r += 5.0
