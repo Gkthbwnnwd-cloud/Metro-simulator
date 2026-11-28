@@ -26,7 +26,7 @@ jobs:
         run: |
           pip install --quiet numpy pytest
           python3 tools/web/assembler_shell.py --verifier
-          python3 -m pytest -q tools/audio_synth tools/web
+          python3 -m pytest -q tools
 
       - name: Installer Godot et les modèles d'export
         run: |
