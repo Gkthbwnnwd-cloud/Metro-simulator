@@ -1,0 +1,70 @@
+# Tests puis publication automatique du jeu web sur GitHub Pages (branche gh-pages).
+name: Tests et publication web
+
+on:
+  push:
+    branches: ["main", "claude/paris-metro-simulator-u6571p"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publication-web
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  tester-et-publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests Python (sons, données, page web)
+        run: |
+          pip install --quiet numpy pytest
+          python3 tools/web/assembler_shell.py --verifier
+          python3 -m pytest -q tools/audio_synth tools/web
+
+      - name: Installer Godot et les modèles d'export
+        run: |
+          B="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -sSLo godot.zip "$B/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl -sSLo modeles.tpz "$B/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$DEST"
+          unzip -q modeles.tpz -d /tmp/modeles
+          mv /tmp/modeles/templates/* "$DEST/"
+          godot --version
+
+      - name: Importer le projet
+        run: godot --headless --import 2>&1 | tee import.log || true
+
+      - name: Tests Godot
+        run: godot --headless -s tests/run_tests.gd
+
+      - name: Essai de lancement (10 s, sans affichage)
+        run: |
+          timeout 20 godot --headless --quit-after 600 2>&1 | tee lancement.log || true
+          ! grep -E "SCRIPT ERROR|Parse Error|ERROR:" lancement.log
+
+      - name: Export web
+        run: |
+          mkdir -p build/web
+          godot --headless --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          test -f build/web/index.html
+          touch build/web/.nojekyll
+          echo "${GITHUB_SHA}" > build/web/version.txt
+          ls -la build/web
+
+      - name: Publier sur GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          publish_branch: gh-pages
+          force_orphan: true

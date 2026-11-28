@@ -1,0 +1,230 @@
+class_name SessionConduite
+extends RefCounted
+## Simulation d'un trajet de conduite : rame, manipulateur, portes, contrôle de vitesse,
+## arrêts en station (voir GestionArrets), erreurs expliquées et sauvegarde.
+## Aucune dépendance aux nœuds : testable sans affichage.
+
+## Message à dire et à afficher. priorite : 0 sécurité, 1 guidage, 2 PCC, 3 annonces.
+signal message(texte: String, priorite: int, cle: String)
+signal son(nom: String)
+signal station_approche(arret: Dictionary)
+signal erreur(details: Dictionary)
+signal trajet_termine(resume: Dictionary)
+
+const PRIO_SECURITE := 0
+const PRIO_GUIDAGE := 1
+
+var trajet: Trajet
+var spec: TrainSpec
+var dyn: TrainDynamics
+var manip := Manipulateur.new()
+var portes: Portes
+var controle := ControleVitesse.new()
+var arrets: GestionArrets
+var notation := "indulgente"
+var mode_simple := false
+
+var en_pause := false
+var termine := false
+var erreur_en_cours: Dictionary = {}
+var erreur_differee: Dictionary = {}
+var temps_total := 0.0
+var erreurs: Array[String] = []
+var _attentes: Dictionary = {} # clé → temps restant avant de pouvoir répéter un message
+var _baisse_annoncee := -1.0
+
+
+func _init(p_trajet: Trajet, p_spec: TrainSpec) -> void:
+	trajet = p_trajet
+	spec = p_spec
+	dyn = TrainDynamics.new(spec, trajet.voyageurs)
+	portes = Portes.new(spec)
+	arrets = GestionArrets.new(self)
+	portes.etat_change.connect(_sur_portes)
+
+
+## Démarrage : à quai à la première station, portes ouvertes, voyageurs qui montent.
+func demarrer() -> void:
+	dyn.position = 0.0
+	portes.ouvrir(trajet.arrets[0]["cote"])
+	portes.etat = Portes.Etat.OUVERTES
+	arrets.commencer_embarquement()
+	dire("Vous êtes à quai à %s. Les voyageurs montent. Quand le temps d'arrêt est fini, fermez les portes, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
+
+
+func vitesse_kmh() -> float:
+	return dyn.vitesse * 3.6
+
+
+func limite_kmh() -> float:
+	return trajet.limite_kmh(dyn.position)
+
+
+func bloquee() -> bool:
+	return en_pause or termine or not erreur_en_cours.is_empty()
+
+
+# ---------- Commandes du joueur ----------
+
+func placer_cran(index: int) -> void:
+	if manip.placer(index):
+		son.emit("cran_neutre" if manip.est_neutre() else "cran")
+		dire(manip.cran()["libelle"], PRIO_GUIDAGE, "cran")
+
+
+func relacher_manipulateur() -> void:
+	if manip.relacher():
+		son.emit("cran_neutre")
+		dire("Neutre" if mode_simple else "Manipulateur relâché", PRIO_GUIDAGE, "cran")
+
+
+func commande_portes() -> void:
+	if bloquee():
+		return
+	arrets.commande_portes()
+
+
+func klaxon() -> void:
+	son.emit("klaxon")
+
+
+func urgence_manuelle() -> void:
+	if dyn.urgence or bloquee():
+		return
+	dyn.declencher_urgence()
+	son.emit("urgence")
+	dire("Freinage d'urgence.", PRIO_SECURITE, "urgence")
+
+
+## Le joueur a lu l'explication d'une erreur : on reprend.
+func acquitter_erreur() -> void:
+	if erreur_en_cours.is_empty():
+		return
+	erreur_en_cours = {}
+	dire(Conseiller.conseil(self), PRIO_GUIDAGE, "conseil")
+
+
+## Replace le train au repère de la station visée (après un dépassement).
+func repositionner() -> void:
+	var cible: Dictionary = arrets.arret_vise()
+	if cible.is_empty():
+		return
+	dyn.position = cible["r_repere"]
+	dyn.vitesse = 0.0
+	dyn.urgence = false
+	erreur_en_cours = {}
+	erreur_differee = {}
+	manip.placer(Manipulateur.NEUTRE)
+	arrets.apres_repositionnement()
+	dire("Train replacé au repère de %s. Touchez Portes pour ouvrir." % cible["nom"], PRIO_GUIDAGE, "conseil")
+
+
+# ---------- Boucle de simulation ----------
+
+func avancer(dt: float) -> void:
+	if bloquee():
+		return
+	temps_total += dt
+	for cle in _attentes.keys():
+		_attentes[cle] -= dt
+	portes.avancer(dt)
+	arrets.avancer_temps(dt)
+	dyn.traction_autorisee = portes.fermees()
+	dyn.consigne_traction = manip.traction()
+	dyn.consigne_frein = manip.frein()
+	if manip.traction() > 0.0 and not portes.fermees():
+		dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0)
+	_gerer_urgence()
+	var etait_en_marche := not dyn.est_arrete()
+	dyn.avancer(dt, trajet.pente(dyn.position))
+	_controler_vitesse()
+	arrets.surveiller(dt, etait_en_marche)
+	if dyn.est_arrete() and not erreur_differee.is_empty():
+		erreur_en_cours = erreur_differee
+		erreur_differee = {}
+		erreurs.append(erreur_en_cours["code"])
+		erreur.emit(erreur_en_cours)
+		dire(erreur_en_cours["titre"] + ". " + erreur_en_cours["texte"], PRIO_SECURITE, "erreur")
+
+
+func _gerer_urgence() -> void:
+	if not dyn.urgence or not dyn.est_arrete():
+		return
+	if manip.est_neutre():
+		dyn.rearmer_urgence()
+		dire("Freinage d'urgence réarmé. Vous pouvez repartir.", PRIO_GUIDAGE, "urgence")
+	else:
+		dire_une_fois("Lâchez le manipulateur pour réarmer le freinage d'urgence.", PRIO_GUIDAGE, "rearmer", 6.0)
+
+
+func _controler_vitesse() -> void:
+	var limite := limite_kmh()
+	var niveau := controle.evaluer(vitesse_kmh(), limite)
+	if niveau == ControleVitesse.Niveau.URGENCE and not dyn.urgence:
+		dyn.declencher_urgence()
+		son.emit("urgence")
+		dire("Freinage d'urgence automatique : vitesse trop élevée.", PRIO_SECURITE, "urgence")
+		signaler_erreur("survitesse", "Freinage d'urgence automatique",
+			"Vous rouliez à %d kilomètres heure alors que la limite était %d. Pour l'éviter : surveillez la limite affichée en haut, et freinez dès que la voix annonce une limitation." % [int(vitesse_kmh()), int(limite)])
+	elif niveau == ControleVitesse.Niveau.ALERTE:
+		if dire_une_fois("Trop vite ! Limite %d. Freinez." % int(limite), PRIO_SECURITE, "survitesse", 4.0):
+			son.emit("alerte")
+	var baisse := trajet.prochaine_baisse(dyn.position, 200.0)
+	if not baisse.is_empty() and baisse["r"] != _baisse_annoncee and not dyn.est_arrete():
+		_baisse_annoncee = baisse["r"]
+		var d := int(round((baisse["r"] - dyn.position) / 10.0) * 10.0)
+		dire("Limitation à %d dans %d mètres." % [int(baisse["kmh"]), d], PRIO_GUIDAGE, "limitation")
+
+
+# ---------- Utilitaires ----------
+
+func dire(texte: String, priorite: int, cle: String) -> void:
+	message.emit(texte, priorite, cle)
+
+
+## Dit un message seulement s'il n'a pas été dit depuis `attente` secondes.
+func dire_une_fois(texte: String, priorite: int, cle: String, attente: float) -> bool:
+	if _attentes.get(cle, 0.0) > 0.0:
+		return false
+	_attentes[cle] = attente
+	dire(texte, priorite, cle)
+	return true
+
+
+## Enregistre une erreur : elle sera expliquée dès que le train sera arrêté.
+func signaler_erreur(code: String, titre: String, texte: String, options: Array = []) -> void:
+	if not erreur_differee.is_empty():
+		return
+	erreur_differee = {"code": code, "titre": titre, "texte": texte, "options": options}
+
+
+func _sur_portes(etat: int, cote: String) -> void:
+	arrets.sur_portes(etat, cote)
+
+
+func terminer() -> void:
+	termine = true
+	trajet_termine.emit(resume())
+
+
+func resume() -> Dictionary:
+	return {"trajet": trajet.nom, "arrets": arrets.notes, "erreurs": erreurs,
+		"duree_s": int(temps_total), "note_moyenne": arrets.note_moyenne()}
+
+
+func vers_dict() -> Dictionary:
+	return {"trajet": trajet.id, "dyn": dyn.vers_dict(), "portes": portes.vers_dict(),
+		"arrets": arrets.vers_dict(), "temps_total": temps_total, "erreurs": erreurs,
+		"erreur_en_cours": erreur_en_cours, "erreur_differee": erreur_differee,
+		"cran": manip.index}
+
+
+func depuis_dict(d: Dictionary) -> void:
+	dyn.depuis_dict(d.get("dyn", {}))
+	portes.depuis_dict(d.get("portes", {}))
+	arrets.depuis_dict(d.get("arrets", {}))
+	temps_total = d.get("temps_total", 0.0)
+	erreurs.assign(d.get("erreurs", []))
+	erreur_en_cours = d.get("erreur_en_cours", {})
+	erreur_differee = d.get("erreur_differee", {})
+	manip.index = Manipulateur.NEUTRE # le doigt n'est plus sur le manipulateur

@@ -1,0 +1,124 @@
+// Stockage local : réglages, sauvegarde de partie, drapeaux.
+// Tout accès à localStorage / sessionStorage est protégé par try/catch :
+// en navigation privée ou si le stockage est bloqué, le jeu marche quand même
+// (les valeurs restent alors en mémoire pour la session).
+(function () {
+  "use strict";
+
+  const CLE_REGLAGES = "metro_reglages";
+  const CLE_SAUVEGARDE = "metro_sauvegarde";
+  const CLE_PREMIER = "metro_premier_lancement_fait";
+
+  // Valeurs par défaut : docs/contrats/pont_web.md
+  const DEFAUTS = Object.freeze({
+    main: "droite",
+    mode_commande: "complet",
+    luminosite_tunnel: 1.0,
+    puissance_phares: 1.0,
+    contour_trains: false,
+    formes_signaux: true,
+    debit_voix: 1.0,
+    taille_texte: "grand",
+    notation: "indulgente",
+    lecture_menus: "annonce",
+    economie_batterie: false,
+    secousses_camera: true
+  });
+
+  // Valeurs permises pour les réglages à choix.
+  const CHOIX = Object.freeze({
+    main: ["droite", "gauche"],
+    mode_commande: ["complet", "simple"],
+    taille_texte: ["grand", "tres_grand"],
+    notation: ["indulgente", "stricte"],
+    lecture_menus: ["non", "annonce", "toucher_pour_lire"]
+  });
+  const CURSEUR_MIN = 0.5;
+  const CURSEUR_MAX = 2.0;
+
+  const memoire = {}; // secours si localStorage est indisponible
+
+  function lire(cle, stockage) {
+    try {
+      const s = stockage || window.localStorage;
+      const v = s.getItem(cle);
+      if (v !== null) return v;
+    } catch (e) { /* stockage bloqué */ }
+    return Object.prototype.hasOwnProperty.call(memoire, cle) ? memoire[cle] : null;
+  }
+
+  function ecrire(cle, valeur, stockage) {
+    memoire[cle] = valeur;
+    try { (stockage || window.localStorage).setItem(cle, valeur); return true; } catch (e) { return false; }
+  }
+
+  function effacer(cle, stockage) {
+    delete memoire[cle];
+    try { (stockage || window.localStorage).removeItem(cle); } catch (e) { /* rien */ }
+  }
+
+  // Vérifie et corrige une valeur ; renvoie la valeur par défaut si elle est invalide.
+  function valider(cle, v) {
+    const defaut = DEFAUTS[cle];
+    if (CHOIX[cle]) return CHOIX[cle].indexOf(v) >= 0 ? v : defaut;
+    if (typeof defaut === "boolean") return typeof v === "boolean" ? v : defaut;
+    if (typeof defaut === "number") {
+      const n = Number(v);
+      if (!isFinite(n)) return defaut;
+      return Math.round(Math.min(CURSEUR_MAX, Math.max(CURSEUR_MIN, n)) * 100) / 100;
+    }
+    return defaut;
+  }
+
+  function reglages() {
+    const r = Object.assign({}, DEFAUTS);
+    try {
+      const brut = lire(CLE_REGLAGES);
+      const obj = brut ? JSON.parse(brut) : {};
+      Object.keys(DEFAUTS).forEach(function (cle) {
+        if (obj && Object.prototype.hasOwnProperty.call(obj, cle)) r[cle] = valider(cle, obj[cle]);
+      });
+    } catch (e) { /* réglages illisibles : valeurs par défaut */ }
+    return r;
+  }
+
+  function changerReglage(cle, valeur) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAUTS, cle)) return reglages();
+    const r = reglages();
+    r[cle] = valider(cle, valeur);
+    ecrire(CLE_REGLAGES, JSON.stringify(r));
+    return r;
+  }
+
+  function reinitialiserReglages() {
+    ecrire(CLE_REGLAGES, JSON.stringify(DEFAUTS));
+    return reglages();
+  }
+
+  window.MetroStockage = {
+    DEFAUTS: DEFAUTS,
+    CHOIX: CHOIX,
+    CURSEUR_MIN: CURSEUR_MIN,
+    CURSEUR_MAX: CURSEUR_MAX,
+    reglages: reglages,
+    changerReglage: changerReglage,
+    reinitialiserReglages: reinitialiserReglages,
+    lireSauvegarde: function () {
+      const v = lire(CLE_SAUVEGARDE);
+      return typeof v === "string" ? v : "";
+    },
+    ecrireSauvegarde: function (json) {
+      return ecrire(CLE_SAUVEGARDE, typeof json === "string" ? json : JSON.stringify(json));
+    },
+    effacerSauvegarde: function () { effacer(CLE_SAUVEGARDE); },
+    premierLancementFait: function () { return lire(CLE_PREMIER) === "oui"; },
+    marquerPremierLancement: function () { ecrire(CLE_PREMIER, "oui"); },
+    // Drapeaux valables pour la session (onglet) seulement.
+    drapeauSession: function (cle) {
+      try { return lire(cle, window.sessionStorage) === "oui"; } catch (e) { return memoire[cle] === "oui"; }
+    },
+    leverDrapeauSession: function (cle) {
+      try { ecrire(cle, "oui", window.sessionStorage); } catch (e) { memoire[cle] = "oui"; }
+    }
+  };
+})();

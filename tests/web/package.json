@@ -1,0 +1,11 @@
+{
+  "name": "metro-tests-web",
+  "private": true,
+  "description": "Tests des menus HTML (web/) : Playwright en mode maquette + audit axe-core.",
+  "scripts": {
+    "test": "node test_menus.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
+  }
+}

@@ -23,3 +23,12 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# Dépendances des tests web (tests/web)
+node_modules/
+
+# Cache des téléchargements bruts du pipeline de données
+data/raw/
+
+# Exports
+build/

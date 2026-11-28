@@ -1,0 +1,204 @@
+/* Menus HTML du simulateur. Charte : ACCESSIBILITE.md.
+   Texte blanc ou jaune sur noir, contours 4 px, cibles >= 88 px, espaces >= 16 px.
+   Les tailles sont en rem : la racine suit la taille de texte d'iOS
+   (font: -apple-system-body), donc le texte agrandi d'iOS agrandit tout. */
+
+:root {
+  --noir: #000000;
+  --blanc: #FFFFFF;
+  --jaune: #FFD200;
+  --bord: 4px;
+  --espace: max(16px, 1.1rem);
+  --cible: max(88px, 4.6rem);
+  --rayon: 18px;
+  color-scheme: dark;
+}
+
+html {
+  font-size: 100%;
+  font: -apple-system-body;             /* iOS : suit le réglage « Taille du texte » */
+  font-family: "Atkinson Hyperlegible", -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
+  background: var(--noir);
+  color: var(--blanc);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;           /* pas de zoom par double-toucher */
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--noir);
+  color: var(--blanc);
+  font-size: 1.5rem;
+  line-height: 1.35;
+  overscroll-behavior: none;
+}
+html.tres-grand body { font-size: 1.85rem; }
+
+/* ----- Canvas du jeu (plein écran, sous les menus) ----- */
+#canvas {
+  position: fixed;
+  inset: 0;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  margin: 0;
+  border: 0;
+  background: var(--noir);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+/* ----- Couche des menus ----- */
+#ui {
+  position: fixed;
+  inset: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 10;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--noir);
+  padding: 16px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+/* Pendant la conduite, les menus sont cachés et le canvas reçoit les touchers. */
+body.en-partie #ui {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ecran {
+  max-width: 62rem;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+h1, h2 { color: var(--jaune); margin: 0; line-height: 1.2; }
+h1 { font-size: 1.6em; font-weight: 700; flex: 1 1 12rem; min-width: 0; }
+h1:focus, h1:focus-visible { outline: none; } /* titre : focus seulement pour VoiceOver */
+h2 { font-size: 1.15em; font-weight: 700; margin-bottom: 12px; display: flex; gap: .4em; align-items: center; }
+h2 .icone { width: 1.2em; height: 1.2em; flex: none; }
+
+p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
+.enorme { font-size: 2.2em; font-weight: 700; color: var(--jaune); }
+.petit { font-size: 1em; }
+.alerte { color: var(--jaune); font-weight: 700; border-left: var(--bord) solid var(--jaune); padding-left: 12px; }
+.texte-fort p { font-size: 1.1em; font-weight: 700; }
+.liste { padding-left: 1.4em; margin: 0 0 var(--espace) 0; }
+.liste li { margin-bottom: 12px; }
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace);
+  margin-bottom: var(--espace);
+}
+
+/* ----- Grilles de boutons ----- */
+.choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: var(--espace);
+  margin: 0 0 var(--espace) 0;
+}
+.choix.une-colonne { grid-template-columns: 1fr; }
+.choix.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr)); }
+
+/* ----- Boutons ----- */
+.btn {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  min-height: var(--cible);
+  min-width: 88px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--bord) solid var(--blanc);
+  border-radius: var(--rayon);
+  background: var(--noir);
+  color: var(--blanc);
+  font: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn .icone { width: min(1.6em, 56px); height: min(1.6em, 56px); flex: none; }
+.btn .corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+/* Texte très agrandi : un mot trop long passe à la ligne plutôt que de déborder. */
+#ui, #ui * { overflow-wrap: anywhere; }
+.btn .desc { font-weight: 400; font-size: .92em; }
+.btn .coche { margin-left: auto; font-size: 1.3em; padding-left: .2em; flex: none; }
+.btn.principal { border-color: var(--jaune); color: var(--jaune); }
+.btn.enorme-btn { min-height: max(120px, 6rem); font-size: 1.25em; }
+.btn.retour { width: auto; flex: 0 1 auto; max-width: 100%; }
+.btn:active { background: #2A2A2A; }
+.btn[aria-pressed="true"] { background: var(--jaune); border-color: var(--jaune); color: var(--noir); }
+.btn[aria-pressed="true"]:active { background: #E6BD00; }
+.btn:focus { outline: none; }
+.btn:focus-visible { outline: var(--bord) solid var(--blanc); outline-offset: 4px; }
+.btn[aria-pressed="true"]:focus-visible { outline-color: var(--blanc); }
+
+/* ----- Réglages ----- */
+.reglage, .groupe, .bloc-bilan {
+  border: var(--bord) solid var(--blanc);
+  border-radius: var(--rayon);
+  padding: 16px;
+  margin: 0 0 var(--espace) 0;
+}
+.groupe { border-color: var(--jaune); }
+.reglage .choix { margin-bottom: 0; }
+.valeur { font-size: 1.6em; font-weight: 700; color: var(--jaune); margin: 0 0 12px 0; }
+.bloc-bilan .liste { margin-bottom: 0; }
+
+/* ----- Bandeau d'orientation (non bloquant, dans le flux) ----- */
+#bandeau-orientation {
+  max-width: 62rem;
+  margin: 0 auto var(--espace) auto;
+  border: var(--bord) solid var(--jaune);
+  border-radius: var(--rayon);
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace);
+  align-items: center;
+}
+#bandeau-orientation[hidden] { display: none; }
+#bandeau-orientation p { margin: 0; flex: 1 1 12em; color: var(--jaune); font-weight: 700; }
+#bandeau-orientation .btn { width: auto; }
+
+/* Visible seulement pour les lecteurs d'écran. */
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

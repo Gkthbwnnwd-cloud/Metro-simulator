@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Métro">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+/*@@POLICES@@*/
+/*@@CSS@@*/
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<!-- Page générée par tools/web/assembler_shell.py à partir de web/src/ : ne pas modifier à la main. -->
+<canvas id="canvas" aria-hidden="true" tabindex="-1">
+Votre navigateur ne sait pas afficher le jeu.
+</canvas>
+<noscript><p style="color:#fff;background:#000;font-size:2rem;padding:16px">Le jeu a besoin de JavaScript.</p></noscript>
+<div id="ui">
+  <div id="bandeau-orientation" role="status" hidden>
+    <p>Pour plus de confort, tournez votre iPhone à l'horizontale.</p>
+    <button type="button" class="btn principal" id="orientation-ok" data-sans-lecture>
+      <svg class="icone" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none"
+        stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+      <span class="corps"><span class="mot">OK</span></span>
+    </button>
+  </div>
+  <main id="ecran" class="ecran">
+    <div class="entete"><h1 id="titre-ecran" tabindex="-1">Chargement du jeu…</h1></div>
+  </main>
+  <div id="annonce" class="vh" role="status" aria-live="polite"></div>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+</script>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

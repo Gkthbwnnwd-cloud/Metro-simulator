@@ -1,0 +1,18 @@
+{
+  "vincennes_saint_mande": {
+    "nom": "Château de Vincennes → Saint-Mandé",
+    "ligne": "M1",
+    "sens": -1,
+    "stations": ["chateau_de_vincennes", "berault", "saint_mande"],
+    "voyageurs": 300,
+    "temps_arret_s": 15
+  },
+  "saint_mande_vincennes": {
+    "nom": "Saint-Mandé → Château de Vincennes",
+    "ligne": "M1",
+    "sens": 1,
+    "stations": ["saint_mande", "berault", "chateau_de_vincennes"],
+    "voyageurs": 300,
+    "temps_arret_s": 15
+  }
+}

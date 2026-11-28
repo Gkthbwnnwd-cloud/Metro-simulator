@@ -1,0 +1,139 @@
+extends "res://tests/test_case.gd"
+## Tests d'un trajet complet : départ, arrêts, portes, erreurs expliquées, fin.
+
+const Fab := preload("res://tests/fixtures/fabrique.gd")
+
+var messages: Array[String] = []
+var sons: Array[String] = []
+
+
+func _ecouter(s: SessionConduite) -> void:
+	s.message.connect(func(t, _p, _c): messages.append(t))
+	s.son.connect(func(n): sons.append(n))
+
+
+## Petit conducteur automatique pour les tests : roule et s'arrête au repère.
+func _conduire_jusqu_au_repere(s: SessionConduite, duree_max: float = 200.0) -> void:
+	var t := 0.0
+	var parti := false
+	while t < duree_max:
+		var d := s.arrets.distance_repere()
+		var v := s.dyn.vitesse
+		var besoin := v * v / (2.0 * 0.8) + v * 0.6
+		if d < 1.0 and v < 0.6:
+			s.placer_cran(6)
+		elif d <= besoin + 2.0:
+			s.placer_cran(5)
+		elif v * 3.6 < s.limite_kmh() - 6.0:
+			s.placer_cran(1)
+		else:
+			s.placer_cran(3)
+		s.avancer(1.0 / 60.0)
+		t += 1.0 / 60.0
+		if v > 1.0:
+			parti = true
+		if parti and s.dyn.est_arrete():
+			s.relacher_manipulateur()
+			return
+
+
+func _quitter_quai(s: SessionConduite) -> void:
+	Fab.avancer(s, s.trajet.temps_arret_s + 0.5)
+	s.commande_portes()
+	Fab.avancer(s, 6.0)
+
+
+func test_depart_portes_ouvertes_bloque() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	s.placer_cran(0)
+	Fab.avancer(s, 3.0)
+	verifier_proche(s.dyn.vitesse, 0.0, 0.01, "pas de départ portes ouvertes")
+	verifier(messages.any(func(m): return "traction est bloquée" in m), "explication donnée")
+
+
+func test_fermeture_trop_tot_expliquee() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	s.commande_portes()
+	verifier(s.portes.ouvertes(), "les portes restent ouvertes pendant le temps d'arrêt")
+	verifier(messages.any(func(m): return "Attendez encore" in m), "le joueur sait combien de temps attendre")
+
+
+func test_trajet_complet() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	var fini := [false]
+	s.trajet_termine.connect(func(_r): fini[0] = true)
+	_quitter_quai(s)
+	verifier(s.portes.fermees(), "portes fermées après la sonnerie")
+	verifier(sons.has("sonnerie_fermeture"), "sonnerie avant fermeture")
+	for station in ["Bravo", "Charlie"]:
+		_conduire_jusqu_au_repere(s)
+		verifier(s.erreur_en_cours.is_empty(), "pas d'erreur en arrivant à " + station)
+		verifier(absf(s.arrets.distance_repere()) < 3.0, "arrêt près du repère à " + station)
+		s.commande_portes()
+		Fab.avancer(s, 3.0)
+		verifier(s.portes.ouvertes(), "portes ouvertes à " + station)
+		if station == "Bravo":
+			verifier_egal(s.portes.cote, "gauche", "quai central : ouverture à gauche")
+			_quitter_quai(s)
+	Fab.avancer(s, 8.0)
+	verifier(fini[0], "le trajet se termine à la dernière station")
+	verifier_egal(s.resume()["arrets"].size(), 2, "deux arrêts notés")
+
+
+func test_portes_hors_quai_refusees() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	_quitter_quai(s)
+	s.placer_cran(1)
+	Fab.avancer(s, 12.0)
+	s.placer_cran(6)
+	Fab.avancer(s, 25.0)
+	s.commande_portes()
+	verifier(s.portes.fermees(), "pas d'ouverture entre deux stations")
+	verifier(messages.any(func(m): return "pas au repère" in m), "refus expliqué")
+
+
+func test_survitesse_urgence_puis_explication() -> void:
+	var s := Fab.session()
+	_ecouter(s)
+	_quitter_quai(s)
+	s.placer_cran(0)
+	var t := 0.0
+	while s.erreur_en_cours.is_empty() and t < 120.0:
+		s.avancer(1.0 / 60.0)
+		t += 1.0 / 60.0
+	verifier(sons.has("alerte"), "alerte avant l'urgence")
+	verifier_egal(s.erreur_en_cours.get("code", ""), "survitesse", "erreur expliquée à l'arrêt")
+	var pos := s.dyn.position
+	s.avancer(1.0)
+	verifier_proche(s.dyn.position, pos, 0.001, "jeu en attente pendant l'explication")
+	s.acquitter_erreur()
+	s.relacher_manipulateur()
+	s.avancer(0.1)
+	verifier(not s.dyn.urgence, "réarmement au neutre")
+
+
+func test_sauvegarde_reprise() -> void:
+	var s := Fab.session()
+	_quitter_quai(s)
+	s.placer_cran(1)
+	Fab.avancer(s, 8.0)
+	var d := s.vers_dict()
+	var s2 := SessionConduite.new(Fab.trajet(), Fab.spec())
+	s2.depuis_dict(JSON.parse_string(JSON.stringify(d)))
+	verifier_proche(s2.dyn.position, s.dyn.position, 0.01, "position reprise")
+	verifier_proche(s2.dyn.vitesse, s.dyn.vitesse, 0.01, "vitesse reprise")
+	verifier(s2.manip.est_neutre(), "reprise au neutre (doigt absent)")
+	verifier_egal(s2.arrets.indice, s.arrets.indice, "prochain arrêt repris")
+
+
+func test_conseil_toujours_disponible() -> void:
+	var s := Fab.session()
+	verifier("voyageurs" in Conseiller.conseil(s), "conseil à quai")
+	_quitter_quai(s)
+	verifier("Accélérez" in Conseiller.conseil(s), "conseil pour partir")
+	s.mode_simple = true
+	verifier("Avancer" in Conseiller.conseil(s), "conseil adapté au mode simple")
