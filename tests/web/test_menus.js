@@ -9,6 +9,7 @@ const { spawn } = require("child_process");
 const { chromium, devices } = require("playwright");
 const A = require("./outils_audit");
 const parcours = require("./parcours");
+const ETIQ = require("./etiquettes");
 
 const RACINE = path.resolve(__dirname, "..", "..");
 const CAPTURES = process.env.CAPTURES || "/tmp/captures_menus";
@@ -46,6 +47,7 @@ function outils(page, orientation) {
       const r = await page.evaluate(A.auditDansPage, o);
       r.problemes.forEach(function (p) { verifier(false, orientation + " / " + r.ecran + " : " + p); });
       nbVerifs += 1;
+      if (orientation === "paysage") await ETIQ.relever(page, r.ecran);
       if (!o.sansAxe) await T.axe(r.ecran);
       await T.capturer(r.ecran);
       return r;
@@ -132,6 +134,8 @@ async function testerOrientation(navigateur, orientation) {
   try {
     await testerOrientation(navigateur, "paysage");
     await testerOrientation(navigateur, "portrait");
+    if (process.env.ENREGISTRER_REFERENCE) ETIQ.enregistrer();
+    else ETIQ.comparer(verifier);
   } catch (e) {
     echecs.push("exception : " + (e && e.stack || e));
     console.log(e);

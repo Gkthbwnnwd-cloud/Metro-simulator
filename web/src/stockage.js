@@ -18,7 +18,12 @@
     contour_trains: false,
     formes_signaux: true,
     debit_voix: 1.0,
-    taille_texte: "grand",
+    taille_texte: "grand",          // ancien réglage, gardé pour compatibilité (plus affiché)
+    taille_interface: "petite",
+    transparence_panneaux: "legere",
+    sous_titres: false,
+    qualite_graphique: "auto",
+    taille_menus: "normale",
     notation: "indulgente",
     lecture_menus: "annonce",
     economie_batterie: false,
@@ -30,6 +35,10 @@
     main: ["droite", "gauche"],
     mode_commande: ["complet", "simple"],
     taille_texte: ["grand", "tres_grand"],
+    taille_interface: ["tres_petite", "petite", "moyenne", "grande"],
+    transparence_panneaux: ["opaque", "legere", "moyenne", "forte"],
+    qualite_graphique: ["auto", "economie", "normal", "beau"],
+    taille_menus: ["petite", "normale", "grande", "tres_grande"],
     notation: ["indulgente", "stricte"],
     lecture_menus: ["non", "annonce", "toucher_pour_lire"]
   });
@@ -78,6 +87,11 @@
       Object.keys(DEFAUTS).forEach(function (cle) {
         if (obj && Object.prototype.hasOwnProperty.call(obj, cle)) r[cle] = valider(cle, obj[cle]);
       });
+      // Migration : anciens réglages sans « taille_menus ». Qui avait choisi « Très grand »
+      // garde des menus plus grands que la nouvelle taille normale.
+      if (obj && !Object.prototype.hasOwnProperty.call(obj, "taille_menus") && r.taille_texte === "tres_grand") {
+        r.taille_menus = "grande";
+      }
     } catch (e) { /* réglages illisibles : valeurs par défaut */ }
     return r;
   }
