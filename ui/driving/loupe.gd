@@ -48,7 +48,10 @@ static func phrase(infos: Dictionary) -> String:
 	var t := "%d kilomètres heure. Limite %d." % [v, lim]
 	var st: String = str(infos.get("station", ""))
 	var d: int = int(infos.get("distance", -1))
-	if st != "" and d >= 0:
+	var etat: String = str(infos.get("etat", ""))
+	if st != "" and etat != "":
+		t += " %s : %s." % [st, etat.replace(" s", " secondes")]
+	elif st != "" and d >= 0:
 		t += " %s dans %d mètres." % [st, d]
 	return t
 
@@ -77,7 +80,10 @@ func _draw() -> void:
 	var st: String = str(_infos.get("station", ""))
 	var d: int = int(_infos.get("distance", -1))
 	var bas := st
-	if st != "" and d >= 0:
+	var etat: String = str(_infos.get("etat", ""))
+	if st != "" and etat != "":
+		bas = "%s : %s" % [st, etat] # à quai : « Départ dans 7 s », « Fermez les portes »…
+	elif st != "" and d >= 0:
 		bas = "%s : %d m" % [st, d]
 	if bas != "":
 		S.texte_centre(self, Rect2(0, 8.0 + h1, size.x, size.y - h1 - 16.0), bas, int(grand * 0.5), S.JAUNE)
