@@ -29,6 +29,7 @@ func _ready() -> void:
 	fond.border_color = StyleConduite.BLANC
 	fond.set_content_margin_all(8)
 	_sous_titre.add_theme_stylebox_override("normal", fond)
+	_sous_titre.max_lines_visible = 3
 	_sous_titre.visible = false
 	add_child(_sous_titre)
 
@@ -54,8 +55,10 @@ func _process(delta: float) -> void:
 		_temps_station -= delta
 		if _temps_station <= 0.0:
 			queue_redraw()
+	# Largeur fixée d'abord, hauteur remise à zéro : le texte reprend sa hauteur
+	# minimale (3 lignes au plus) et reste collé en bas de la vue.
+	_sous_titre.size = Vector2(size.x, 0)
 	_sous_titre.position = Vector2(0, size.y - _sous_titre.size.y)
-	_sous_titre.size.x = size.x
 
 
 func _draw() -> void:

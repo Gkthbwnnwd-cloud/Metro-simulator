@@ -117,7 +117,7 @@ func _creer_session(id: String) -> void:
 	ecran.pause_demandee.connect(_sur_pause_demandee)
 	_placer_vue(ecran.zone_vue)
 	_sur_reglages(Reglages.valeurs)
-	_diagnostic.call_deferred()
+
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
 
 
@@ -212,12 +212,3 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_sauvegarder()
 
-
-## Diagnostic temporaire (journal de la console du navigateur).
-func _diagnostic() -> void:
-	await get_tree().create_timer(2.0).timeout
-	if vue == null:
-		return
-	var sv := vue.get_child(0) as SubViewport
-	print("[diag] vue=", vue.get_global_rect(), " sv=", sv.size, " cam=", sv.get_camera_3d(), " enfants_monde=", monde.get_child_count())
-	print("[diag] infos=", ecran.infos.get_global_rect(), " visible=", ecran.infos.is_visible_in_tree(), " bandeaux=", ecran.bandeaux.get_global_rect())
