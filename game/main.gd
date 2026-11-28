@@ -18,6 +18,7 @@ var monde: Monde
 var audio: AudioDirector
 var _minuterie_sauvegarde := 0.0
 var _minuterie_telemetrie := 0.0
+var qualite := QualiteGraphique.new()
 
 
 func _ready() -> void:
@@ -104,6 +105,7 @@ func _creer_session(id: String) -> void:
 	monde = Monde.new()
 	add_child(monde)
 	monde.construire(t)
+	qualite.appliquer(str(Reglages.get_val("qualite_graphique")), get_viewport(), monde)
 	ecran = EcranConduite.new()
 	var calque := CanvasLayer.new()
 	calque.add_child(ecran)
@@ -134,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	if session == null:
 		return
 	session.avancer(delta)
+	qualite.surveiller(delta)
 	var s := session
 	var zone: String = monde.zone(s.dyn.position)
 	monde.mettre_a_jour(s.dyn.position, delta, {"vitesse_ms": s.dyn.vitesse, "portes_etat": s.portes.etat,
@@ -197,6 +200,8 @@ func _sur_reglages(v: Dictionary) -> void:
 		session.mode_simple = str(v.get("mode_commande", "complet")) == "simple"
 	if monde != null:
 		monde.regler(v)
+		if str(v.get("qualite_graphique", "auto")) != qualite.niveau:
+			qualite.appliquer(str(v.get("qualite_graphique", "auto")), get_viewport(), monde)
 
 
 func _notification(what: int) -> void:

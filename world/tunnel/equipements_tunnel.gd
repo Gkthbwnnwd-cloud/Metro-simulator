@@ -8,7 +8,7 @@ extends RefCounted
 ## - boîtiers électriques tous les 50 m sur le piédroit droit ;
 ## - tableaux de vitesse (TIV) à l'entrée de chaque limitation plus basse.
 
-const X_LAMPE := -(SectionTunnel.DEMI_LARGEUR - 0.14)
+const X_LAMPE := -3.41 # piédroit gauche (DEMI_LARGEUR - 0,14)
 const Y_LAMPE := 2.45
 
 const C_BOITIER_LAMPE := Color(0.16, 0.16, 0.17, 0.0) # UNI

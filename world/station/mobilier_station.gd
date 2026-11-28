@@ -31,7 +31,7 @@ static func construire(b: Balayage, z: Dictionary, a: float, decor: Dictionary) 
 			var x := sg * (0.45 if central else a - 0.4)
 			var dos := sg * (-1.0 if central else 1.0) # direction du dossier
 			_sieges(b, pk, x, dos, decor, amb)
-	_afficheurs(b, z, a)
+	_afficheurs(b, z)
 	if central:
 		return
 	for pk in SectionStation.multiples_centres(b, pk0 + 7.5, ESPACE_PUBS, demi - 12.0):
@@ -126,7 +126,7 @@ static func _sortie(b: Balayage, pk: float, a: float, sg: float, amb: float) -> 
 
 
 ## Afficheur « prochain train » suspendu au milieu du quai (texte ambre), pour chaque sens.
-static func _afficheurs(b: Balayage, z: Dictionary, a: float) -> void:
+static func _afficheurs(b: Balayage, z: Dictionary) -> void:
 	var central: bool = bool(z["central"])
 	var ligne := b.plan.ligne
 	for s in [1.0, -1.0]:
