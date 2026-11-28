@@ -116,6 +116,9 @@
         case "etat":
           etat.jeuEnPartie = !!m.en_partie;
           break;
+        case "telemetrie": // état de conduite, lu par les essais automatiques
+          window.MetroTelemetrie = m;
+          break;
         default:
           break;
       }
