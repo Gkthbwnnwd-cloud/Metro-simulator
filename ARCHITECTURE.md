@@ -1,6 +1,6 @@
 # Architecture
 
-Mis à jour à l'étape : **prototype 1A**.
+Mis à jour à l'étape : **prototype 1A, version « grande vue »** (28/11/2026).
 
 ## Vue d'ensemble
 
@@ -17,7 +17,7 @@ Safari (iPhone) ──► page web (web/shell.html)  ── menus HTML accessibl
                            │    └─ core/GestionArrets (approche, guidage, notation, temps d'arrêt)
                            ├─ world/Monde            tunnels et stations générés par code, par morceaux
                            ├─ audio/AudioDirector    sons synthétisés, mixage selon vitesse et effort
-                           ├─ ui/driving/EcranConduite  gros boutons, manipulateur tactile, bandeaux
+                           ├─ ui/driving/EcranConduite  bandeau fin, manipulateur compact, petits boutons, loupe, vue dégagée
                            └─ accessibility/         Voix (file à priorités), Conseiller (bouton Aide)
 ```
 
@@ -75,6 +75,19 @@ Chaque agent travaille dans ses dossiers, livre son travail testé et un rapport
 Le jeu envoie à la page une **télémétrie** (`{"type":"telemetrie", r, vitesse_kmh, distance_repere, …}`,
 4 fois par seconde), gardée dans `window.MetroTelemetrie`. Un script Playwright peut ainsi
 conduire le vrai jeu exporté (iPhone 13 simulé) et prendre des captures.
+
+## Rendu « grande vue »
+
+- La 3D est rendue **dans la fenêtre principale, en pleine résolution** (densité de pixels
+  de l'iPhone comprise, `allow_hidpi`) ; l'interface est dessinée par-dessus et couvre moins de
+  15 % de l'écran (`ui/driving/disposition_conduite.gd`, testé).
+- Shader commun avec **textures réelles** générées par code (`tools/textures/`, mipmaps,
+  filtrage anisotrope), éclairage calculé : tunnel noir, cône des phares, lampes de tunnel,
+  stations éclairées, brouillard de poussière (voir `docs/contrats/rendu.md`).
+- **Qualité graphique** (`world/environment/qualite.gd`) : Économie / Normale / Belle / Automatique.
+- Monde : voie sur pneus détaillée (`world/voie/`), équipements de tunnel (`world/tunnel/`),
+  signaux de sortie de station (`world/signaux/`), décors, mobilier et voyageurs immobiles
+  (`world/station/`), caméra de cabine réaliste (`trains/`).
 
 ## Publication
 

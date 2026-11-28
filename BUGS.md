@@ -10,10 +10,12 @@ Légende : **bloquant** (empêche de jouer), **gênant**, **mineur**.
 | 2 | gênant | Volumes relatifs des sons jamais écoutés sur iPhone. | Réglage à l'oreille après le premier essai du joueur. |
 | 3 | mineur | Profil en long, limites de vitesse et profondeurs **estimés** (aucune donnée ouverte). | Voir DATA_SOURCES.md. |
 | 4 | mineur | Les tests des menus et du jeu tournent dans Chromium, pas dans Safari/WebKit. | Essai réel sur iPhone. |
-| 5 | gênant | À l'arrêt au repère, le panneau « STOP » est sur le côté, en partie caché par le panneau de vitesse. Le guidage vocal et la distance affichée suffisent pour s'arrêter. | Avancer le panneau ou ajouter un repère au sol (1B). |
+| 5 | mineur | Repère d'arrêt : marque au sol au point exact + panneau « ARRÊT » 7 m devant, visible à l'arrêt. À valider par le joueur. | Retour du joueur. |
 | 6 | mineur | Luminosité des stations et halo à vérifier sur un vrai écran d'iPhone (réglée à l'œil dans Chromium). | Retour du joueur. |
-| 8 | mineur | En vertical, la vue 3D est petite et le sous-titre cache la 2e ligne du panneau de la station. Le paysage reste conseillé. | Réorganiser le portrait en 1B. |
-| 7 | mineur | Le nom de la station n'est pas encore écrit sur les murs dans le champ de vision à l'arrêt (il est affiché en très gros à l'écran et dit à voix haute). | 1B. |
+| 8 | mineur | En vertical, le menu et le manipulateur couvrent une partie de la vue. Le paysage reste conseillé. | 1B. |
+| 7 | mineur | Décor des trois stations (couleur des sièges et des frises) supposé, faute de source ouverte. | Photos du joueur. |
+| 9 | mineur | La qualité « Automatique » n'a pas pu être mesurée sur un vrai iPhone (le navigateur de test n'a pas de carte graphique : il descend en Économie). | Essai du joueur. |
+| 10 | mineur | Signaux du prototype toujours verts (aucun signal OSM sur cette section ; logique à l'étape 2). | Étape 2. |
 
 ## Corrigés
 
@@ -25,3 +27,8 @@ Légende : **bloquant** (empêche de jouer), **gênant**, **mineur**.
 | C4 | Uniformes du shader créés à l'exécution : erreurs sur le web. | Déclarés dans project.godot. |
 | C5 | Lecture des menus : mot et description collés (« DroitierLevier »). | Séparés par un point. |
 | C6 | Fenêtres d'erreur transparentes : texte de fond visible derrière. | Fond noir opaque. |
+| C7 | Image floue : la 3D était calculée dans une petite vue puis agrandie 3 fois. | Rendu en pleine résolution dans la fenêtre principale. |
+| C8 | Panneaux couvrant 80 % de l'écran. | Interface compacte : vue libre ≥ 85 % (testé). |
+| C9 | Tunnel carrelé et éclairé comme une station. | Maçonnerie, tunnel noir, phares et lampes. |
+| C10 | Carrelage de station « brûlé » en blanc pur. | Épaule douce dans le shader, halo réservé aux feux. |
+| C11 | Station invisible au loin (fondu au noir avant la limite d'affichage). | Surfaces lumineuses épargnées, distance ≥ 300 m. |

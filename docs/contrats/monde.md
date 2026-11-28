@@ -27,6 +27,9 @@ func mettre_a_jour(r_tete: float, delta: float, etat: Dictionary) -> void
 func regler(reglages: Dictionary) -> void        # luminosite_tunnel, puissance_phares, economie_batterie, secousses_camera
 func camera_cabine() -> Camera3D
 func zone(r_tete: float) -> String               # "tunnel" ou "station"
+func definir_distance(m: float) -> void          # distance de chargement (qualité graphique)
+func positions_lampes() -> PackedVector3Array    # lampes de tunnel (éclairage)
+func signaux() -> Array                          # signaux posés (logique : étape 2)
 ```
 
 La rame du joueur suit `trajet.transform(r)` : la tête est à `r_tete`, la caméra à la
