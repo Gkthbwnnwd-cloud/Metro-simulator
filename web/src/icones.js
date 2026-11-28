@@ -38,6 +38,12 @@
     telephone: '<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M18 10v4"/>',
     ok: '<path d="m4 12 5 5L20 6"/>',
     lecture: '<path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13h2l3-3v10l-3-3h-2z"/>',
+    interface: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9h20M17 12v4"/>',
+    transparence: '<rect x="3" y="3" width="12" height="12" rx="1"/><rect x="9" y="9" width="12" height="12" rx="1" ' +
+      'stroke-dasharray="2 2.5"/>',
+    soustitres: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h7M15 15h3M6 11h3M11 11h7"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/>' +
+      '<circle cx="15.5" cy="8.5" r="1.5"/>',
     poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
   };
 

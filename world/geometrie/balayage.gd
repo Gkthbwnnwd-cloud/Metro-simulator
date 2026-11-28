@@ -4,6 +4,7 @@ extends RefCounted
 ## Repère local d'une tranche : x = vers la droite (sens des PK croissants), y = haut.
 ## Les positions sont relatives à `origine` (origine du morceau) pour la précision.
 
+var ctx: ContexteMorceau
 var m: MaillageMonde
 var plan: PlanLigne
 var origine := Vector3.ZERO
@@ -17,10 +18,11 @@ var decal := PackedFloat32Array()
 var amb := PackedFloat32Array()
 
 
-func _init(p_m: MaillageMonde, p_plan: PlanLigne, a: float, b: float, p_origine: Vector3, p_base_u: float) -> void:
-	m = p_m
+func _init(p_ctx: ContexteMorceau, p_plan: PlanLigne, a: float, b: float, p_base_u: float) -> void:
+	ctx = p_ctx
+	m = p_ctx.m
 	plan = p_plan
-	origine = p_origine
+	origine = p_ctx.origine
 	base_u = p_base_u
 	pk_a = a
 	pk_b = b
@@ -47,6 +49,24 @@ static func repere_de(ligne: LineData, orig: Vector3, pk: float) -> Transform3D:
 
 func repere(pk: float) -> Transform3D:
 	return repere_de(plan.ligne, origine, pk)
+
+
+## Repère centré sur l'axe d'une voie (sg = +1 : voie 1, à droite ; -1 : voie 2),
+## écartement des quais centraux compris.
+func repere_voie(pk: float, sg: float) -> Transform3D:
+	var tf := repere(pk)
+	tf.origin += tf.basis.x * (sg * (plan.ligne.entraxe * 0.5 + plan.ecart(pk)))
+	return tf
+
+
+## PK multiples de `pas` (décalés de `decalage`) compris dans [pk_a, pk_b[.
+func multiples(pas: float, decalage: float = 0.0) -> PackedFloat64Array:
+	var liste := PackedFloat64Array()
+	var pk := ceilf((pk_a - decalage) / pas) * pas + decalage
+	while pk < pk_b:
+		liste.append(pk)
+		pk += pas
+	return liste
 
 
 ## Point de la tranche i ; `cote` (-1, 0, +1) applique l'écartement de la voie concernée.

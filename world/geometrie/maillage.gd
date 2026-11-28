@@ -3,11 +3,11 @@ extends RefCounted
 ## Accumulateur de géométrie pour un morceau du monde (tableaux bruts → ArrayMesh).
 ## Plus rapide que SurfaceTool en GDScript (important sur le web).
 ##
-## Encodage des attributs, lu par world/environment/monde.gdshader :
-## - COLOR.rgb : couleur de base (et couleur d'émission) ;
-## - COLOR.a   : motif (UNI, MACONNERIE, CARRELAGE) ;
-## - UV        : coordonnées du motif en mètres (u = le long de la voie, v = autour du profil) ;
-## - UV2.x     : ambiance lumineuse de la zone (0 = aucune) ; UV2.y : force d'émission.
+## Encodage des attributs (docs/contrats/rendu.md), lu par world/environment/monde.gdshader :
+## - COLOR.rgb : teinte multipliée à la texture (et couleur d'émission si EMISSIF) ;
+## - COLOR.a   : matériau (UNI, MACONNERIE, CARRELAGE, BETON, ACIER, BOIS, DALLES, PISTE, EMISSIF) ;
+## - UV        : coordonnées en mètres (u = le long de la voie, v = autour du profil) ;
+## - UV2.x     : ambiance de zone (0 = tunnel noir, 1 = station) ; UV2.y : force d'émission.
 
 ## Matériaux (COLOR.a), voir docs/contrats/rendu.md.
 const UNI := 0.0
@@ -70,6 +70,59 @@ func boite(tf: Transform3D, demi: Vector3, c: Color, amb: float, emi: float) -> 
 			var n: Vector3 = axes[k] * sg
 			var c0: Vector3 = tf.origin + n * tailles[k]
 			quad(c0 - u - v, c0 + u - v, c0 + u + v, c0 - u + v, n, c, amb, emi)
+
+
+## Panneau plat (un seul quad, 4 sommets) centré sur tf.origin, face lisible vers +Z de tf.
+func panneau(tf: Transform3D, demi: Vector2, c: Color, amb: float, emi: float) -> void:
+	var x := tf.basis.x.normalized() * demi.x
+	var y := tf.basis.y.normalized() * demi.y
+	var n := tf.basis.z.normalized()
+	var o := tf.origin
+	quad(o - x - y, o + x - y, o + x + y, o - x + y, n, c, amb, emi, Vector2.ZERO, demi * 2.0)
+
+
+## Boîte « vue » : sans dessous ni face arrière (-Z de tf), 16 sommets au lieu de 24.
+## Pour les objets plaqués contre un mur ou posés au sol.
+func boite_vue(tf: Transform3D, demi: Vector3, c: Color, amb: float, emi: float) -> void:
+	var bx := tf.basis.x.normalized()
+	var by := tf.basis.y.normalized()
+	var bz := tf.basis.z.normalized()
+	var o := tf.origin
+	var dx := bx * demi.x
+	var dy := by * demi.y
+	var dz := bz * demi.z
+	# Face avant (+Z), dessus (+Y), côtés (±X).
+	var f := o + dz
+	quad(f - dx - dy, f + dx - dy, f + dx + dy, f - dx + dy, bz, c, amb, emi)
+	var h := o + dy
+	quad(h - dx - dz, h + dx - dz, h + dx + dz, h - dx + dz, by, c, amb, emi)
+	for s in [-1.0, 1.0]:
+		var sg: float = s
+		var l := o + dx * sg
+		quad(l - dz - dy, l + dz - dy, l + dz + dy, l - dz + dy, bx * sg, c, amb, emi)
+
+
+## Disque plat (éventail de `segments` triangles) dans le plan (x, y) de tf, face vers +Z.
+func disque(tf: Transform3D, rayon: float, segments: int, c: Color, amb: float, emi: float) -> void:
+	var n := tf.basis.z.normalized()
+	var centre := sommet(tf.origin, n, c, Vector2.ZERO, amb, emi)
+	for i in segments:
+		var ang := TAU * float(i) / float(segments)
+		var p := tf.origin + (tf.basis.x.normalized() * cos(ang) + tf.basis.y.normalized() * sin(ang)) * rayon
+		sommet(p, n, c, Vector2(cos(ang), sin(ang)) * rayon, amb, emi)
+	for i in segments:
+		indices.append(centre)
+		indices.append(centre + 1 + i)
+		indices.append(centre + 1 + (i + 1) % segments)
+
+
+## Nombre de sommets d'un matériau donné (tests : pas de carrelage dans le tunnel).
+func sommets_du_materiau(materiau: float) -> int:
+	var n := 0
+	for c in couleurs:
+		if absf(c.a - materiau) < 0.03:
+			n += 1
+	return n
 
 
 func nombre_sommets() -> int:

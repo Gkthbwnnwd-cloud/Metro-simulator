@@ -1,6 +1,7 @@
 class_name StyleConduite
 extends RefCounted
 ## Couleurs, tailles et police de l'écran de conduite (voir ACCESSIBILITE.md).
+## Les dimensions des panneaux viennent de DispositionConduite.
 
 const NOIR := Color(0, 0, 0)
 const BLANC := Color(1, 1, 1)
@@ -10,16 +11,12 @@ const ROUGE_FONCE := Color(0.45, 0.0, 0.0)
 const VERT := Color(0.2, 0.95, 0.35)
 const GRIS := Color(0.2, 0.2, 0.2)
 
-const BOUTON_MIN := 88.0
-const ESPACE := 16.0
-const MARGE := 12.0
-const CONTOUR := 4.0
-const LARGEUR_MANIP := 150.0
-
-const TEXTE_MIN := 22
-const TEXTE_BOUTON := 22
-const TEXTE_VITESSE := 56
-const TEXTE_STATION := 56
+const CONTOUR := 4.0 # gros boutons des fenêtres d'erreur
+const CONTOUR_FIN := 2.0 # petits boutons de conduite
+const CONTOUR_TEXTE := 3 # liseré noir autour du texte posé sur un fond transparent
+const TEXTE_MIN := 12
+const VITESSE_MIN := 20
+const TEXTE_BOUTON := 22 # gros boutons des fenêtres d'erreur
 
 const POLICES := [
 	"res://assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2",
@@ -52,6 +49,18 @@ static func _reglages() -> Node:
 	return null
 
 
+## Fond noir semi-transparent des panneaux (réglage « Transparence des panneaux »).
+static func fond(opacite: float) -> Color:
+	return Color(0, 0, 0, clampf(opacite, 0.0, 1.0))
+
+
+## Étiquette exposée à l'accessibilité si la version de Godot le permet
+## (propriété accessibility_name des Control, Godot 4.5 et plus). Sans effet sinon.
+static func nommer(c: Control, nom: String) -> void:
+	if "accessibility_name" in c:
+		c.set("accessibility_name", nom)
+
+
 ## Contraste WCAG entre deux couleurs (1 à 21).
 static func contraste(a: Color, b: Color) -> float:
 	var la := _luminance(a)
@@ -59,19 +68,40 @@ static func contraste(a: Color, b: Color) -> float:
 	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
+static func _canal(x: float) -> float:
+	if x <= 0.03928:
+		return x / 12.92
+	return pow((x + 0.055) / 1.055, 2.4)
+
+
 static func _luminance(c: Color) -> float:
-	var f := func(x: float) -> float:
-		return x / 12.92 if x <= 0.03928 else pow((x + 0.055) / 1.055, 2.4)
-	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
+	return 0.2126 * _canal(c.r) + 0.7152 * _canal(c.g) + 0.0722 * _canal(c.b)
 
 
-## Écrit un texte centré dans un rectangle, en réduisant la taille s'il est trop large.
-static func texte_centre(ci: CanvasItem, rect: Rect2, texte: String, taille_px: int, couleur: Color) -> void:
+static func largeur(texte: String, taille_px: int) -> float:
+	return police().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_px).x
+
+
+## Raccourcit un texte (avec « … ») pour qu'il tienne dans une largeur, au plus petit corps.
+static func ajuster(texte: String, largeur_max: float, taille_px: int) -> String:
+	if largeur(texte, taille_px) <= largeur_max:
+		return texte
+	var t := texte
+	while t.length() > 1 and largeur(t + "…", taille_px) > largeur_max:
+		t = t.substr(0, t.length() - 1)
+	return t.strip_edges() + "…"
+
+
+## Écrit un texte centré dans un rectangle, en réduisant la taille s'il est trop large
+## (jamais sous 12 pt). contour > 0 : liseré noir, pour rester lisible sur la vue 3D.
+static func texte_centre(ci: CanvasItem, rect: Rect2, texte: String, taille_px: int, couleur: Color, contour: int = 0) -> void:
 	var p := police()
 	var t := taille_px
-	while t > 12 and p.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > rect.size.x - 8.0:
-		t -= 2
+	while t > TEXTE_MIN and p.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > rect.size.x - 6.0:
+		t -= 1
 	var dim := p.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t)
 	var x := rect.position.x + (rect.size.x - dim.x) * 0.5
 	var y := rect.position.y + (rect.size.y + p.get_ascent(t) - p.get_descent(t)) * 0.5
+	if contour > 0:
+		ci.draw_string_outline(p, Vector2(x, y), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t, contour, NOIR)
 	ci.draw_string(p, Vector2(x, y), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t, couleur)

@@ -1,10 +1,18 @@
 class_name Signaletique
 extends RefCounted
-## Panneaux et textes 3D (Label3D, police Atkinson Hyperlegible si présente).
-## Les Label3D ne sont pas éclairés : ils restent toujours lisibles.
+## Panneaux et textes 3D (Label3D, police Atkinson Hyperlegible).
+## Les Label3D ne sont pas éclairés par le shader : ils restent lisibles ; leur encre
+## est légèrement atténuée dans le tunnel pour ne pas « briller » de façon irréaliste.
 
 const POLICE := "res://assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2"
 const TAILLE_POLICE := 96
+
+const C_PLAQUE := Color(0.07, 0.09, 0.13, 0.0) # UNI : cartouche sombre (bleu nuit)
+const C_CADRE := Color(0.78, 0.76, 0.7, 0.0) # UNI : cadre clair
+const C_REPERE := Color(0.96, 0.96, 0.93, 1.0) # EMISSIF faible : panneau blanc lumineux
+const C_NOIR := Color(0.02, 0.02, 0.02, 0.0)
+const C_JAUNE := Color(1.0, 0.82, 0.0, 1.0) # EMISSIF faible
+const C_POTEAU := Color(0.2, 0.2, 0.21, 0.5) # ACIER peint
 
 static var _police: Font = null
 static var _police_cherchee := false
@@ -51,31 +59,50 @@ static func texte(parent: Node3D, tf: Transform3D, txt: String, h: float, encre:
 	return l
 
 
-## Cartouche (boîte de fond) + texte. `taille` = Vector2.ZERO : taille calculée.
-## `souligne` : filet jaune lumineux sous le texte (signature graphique du projet).
-static func cartouche(m: MaillageMonde, parent: Node3D, centre: Vector3, face: Vector3, txt: String,
-		h: float, fond: Color, encre: Color, amb: float, emi: float,
-		souligne: bool = false, taille: Vector2 = Vector2.ZERO) -> void:
+## Plaque plate (4 sommets) + texte. `taille` = Vector2.ZERO : taille calculée.
+## Encre atténuée selon l'ambiance (amb = 0 : tunnel, le texte est lu dans les phares).
+static func cartouche(parent: Node3D, m: MaillageMonde, centre: Vector3, face: Vector3, txt: String,
+		h: float, fond: Color, encre: Color, amb: float, taille: Vector2 = Vector2.ZERO) -> Label3D:
 	var base := base_face(face)
-	var lignes := txt.split("\n").size()
 	var t := taille
 	if t == Vector2.ZERO:
-		t = Vector2(largeur_texte(txt, h) + h * 0.8, h * (0.5 + 1.1 * float(lignes)))
-	m.boite(Transform3D(base, centre), Vector3(t.x * 0.5, t.y * 0.5, 0.03), fond, amb, emi)
-	if souligne:
-		var bas := centre - base.y * (t.y * 0.5 - h * 0.12) + base.z * 0.01
-		m.boite(Transform3D(base, bas), Vector3(t.x * 0.5 - h * 0.15, h * 0.04, 0.03),
-				Color(1.0, 0.82, 0.0, 0.0), 0.0, 1.1)
-	texte(parent, Transform3D(base, centre + base.z * 0.045), txt, h, encre)
+		t = Vector2(largeur_texte(txt, h) + h * 0.8, h * (0.5 + 1.1 * float(txt.split("\n").size())))
+	m.panneau(Transform3D(base, centre), t * 0.5, fond, amb, 0.0)
+	var attenue := encre * lerpf(0.7, 1.0, clampf(amb, 0.0, 1.0))
+	attenue.a = 1.0
+	return texte(parent, Transform3D(base, centre + base.z * 0.012), txt, h, attenue)
 
 
-## Repère d'arrêt : grand carré jaune lumineux « STOP » sur un poteau, face au train qui arrive.
-static func repere_arret(m: MaillageMonde, parent: Node3D, pied: Vector3, face: Vector3, amb: float) -> void:
+## Plaque du nom de station (style original du projet) : cartouche bleu nuit,
+## cadre clair en relief, lettres blanches. `face` : vers l'intérieur de la station.
+static func plaque_nom(parent: Node3D, m: MaillageMonde, centre: Vector3, face: Vector3, nom: String,
+		h: float, amb: float) -> void:
+	var base := base_face(face)
+	var t := Vector2(largeur_texte(nom, h) + h * 1.4, h * 1.75)
+	m.boite_vue(Transform3D(base, centre - base.z * 0.02), Vector3(t.x * 0.5 + 0.05, t.y * 0.5 + 0.05, 0.02),
+			C_CADRE, amb, 0.0)
+	cartouche(parent, m, centre + base.z * 0.002, face, nom, h, C_PLAQUE, Color(1, 1, 1), amb, t)
+
+
+## Repère d'arrêt de visée : grand panneau blanc faiblement lumineux, bord noir, barre
+## noire verticale et mot « ARRÊT », sur un poteau. Placé DEVANT le point d'arrêt
+## (voir SectionStation._reperes) pour rester dans le champ de vision une fois arrêté.
+static func repere_arret(parent: Node3D, m: MaillageMonde, pied: Vector3, face: Vector3, amb: float) -> void:
 	var base := base_face(Vector3(face.x, 0.0, face.z))
-	var hauteur_centre := 1.45
-	m.boite(Transform3D(base, pied + Vector3.UP * 0.5), Vector3(0.05, 0.5, 0.05), Color(0.1, 0.1, 0.1, 0.0), amb, 0.0)
-	var centre := pied + Vector3.UP * hauteur_centre
-	# Contour noir puis carré jaune émissif (reste sous le seuil du halo : texte net).
-	m.boite(Transform3D(base, centre - base.z * 0.02), Vector3(0.56, 0.56, 0.02), Color(0.02, 0.02, 0.02, 0.0), amb, 0.0)
-	m.boite(Transform3D(base, centre), Vector3(0.5, 0.5, 0.03), Color(1.0, 0.82, 0.0, 0.0), 0.0, 0.9)
-	texte(parent, Transform3D(base, centre + base.z * 0.045), "STOP", 0.36, Color(0, 0, 0))
+	var centre := pied + Vector3.UP * 2.15
+	m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.9), Vector3(0.045, 0.9, 0.045), C_POTEAU, amb, 0.0)
+	m.panneau(Transform3D(base, centre - base.z * 0.02), Vector2(0.42, 0.55), C_NOIR, amb, 0.0)
+	m.panneau(Transform3D(base, centre), Vector2(0.36, 0.49), C_REPERE, 0.0, 0.75)
+	m.panneau(Transform3D(base, centre + base.z * 0.005 + base.y * 0.1), Vector2(0.06, 0.32), C_NOIR, 0.0, 0.0)
+	texte(parent, Transform3D(base, centre + base.z * 0.01 - base.y * 0.34), "ARRÊT", 0.13, Color(0, 0, 0))
+
+
+## Marque au sol du point d'arrêt exact : bande jaune et noire en travers de la bande
+## de bord de quai, et petite plaque jaune sur le nez du quai (visible à l'approche).
+static func marque_arret(m: MaillageMonde, sur_bande: Vector3, nez: Vector3, vers_voie: Vector3,
+		long: Vector3, amb: float) -> void:
+	var sol := Basis(vers_voie, long, Vector3.UP)
+	m.panneau(Transform3D(sol, sur_bande + Vector3.UP * 0.006), Vector2(0.3, 0.08), C_JAUNE, amb, 0.5)
+	m.panneau(Transform3D(sol, sur_bande + Vector3.UP * 0.007 + long * 0.11), Vector2(0.3, 0.03), C_NOIR, amb, 0.0)
+	m.panneau(Transform3D(Basis(long, Vector3.UP, vers_voie), nez + vers_voie * 0.01), Vector2(0.12, 0.05),
+			C_JAUNE, amb, 0.7)

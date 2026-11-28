@@ -1,21 +1,28 @@
 class_name PlanLigne
 extends RefCounted
 ## Plan de la ligne pour le monde 3D : zones de station, écartement des voies
-## (quai central), ambiance lumineuse, plage de PK à construire.
+## (quai central), ambiance lumineuse, lampes de tunnel, signaux, aiguillages,
+## plage de PK à construire.
 
-const MARGE_ZONE := 10.0 # m de « station » au-delà de chaque bout de quai
+const MARGE_ZONE := 10.0 # m de « station » (voûte) au-delà de chaque bout de quai
 const MARGE_CENTRAL := 35.0 # plus long : les voies s'écartent pour le quai central
 const DEGAGEMENT := 1.35 # axe d'une voie → bord du quai
 const LARGEUR_QUAI := 4.0 # quai latéral
 const DEMI_QUAI_CENTRAL := 2.0
 const ESPACE_LAMPES := 25.0
-const AMB_STATION := 0.62
-const AMB_TUNNEL := 0.2
+const RAMPE_LUMIERE := 40.0 # m de tunnel éclairés en dégradé aux abords d'une station
+const MARGE_SIGNAL := 14.0 # m entre le bout du quai et le signal de sortie
+const AMB_STATION := 1.0
+const AMB_TUNNEL := 0.0
 
 var trajet: Trajet
 var ligne: LineData
 ## Une entrée par station : station, pk, demi_quai, central, debut, fin, ecart.
 var zones: Array[Dictionary] = []
+## Signaux de sortie : {pk, sens (+1/-1), station (id), etat ("voie_libre")}.
+var signaux: Array[Dictionary] = []
+## Aiguillages (si les données en ont) : {pk, type, voie (1 ou 2)}.
+var aiguillages: Array[Dictionary] = []
 var pk_min := 0.0
 var pk_max := 0.0
 
@@ -41,6 +48,27 @@ func _init(p_trajet: Trajet) -> void:
 			"station": st, "pk": pk, "demi_quai": demi, "central": central,
 			"debut": pk - demi - marge, "fin": pk + demi + marge, "ecart": ecart_max,
 		})
+		for sens in [1, -1]:
+			var sn: int = sens
+			var pk_sig: float = pk + float(sn) * (demi + MARGE_SIGNAL)
+			if pk_sig > 1.0 and pk_sig < longueur - 1.0:
+				signaux.append({"pk": pk_sig, "sens": sn, "station": str(st.get("id", "")), "etat": "voie_libre"})
+	_lire_aiguillages()
+
+
+## Le champ « aiguillages » est facultatif (ajouté par l'agent Données) : rien s'il manque.
+func _lire_aiguillages() -> void:
+	if not ("aiguillages" in ligne):
+		return
+	var brut: Variant = ligne.get("aiguillages")
+	if typeof(brut) != TYPE_ARRAY:
+		return
+	for e in brut:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var d: Dictionary = e
+		var voie: int = 2 if str(d.get("voie", "1")) == "2" else 1
+		aiguillages.append({"pk": float(d.get("pk", 0.0)), "type": str(d.get("type", "")), "voie": voie})
 
 
 ## Zone de station (géométrie) contenant pk, ou {} en tunnel.
@@ -59,6 +87,11 @@ func en_station(pk: float) -> bool:
 	return false
 
 
+## PK du point d'arrêt de la tête dans un sens (+1 / -1).
+static func pk_repere(z: Dictionary, sens: float) -> float:
+	return float(z["pk"]) + sens * (float(z["demi_quai"]) - Trajet.MARGE_REPERE)
+
+
 ## Écartement supplémentaire de chaque voie vers l'extérieur (quai central seulement).
 func ecart(pk: float) -> float:
 	var z := zone_a(pk)
@@ -71,19 +104,36 @@ func ecart(pk: float) -> float:
 	return float(z["ecart"]) * montee * descente
 
 
-## Ambiance lumineuse de zone (avant luminosite_tunnel) : forte en station,
-## faible en tunnel avec des flaques de lumière autour des lampes et vers les stations.
+## Ambiance de zone (UV2.x) : 1 dans la station, 0 dans le tunnel, rampe progressive
+## sur RAMPE_LUMIERE m aux abords (la lumière de la station déborde dans le tunnel).
+## Les lampes du tunnel sont éclairées par le shader (EclairageMonde.regler_lampes).
 func ambiance(pk: float) -> float:
 	if not zone_a(pk).is_empty():
 		return AMB_STATION
-	var m := fposmod(pk, ESPACE_LAMPES)
-	var d := minf(m, ESPACE_LAMPES - m)
-	var amb := AMB_TUNNEL + 0.16 * exp(-d * d / 10.0)
 	var dz := INF
 	for z in zones:
 		dz = minf(dz, minf(absf(pk - float(z["debut"])), absf(pk - float(z["fin"]))))
-	amb += 0.45 * exp(-dz / 12.0)
-	return minf(amb, AMB_STATION)
+	var t := clampf(1.0 - dz / RAMPE_LUMIERE, 0.0, 1.0)
+	return AMB_TUNNEL + (AMB_STATION - AMB_TUNNEL) * t * t * 0.85
+
+
+## Vrai si une lampe de tunnel est posée à ce PK (multiple de 25 m, hors station).
+func lampe_a(pk: float) -> bool:
+	for z in zones:
+		if pk >= float(z["debut"]) - 3.0 and pk <= float(z["fin"]) + 3.0:
+			return false
+	return true
+
+
+## PK de toutes les lampes du tunnel dans la plage construite (ordre croissant).
+func pk_lampes() -> PackedFloat64Array:
+	var liste := PackedFloat64Array()
+	var pk := ceilf(pk_min / ESPACE_LAMPES) * ESPACE_LAMPES
+	while pk <= pk_max:
+		if lampe_a(pk):
+			liste.append(pk)
+		pk += ESPACE_LAMPES
+	return liste
 
 
 ## Découpe [a, b] en morceaux homogènes : "tunnel", "station" (hors quai) ou "quai".

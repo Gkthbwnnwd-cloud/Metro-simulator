@@ -2,9 +2,9 @@
  "id": "M1",
  "nom": "Ligne 1",
  "epoque": "2010",
- "version_donnees": 1,
+ "version_donnees": 2,
  "sources": [
-  "OSM © les contributeurs d'OpenStreetMap (ODbL) : relations route=subway 3328692 et 123784, route_master 3328695, quais et voies (API 0.6)",
+  "OSM © les contributeurs d'OpenStreetMap (ODbL) : relations route=subway 3328692 et 123784, route_master 3328695, quais, voies, aiguillages, signaux et bouches de métro (API 0.6)",
   "IDFM GTFS « Horaires prévus sur les lignes de transport en commun d'Île-de-France » (Licence Mobilités) : noms et correspondances"
  ],
  "date_extraction": "2026-11-28",
@@ -17276,10 +17276,271 @@
    "methode": {
     "profondeur_m": "estimation : stations de 1900 sous chaussée -6 à -8 m, terminus de La Défense (1992) sous la dalle -10 m, Esplanade (1992) en tranchée couverte -6 m, Bastille à l'air libre (tags OSM tunnel/bridge)",
     "type_quai": "OSM : position des quais par rapport aux voies",
-    "longueur_quai_m": "90 m par défaut (longueur des trains MP89 ; emprises OSM des quais trop imprécises pour conclure)",
+    "longueur_quai_m": "90 m par défaut (longueur des trains MP89 ; emprises OSM des quais trop imprécises pour conclure) ; OSM donne 104.6 m (configuration.longueur_quai_osm_m) : non retenu, mesures OSM discordantes",
     "pk": "milieu des quais OSM projeté sur l'axe"
    },
-   "nom_idfm": "Saint-Mandé"
+   "nom_idfm": "Saint-Mandé",
+   "configuration": {
+    "quais": [
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 14970.4,
+      "pk_fin": 15074.9,
+      "longueur_m": 104.6,
+      "emprise_m": 104.6,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1522575952,
+      "tags_osm": {
+       "layer": "-2",
+       "indoor": "yes",
+       "location": "underground",
+       "wheelchair": "no",
+       "tactile_paving": "yes",
+       "bench": "yes",
+       "shelter": "yes",
+       "departures_board": "realtime"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     },
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 15022.7,
+      "pk_fin": 15126.3,
+      "longueur_m": 103.7,
+      "emprise_m": 103.7,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1546416667,
+      "tags_osm": {},
+      "geometrie_osm": "ligne",
+      "representatif": false
+     },
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 14926.1,
+      "pk_fin": 15022.7,
+      "longueur_m": 96.6,
+      "emprise_m": 96.6,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1546416668,
+      "tags_osm": {
+       "level": "-2"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": false
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 14970.4,
+      "pk_fin": 15074.9,
+      "longueur_m": 104.6,
+      "emprise_m": 104.6,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1522575953,
+      "tags_osm": {
+       "layer": "-2",
+       "indoor": "yes",
+       "location": "underground",
+       "wheelchair": "no",
+       "tactile_paving": "yes",
+       "bench": "yes",
+       "shelter": "yes",
+       "departures_board": "realtime"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 14925.7,
+      "pk_fin": 15126.3,
+      "longueur_m": 200.6,
+      "emprise_m": 200.6,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": false,
+      "osm_way": 1546416669,
+      "tags_osm": {
+       "level": "-2",
+       "surface": "asphalt"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": false
+     }
+    ],
+    "longueur_quai_osm_m": 104.6,
+    "longueur_quai_osm_concordante": false,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.6,
+     1.3
+    ],
+    "acces_quai": [
+     {
+      "pk": 14926.1,
+      "voie": 1,
+      "type": "escalier",
+      "distance_centre_m": -97.5,
+      "distance_debut_quai_m": -44.3,
+      "sur_quai_representatif": false,
+      "niveaux": "-1;-2",
+      "osm_way": 1546416671,
+      "estime": false
+     },
+     {
+      "pk": 15022.7,
+      "voie": 1,
+      "type": "escalier_mecanique",
+      "distance_centre_m": -0.9,
+      "distance_debut_quai_m": 52.3,
+      "sur_quai_representatif": true,
+      "niveaux": "-2;0",
+      "osm_way": 1334574281,
+      "estime": false
+     },
+     {
+      "pk": 15126.3,
+      "voie": 1,
+      "type": "escalier",
+      "distance_centre_m": 102.7,
+      "distance_debut_quai_m": 155.9,
+      "sur_quai_representatif": false,
+      "niveaux": "-2;-1",
+      "osm_way": 1546416677,
+      "estime": false
+     },
+     {
+      "pk": 14925.7,
+      "voie": 2,
+      "type": "escalier",
+      "distance_centre_m": -97.9,
+      "distance_debut_quai_m": -44.7,
+      "sur_quai_representatif": false,
+      "niveaux": "-1;-2",
+      "osm_way": 1546416672,
+      "estime": false
+     },
+     {
+      "pk": 15126.3,
+      "voie": 2,
+      "type": "escalier",
+      "distance_centre_m": 102.7,
+      "distance_debut_quai_m": 155.9,
+      "sur_quai_representatif": false,
+      "niveaux": "-1;-2",
+      "osm_way": 1546416676,
+      "estime": false
+     }
+    ],
+    "sorties": [
+     {
+      "ref": "1",
+      "nom": "Avenue Joffre",
+      "pk_surface": 14907.0,
+      "distance_centre_m": -116.6,
+      "cote": "gauche",
+      "decalage_m": 24.7,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1025182913,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "2",
+      "nom": "Avenue du Général de Gaulle",
+      "pk_surface": 14927.6,
+      "distance_centre_m": -96.0,
+      "cote": "droite",
+      "decalage_m": -22.4,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 603135081,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "3",
+      "nom": "Avenue Foch",
+      "pk_surface": 15018.5,
+      "distance_centre_m": -5.1,
+      "cote": "droite",
+      "decalage_m": -10.4,
+      "sortie_seule": true,
+      "escalier_mecanique": true,
+      "fauteuil": "no",
+      "osm_noeud": 7111899419,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "4",
+      "nom": "Rue du Parc",
+      "pk_surface": 15133.0,
+      "distance_centre_m": 109.4,
+      "cote": "droite",
+      "decalage_m": -9.5,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1257996081,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "5",
+      "nom": "Place de la Prévoyance",
+      "pk_surface": 15140.9,
+      "distance_centre_m": 117.3,
+      "cote": "gauche",
+      "decalage_m": 12.3,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1056718227,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q1784678",
+     "wikipedia": "fr:Saint-Mandé (métro de Paris)",
+     "ref:FR:RATP": "1690",
+     "ref:FR:STIF": "22103",
+     "wheelchair": "no",
+     "level": "-1",
+     "old_name": "Saint-Mandé - Tourelle",
+     "STIF:zone": "1",
+     "osm_noeud": 9863472111
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     7731364
+    ],
+    "estime": {
+     "longueur_quai_osm_m": true,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   }
   },
   {
    "id": "berault",
@@ -17302,10 +17563,194 @@
    "methode": {
     "profondeur_m": "estimation : stations de 1900 sous chaussée -6 à -8 m, terminus de La Défense (1992) sous la dalle -10 m, Esplanade (1992) en tranchée couverte -6 m, Bastille à l'air libre (tags OSM tunnel/bridge)",
     "type_quai": "OSM : position des quais par rapport aux voies",
-    "longueur_quai_m": "90 m par défaut (longueur des trains MP89 ; emprises OSM des quais trop imprécises pour conclure)",
+    "longueur_quai_m": "90 m par défaut (longueur des trains MP89 ; emprises OSM des quais trop imprécises pour conclure) ; OSM donne 80 m (configuration.longueur_quai_osm_m) : non retenu, mesures OSM discordantes",
     "pk": "milieu des quais OSM projeté sur l'axe"
    },
-   "nom_idfm": "Bérault"
+   "nom_idfm": "Bérault",
+   "configuration": {
+    "quais": [
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 15737.1,
+      "pk_fin": 15895.4,
+      "longueur_m": 80.0,
+      "emprise_m": 158.3,
+      "source_longueur": "tag OSM length",
+      "plausible": true,
+      "osm_way": 1020672043,
+      "tags_osm": {
+       "level": "-2",
+       "layer": "-2",
+       "tunnel": "yes",
+       "indoor": "area",
+       "location": "underground",
+       "tactile_paving": "no",
+       "bench": "yes",
+       "departures_board": "yes",
+       "surface": "asphalt",
+       "length": "80",
+       "description": "Voie 2",
+       "ref": "2"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 15736.5,
+      "pk_fin": 15894.8,
+      "longueur_m": 80.0,
+      "emprise_m": 158.4,
+      "source_longueur": "tag OSM length",
+      "plausible": true,
+      "osm_way": 1020672044,
+      "tags_osm": {
+       "level": "-2",
+       "layer": "-2",
+       "tunnel": "yes",
+       "indoor": "area",
+       "location": "underground",
+       "tactile_paving": "no",
+       "bench": "yes",
+       "departures_board": "yes",
+       "surface": "asphalt",
+       "length": "80",
+       "description": "Voie 1",
+       "ref": "1"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     }
+    ],
+    "longueur_quai_osm_m": 80.0,
+    "longueur_quai_osm_concordante": false,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.7,
+     1.3
+    ],
+    "acces_quai": [
+     {
+      "pk": 15897.9,
+      "voie": 1,
+      "type": "escalier_mecanique",
+      "distance_centre_m": 81.9,
+      "distance_debut_quai_m": 160.8,
+      "sur_quai_representatif": true,
+      "niveaux": "-2;0",
+      "osm_way": 1020403409,
+      "estime": false
+     },
+     {
+      "pk": 15897.9,
+      "voie": 1,
+      "type": "escalier",
+      "distance_centre_m": 81.9,
+      "distance_debut_quai_m": 160.8,
+      "sur_quai_representatif": true,
+      "niveaux": "0;-2",
+      "osm_way": 1021304045,
+      "estime": false
+     },
+     {
+      "pk": 15887.3,
+      "voie": 2,
+      "type": "escalier",
+      "distance_centre_m": 71.3,
+      "distance_debut_quai_m": 150.8,
+      "sur_quai_representatif": true,
+      "niveaux": "0;-2",
+      "osm_way": 223253666,
+      "estime": false
+     }
+    ],
+    "sorties": [
+     {
+      "ref": "1",
+      "nom": "Hôpital Bégin",
+      "pk_surface": 15713.4,
+      "distance_centre_m": -102.6,
+      "cote": "droite",
+      "decalage_m": -8.8,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "yes",
+      "osm_noeud": 1503878285,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "2",
+      "nom": "Place Bérault",
+      "pk_surface": 15715.7,
+      "distance_centre_m": -100.3,
+      "cote": "gauche",
+      "decalage_m": 12.1,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1503878287,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "3",
+      "nom": "Rue Segond",
+      "pk_surface": 15887.3,
+      "distance_centre_m": 71.3,
+      "cote": "gauche",
+      "decalage_m": 10.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1503878284,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "4",
+      "nom": "Rue des Vignerons",
+      "pk_surface": 15918.6,
+      "distance_centre_m": 102.6,
+      "cote": "droite",
+      "decalage_m": -7.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1503878283,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q1019487",
+     "wikipedia": "fr:Bérault (métro de Paris)",
+     "ref:FR:RATP": "1938",
+     "ref:FR:STIF": "22105",
+     "wheelchair": "no",
+     "STIF:zone": "1",
+     "osm_noeud": 9415191169
+    },
+    "facades_de_quai_osm": true,
+    "zones_arret_osm": [
+     7731141
+    ],
+    "estime": {
+     "longueur_quai_osm_m": true,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   }
   },
   {
    "id": "chateau_de_vincennes",
@@ -17331,7 +17776,174 @@
     "longueur_quai_m": "90 m par défaut (longueur des trains MP89 ; emprises OSM des quais trop imprécises pour conclure)",
     "pk": "point d'arrêt OSM projeté sur l'axe"
    },
-   "nom_idfm": "Château de Vincennes"
+   "nom_idfm": "Château de Vincennes",
+   "configuration": {
+    "quais": [
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 16388.7,
+      "pk_fin": 16649.9,
+      "longueur_m": 261.1,
+      "emprise_m": 261.1,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": false,
+      "osm_way": 394652557,
+      "tags_osm": {
+       "layer": "-2",
+       "tunnel": "yes",
+       "tactile_paving": "no",
+       "bench": "no",
+       "surface": "asphalt",
+       "ref": "1"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": true
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 16388.5,
+      "pk_fin": 16649.3,
+      "longueur_m": 260.8,
+      "emprise_m": 260.8,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": false,
+      "osm_way": 394652538,
+      "tags_osm": {
+       "layer": "-2",
+       "tunnel": "yes",
+       "tactile_paving": "no",
+       "bench": "no",
+       "surface": "asphalt",
+       "ref": "1"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": true
+     }
+    ],
+    "longueur_quai_osm_m": null,
+    "longueur_quai_osm_concordante": false,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.9,
+     1.1
+    ],
+    "acces_quai": [],
+    "sorties": [
+     {
+      "ref": "1",
+      "nom": "Avenue de Paris",
+      "pk_surface": 16383.5,
+      "distance_centre_m": -135.0,
+      "cote": "gauche",
+      "decalage_m": 10.2,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1257233468,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "2",
+      "nom": "Château de Vincennes",
+      "pk_surface": 16394.0,
+      "distance_centre_m": -124.5,
+      "cote": "droite",
+      "decalage_m": -10.4,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1257233433,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "3",
+      "nom": "Cours des Maréchaux",
+      "pk_surface": 16596.7,
+      "distance_centre_m": 78.2,
+      "cote": "droite",
+      "decalage_m": -18.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1244651235,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "5",
+      "nom": "Cours Marigny",
+      "pk_surface": 16629.0,
+      "distance_centre_m": 110.5,
+      "cote": "gauche",
+      "decalage_m": 8.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1244651290,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "6",
+      "nom": "Bois de Vincennes",
+      "pk_surface": 16637.1,
+      "distance_centre_m": 118.6,
+      "cote": "gauche",
+      "decalage_m": 8.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1244651306,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "4",
+      "nom": "Fort Neuf",
+      "pk_surface": 16638.8,
+      "distance_centre_m": 120.3,
+      "cote": "droite",
+      "decalage_m": -25.3,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 1257233342,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q585752",
+     "wikipedia": "fr:Château de Vincennes (métro de Paris)",
+     "ref:FR:RATP": "1962",
+     "ref:FR:STIF": "22104",
+     "wheelchair": "no",
+     "STIF:zone": "1",
+     "osm_noeud": 9863472112
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     9735724,
+     14317689
+    ],
+    "estime": {
+     "longueur_quai_osm_m": true,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   }
   }
  ],
  "limites_vitesse": [
@@ -18366,6 +18978,514 @@
    "pk_debut": 10758.8,
    "pk_fin": 10840.8,
    "lieu": "bastille"
+  }
+ ],
+ "aiguillages": [
+  {
+   "pk": -326.7,
+   "type": "bretelle",
+   "voie": 0,
+   "cote": "gauche",
+   "pk_voie1": -341.4,
+   "pk_voie2": -312.0,
+   "pointe_voie1": "sens1",
+   "longueur_m": 30.0,
+   "estime": false,
+   "hors_axe": true,
+   "osm_noeuds": [
+    5220407058,
+    5220407057
+   ],
+   "methode": "OSM : voie reliant la voie 1 à la voie 2"
+  },
+  {
+   "pk": -285.1,
+   "type": "bretelle",
+   "voie": 0,
+   "cote": "gauche",
+   "pk_voie1": -272.4,
+   "pk_voie2": -297.7,
+   "pointe_voie1": "sens2",
+   "longueur_m": 26.0,
+   "estime": false,
+   "hors_axe": true,
+   "osm_noeuds": [
+    5220407056,
+    5220407055
+   ],
+   "methode": "OSM : voie reliant la voie 1 à la voie 2"
+  },
+  {
+   "pk": 1187.6,
+   "type": "bretelle",
+   "voie": 0,
+   "cote": "gauche",
+   "pk_voie1": 1204.0,
+   "pk_voie2": 1171.2,
+   "pointe_voie1": "sens2",
+   "longueur_m": 33.0,
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5139955153,
+    5139949037
+   ],
+   "methode": "OSM : voie reliant la voie 1 à la voie 2"
+  },
+  {
+   "pk": 2903.4,
+   "type": "simple",
+   "voie": 2,
+   "cote": "droite",
+   "pointe": "sens1",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5108167800
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 2903.6,
+   "type": "simple",
+   "voie": 1,
+   "cote": "gauche",
+   "pointe": "sens1",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5108167799
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 3475.7,
+   "type": "simple",
+   "voie": 2,
+   "cote": "droite",
+   "pointe": "sens2",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5220407033
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 3716.4,
+   "type": "simple",
+   "voie": 1,
+   "cote": "gauche",
+   "pointe": "sens2",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5108167787
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 4008.2,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens2",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    3703620063
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 4008.2,
+   "type": "simple",
+   "voie": 2,
+   "cote": "gauche",
+   "pointe": "sens2",
+   "vers": "atelier",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5155121950
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 4858.0,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens2",
+   "vers": "voie_de_service",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    6370094894
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 4867.3,
+   "type": "bretelle",
+   "voie": 0,
+   "cote": "gauche",
+   "pk_voie1": 4878.3,
+   "pk_voie2": 4856.3,
+   "pointe_voie1": "sens2",
+   "longueur_m": 22.0,
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    6370094933,
+    6370094934
+   ],
+   "methode": "OSM : voie reliant la voie 1 à la voie 2"
+  },
+  {
+   "pk": 5975.3,
+   "type": "simple",
+   "voie": 2,
+   "cote": "gauche",
+   "pointe": "sens2",
+   "vers": "raccord",
+   "estime": true,
+   "hors_axe": false,
+   "osm_noeuds": [
+    6898067273
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale (nœud non tagué railway=switch)",
+   "ligne": "M9"
+  },
+  {
+   "pk": 5976.2,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens1",
+   "vers": "raccord",
+   "estime": true,
+   "hors_axe": false,
+   "osm_noeuds": [
+    6898067274
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale (nœud non tagué railway=switch)",
+   "ligne": "M9"
+  },
+  {
+   "pk": 6634.7,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens1",
+   "vers": "voie_de_service",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    5155161990
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 11856.2,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens2",
+   "vers": "voie_de_service",
+   "estime": true,
+   "hors_axe": false,
+   "osm_noeuds": [
+    7064892000
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale (nœud non tagué railway=switch)"
+  },
+  {
+   "pk": 13433.5,
+   "type": "simple",
+   "voie": 1,
+   "cote": "droite",
+   "pointe": "sens2",
+   "vers": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeuds": [
+    12802018090
+   ],
+   "methode": "OSM : voie déviée raccordée à la voie principale"
+  },
+  {
+   "pk": 16530.6,
+   "type": "bretelle",
+   "voie": 0,
+   "cote": "gauche",
+   "pk_voie1": 16542.6,
+   "pk_voie2": 16518.7,
+   "pointe_voie1": "sens2",
+   "longueur_m": 24.0,
+   "estime": true,
+   "hors_axe": false,
+   "osm_noeuds": [
+    11565055440,
+    9413758333
+   ],
+   "methode": "OSM : voie reliant la voie 1 à la voie 2 (aiguilles non taguées railway=switch : jonctions de voies)"
+  }
+ ],
+ "signaux": [
+  {
+   "pk": 1084.8,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5139949027,
+   "ref": "Z2"
+  },
+  {
+   "pk": 1085.6,
+   "voie": 2,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5139949033,
+   "ref": "R1"
+  },
+  {
+   "pk": 1221.5,
+   "voie": 2,
+   "sens": 2,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155106350
+  },
+  {
+   "pk": 1221.6,
+   "voie": 1,
+   "sens": 2,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155106349
+  },
+  {
+   "pk": 1529.4,
+   "voie": 1,
+   "sens": 1,
+   "type": "limitation_vitesse",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 417635644,
+   "vitesse_kmh": 55
+  },
+  {
+   "pk": 1530.9,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371144150
+  },
+  {
+   "pk": 2784.2,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371144148
+  },
+  {
+   "pk": 2896.9,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371144147
+  },
+  {
+   "pk": 3573.8,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371064408
+  },
+  {
+   "pk": 3684.4,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371064407
+  },
+  {
+   "pk": 3688.0,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5108167790,
+   "ref": "Z6",
+   "vitesse_kmh": 30
+  },
+  {
+   "pk": 3792.5,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6370982542
+  },
+  {
+   "pk": 4248.9,
+   "voie": 1,
+   "sens": 1,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6370094824
+  },
+  {
+   "pk": 4248.9,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6370094823
+  },
+  {
+   "pk": 4341.4,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 3976260874,
+   "vitesse_kmh": 45
+  },
+  {
+   "pk": 4373.6,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155121946
+  },
+  {
+   "pk": 4465.0,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371064405
+  },
+  {
+   "pk": 4568.1,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 6371064397
+  },
+  {
+   "pk": 4675.9,
+   "voie": 2,
+   "sens": 2,
+   "type": "inconnu",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155153124
+  },
+  {
+   "pk": 4764.7,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 4317589258,
+   "vitesse_kmh": 40
+  },
+  {
+   "pk": 5232.5,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 4317589184,
+   "vitesse_kmh": 60
+  },
+  {
+   "pk": 6370.3,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155162007,
+   "ref": "Z4",
+   "vitesse_kmh": 60
+  },
+  {
+   "pk": 6991.5,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 4317589175,
+   "ref": "Z2",
+   "vitesse_kmh": 55
+  },
+  {
+   "pk": 7590.2,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155172771,
+   "vitesse_kmh": 55
+  },
+  {
+   "pk": 8095.0,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 27362259,
+   "vitesse_kmh": 50
+  },
+  {
+   "pk": 8501.9,
+   "voie": 1,
+   "sens": 1,
+   "type": "principal",
+   "estime": false,
+   "hors_axe": false,
+   "osm_noeud": 5155172755,
+   "vitesse_kmh": 55
   }
  ]
 }

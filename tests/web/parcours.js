@@ -1,6 +1,8 @@
 // Parcours de tous les écrans des menus (utilisé par test_menus.js).
 "use strict";
 
+const R = require("./parcours_reglages");
+
 async function premierLancement(T) {
   const { page, verifier, orientation } = T;
   await T.attendreEcran("accueil");
@@ -66,38 +68,6 @@ async function menusSimples(T) {
   await T.toucherId("bouton-retour");
   await T.attendreEcran("principal");
   verifier(/Mode de commande : simple/.test(await page.textContent("#ecran")), orientation + " : le menu affiche le mode simple");
-}
-
-async function reglages(T) {
-  const { page, verifier, orientation } = T;
-  await T.toucher("Réglages");
-  await T.attendreEcran("reglages");
-  await T.auditer();
-  await T.toucherId("plus-debit_voix");
-  let r = await T.derniere("reglages");
-  verifier(r && r.reglages.debit_voix === 1.25, orientation + " : Plus monte la vitesse de la voix à 1,25");
-  verifier(/Vitesse de la voix : 125 pour cent/.test(await T.voixDites()), orientation + " : le changement est dit à voix haute");
-  for (let i = 0; i < 6; i++) await T.toucherId("moins-luminosite_tunnel");
-  r = await T.derniere("reglages");
-  verifier(r && r.reglages.luminosite_tunnel === 0.5, orientation + " : la lumière ne descend pas sous 0,5");
-  await page.locator("[data-cle=contour_trains] button", { hasText: "Oui" }).tap();
-  r = await T.derniere("reglages");
-  verifier(r && r.reglages.contour_trains === true, orientation + " : bascule contour_trains = Oui");
-  await page.locator("[data-cle=taille_texte] button", { hasText: "Très grand" }).tap();
-  await T.auditer({ sansAxe: true });
-  await T.toucher("Réinitialiser les réglages");
-  await T.attendreEcran("confirmation");
-  await T.auditer();
-  await T.toucherId("bouton-non");
-  await T.attendreEcran("reglages");
-  await T.toucher("Réinitialiser les réglages");
-  await T.toucherId("bouton-oui");
-  await T.attendreEcran("reglages");
-  r = await T.derniere("reglages");
-  verifier(r && r.reglages.debit_voix === 1 && r.reglages.contour_trains === false && r.reglages.mode_commande === "complet",
-    orientation + " : la réinitialisation remet les valeurs par défaut");
-  await T.toucherId("bouton-retour");
-  await T.attendreEcran("principal");
 }
 
 async function partie(T) {
@@ -186,21 +156,29 @@ async function pont(T) {
     s.clearSave();
     return { nb: Object.keys(r).length, lu: lu, apres: s.loadSave() };
   });
-  verifier(res.nb === 12 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
+  verifier(res.nb === 17 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
 }
 
 async function toucherPourLire(T) {
   const { page, verifier, orientation } = T;
   await T.toucher("Réglages");
+  await T.toucherId("section-voix");
+  await T.attendreEcran("reglages_voix");
   await page.locator("[data-cle=lecture_menus] button", { hasText: "Lire le bouton touché" }).tap();
   await T.toucherId("bouton-retour"); // 1er toucher : lecture seulement
-  verifier((await T.ecran()) === "reglages", orientation + " : toucher pour lire : le 1er toucher ne fait que lire");
+  verifier((await T.ecran()) === "reglages_voix", orientation + " : toucher pour lire : le 1er toucher ne fait que lire");
   verifier(/Retour\. Touchez encore/.test(await T.voixDites()), orientation + " : le bouton touché est lu");
   await T.toucherId("bouton-retour"); // 2e toucher : action
+  await T.attendreEcran("reglages");
+  await T.toucherId("bouton-retour"); await T.toucherId("bouton-retour");
   await T.attendreEcran("principal");
   await T.toucher("Réglages"); await T.toucher("Réglages");
+  await T.toucherId("section-voix"); await T.toucherId("section-voix");
+  await T.attendreEcran("reglages_voix");
   await page.locator("[data-cle=lecture_menus] button", { hasText: "Lire chaque écran" }).tap();
   await page.locator("[data-cle=lecture_menus] button", { hasText: "Lire chaque écran" }).tap();
+  await T.toucherId("bouton-retour");
+  await T.attendreEcran("reglages");
   await T.toucherId("bouton-retour");
   await T.attendreEcran("principal");
 }
@@ -216,9 +194,20 @@ async function texteAgrandi(T) {
     });
     verifier(deb <= 1, orientation + " : texte très agrandi, pas de débordement horizontal (" + id + ")");
   }
-  await T.auditer({ sansAxe: true });
+  await T.auditer({ sansAxe: true, motsCoupesPermis: true });
   await T.toucher("Réglages");
-  await T.auditer({ sansAxe: true });
+  await T.auditer({ sansAxe: true, motsCoupesPermis: true });
+  for (const id of ["affichage", "voix"]) {
+    await T.toucherId("section-" + id);
+    await T.attendreEcran("reglages_" + id);
+    await T.auditer({ sansAxe: true, motsCoupesPermis: true });
+    if (id === "affichage") { // le plus gros : texte iOS agrandi ET menus très grands
+      await page.locator("[data-cle=taille_menus] button", { hasText: "Très grande" }).tap();
+      await T.auditer({ sansAxe: true, motsCoupesPermis: true });
+      await page.locator("[data-cle=taille_menus] button", { hasText: "Normale" }).tap();
+    }
+    await T.toucherId("bouton-retour");
+  }
   await T.toucherId("bouton-retour");
   await page.evaluate(function () { document.documentElement.style.fontSize = ""; });
 }
@@ -234,12 +223,13 @@ async function secondLancement(T) {
 async function toutParcourir(T) {
   await premierLancement(T);
   await menusSimples(T);
-  await reglages(T);
+  await R.reglages(T);
   await partie(T);
   await pont(T);
   await toucherPourLire(T);
   await texteAgrandi(T);
   const journal = await T.journal(); // avant le rechargement (qui vide le journal)
+  await R.migration(T);
   await secondLancement(T);
   return journal;
 }

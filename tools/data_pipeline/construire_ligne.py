@@ -18,12 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np  # noqa: E402
 
+import aiguillages  # noqa: E402
 import axe as axe_mod  # noqa: E402
+import configuration_stations as config_st  # noqa: E402
 import estimations  # noqa: E402
 import extremites  # noqa: E402
 import geometrie  # noqa: E402
 import idfm  # noqa: E402
 import osm  # noqa: E402
+import reseau_voies  # noqa: E402
 import sources  # noqa: E402
 import stations as st_mod  # noqa: E402
 
@@ -33,6 +36,7 @@ DEMI_FENETRE_COURBE = 5          # 11 points = 50 m
 RAYON_MAX_COURBE = 1500.0
 LONGUEUR_MIN_COURBE = 15.0
 RAYON_MIN_ADMIS = 40.0
+LONGUEUR_TRAIN_M = 90.0   # MP89 / MP05 à 6 voitures
 
 # Identifiants imposés par le jeu et noms « vers 2010 » quand ils diffèrent d'IDFM.
 NOMS_2010 = {"la_defense": "La Défense (Grande Arche)", "porte_maillot": "Porte Maillot"}
@@ -128,7 +132,7 @@ def _voies_extremites(s1, s2, pk_ld_quai_ouest: float) -> list[dict]:
 
 
 def construire() -> dict:
-    brut, s1, s2, _ = _axe_brut()
+    brut, s1, s2, info = _axe_brut()
     voie2 = geometrie.reechantillonner(geometrie.projeter(s2.points), 2.0)
     quais_rel = {q: k for k, it in ((1, s1), (2, s2)) for a in it.arrets for q in a.quais}
     mesures = [(a, st_mod.analyser(a, brut, voie2, quais_rel, ENTRAXE_M)) for a in s1.arrets]
@@ -138,6 +142,9 @@ def construire() -> dict:
     s = geometrie.abscisses(axe)
     longueur = float(s[-1])
     donnees_idfm = idfm.charger()
+    rep = aiguillages.Repere(axe, brut, pk0)
+    reseau = reseau_voies.Reseau(reseau_voies.cartes_ligne([s1, s2]))
+    voie1 = s1.noeuds + info["noeuds_prolongement"][1:]
 
     stations = []
     for i, (arret, m) in enumerate(mesures):
@@ -170,6 +177,25 @@ def construire() -> dict:
                        else "milieu des quais OSM projeté sur l'axe")},
             "nom_idfm": nom_idfm,
         })
+    pks = [st["pk"] for st in stations]
+    for (arret, m), st in zip(mesures, stations):
+        if st["id"] not in config_st.STATIONS_PROTOTYPE:
+            continue
+        conf = config_st.configurer(arret, st, m["quais"], rep, reseau,
+                                    [p for p in pks if p != st["pk"]])
+        st["configuration"] = conf
+        osm_l = conf["longueur_quai_osm_m"]
+        if osm_l is not None and conf["longueur_quai_osm_concordante"] \
+                and osm_l >= LONGUEUR_TRAIN_M:
+            st["longueur_quai_m"] = osm_l
+            st["estime"]["longueur_quai_m"] = False
+            st["methode"]["longueur_quai_m"] = "OSM : longueur des quais (configuration.quais)"
+        elif osm_l is not None:
+            raison = ("mesures OSM discordantes" if not conf["longueur_quai_osm_concordante"]
+                      else f"plus court qu'un train de {LONGUEUR_TRAIN_M:g} m")
+            st["methode"]["longueur_quai_m"] += (
+                f" ; OSM donne {osm_l:g} m (configuration.longueur_quai_osm_m) : non retenu, "
+                f"{raison}")
 
     courbes = geometrie.segments_de_courbe(
         s, geometrie.courbure_signee(axe, DEMI_FENETRE_COURBE), RAYON_MAX_COURBE,
@@ -188,10 +214,11 @@ def construire() -> dict:
               for (x, y), z in zip(axe, alt)]
     pk_ld_ouest = mesures[0][1]["pk"] - demi_quai
     return {
-        "id": "M1", "nom": "Ligne 1", "epoque": "2010", "version_donnees": 1,
+        "id": "M1", "nom": "Ligne 1", "epoque": "2010", "version_donnees": 2,
         "sources": [
             "OSM © les contributeurs d'OpenStreetMap (ODbL) : relations route=subway 3328692 "
-            "et 123784, route_master 3328695, quais et voies (API 0.6)",
+            "et 123784, route_master 3328695, quais, voies, aiguillages, signaux et bouches "
+            "de métro (API 0.6)",
             "IDFM GTFS « Horaires prévus sur les lignes de transport en commun "
             "d'Île-de-France » (Licence Mobilités) : noms et correspondances",
         ],
@@ -208,6 +235,8 @@ def construire() -> dict:
         "voies_extremites": _voies_extremites(s1, s2, pk_ld_ouest),
         "plages_air_libre": [{"pk_debut": round(a, 1), "pk_fin": round(b, 1), "lieu": g}
                              for a, b, g in air_libre],
+        "aiguillages": aiguillages.construire(reseau, rep, voie1, s2.noeuds),
+        "signaux": aiguillages.signaux(reseau, rep, voie1, s2.noeuds),
     }
 
 

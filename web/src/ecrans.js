@@ -56,7 +56,7 @@
       });
     });
     return el("section", { classe: "groupe", "aria-labelledby": idH }, [
-      el("h2", { id: idH, texte: titre }), grille(boutons, options.length <= 3 ? "deux" : "")
+      el("h2", { id: idH, texte: titre }), grille(boutons, options.length <= 3 ? "deux" : "quatre")
     ]);
   }
 
@@ -163,7 +163,9 @@
 
   function appliquerApparence() {
     const r = S.reglages();
-    document.documentElement.classList.toggle("tres-grand", r.taille_texte === "tres_grand");
+    // « Taille du texte des menus » (taille_menus) : s'applique tout de suite à tous les écrans.
+    // L'ancien réglage taille_texte n'agit plus sur les menus.
+    document.documentElement.setAttribute("data-taille-menus", r.taille_menus);
   }
 
   function installer() {

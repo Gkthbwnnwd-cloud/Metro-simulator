@@ -1,16 +1,17 @@
 /* Menus HTML du simulateur. Charte : ACCESSIBILITE.md.
-   Texte blanc ou jaune sur noir, contours 4 px, cibles >= 88 px, espaces >= 16 px.
-   Les tailles sont en rem : la racine suit la taille de texte d'iOS
-   (font: -apple-system-body), donc le texte agrandi d'iOS agrandit tout. */
+   Texte blanc ou jaune sur noir, contours 4 px, cibles >= 44 pt, espaces >= 8 pt.
+   Les tailles sont en rem / em : la racine suit la taille de texte d'iOS
+   (font: -apple-system-body), donc le texte agrandi d'iOS agrandit tout.
+   Le réglage « Taille du texte des menus » (taille_menus) multiplie le tout. */
 
 :root {
   --noir: #000000;
   --blanc: #FFFFFF;
   --jaune: #FFD200;
   --bord: 4px;
-  --espace: max(16px, 1.1rem);
-  --cible: max(88px, 4.6rem);
-  --rayon: 18px;
+  --espace: max(10px, .6em);   /* em : suit la taille du texte des menus */
+  --cible: 44px;               /* zone de toucher minimale (44 × 44 pt) */
+  --rayon: 12px;
   color-scheme: dark;
 }
 
@@ -32,11 +33,13 @@ body {
   overflow: hidden;
   background: var(--noir);
   color: var(--blanc);
-  font-size: 1.5rem;
+  font-size: 1.2rem;                    /* taille « normale » des menus */
   line-height: 1.35;
   overscroll-behavior: none;
 }
-html.tres-grand body { font-size: 1.85rem; }
+html[data-taille-menus="petite"] body { font-size: 1.05rem; }
+html[data-taille-menus="grande"] body { font-size: 1.45rem; }
+html[data-taille-menus="tres_grande"] body { font-size: 1.8rem; }
 
 /* ----- Canvas du jeu (plein écran, sous les menus) ----- */
 #canvas {
@@ -67,7 +70,7 @@ html.tres-grand body { font-size: 1.85rem; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: var(--noir);
-  padding: 16px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  padding: 12px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
   box-sizing: border-box;
 }
 /* Pendant la conduite, les menus sont cachés et le canvas reçoit les touchers. */
@@ -77,7 +80,7 @@ body.en-partie #ui {
 }
 
 .ecran {
-  max-width: 62rem;
+  max-width: 48em;
   margin: 0 auto;
   overflow-wrap: break-word;
   word-wrap: break-word;
@@ -86,18 +89,18 @@ body.en-partie #ui {
 *, *::before, *::after { box-sizing: border-box; }
 
 h1, h2 { color: var(--jaune); margin: 0; line-height: 1.2; }
-h1 { font-size: 1.6em; font-weight: 700; flex: 1 1 12rem; min-width: 0; }
+h1 { font-size: 1.4em; font-weight: 700; flex: 1 1 10em; min-width: 0; }
 h1:focus, h1:focus-visible { outline: none; } /* titre : focus seulement pour VoiceOver */
-h2 { font-size: 1.15em; font-weight: 700; margin-bottom: 12px; display: flex; gap: .4em; align-items: center; }
+h2 { font-size: 1.1em; font-weight: 700; margin-bottom: 8px; display: flex; gap: .4em; align-items: center; }
 h2 .icone { width: 1.2em; height: 1.2em; flex: none; }
 
 p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
-.enorme { font-size: 2.2em; font-weight: 700; color: var(--jaune); }
+.enorme { font-size: 1.9em; font-weight: 700; color: var(--jaune); }
 .petit { font-size: 1em; }
 .alerte { color: var(--jaune); font-weight: 700; border-left: var(--bord) solid var(--jaune); padding-left: 12px; }
-.texte-fort p { font-size: 1.1em; font-weight: 700; }
+.texte-fort p { font-size: 1.05em; font-weight: 700; }
 .liste { padding-left: 1.4em; margin: 0 0 var(--espace) 0; }
-.liste li { margin-bottom: 12px; }
+.liste li { margin-bottom: 8px; }
 
 .entete {
   display: flex;
@@ -110,23 +113,24 @@ p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
 /* ----- Grilles de boutons ----- */
 .choix {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
   gap: var(--espace);
   margin: 0 0 var(--espace) 0;
 }
 .choix.une-colonne { grid-template-columns: 1fr; }
-.choix.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr)); }
+.choix.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); }
+.choix.quatre { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); }
 
 /* ----- Boutons ----- */
 .btn {
   display: flex;
   align-items: center;
-  gap: .55em;
+  gap: .5em;
   min-height: var(--cible);
-  min-width: 88px;
+  min-width: var(--cible);
   width: 100%;
   margin: 0;
-  padding: 12px 14px;
+  padding: 8px 12px;
   border: var(--bord) solid var(--blanc);
   border-radius: var(--rayon);
   background: var(--noir);
@@ -144,14 +148,14 @@ p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.btn .icone { width: min(1.6em, 56px); height: min(1.6em, 56px); flex: none; }
-.btn .corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.btn .icone { width: min(1.35em, 44px); height: min(1.35em, 44px); flex: none; }
+.btn .corps { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 /* Texte très agrandi : un mot trop long passe à la ligne plutôt que de déborder. */
 #ui, #ui * { overflow-wrap: anywhere; }
-.btn .desc { font-weight: 400; font-size: .92em; }
-.btn .coche { margin-left: auto; font-size: 1.3em; padding-left: .2em; flex: none; }
+.btn .desc { font-weight: 400; font-size: .9em; }
+.btn .coche { margin-left: auto; font-size: 1.2em; padding-left: .2em; flex: none; }
 .btn.principal { border-color: var(--jaune); color: var(--jaune); }
-.btn.enorme-btn { min-height: max(120px, 6rem); font-size: 1.25em; }
+.btn.enorme-btn { min-height: max(64px, 2.8em); font-size: 1.15em; }
 .btn.retour { width: auto; flex: 0 1 auto; max-width: 100%; }
 .btn:active { background: #2A2A2A; }
 .btn[aria-pressed="true"] { background: var(--jaune); border-color: var(--jaune); color: var(--noir); }
@@ -164,21 +168,21 @@ p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
 .reglage, .groupe, .bloc-bilan {
   border: var(--bord) solid var(--blanc);
   border-radius: var(--rayon);
-  padding: 16px;
+  padding: 10px 12px;
   margin: 0 0 var(--espace) 0;
 }
 .groupe { border-color: var(--jaune); }
 .reglage .choix { margin-bottom: 0; }
-.valeur { font-size: 1.6em; font-weight: 700; color: var(--jaune); margin: 0 0 12px 0; }
+.valeur { font-size: 1.3em; font-weight: 700; color: var(--jaune); margin: 0 0 8px 0; }
 .bloc-bilan .liste { margin-bottom: 0; }
 
 /* ----- Bandeau d'orientation (non bloquant, dans le flux) ----- */
 #bandeau-orientation {
-  max-width: 62rem;
+  max-width: 48em;
   margin: 0 auto var(--espace) auto;
   border: var(--bord) solid var(--jaune);
   border-radius: var(--rayon);
-  padding: 16px;
+  padding: 10px 12px;
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace);

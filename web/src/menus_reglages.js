@@ -1,5 +1,5 @@
-// Écran Réglages : toutes les clés du contrat, avec de gros boutons − / +
-// et des choix Oui / Non. Chaque changement est dit à voix haute, écrit dans
+// Écran Réglages : quatre sections (Conduite, Affichage, Voix et son, Image),
+// chacune sur son écran avec Retour. Boutons − / +, choix à état et Oui / Non. Chaque changement est dit à voix haute, écrit dans
 // la zone aria-live et envoyé au jeu (commande « reglages »).
 (function () {
   "use strict";
@@ -9,26 +9,49 @@
   const M = window.MetroMenus = window.MetroMenus || {};
   const PAS = 0.25;
 
-  // Description des réglages, dans l'ordre d'affichage.
+  // Description des réglages, rangés en petites sections (un écran chacune).
   const LISTE = [
-    { cle: "main", titre: "Main pour conduire", icone: "main",
+    { cle: "main", titre: "Main pour conduire", icone: "main", section: "conduite",
       choix: [["droite", "Droitier"], ["gauche", "Gaucher"]] },
-    { cle: "mode_commande", titre: "Mode de commande", icone: "commande",
+    { cle: "mode_commande", titre: "Mode de commande", icone: "commande", section: "conduite",
       choix: [["complet", "Complet"], ["simple", "Simple"]] },
-    { cle: "taille_texte", titre: "Taille du texte", icone: "texte",
-      choix: [["grand", "Grand"], ["tres_grand", "Très grand"]] },
-    { cle: "lecture_menus", titre: "Lecture des menus", icone: "lecture",
+    { cle: "notation", titre: "Notation des arrêts", icone: "etoile", section: "conduite",
+      choix: [["indulgente", "Indulgente"], ["stricte", "Stricte"]] },
+    { cle: "taille_menus", titre: "Taille du texte des menus", icone: "texte", section: "affichage",
+      choix: [["petite", "Petite"], ["normale", "Normale"], ["grande", "Grande"], ["tres_grande", "Très grande"]] },
+    { cle: "taille_interface", titre: "Taille de l'interface de conduite", icone: "interface", section: "affichage",
+      choix: [["tres_petite", "Très petite"], ["petite", "Petite"], ["moyenne", "Moyenne"], ["grande", "Grande"]] },
+    { cle: "transparence_panneaux", titre: "Transparence des panneaux", icone: "transparence", section: "affichage",
+      choix: [["opaque", "Opaque"], ["legere", "Légère"], ["moyenne", "Moyenne"], ["forte", "Forte"]] },
+    { cle: "contour_trains", titre: "Contour lumineux des trains", icone: "oeil", section: "affichage", bascule: true },
+    { cle: "formes_signaux", titre: "Formes sur les signaux", icone: "forme", section: "affichage", bascule: true },
+    { cle: "lecture_menus", titre: "Lecture des menus", icone: "lecture", section: "voix",
       choix: [["annonce", "Lire chaque écran"], ["toucher_pour_lire", "Lire le bouton touché"], ["non", "Ne pas lire"]] },
-    { cle: "debit_voix", titre: "Vitesse de la voix", icone: "son", curseur: true },
-    { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", curseur: true },
-    { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", curseur: true },
-    { cle: "contour_trains", titre: "Contour lumineux des trains", icone: "oeil", bascule: true },
-    { cle: "formes_signaux", titre: "Formes sur les signaux", icone: "forme", bascule: true },
-    { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", bascule: true },
-    { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", bascule: true },
-    { cle: "notation", titre: "Notation des arrêts", icone: "etoile",
-      choix: [["indulgente", "Indulgente"], ["stricte", "Stricte"]] }
+    { cle: "debit_voix", titre: "Vitesse de la voix", icone: "son", section: "voix", curseur: true },
+    { cle: "sous_titres", titre: "Sous-titres de la voix", icone: "soustitres", section: "voix", bascule: true },
+    { cle: "qualite_graphique", titre: "Qualité graphique", icone: "image", section: "image",
+      choix: [["auto", "Automatique"], ["economie", "Économie"], ["normal", "Normale"], ["beau", "Belle"]] },
+    { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
+    { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
+    { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
+    { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true }
   ];
+
+  // Sections : bouton dans l'écran Réglages, puis un écran avec Retour.
+  const SECTIONS = [
+    { id: "conduite", mot: "Conduite", titre: "Réglages de conduite", icone: "train" },
+    { id: "affichage", mot: "Affichage", titre: "Réglages d'affichage", icone: "interface" },
+    { id: "voix", mot: "Voix et son", titre: "Réglages de la voix et du son", icone: "son" },
+    { id: "image", mot: "Image", titre: "Réglages de l'image", icone: "image" }
+  ];
+
+  function reglagesDe(section) { return LISTE.filter(function (d) { return d.section === section; }); }
+
+  // Description lue d'une section : la liste de ses réglages, en minuscules après le premier.
+  function resume(section) {
+    const t = reglagesDe(section).map(function (d) { return d.titre; });
+    return t.map(function (x, i) { return i ? x.charAt(0).toLowerCase() + x.slice(1) : x; }).join(", ") + ".";
+  }
 
   function pourcent(v) { return Math.round(v * 100) + " %"; }
   function pourcentDit(v) { return Math.round(v * 100) + " pour cent"; }
@@ -75,9 +98,24 @@
     return groupe;
   }
 
-  M.reglages = function (retour) {
+  // Écran d'une section. retour = fonction de retour de l'écran Réglages.
+  M.sectionReglages = function (id, retour) {
+    const sec = SECTIONS.filter(function (x) { return x.id === id; })[0];
     const r = S.reglages();
-    const blocs = LISTE.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); });
+    const liste = reglagesDe(id);
+    const noms = liste.map(function (d) { return d.titre; }).join(", ");
+    E.afficher({ id: "reglages_" + id, titre: sec.titre, retour: function () { M.reglages(retour); },
+      texteLu: sec.titre + ". " + liste.length + " réglages : " + noms + ". Chaque réglage a ses boutons. " +
+        "Le bouton Retour est en haut.",
+      contenu: liste.map(function (d) { return d.curseur ? blocCurseur(d, r) : blocChoix(d, r); }) });
+  };
+
+  M.reglages = function (retour) {
+    const ret = retour || M.principal;
+    const sections = E.grille(SECTIONS.map(function (sec) {
+      return E.bouton({ icone: sec.icone, mot: sec.mot, desc: resume(sec.id), id: "section-" + sec.id,
+        action: function () { M.sectionReglages(sec.id, ret); } });
+    }));
     const autres = E.grille([
       E.bouton({ icone: "son", mot: "Tester le son et la voix", action: function () {
         window.MetroSon.deverrouiller();
@@ -89,15 +127,17 @@
           S.reinitialiserReglages();
           E.appliquerApparence();
           window.MetroPont.envoyerReglages();
-          M.reglages(retour);
+          M.reglages(ret);
           E.annoncer("Les réglages sont remis comme au début.");
-        }, function () { M.reglages(retour); });
+        }, function () { M.reglages(ret); });
       } })
     ]);
-    E.afficher({ id: "reglages", titre: "Réglages", retour: retour || M.principal,
-      texteLu: "Réglages. Chaque réglage a ses boutons. Le bouton Retour est en haut.",
-      contenu: blocs.concat([autres]) });
+    E.afficher({ id: "reglages", titre: "Réglages", retour: ret,
+      texteLu: "Réglages. Quatre sections : Conduite, Affichage, Voix et son, Image. " +
+        "Puis : Tester le son et la voix, Réinitialiser les réglages. Le bouton Retour est en haut.",
+      contenu: [E.para("Choisissez une section.", "lu"), sections, autres] });
   };
 
   M.LISTE_REGLAGES = LISTE;
+  M.SECTIONS_REGLAGES = SECTIONS;
 })();

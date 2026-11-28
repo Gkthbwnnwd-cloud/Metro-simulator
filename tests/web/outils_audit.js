@@ -3,10 +3,10 @@
 // bouton Retour, et validation des commandes envoyées au jeu (contrat pont_web.md).
 "use strict";
 
-const CIBLE_MIN = 88;    // px CSS = pt sur iPhone
-const ESPACE_MIN = 16;
+const CIBLE_MIN = 44;    // px CSS = pt sur iPhone (zone de toucher 44 × 44 pt)
+const ESPACE_MIN = 8;
 const CONTRASTE_MIN = 7; // AAA
-const TEXTE_MIN = 22;
+const TEXTE_MIN = 17;    // taille « normale » des menus (texte iOS par défaut)
 
 // Fonction exécutée DANS la page : renvoie la liste des problèmes de l'écran affiché.
 function auditDansPage(limites) {
@@ -71,6 +71,22 @@ function auditDansPage(limites) {
     if (ratio < limites.contraste) pb.push("contraste " + ratio.toFixed(2) + ":1 : " + nom(e));
     if (parseFloat(s.fontSize) < limites.texte - 0.1) pb.push("texte trop petit (" + s.fontSize + ") : " + nom(e));
   });
+  // Mot coupé en deux (sauf texte très agrandi, où c'est permis pour ne pas déborder).
+  if (!limites.motsCoupesPermis) {
+    Array.from(document.querySelectorAll("#ui .mot, #ui .desc, #ui h1, #ui h2")).filter(visible).forEach(function (e) {
+      Array.from(e.childNodes).filter(function (n) { return n.nodeType === 3; }).forEach(function (n) {
+        const re = /\S+/g;
+        let m;
+        while ((m = re.exec(n.textContent))) {
+          const r = document.createRange();
+          r.setStart(n, m.index);
+          r.setEnd(n, m.index + m[0].length);
+          const lignes = new Set(Array.from(r.getClientRects()).map(function (x) { return Math.round(x.top); }));
+          if (lignes.size > 1) pb.push("mot coupé « " + m[0] + " » : " + nom(e));
+        }
+      });
+    });
+  }
   // Débordement horizontal.
   const largeur = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > largeur + 1) pb.push("la page déborde horizontalement");
@@ -97,6 +113,10 @@ const LIMITES = { cible: CIBLE_MIN, espace: ESPACE_MIN, contraste: CONTRASTE_MIN
 // ----- Validation des commandes envoyées au jeu -----
 const CLES_REGLAGES = {
   main: ["droite", "gauche"], mode_commande: ["complet", "simple"], taille_texte: ["grand", "tres_grand"],
+  taille_interface: ["tres_petite", "petite", "moyenne", "grande"],
+  transparence_panneaux: ["opaque", "legere", "moyenne", "forte"],
+  qualite_graphique: ["auto", "economie", "normal", "beau"],
+  taille_menus: ["petite", "normale", "grande", "tres_grande"], sous_titres: "bool",
   notation: ["indulgente", "stricte"], lecture_menus: ["non", "annonce", "toucher_pour_lire"],
   luminosite_tunnel: "curseur", puissance_phares: "curseur", debit_voix: "curseur",
   contour_trains: "bool", formes_signaux: "bool", economie_batterie: "bool", secousses_camera: "bool"
@@ -114,6 +134,7 @@ function erreursReglages(r) {
     else if (typeof v !== "number" || v < 0.5 || v > 2.0) err.push(k + " hors de 0.5..2.0 : " + v);
   });
   Object.keys(r).forEach(function (k) { if (!(k in CLES_REGLAGES)) err.push("clé inconnue : " + k); });
+  if (Object.keys(r).length !== 17) err.push(Object.keys(r).length + " clés au lieu de 17");
   return err;
 }
 

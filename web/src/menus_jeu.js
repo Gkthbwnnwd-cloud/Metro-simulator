@@ -56,12 +56,22 @@
       })] });
   };
 
+  // Interface de conduite « grande vue » (docs/contrats/interface_conduite.md).
   const AIDE = [
-    "Vous conduisez un métro d'une station à la suivante.",
-    "Le levier fait avancer ou freiner le train. Si vous lâchez le levier, le train ne tire plus.",
-    "En mode simple, il y a trois gros boutons : Avancer, Freiner, Portes.",
+    "Vous conduisez un métro d'une station à la suivante. La vue de la cabine occupe tout l'écran.",
+    "En haut, un bandeau fin : la vitesse, la limite dans un petit rond rouge, la prochaine station " +
+      "et sa distance. Le bouton Pause est à droite du bandeau.",
+    "Pour voir la vitesse et la distance en très gros, gardez le doigt une demi-seconde sur le bandeau du haut. " +
+      "Cette loupe reste trois secondes.",
+    "Sur le côté, le manipulateur compact : traction en haut, neutre au milieu, freinage en dessous, urgence tout en bas. " +
+      "Il est à droite pour un droitier, à gauche pour un gaucher. Si vous lâchez le manipulateur, le train ne tire plus.",
+    "En mode simple, le manipulateur est remplacé par deux boutons : Avancer et Freiner.",
+    "En bas, une rangée de petits boutons : Portes, Urgence, Aide, Répéter, Vue dégagée et Menu. " +
+      "Gardez le doigt sur un bouton : son nom s'affiche en grand et il est dit à voix haute.",
+    "Vue dégagée cache tous les boutons pour bien voir la voie. Touchez l'écran n'importe où pour les faire revenir.",
     "Arrêtez le train au repère, au bout du quai. Puis ouvrez et fermez les portes.",
-    "Le bouton Aide dit toujours ce qu'il faut faire. Le bouton Pause arrête le jeu."
+    "Le bouton Aide dit toujours ce qu'il faut faire. Le bouton Pause arrête le jeu. " +
+      "La taille des boutons de conduite se règle dans Réglages, section Affichage."
   ];
 
   M.commentJouer = function () {
