@@ -50,9 +50,9 @@ static func creer_environnement(eco: bool) -> Environment:
 	e.fog_density = 0.006
 	e.fog_sky_affect = 0.0
 	e.glow_enabled = not eco
-	e.glow_intensity = 0.5
+	e.glow_intensity = 0.3
 	e.glow_strength = 1.0
 	e.glow_bloom = 0.0
-	e.glow_hdr_threshold = 0.95
+	e.glow_hdr_threshold = 1.0
 	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	return e

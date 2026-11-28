@@ -120,6 +120,10 @@
 
   // Transforme le résumé reçu en lignes de texte simples.
   M.lignesBilan = function (resume) {
+    // Le jeu fournit un bilan déjà rédigé en phrases simples.
+    if (resume && Array.isArray(resume.bilan)) {
+      return resume.bilan.map(function (l) { return { titre: String(l.titre || ""), elements: (l.elements || []).map(String) }; });
+    }
     const lignes = [];
     Object.keys(resume || {}).forEach(function (k) {
       const v = resume[k];

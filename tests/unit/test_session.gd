@@ -183,3 +183,16 @@ func test_mode_simple_anticipe_les_limitations() -> void:
 			break
 	verifier(not s.erreurs.has("survitesse") and s.erreur_differee.get("code", "") != "survitesse", "pas de survitesse dans la zone à 30 en tenant Avancer")
 	verifier(not s.dyn.urgence, "pas de freinage d'urgence")
+
+
+func test_phrases_distances() -> void:
+	verifier_egal(EvaluationArret.distance_parlee(1.0), "1 mètre", "un mètre au singulier")
+	verifier_egal(EvaluationArret.distance_parlee(2.5), "2,5 mètres", "virgule française")
+	verifier_egal(EvaluationArret.distance_parlee(0.3), "30 centimètres", "centimètres")
+
+
+func test_bilan_lisible() -> void:
+	var s := Fab.session()
+	var b := Bilan.lignes(s)
+	verifier_egal(b.size(), 4, "quatre rubriques")
+	verifier(str(b[0]["titre"]).begins_with("Note des arrêts"), "la note vient en premier")

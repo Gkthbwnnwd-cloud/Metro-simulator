@@ -234,7 +234,7 @@ func terminer() -> void:
 
 func resume() -> Dictionary:
 	return {"trajet": trajet.nom, "arrets": arrets.notes, "erreurs": erreurs,
-		"duree_s": int(temps_total), "note_moyenne": arrets.note_moyenne()}
+		"duree_s": int(temps_total), "note_moyenne": arrets.note_moyenne(), "bilan": Bilan.lignes(self)}
 
 
 func vers_dict() -> Dictionary:

@@ -31,12 +31,16 @@ static func evaluer(ecart_m: float, notation: String) -> Dictionary:
 ## Phrase simple pour la voix, ex. « Arrêt parfait, 30 centimètres après le repère. »
 static func phrase(ecart_m: float, mention: String) -> String:
 	var e := absf(ecart_m)
-	var distance := ""
-	if e < 1.0:
-		distance = "%d centimètres" % int(round(e * 100.0))
-	else:
-		distance = "%s mètres" % str(snappedf(e, 0.1)).replace(".", ",")
 	if e < 0.1:
 		return mention + ", pile sur le repère."
 	var ou := "après" if ecart_m > 0.0 else "avant"
-	return "%s, %s %s le repère." % [mention, distance, ou]
+	return "%s, %s %s le repère." % [mention, distance_parlee(e), ou]
+
+
+## « 30 centimètres », « 1 mètre », « 2,5 mètres ».
+static func distance_parlee(e: float) -> String:
+	if e < 0.95:
+		return "%d centimètres" % int(round(e * 100.0))
+	var arrondi := snappedf(e, 0.5)
+	var texte := str(arrondi).replace(".", ",").trim_suffix(",0")
+	return texte + (" mètre" if arrondi < 1.5 else " mètres")

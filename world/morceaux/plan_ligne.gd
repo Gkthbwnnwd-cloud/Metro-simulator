@@ -9,7 +9,7 @@ const DEGAGEMENT := 1.35 # axe d'une voie → bord du quai
 const LARGEUR_QUAI := 4.0 # quai latéral
 const DEMI_QUAI_CENTRAL := 2.0
 const ESPACE_LAMPES := 25.0
-const AMB_STATION := 0.8
+const AMB_STATION := 0.62
 const AMB_TUNNEL := 0.2
 
 var trajet: Trajet
