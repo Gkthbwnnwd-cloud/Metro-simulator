@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		return
 	session.avancer(delta)
 	var s := session
-	var zone := monde.zone(s.dyn.position)
+	var zone: String = monde.zone(s.dyn.position)
 	monde.mettre_a_jour(s.dyn.position, delta, {"vitesse_ms": s.dyn.vitesse, "portes_etat": s.portes.etat,
 		"portes_cote": s.portes.cote, "phares_forts": ecran.phares_forts})
 	audio.mettre_a_jour({"vitesse_ms": s.dyn.vitesse, "effort_traction": s.dyn.effort_traction,

@@ -20,11 +20,15 @@ func _conduire_jusqu_au_repere(s: SessionConduite, duree_max: float = 200.0) -> 
 		var d := s.arrets.distance_repere()
 		var v := s.dyn.vitesse
 		var besoin := v * v / (2.0 * 0.8) + v * 0.6
+		var cible := s.limite_kmh()
+		var baisse := s.trajet.prochaine_baisse(s.dyn.position, 200.0)
+		if not baisse.is_empty():
+			cible = minf(cible, float(baisse["kmh"]))
 		if d < 1.0 and v < 0.6:
 			s.placer_cran(6)
-		elif d <= besoin + 2.0:
+		elif d <= besoin + 2.0 or v * 3.6 > cible - 2.0:
 			s.placer_cran(5)
-		elif v * 3.6 < s.limite_kmh() - 6.0:
+		elif v * 3.6 < cible - 6.0:
 			s.placer_cran(1)
 		else:
 			s.placer_cran(3)

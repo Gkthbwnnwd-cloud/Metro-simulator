@@ -1,0 +1,96 @@
+class_name GestionnaireMorceaux
+extends Node3D
+## Charge les morceaux de 50 m autour du train (± `distance`), au plus PAR_IMAGE
+## par appel (construction étalée), et libère ceux qui sont trop loin.
+
+const TAILLE := ConstructeurMorceau.TAILLE
+const PAR_IMAGE := 2
+const BUDGET_US := 8000 # au-delà de 8 ms, on garde le second morceau pour l'image suivante
+
+var distance := 400.0
+var _plan: PlanLigne
+var _materiau: Material
+var _charges: Dictionary = {} # int → Node3D
+
+
+func configurer(plan: PlanLigne, materiau: Material) -> void:
+	vider()
+	_plan = plan
+	_materiau = materiau
+
+
+func vider() -> void:
+	for cle in _charges.keys():
+		_liberer(int(cle))
+	_charges.clear()
+
+
+func nombre() -> int:
+	return _charges.size()
+
+
+func charge(k: int) -> bool:
+	return _charges.has(k)
+
+
+func mettre_a_jour(pk: float, budget: int = PAR_IMAGE) -> void:
+	if _plan == null:
+		return
+	for cle in _charges.keys():
+		var k := int(cle)
+		if _ecart(k, pk) > distance + TAILLE * 0.5:
+			_liberer(k)
+	var debut := Time.get_ticks_usec()
+	var faits := 0
+	for k in _voulus(pk, distance):
+		if faits >= budget:
+			break
+		if faits > 0 and Time.get_ticks_usec() - debut > BUDGET_US:
+			break
+		_construire(k)
+		faits += 1
+
+
+## Construction immédiate (au démarrage) de tout ce qui est à moins de `rayon` m.
+func charger_autour(pk: float, rayon: float) -> void:
+	if _plan == null:
+		return
+	for k in _voulus(pk, rayon):
+		_construire(k)
+
+
+func _voulus(pk: float, rayon: float) -> Array[int]:
+	var liste: Array[int] = []
+	var lo := maxf(pk - rayon, _plan.pk_min)
+	var hi := minf(pk + rayon, _plan.pk_max)
+	if hi <= lo:
+		return liste
+	for k in range(floori(lo / TAILLE), floori((hi - 0.001) / TAILLE) + 1):
+		if not _charges.has(k):
+			liste.append(k)
+	# Les plus proches d'abord ; à égalité, celui de devant (PK plus grand ou plus petit peu importe).
+	liste.sort_custom(func(x: int, y: int) -> bool: return _ecart(x, pk) < _ecart(y, pk))
+	return liste
+
+
+## Distance entre pk et l'intervalle du morceau k.
+func _ecart(k: int, pk: float) -> float:
+	var a := float(k) * TAILLE
+	return maxf(0.0, maxf(a - pk, pk - (a + TAILLE)))
+
+
+func _construire(k: int) -> void:
+	var n := ConstructeurMorceau.construire(_plan, k, _materiau)
+	_charges[k] = n
+	add_child(n)
+
+
+func _liberer(k: int) -> void:
+	if not _charges.has(k):
+		return
+	var n: Node = _charges[k]
+	_charges.erase(k)
+	if n.is_inside_tree():
+		n.queue_free()
+	else:
+		n.free()
