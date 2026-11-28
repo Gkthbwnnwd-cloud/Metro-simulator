@@ -175,6 +175,11 @@ void fragment() {
 		c += COUL_PHARE * ph.z * brillance * 0.22;
 	}
 
+	// Épaule douce : les surfaces éclairées (carrelage blanc sous les rampes et les phares)
+	// ne « brûlent » plus en blanc pur ; l'émission, ajoutée ensuite, reste vive.
+	vec3 exces = max(c - vec3(0.8), vec3(0.0));
+	c = min(c, vec3(0.8) + exces / (vec3(1.0) + exces * 2.5));
+
 	// Émission : lampes, feux, bandes lumineuses.
 	vec3 emission = COLOR.rgb * max(UV2.y, 0.0);
 	if (id == 8) {
@@ -197,7 +202,10 @@ void fragment() {
 		+ COUL_PHARE * dans_faisceau * metro_phare_puissance * 0.0012;
 	c = mix(voile, c, transmis);
 	// Fondu au noir avant la limite des morceaux chargés (pas d'apparition brutale).
-	c *= 1.0 - smoothstep(distance_visible * 0.8, distance_visible, dist);
+	// Les surfaces très lumineuses (station au loin, feux) restent visibles jusqu'au bout :
+	// c'est le point de lumière blanche qui annonce la station.
+	float fondu = 1.0 - smoothstep(distance_visible * 0.8, distance_visible, dist);
+	c *= mix(fondu, 1.0, smoothstep(0.25, 0.6, lum));
 	// Tramage d'un demi-niveau sRGB : pas de bandes dans les dégradés sombres.
 	float bruit_ecran = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	c += (bruit_ecran - 0.5) * 0.0075 * sqrt(max(c, vec3(0.0)));
