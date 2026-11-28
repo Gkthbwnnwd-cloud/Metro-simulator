@@ -257,7 +257,7 @@ def profil_rail(s: np.ndarray, sol: np.ndarray, stations: list[dict], sections: 
         for pk in np.arange(sec["pk_debut"] + 40.0, sec["pk_fin"] - 39.0, 25.0):
             ctrl.append((float(pk), float(np.interp(pk, s, sol_ref)) + h, sec["type"]))
     for a, b in zip(sections, sections[1:]):
-        if {a["type"], b["type"]} == {"tunnel", "rampe"}:
+        if "tunnel" in (a["type"], b["type"]) and {a["type"], b["type"]} & {"rampe", "tranchee"}:
             pk = a["pk_fin"]
             ctrl.append((pk, float(np.interp(pk, s, sol_l)) - COUVERTURE_PORTAIL_M, "portail"))
     demi = PALIER_STATION_M / 2
@@ -600,6 +600,7 @@ def construire() -> tuple[dict, dict]:
         "franchissements": franchissements(idx, axe, s, sections, origine),
     }
     env = environnement.construire(idx, axe, s, sections, origine, ref_ngf, eau, ponts)
+    env["date_extraction"] = ligne_json["date_extraction"]
     return ligne_json, env
 
 
