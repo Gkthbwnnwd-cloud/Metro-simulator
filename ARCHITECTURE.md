@@ -62,6 +62,20 @@ Chaque agent travaille dans ses dossiers, livre son travail testé et un rapport
 | Tests et qualité | `tests/`, `BUGS.md` | tests automatiques, CI |
 | Voyageurs, Matériel roulant détaillé, Interface de jeu | — | étapes suivantes |
 
+## Aides à la conduite (prototype 1A)
+
+- **Mode simple** : Avancer / Freiner tenus. Limiteur de vitesse qui coupe la traction sous la
+  limite et freine doucement avant une limitation plus basse.
+- **Contrôle de vitesse** (tous modes) : alerte à +3 km/h, freinage d'urgence à +10 km/h.
+- **Guidage d'arrêt** : annonce de la station à 250 m, décompte vocal 100 / 50 / 20 / 10 / 5 m,
+  bips de plus en plus rapides, note de précision.
+
+## Essais automatiques dans le navigateur
+
+Le jeu envoie à la page une **télémétrie** (`{"type":"telemetrie", r, vitesse_kmh, distance_repere, …}`,
+4 fois par seconde), gardée dans `window.MetroTelemetrie`. Un script Playwright peut ainsi
+conduire le vrai jeu exporté (iPhone 13 simulé) et prendre des captures.
+
 ## Publication
 
 `.github/workflows/web.yml` : tests Python → installation de Godot → import → tests Godot
