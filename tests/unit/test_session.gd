@@ -152,3 +152,34 @@ func test_limiteur_mode_simple() -> void:
 	verifier(s.vitesse_kmh() <= s.limite_kmh(), "vitesse sous la limite en tenant Avancer")
 	verifier(s.controle.niveau == ControleVitesse.Niveau.OK, "jamais de survitesse en mode simple")
 	verifier(s.erreur_en_cours.is_empty(), "aucune erreur en tenant Avancer")
+
+
+func _session_depuis_bravo() -> SessionConduite:
+	var l := Fab.ligne()
+	var def := {"nom": "Bravo → Charlie", "sens": 1, "stations": ["b", "c"], "voyageurs": 300, "temps_arret_s": 10}
+	var s := SessionConduite.new(Trajet.creer("t2", def, l, 90.0), Fab.spec())
+	s.demarrer()
+	return s
+
+
+func test_limitation_annoncee_une_fois() -> void:
+	var s := _session_depuis_bravo()
+	_ecouter(s)
+	_quitter_quai(s)
+	s.placer_cran(2)
+	Fab.avancer(s, 30.0)
+	var n := messages.filter(func(m): return m.begins_with("Limitation")).size()
+	verifier_entre(float(n), 1.0, 1.0, "une seule annonce de la limitation à 30")
+
+
+func test_mode_simple_anticipe_les_limitations() -> void:
+	var s := _session_depuis_bravo()
+	s.mode_simple = true
+	_quitter_quai(s)
+	s.placer_cran(1)
+	for i in 45 * 60:
+		s.avancer(1.0 / 60.0)
+		if s.dyn.position > 520.0:
+			break
+	verifier(not s.erreurs.has("survitesse") and s.erreur_differee.get("code", "") != "survitesse", "pas de survitesse dans la zone à 30 en tenant Avancer")
+	verifier(not s.dyn.urgence, "pas de freinage d'urgence")

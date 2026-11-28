@@ -36,7 +36,7 @@ static func conseil(s: SessionConduite) -> String:
 	var tol := EvaluationArret.tolerance(s.notation)
 	if s.dyn.est_arrete():
 		if g.arret_evalue and absf(d) <= tol:
-			return "Vous êtes bien arrêté à %s. Touchez Portes pour ouvrir, côté %s." % [a["nom"], a["cote"]]
+			return "Vous êtes bien arrêté à %s. Touchez Portes pour ouvrir, à %s." % [a["nom"], a["cote"]]
 		if d > 0.0 and d < 80.0:
 			return "Le repère de %s est à %d mètres devant. Avancez doucement, puis freinez." % [a["nom"], int(round(d))]
 		return "Accélérez pour rouler vers %s, à %d mètres. %s" % [a["nom"], int(round(d)), accelerer]

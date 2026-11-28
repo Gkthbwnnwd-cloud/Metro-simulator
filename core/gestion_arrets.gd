@@ -93,7 +93,7 @@ func _evaluer_arret(d: float) -> void:
 	var a := arret_vise()
 	var r := EvaluationArret.evaluer(ecart, s.notation)
 	if r["ouverture_possible"]:
-		s.dire(EvaluationArret.phrase(ecart, r["mention"]) + " Touchez Portes pour ouvrir, côté %s." % a["cote"], SessionConduite.PRIO_GUIDAGE, "arret")
+		s.dire(EvaluationArret.phrase(ecart, r["mention"]) + " Touchez Portes pour ouvrir, à %s." % a["cote"], SessionConduite.PRIO_GUIDAGE, "arret")
 	elif ecart < 0.0:
 		s.dire("Vous êtes à %d mètres avant le repère. Avancez doucement, en traction 1." % int(round(-ecart)), SessionConduite.PRIO_GUIDAGE, "arret")
 	else:
@@ -126,7 +126,7 @@ func commande_portes() -> void:
 		_replace = false
 		p.ouvrir(a["cote"])
 		s.son.emit("portes_ouverture")
-		s.dire("Ouverture côté %s." % a["cote"], SessionConduite.PRIO_GUIDAGE, "portes")
+		s.dire("Ouverture à %s." % a["cote"], SessionConduite.PRIO_GUIDAGE, "portes")
 		embarquement = true
 		temps_arret_restant = s.trajet.temps_arret_s
 		if a.get("dernier", false):

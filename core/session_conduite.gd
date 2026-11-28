@@ -133,9 +133,8 @@ func avancer(dt: float) -> void:
 	arrets.avancer_temps(dt)
 	dyn.traction_autorisee = portes.fermees()
 	dyn.consigne_traction = manip.traction()
-	# Mode simple : limiteur de vitesse, la traction se coupe un peu sous la limite.
-	if mode_simple and vitesse_kmh() > limite_kmh() - LIMITEUR_MARGE_KMH:
-		dyn.consigne_traction = 0.0
+	if mode_simple:
+		_aide_mode_simple()
 	dyn.consigne_frein = manip.frein()
 	if manip.traction() > 0.0 and not portes.fermees():
 		dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0)
@@ -152,6 +151,21 @@ func avancer(dt: float) -> void:
 		dire(erreur_en_cours["titre"] + ". " + erreur_en_cours["texte"], PRIO_SECURITE, "erreur")
 
 
+## Mode simple : limiteur de vitesse qui anticipe les limitations à venir.
+## La traction se coupe sous la limite et un freinage doux s'applique tout seul
+## avant une limitation plus basse (le joueur garde la main avec Freiner).
+func _aide_mode_simple() -> void:
+	var cible := limite_kmh()
+	var horizon := dyn.distance_freinage(0.4) + 30.0
+	var b := trajet.prochaine_baisse(dyn.position, horizon)
+	if not b.is_empty():
+		cible = minf(cible, float(b["kmh"]))
+	if vitesse_kmh() > cible - LIMITEUR_MARGE_KMH:
+		dyn.consigne_traction = 0.0
+	if vitesse_kmh() > cible - 1.0 and manip.frein() == 0.0:
+		dyn.consigne_frein = 0.35
+
+
 func _gerer_urgence() -> void:
 	if not dyn.urgence or not dyn.est_arrete():
 		return
@@ -164,8 +178,10 @@ func _gerer_urgence() -> void:
 
 func _controler_vitesse() -> void:
 	var limite := limite_kmh()
-	if _derniere_limite > 0.0 and limite > _derniere_limite:
-		dire("Fin de limitation. Limite %d." % int(limite), PRIO_GUIDAGE, "limitation")
+	if _derniere_limite > 0.0 and limite != _derniere_limite:
+		_baisse_annoncee = -1.0
+		if limite > _derniere_limite:
+			dire("Fin de limitation. Limite %d." % int(limite), PRIO_GUIDAGE, "limitation")
 	_derniere_limite = limite
 	var niveau := controle.evaluer(vitesse_kmh(), limite)
 	if niveau == ControleVitesse.Niveau.URGENCE and not dyn.urgence:
@@ -178,8 +194,9 @@ func _controler_vitesse() -> void:
 		if dire_une_fois("Trop vite ! Limite %d. Freinez." % int(limite), PRIO_SECURITE, "survitesse", 4.0):
 			son.emit("alerte")
 	var baisse := trajet.prochaine_baisse(dyn.position, 200.0)
-	if not baisse.is_empty() and baisse["r"] != _baisse_annoncee and not dyn.est_arrete():
-		_baisse_annoncee = baisse["r"]
+	# Annoncée une seule fois par limitation (remise à zéro quand la limite change).
+	if not baisse.is_empty() and float(baisse["kmh"]) != _baisse_annoncee and not dyn.est_arrete():
+		_baisse_annoncee = float(baisse["kmh"])
 		var d := int(round((baisse["r"] - dyn.position) / 10.0) * 10.0)
 		dire("Limitation à %d dans %d mètres." % [int(baisse["kmh"]), d], PRIO_GUIDAGE, "limitation")
 
