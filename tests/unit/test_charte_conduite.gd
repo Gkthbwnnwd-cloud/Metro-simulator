@@ -1,30 +1,145 @@
 extends "res://tests/test_case.gd"
-## Vérifie les règles chiffrées de la charte d'accessibilité (ACCESSIBILITE.md).
+## Vérifie les règles chiffrées de la charte d'accessibilité révisée (ACCESSIBILITE.md,
+## docs/contrats/interface_conduite.md) sur la disposition calculée sans affichage.
+
+const PAYSAGE := Vector2(750, 390) # iPhone 13 en paysage, zone sûre (pt)
+const PORTRAIT := Vector2(390, 750)
+const TAILLES := ["tres_petite", "petite", "moyenne", "grande"]
 
 
 func test_contrastes() -> void:
 	var S := StyleConduite
 	verifier(S.contraste(S.BLANC, S.NOIR) >= 7.0, "blanc sur noir ≥ 7:1")
 	verifier(S.contraste(S.JAUNE, S.NOIR) >= 7.0, "jaune sur noir ≥ 7:1")
-	verifier(S.contraste(S.NOIR, S.JAUNE) >= 7.0, "noir sur jaune (bouton appuyé) ≥ 7:1")
+	verifier(S.contraste(S.NOIR, S.JAUNE) >= 7.0, "noir sur jaune (cran actif, bouton appuyé) ≥ 7:1")
+	verifier(S.contraste(S.NOIR, S.BLANC) >= 7.0, "noir sur blanc (chiffres de la limite) ≥ 7:1")
+	verifier(S.contraste(S.BLANC, S.ROUGE_FONCE) >= 7.0, "blanc sur rouge foncé (survitesse) ≥ 7:1")
 
 
-func test_tailles() -> void:
-	var S := StyleConduite
-	verifier(S.BOUTON_MIN >= 88.0, "boutons ≥ 88 pt")
-	verifier(S.ESPACE >= 16.0, "espacement ≥ 16 pt")
-	verifier(S.CONTOUR >= 4.0, "contour ≥ 4 pt")
-	verifier(S.TEXTE_MIN >= 22 and S.TEXTE_BOUTON >= 22, "texte ≥ 22 pt")
-	verifier(S.TEXTE_VITESSE >= 48, "vitesse ≥ 48 pt")
-	verifier(S.TEXTE_STATION >= 56, "nom de station ≥ 56 pt")
+func test_constantes() -> void:
+	verifier(DispositionConduite.TOUCHER_MIN >= 44.0, "zone de toucher ≥ 44 pt")
+	verifier(DispositionConduite.ESPACE >= 8.0, "espace entre zones ≥ 8 pt")
+	verifier(StyleConduite.CONTOUR_FIN >= 2.0, "contour ≥ 2 pt")
+	verifier(StyleConduite.TEXTE_MIN >= 12, "texte ≥ 12 pt")
+	verifier(StyleConduite.VITESSE_MIN >= 20, "vitesse ≥ 20 pt")
 
 
-## Sur un iPhone 13 en paysage (zone sûre ≈ 750 × 390 pt), les 5 boutons du bas
-## et la colonne du manipulateur tiennent en respectant tailles et espacements.
-func test_disposition_paysage_iphone() -> void:
-	var S := StyleConduite
-	var largeur := 750.0 - 2 * S.MARGE - S.LARGEUR_MANIP - S.ESPACE
-	var bouton := (largeur - 4 * S.ESPACE) / 5.0
-	verifier(bouton >= S.BOUTON_MIN, "bouton du bas assez large (%.0f pt)" % bouton)
-	var cran := (390.0 - 2 * S.MARGE) / Manipulateur.CRANS.size()
-	verifier(cran >= 48.0, "cran du manipulateur ≥ 48 pt (%.0f pt)" % cran)
+func _reglages(taille: String, main: String, mode: String, sous: bool) -> Dictionary:
+	return {"taille_interface": taille, "main": main, "mode_commande": mode, "sous_titres": sous}
+
+
+## Toutes les combinaisons en paysage : 4 tailles, droitier / gaucher, complet / simple.
+func test_paysage_toutes_tailles() -> void:
+	for taille in TAILLES:
+		for main in ["droite", "gauche"]:
+			for mode in ["complet", "simple"]:
+				var nom := "%s/%s/%s" % [taille, main, mode]
+				var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, mode, false))
+				_verifier_paysage(d, nom)
+				var libre := DispositionConduite.part_libre(d, PAYSAGE)
+				verifier(libre >= 0.85, "%s : vue libre ≥ 85 %% (%.1f %%)" % [nom, libre * 100.0])
+
+
+func _verifier_paysage(d: Dictionary, nom: String) -> void:
+	var W := PAYSAGE.x
+	var H := PAYSAGE.y
+	var centre := DispositionConduite.rect_central(PAYSAGE)
+	var ecran := Rect2(Vector2.ZERO, PAYSAGE)
+	var dessins: Array[Rect2] = d["dessins"]
+	var touchers: Array[Rect2] = d["touchers"]
+	for r in dessins:
+		verifier(not r.intersects(centre), "%s : dessin %s hors du centre" % [nom, r])
+		verifier(ecran.encloses(r), "%s : dessin %s dans l'écran" % [nom, r])
+	for r in touchers:
+		verifier(not r.intersects(centre), "%s : zone %s hors du centre" % [nom, r])
+		verifier(ecran.encloses(r), "%s : zone %s dans l'écran" % [nom, r])
+	_verifier_touchers(touchers, nom)
+	# Bandeau fin : ≤ 10 % de la hauteur.
+	for cle in ["bandeau_vitesse", "bandeau_station", "pause_dessin"]:
+		var rb: Rect2 = d[cle]
+		verifier(rb.end.y <= H * 0.10 + 0.01, "%s : %s ≤ 10 %% de la hauteur" % [nom, cle])
+	# Manipulateur compact : ≤ 12 % de la largeur, crans ≥ 44 pt de haut.
+	var manip: Rect2 = d["manip"]
+	verifier(manip.size.x <= W * 0.12 + 0.01, "%s : manipulateur ≤ 12 %% de la largeur" % nom)
+	verifier(manip.size.y / DispositionConduite.NB_CRANS >= 44.0, "%s : cran ≥ 44 pt de haut" % nom)
+	var crans: Array[Rect2] = d["crans"]
+	verifier(crans.size() == 8, "%s : 8 crans (dont Urgence)" % nom)
+	for i in crans.size() - 1:
+		verifier(crans[i + 1].position.y - crans[i].end.y >= 8.0, "%s : crans séparés" % nom)
+	_verifier_polices(d, nom)
+	# Gaucher : le manipulateur est à gauche, sinon à droite.
+	var gaucher: bool = d["gaucher"]
+	verifier((manip.get_center().x < W * 0.5) == gaucher, "%s : côté du manipulateur" % nom)
+
+
+func _verifier_touchers(touchers: Array[Rect2], nom: String) -> void:
+	for r in touchers:
+		verifier(r.size.x >= 44.0 and r.size.y >= 44.0, "%s : zone %s ≥ 44 × 44 pt" % [nom, r])
+	for i in touchers.size():
+		for j in range(i + 1, touchers.size()):
+			var a := touchers[i].grow(DispositionConduite.ESPACE - 0.01)
+			verifier(not a.intersects(touchers[j]), "%s : %s et %s espacées de 8 pt" % [nom, touchers[i], touchers[j]])
+
+
+func _verifier_polices(d: Dictionary, nom: String) -> void:
+	var p: Dictionary = d["polices"]
+	for cle in p.keys():
+		var t: int = p[cle]
+		verifier(t >= StyleConduite.TEXTE_MIN, "%s : police %s ≥ 12 pt" % [nom, cle])
+	var fv: int = p["vitesse"]
+	verifier(fv >= StyleConduite.VITESSE_MIN, "%s : vitesse ≥ 20 pt" % nom)
+
+
+## Les 4 tailles sont réellement différentes (le dessin grandit avec le réglage).
+func test_tailles_croissantes() -> void:
+	var avant := 0.0
+	for taille in TAILLES:
+		var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false))
+		var libre := DispositionConduite.part_libre(d, PAYSAGE)
+		verifier(1.0 - libre > avant, "%s : panneaux plus grands que la taille précédente" % taille)
+		avant = 1.0 - libre
+
+
+## Sous-titres (désactivés par défaut) : ligne fine sous le bandeau, jamais au centre.
+## Ligne temporaire (le temps du message) : la règle des 85 % est vérifiée pour les
+## deux plus petites tailles même quand elle est affichée.
+func test_sous_titres() -> void:
+	var centre := DispositionConduite.rect_central(PAYSAGE)
+	for taille in TAILLES:
+		for main in ["droite", "gauche"]:
+			var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", true))
+			var st: Rect2 = d["sous_titres"]
+			var bv: Rect2 = d["bandeau_station"]
+			verifier(st.has_area(), "%s : ligne de sous-titres" % taille)
+			verifier(st.position.y >= bv.end.y, "%s : sous le bandeau" % taille)
+			verifier(not st.intersects(centre), "%s : sous-titres hors du centre" % taille)
+			if taille == "tres_petite" or taille == "petite":
+				verifier(DispositionConduite.part_libre(d, PAYSAGE) >= 0.85, "%s : vue libre ≥ 85 %% avec sous-titres" % taille)
+	var sans := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
+	var vide: Rect2 = sans["sous_titres"]
+	verifier(not vide.has_area(), "sous-titres désactivés : aucune ligne")
+
+
+## Portrait : disposition raisonnable (vue en haut, commandes en bas), zones ≥ 44 pt.
+func test_portrait() -> void:
+	var ecran := Rect2(Vector2.ZERO, PORTRAIT)
+	for taille in TAILLES:
+		for main in ["droite", "gauche"]:
+			var d := DispositionConduite.calculer(PORTRAIT, _reglages(taille, main, "complet", false))
+			var nom := "portrait %s/%s" % [taille, main]
+			var touchers: Array[Rect2] = d["touchers"]
+			for r in touchers:
+				verifier(ecran.encloses(r), "%s : zone %s dans l'écran" % [nom, r])
+			_verifier_touchers(touchers, nom)
+			var manip: Rect2 = d["manip"]
+			verifier(manip.position.y >= PORTRAIT.y * 0.4, "%s : commandes en bas" % nom)
+
+
+## Le panneau Menu (temporaire) a des boutons ≥ 44 pt qui ne se chevauchent pas.
+func test_menu() -> void:
+	for taille in TAILLES:
+		var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false))
+		var menu: Array[Rect2] = d["menu"]
+		verifier(menu.size() == 3, "%s : 3 boutons dans le menu" % taille)
+		_verifier_touchers(menu, "menu " + taille)
+		verifier(Rect2(Vector2.ZERO, PAYSAGE).encloses(menu[0]), "%s : menu dans l'écran" % taille)

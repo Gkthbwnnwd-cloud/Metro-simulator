@@ -58,10 +58,17 @@ func _init(p_trajet: Trajet) -> void:
 
 
 ## Le champ « aiguillages » est facultatif (ajouté par l'agent Données) : rien s'il manque.
+## Si LineData ne le transporte pas encore, il est relu dans data/lines/<id>.json.
 func _lire_aiguillages() -> void:
-	if not ("aiguillages" in ligne):
-		return
-	var brut: Variant = ligne.get("aiguillages")
+	var brut: Variant = null
+	if "aiguillages" in ligne:
+		brut = ligne.get("aiguillages")
+	else:
+		var chemin := "res://data/lines/%s.json" % ligne.id
+		if ligne.id != "" and FileAccess.file_exists(chemin):
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+			if typeof(d) == TYPE_DICTIONARY:
+				brut = (d as Dictionary).get("aiguillages", [])
 	if typeof(brut) != TYPE_ARRAY:
 		return
 	for e in brut:

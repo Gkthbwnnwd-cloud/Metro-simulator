@@ -1,14 +1,18 @@
 class_name ConstructeurMorceau
 extends RefCounted
-## Construit un morceau de 50 m du monde (un seul maillage + les textes Label3D).
+## Construit un morceau de 50 m du monde : un seul maillage (une surface, matériau
+## partagé), les textes Label3D, un petit maillage de halos (feux), un nœud « Formes »
+## masquable (pictogrammes des signaux) et les voyageurs (MultiMesh).
 
 const TAILLE := 50.0
-const PERIODE_U := 300.0 # les coordonnées u du motif repartent de 0 tous les 300 m
+## Les coordonnées u des textures repartent d'un multiple de 18 m à chaque morceau
+## (multiple commun des échelles de texture) : u reste petit, pas d'à-coups loin du départ.
+const PERIODE_U := 18.0
 
 
 ## Morceau n° k : PK [k × 50, (k + 1) × 50] borné à la ligne. Renvoie un Node3D
-## (méta « sommets » et « triangles » pour les tests et le suivi du coût).
-static func construire(plan: PlanLigne, k: int, materiau: Material) -> Node3D:
+## (méta « sommets », « triangles », « carrelage », « signaux », « voyageurs »).
+static func construire(plan: PlanLigne, k: int, materiau: Material, formes_visibles: bool = true) -> Node3D:
 	var ligne := plan.ligne
 	var longueur := ligne.longueur()
 	var a := clampf(float(k) * TAILLE, 0.0, longueur)
@@ -17,27 +21,44 @@ static func construire(plan: PlanLigne, k: int, materiau: Material) -> Node3D:
 	racine.name = "Morceau_%d" % k
 	var origine := ligne.position_axe(a)
 	racine.position = origine
-	var m := MaillageMonde.new()
+	var ctx := ContexteMorceau.new(racine, origine, materiau)
 	if b - a > 0.01:
 		var base_u := floorf(a / PERIODE_U) * PERIODE_U
 		for piece in plan.decouper(a, b):
 			var pc: Dictionary = piece
-			var bal := Balayage.new(m, plan, float(pc["a"]), float(pc["b"]), origine, base_u)
+			var bal := Balayage.new(ctx, plan, float(pc["a"]), float(pc["b"]), base_u)
 			var type: String = pc["type"]
 			if type == "tunnel":
-				SectionTunnel.construire(bal, racine)
+				SectionTunnel.construire(bal)
 			else:
-				SectionStation.construire(bal, pc["zone"], type == "quai", racine)
-		_raccords(plan, m, origine, a, b)
+				SectionStation.construire(bal, pc["zone"], type == "quai")
+		_raccords(plan, ctx.m, origine, a, b)
+		Signaux.construire(ctx, plan, a, b)
+		Aiguillages.construire(ctx.m, plan, origine, a, b)
+	_instance(racine, "Maillage", ctx.m, materiau)
+	if ctx.halos.nombre_sommets() > 0:
+		var h := _instance(racine, "Halos", ctx.halos, Signaux.materiau_halo())
+		# Les sommets d'un halo sont confondus : boîte englobante élargie à la main.
+		h.custom_aabb = AABB(Vector3(-60, -20, -60), Vector3(120, 40, 120))
+	if ctx.formes.nombre_sommets() > 0:
+		_instance(ctx.noeud_formes, "Pictogrammes", ctx.formes, materiau)
+	ctx.noeud_formes.visible = formes_visibles
+	racine.set_meta("sommets", ctx.m.nombre_sommets())
+	racine.set_meta("triangles", ctx.m.nombre_triangles())
+	racine.set_meta("carrelage", ctx.m.sommets_du_materiau(MaillageMonde.CARRELAGE))
+	racine.set_meta("signaux", ctx.signaux)
+	racine.set_meta("voyageurs", ctx.voyageurs)
+	return racine
+
+
+static func _instance(parent: Node3D, nom: String, m: MaillageMonde, materiau: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.name = "Maillage"
+	mi.name = nom
 	mi.mesh = m.vers_mesh()
 	mi.material_override = materiau
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	racine.add_child(mi)
-	racine.set_meta("sommets", m.nombre_sommets())
-	racine.set_meta("triangles", m.nombre_triangles())
-	return racine
+	parent.add_child(mi)
+	return mi
 
 
 static func _raccords(plan: PlanLigne, m: MaillageMonde, origine: Vector3, a: float, b: float) -> void:

@@ -7,7 +7,8 @@ const TAILLE := ConstructeurMorceau.TAILLE
 const PAR_IMAGE := 2
 const BUDGET_US := 8000 # au-delà de 8 ms, on garde le second morceau pour l'image suivante
 
-var distance := 400.0
+var distance := 300.0
+var formes_visibles := true # pictogrammes et mots des signaux (réglage formes_signaux)
 var _plan: PlanLigne
 var _materiau: Material
 var _charges: Dictionary = {} # int → Node3D
@@ -23,6 +24,20 @@ func vider() -> void:
 	for cle in _charges.keys():
 		_liberer(int(cle))
 	_charges.clear()
+
+
+## Montre ou masque les formes des signaux sur les morceaux chargés et les suivants.
+func regler_formes(visibles: bool) -> void:
+	formes_visibles = visibles
+	for cle in _charges.keys():
+		var n: Node = _charges[cle]
+		var f := n.get_node_or_null("Formes") as Node3D
+		if f != null:
+			f.visible = visibles
+
+
+func morceaux() -> Array:
+	return _charges.values()
 
 
 func nombre() -> int:
@@ -80,7 +95,7 @@ func _ecart(k: int, pk: float) -> float:
 
 
 func _construire(k: int) -> void:
-	var n := ConstructeurMorceau.construire(_plan, k, _materiau)
+	var n := ConstructeurMorceau.construire(_plan, k, _materiau, formes_visibles)
 	_charges[k] = n
 	add_child(n)
 
