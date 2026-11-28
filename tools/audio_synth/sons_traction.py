@@ -1,4 +1,4 @@
-"""Compresseur d'air (boucle de synthèse).
+"""Compresseur d'air (boucle de synthèse : aucun enregistrement libre de MP89 trouvé).
 
 Les moteurs et onduleurs viennent maintenant d'un enregistrement réel : voir sons_rame.py.
 """
@@ -24,9 +24,10 @@ def compresseur():
         placer(x, soupape, i * periode + 0.004, 0.25 * g)
     f_moteur = frequence_bouclable(147.0, n)
     moteur = sum(a * np.sin(DEUX_PI * h * f_moteur * t) for h, a in [(1, 1.0), (2, 0.5), (4, 0.2)])
-    air = filtrer(bruit(n, rng), passe_bande(800, 6000, 1), circulaire=True)
-    x = norm_rms(x) + 0.25 * norm_rms(moteur) + 0.18 * norm_rms(air)
-    return x * (1 + 0.05 * np.sin(DEUX_PI * 0.25 * t)), {"boucle": True, "gain_db": -12.0}
+    x = norm_rms(x) + 0.25 * norm_rms(moteur)            # pas de souffle large bande
+    x = filtrer(x, passe_bande(40, 3000, 2), circulaire=True)
+    return x * (1 + 0.05 * np.sin(DEUX_PI * 0.25 * t)), {"boucle": True, "gain_db": -12.0,
+                                                          "niveau_rms_dbfs": -24.0}
 
 
 SONS = {"compresseur": compresseur}

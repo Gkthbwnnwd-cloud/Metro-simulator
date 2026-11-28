@@ -121,9 +121,10 @@ const CLES_REGLAGES = {
   luminosite_tunnel: "curseur", puissance_phares: "curseur", debit_voix: "curseur",
   contour_trains: "bool", formes_signaux: "bool", economie_batterie: "bool", secousses_camera: "bool",
   volume_moteurs: "volume", volume_roulement: "volume", volume_ambiance: "volume", volume_voix: "volume",
-  volume_reperes: "volume", voiceover_conduite: "bool", baisser_sons_voix: "bool"
+  volume_reperes: "volume", voiceover_conduite: "bool", baisser_sons_voix: "bool",
+  manette_style: ["simulateur", "grande"]
 };
-const NB_CLES = Object.keys(CLES_REGLAGES).length; // 24
+const NB_CLES = Object.keys(CLES_REGLAGES).length; // 25
 // Actions de la couche VoiceOver ({"type":"conduite"}, docs/contrats/pont_web.md).
 const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause"];
 const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes"];

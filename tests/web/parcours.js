@@ -157,7 +157,7 @@ async function pont(T) {
     s.clearSave();
     return { nb: Object.keys(r).length, lu: lu, apres: s.loadSave() };
   });
-  verifier(res.nb === 24 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
+  verifier(res.nb === 25 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
 }
 
 async function toucherPourLire(T) {

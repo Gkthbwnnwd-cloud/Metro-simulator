@@ -40,6 +40,15 @@ async function reglages(T) {
     await T.toucherId("bouton-retour");
     await T.attendreEcran("reglages");
   }
+  // Conduite : style de la manette.
+  await ouvrirSection(T, "conduite");
+  let m = await choisir(T, "manette_style", "Grande manette");
+  verifier(m && m.reglages.manette_style === "grande", orientation + " : manette_style = grande envoyé");
+  verifier(/Manette : Grande manette/.test(await T.voixDites()), orientation + " : manette annoncée");
+  m = await choisir(T, "manette_style", "Comme le simulateur");
+  verifier(m && m.reglages.manette_style === "simulateur", orientation + " : manette_style = simulateur envoyé");
+  await T.toucherId("bouton-retour");
+  await T.attendreEcran("reglages");
   // Voix et son.
   await ouvrirSection(T, "voix");
   await T.toucherId("plus-debit_voix");
@@ -141,7 +150,7 @@ async function migration(T) {
       return { r: JSON.parse(window.MetroShell.getSettings()), attr: document.documentElement.getAttribute("data-taille-menus") };
     });
     const r = res.r;
-    verifier(Object.keys(r).length === 24, orientation + " : migration : 24 clés (" + Object.keys(r).length + ")");
+    verifier(Object.keys(r).length === 25, orientation + " : migration : 25 clés (" + Object.keys(r).length + ")");
     V.VOLUMES.forEach(function (v) {
       const attendu = c.volumes ? c.volumes[v[0]] : 1;
       verifier(r[v[0]] === attendu, orientation + " : migration : " + v[0] + " = " + attendu + " (" + r[v[0]] + ")");
@@ -152,7 +161,8 @@ async function migration(T) {
     });
     verifier(r.taille_menus === c.menus && res.attr === c.menus, orientation + " : migration : taille_menus = " + c.menus);
     verifier(r.taille_interface === "petite" && r.transparence_panneaux === "legere" && r.sous_titres === false &&
-      r.qualite_graphique === "auto" && r.voiceover_conduite === false && r.baisser_sons_voix === true,
+      r.qualite_graphique === "auto" && r.voiceover_conduite === false && r.baisser_sons_voix === true &&
+      r.manette_style === "simulateur",
       orientation + " : migration : nouvelles clés par défaut");
   }
   await page.evaluate(function () { localStorage.removeItem("metro_reglages"); });

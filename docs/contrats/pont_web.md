@@ -99,6 +99,7 @@ seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
   "volume_voix": 1.0,
   "volume_reperes": 1.0,
   "voiceover_conduite": false,
+  "manette_style": "simulateur",
   "baisser_sons_voix": true
 }
 ```
@@ -110,7 +111,9 @@ seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
 `qualite_graphique` ∈ {"auto", "economie", "normal", "beau"} ;
 `taille_menus` ∈ {"petite", "normale", "grande", "tres_grande"} (taille du texte des menus HTML) ;
 `taille_texte` est conservé pour compatibilité (ancien réglage) ;
-`lecture_menus` ∈ {"non", "annonce", "toucher_pour_lire"}.
+`lecture_menus` ∈ {"non", "annonce", "toucher_pour_lire"} ;
+`manette_style` ∈ {"simulateur", "grande"} (Réglages → Conduite, « Manette » : « Comme le simulateur »
+ou « Grande manette », plus facile à toucher ; anciens réglages sans la clé : "simulateur").
 Les curseurs vont de 0.5 à 2.0, sauf les volumes.
 
 Volumes par couche sonore (section « Voix et son ») : `volume_moteurs`, `volume_roulement`,

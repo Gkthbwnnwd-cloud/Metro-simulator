@@ -2,18 +2,18 @@ class_name DispositionConduite
 extends RefCounted
 ## Disposition de l'écran de conduite, calculable sans affichage (testée par
 ## tests/unit/test_charte_conduite.gd). Toutes les mesures sont en points (1 unité = 1 pt).
-## Paysage : grande manette verticale sur toute la hauteur, À GAUCHE par défaut (réglage
-## main = gauche : à droite, tout en miroir) ; bandeau fin en haut ; rangée fine de boutons
-## en bas, avec le petit tableau de bord (voyants, horloge, retard) près de la manette.
+## Paysage : manette À GAUCHE par défaut (réglage main = gauche : à droite, tout en miroir),
+## style « simulateur » (plaque dans la partie basse) ou « grande » (pleine hauteur), voir
+## DispositionManette ; bandeau fin en haut ; rangée fine de boutons en bas, avec le petit
+## tableau de bord (voyants, horloge, retard) près de la manette, sans la chevaucher.
 ## Le centre de l'écran reste libre. Chaque commande a une zone de toucher ≥ 44 × 44 pt.
 ## Le calcul est fait « manette à droite », puis retourné en miroir quand elle va à gauche.
 
 const TOUCHER_MIN := 44.0
 const ESPACE := 8.0 # espace minimal entre deux zones de toucher
 const MARGE := 4.0
-const NB_CRANS := 10 # T4…T1, N, F1…F4 et Urgence (voir Manipulateur.CRANS)
-const ESPACE_URGENCE := 6.0 # le cran Urgence est à part, sous Freinage 4
-const LARGEUR_MAX := 0.14 # largeur maximale de la manette (part de l'écran, paysage)
+const NB_CRANS := DispositionManette.NB_CRANS
+const ESPACE_URGENCE := DispositionManette.ESPACE_URGENCE
 ## Rangée du bas (ordre de « manette à droite » : le premier est au bord opposé à la manette).
 ## « Bien reçu » n'est visible que quand la radio attend une réponse (emplacement fixe).
 const BOUTONS: Array[Dictionary] = [
@@ -58,7 +58,7 @@ static func polices(k: float, hb: float) -> Dictionary:
 
 
 ## Calcule tous les rectangles (coordonnées de l'écran). reglages : "echelle" (ou
-## "taille_interface"), "main", "mode_commande", "sous_titres", "bien_recu" (bouton affiché).
+## "taille_interface"), "main", "mode_commande", "sous_titres", "bien_recu" (bouton affiché), "manette_style".
 static func calculer(taille: Vector2, reglages: Dictionary) -> Dictionary:
 	var k := echelle(reglages)
 	var gaucher := str(reglages.get("main", "droite")) == "gauche"
@@ -72,11 +72,12 @@ static func calculer(taille: Vector2, reglages: Dictionary) -> Dictionary:
 	var p := polices(k, hb)
 	var d := {"paysage": paysage, "echelle": k, "gaucher": gaucher, "manette_a_gauche": not gaucher,
 		"simple": simple, "polices": p, "hb": hb}
-	_manette(d, W, H, k)
-	var manip: Rect2 = d["manip"]
+	DispositionManette.calculer(d, W, H, k, str(reglages.get("manette_style", "simulateur")))
+	var colonne: Rect2 = d["colonne"] # manette et son libellé
 	# --- Bandeau du haut : Pause au bord opposé, vitesse contre la manette ---
-	var xr := manip.position.x - g # bord de la zone libre, côté manette
-	var xb := xr if paysage else W - m
+	var xr := colonne.position.x - g # bord de la zone libre, côté manette
+	# La manette « simulateur » commence sous le bandeau : la vitesse va alors au bord.
+	var xb := xr if paysage and colonne.position.y < TOUCHER_MIN + g else W - m
 	var fv: int = p["vitesse"]
 	var fpt: int = p["petite"]
 	var fst: int = p["station"]
@@ -113,56 +114,6 @@ static func calculer(taille: Vector2, reglages: Dictionary) -> Dictionary:
 	d["dessins"] = _dessins(d, simple, sous, bool(reglages.get("bien_recu", false)))
 	d["touchers"] = _touchers(d, simple)
 	return d
-
-
-## Grande manette verticale (côté droit avant miroir) : une bande par cran, la zone de
-## maintien de chaque cran (≥ 44 pt : le cran ne change pas tant que le doigt y reste),
-## la barre graduée, la poignée et le petit libellé (« T3 », « N », « F2 »).
-static func _manette(d: Dictionary, W: float, H: float, k: float) -> void:
-	var paysage: bool = d["paysage"]
-	var p: Dictionary = d["polices"]
-	var m := MARGE
-	var fc: int = p["cran"]
-	var wbar := maxf(18.0, roundf(12.0 + 6.0 * k)) # barre fine : la vue reste dégagée
-	var wpoi := wbar + 22.0 # poignée plus large que la barre, bien visible
-	var wlab := roundf(fc * 2.3) + 6.0
-	var colw := minf(floorf((LARGEUR_MAX if paysage else 0.2) * W), maxf(88.0, wpoi + wlab + 14.0))
-	var pas := (H - 2.0 * m - ESPACE_URGENCE) / NB_CRANS if paysage else 40.0
-	var hm := pas * NB_CRANS + ESPACE_URGENCE
-	var manip := Rect2(W - m - colw, H - m - hm, colw, hm)
-	var bandes: Array[Rect2] = []
-	var captures: Array[Rect2] = []
-	var hc := maxf(TOUCHER_MIN, pas)
-	for i in NB_CRANS:
-		var y := manip.position.y + pas * i + (ESPACE_URGENCE if i == NB_CRANS - 1 else 0.0)
-		var bande := Rect2(manip.position.x, y, colw, pas)
-		bandes.append(bande)
-		# Aux deux bouts, la zone va jusqu'au bord de l'écran (le doigt peut déborder).
-		var haut := 0.0 if i == 0 else bande.get_center().y - hc * 0.5
-		var bas := H if i == NB_CRANS - 1 else bande.get_center().y + hc * 0.5
-		captures.append(Rect2(manip.position.x, haut, colw, bas - haut))
-	d["manip"] = manip
-	d["crans"] = bandes
-	d["captures"] = captures
-	# Urgence protégée : il faut descendre au moins jusqu'au milieu de son cran.
-	d["seuil_urgence"] = bandes[NB_CRANS - 1].get_center().y
-	var x_poi := manip.end.x - 4.0 - wpoi
-	var y_n := bandes[Manipulateur.NEUTRE].get_center().y
-	var hp := minf(pas - 4.0, roundf(18.0 + 8.0 * k))
-	var hl := roundf(fc * 1.3) + 4.0
-	d["barre"] = Rect2(x_poi + 11.0, manip.position.y, wbar, hm) # poignée centrée sur la barre
-	d["poignee"] = Rect2(x_poi, y_n - hp * 0.5, wpoi, hp)
-	d["libelle"] = Rect2(x_poi - 4.0 - wlab, y_n - hl * 0.5, wlab, hl)
-	# Mode simple : Avancer (haut) et Freiner (bas) à la place de la manette.
-	var hz := (hm - ESPACE) * 0.5
-	var t_av := Rect2(manip.position, Vector2(colw, hz))
-	var t_fr := Rect2(manip.position + Vector2(0, hz + ESPACE), Vector2(colw, hz))
-	var wd := minf(colw - 8.0, maxf(52.0, roundf(4.1 * fc)))
-	var hd := minf(hz - 8.0, roundf(wd * 1.1))
-	d["avancer"] = t_av
-	d["freiner"] = t_fr
-	d["avancer_dessin"] = Rect2(t_av.get_center() - Vector2(wd, hd) * 0.5, Vector2(wd, hd))
-	d["freiner_dessin"] = Rect2(t_fr.get_center() - Vector2(wd, hd) * 0.5, Vector2(wd, hd))
 
 
 ## Rangée du bas, petit tableau de bord contre la manette, panneau Menu au-dessus de Menu.
@@ -222,7 +173,7 @@ static func _rangee(d: Dictionary, H: float, xr: float, h_bandeau: float) -> voi
 static func _dessins(d: Dictionary, simple: bool, sous: bool, bien_recu: bool) -> Array[Rect2]:
 	var r: Array[Rect2] = []
 	var cles: Array = ["bandeau_vitesse", "bandeau_station", "pause_dessin", "tableau"]
-	cles.append_array(["avancer_dessin", "freiner_dessin"] if simple else ["barre", "poignee", "libelle"])
+	cles.append_array(["avancer_dessin", "freiner_dessin"] if simple else d["dessins_manette"])
 	if sous:
 		cles.append("sous_titres")
 	for cle in cles:

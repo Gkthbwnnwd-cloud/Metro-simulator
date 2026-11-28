@@ -1,8 +1,7 @@
 """Signaux d'interface : courts, nets et très différents les uns des autres.
 
 Le joueur se repère à l'oreille, chaque signal a donc une « signature » propre :
-- cran        : clic métallique sec, aigu, unique ;
-- cran_neutre : double clic plus grave (« clac-cloc ») ;
+(cran et cran_neutre sont de vrais clics d'interrupteurs : voir sons_reels.py)
 - bouton      : « pop » rond et doux qui descend ;
 - bip_repere  : bip pur très court ;
 - alerte      : deux tons alternés, insistant ;
@@ -22,23 +21,6 @@ def _carre_doux(t, f, harmoniques: int = 7):
 
 def _dents_de_scie(ph, f0: float, f_max: float = 7000.0):
     return sum(np.sin(h * ph) / h for h in range(1, int(f_max / f0)))
-
-
-def cran():
-    rng = rng_pour("cran")
-    n = nb(0.06)
-    x = modes(n, [(3100, 0.006, 1.0), (5200, 0.004, 0.5), (1700, 0.01, 0.4)])
-    clic = filtrer(bruit(n, rng), passe_bande(2500, None, 2)) * np.exp(-temps(n) / 0.0015)
-    return x + 0.15 * norm_rms(clic), {"boucle": False, "gain_db": -4.0}
-
-
-def cran_neutre():
-    rng = rng_pour("cran_neutre")
-    n = nb(0.24)
-    x = modes(n, [(1250, 0.008, 1.0), (2300, 0.004, 0.4)])
-    x += modes(n, [(700, 0.012, 0.9), (260, 0.03, 0.8), (1500, 0.004, 0.3)], debut=0.09)
-    clic = filtrer(bruit(n, rng), passe_bande(1200, 5000, 2)) * np.exp(-temps(n) / 0.002)
-    return x + 0.08 * norm_rms(clic), {"boucle": False, "gain_db": -4.0}
 
 
 def bip_repere():
@@ -95,8 +77,6 @@ def bouton():
 
 
 SONS = {
-    "cran": cran,
-    "cran_neutre": cran_neutre,
     "bip_repere": bip_repere,
     "alerte": alerte,
     "urgence": urgence,
