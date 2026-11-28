@@ -146,7 +146,7 @@ func sur_portes(etat: int, _cote: String) -> void:
 		arret_evalue = false
 		var a := arret_vise()
 		if not a.is_empty():
-			s.dire("Portes fermées. Vous pouvez partir vers %s." % a["nom"], SessionConduite.PRIO_GUIDAGE, "portes")
+			s.dire("Portes fermées. Vous pouvez partir vers %s. Limite %d." % [a["nom"], int(s.limite_kmh())], SessionConduite.PRIO_GUIDAGE, "portes")
 
 
 func apres_repositionnement() -> void:

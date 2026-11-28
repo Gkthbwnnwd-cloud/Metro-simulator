@@ -141,3 +141,14 @@ func test_conseil_toujours_disponible() -> void:
 	verifier("Accélérez" in Conseiller.conseil(s), "conseil pour partir")
 	s.mode_simple = true
 	verifier("Avancer" in Conseiller.conseil(s), "conseil adapté au mode simple")
+
+
+func test_limiteur_mode_simple() -> void:
+	var s := Fab.session()
+	s.mode_simple = true
+	_quitter_quai(s)
+	s.placer_cran(1)
+	Fab.avancer(s, 30.0)
+	verifier(s.vitesse_kmh() <= s.limite_kmh(), "vitesse sous la limite en tenant Avancer")
+	verifier(s.controle.niveau == ControleVitesse.Niveau.OK, "jamais de survitesse en mode simple")
+	verifier(s.erreur_en_cours.is_empty(), "aucune erreur en tenant Avancer")

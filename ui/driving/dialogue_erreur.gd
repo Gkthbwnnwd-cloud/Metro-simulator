@@ -84,5 +84,5 @@ func toucher_fin(_p: Vector2, _d: bool) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.94))
+	draw_rect(Rect2(Vector2.ZERO, size), StyleConduite.NOIR)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-3), StyleConduite.JAUNE, false, 6)

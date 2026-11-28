@@ -13,6 +13,7 @@ signal trajet_termine(resume: Dictionary)
 
 const PRIO_SECURITE := 0
 const PRIO_GUIDAGE := 1
+const LIMITEUR_MARGE_KMH := 3.0
 
 var trajet: Trajet
 var spec: TrainSpec
@@ -32,6 +33,7 @@ var temps_total := 0.0
 var erreurs: Array[String] = []
 var _attentes: Dictionary = {} # clé → temps restant avant de pouvoir répéter un message
 var _baisse_annoncee := -1.0
+var _derniere_limite := -1.0
 
 
 func _init(p_trajet: Trajet, p_spec: TrainSpec) -> void:
@@ -131,6 +133,9 @@ func avancer(dt: float) -> void:
 	arrets.avancer_temps(dt)
 	dyn.traction_autorisee = portes.fermees()
 	dyn.consigne_traction = manip.traction()
+	# Mode simple : limiteur de vitesse, la traction se coupe un peu sous la limite.
+	if mode_simple and vitesse_kmh() > limite_kmh() - LIMITEUR_MARGE_KMH:
+		dyn.consigne_traction = 0.0
 	dyn.consigne_frein = manip.frein()
 	if manip.traction() > 0.0 and not portes.fermees():
 		dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0)
@@ -159,6 +164,9 @@ func _gerer_urgence() -> void:
 
 func _controler_vitesse() -> void:
 	var limite := limite_kmh()
+	if _derniere_limite > 0.0 and limite > _derniere_limite:
+		dire("Fin de limitation. Limite %d." % int(limite), PRIO_GUIDAGE, "limitation")
+	_derniere_limite = limite
 	var niveau := controle.evaluer(vitesse_kmh(), limite)
 	if niveau == ControleVitesse.Niveau.URGENCE and not dyn.urgence:
 		dyn.declencher_urgence()
