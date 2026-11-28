@@ -11,6 +11,9 @@ extends RefCounted
 const CRAN_MIN := -4
 const CRAN_MAX := 4
 
+## Nombre de « Bien reçu » donnés pendant la session (en attendant la radio PCC).
+static var accuses_reception := 0
+
 
 ## Index du manipulateur (Manipulateur.CRANS) pour un cran logique.
 static func index_pour(valeur: int) -> int:
@@ -90,9 +93,9 @@ static func executer(principal: Node, c: Dictionary) -> void:
 		"phares":
 			_phares(ecran)
 		"bien_recu":
-			_bien_recu(s)
+			accuser_reception(principal)
 		"camera":
-			_camera(principal.get("monde"))
+			changer_camera(principal)
 		"pause":
 			if principal.has_method("_sur_pause_demandee"):
 				principal.call("_sur_pause_demandee")
@@ -112,8 +115,16 @@ static func _phares(ecran: Node) -> void:
 	Voix.dire("Phares forts" if forts else "Phares normaux", 1, "phares")
 
 
-## « Bien reçu » : acquitte une erreur affichée, ou répond à la radio si elle existe.
-static func _bien_recu(s: SessionConduite) -> void:
+## « Bien reçu » (bouton de l'écran de conduite ou de la couche VoiceOver) : acquitte une erreur
+## affichée, sinon répond à la radio (radio_bien_recu() de la session quand elle existera).
+static func accuser_reception(principal: Node) -> void:
+	var s: SessionConduite = principal.get("session")
+	if s == null:
+		return
+	accuses_reception += 1
+	var ecran: Node = principal.get("ecran")
+	if ecran != null and ecran.has_method("montrer_bien_recu"):
+		ecran.call("montrer_bien_recu", false)
 	if not s.erreur_en_cours.is_empty():
 		s.acquitter_erreur()
 	elif s.has_method("radio_bien_recu"):
@@ -122,7 +133,9 @@ static func _bien_recu(s: SessionConduite) -> void:
 		Voix.dire("Bien reçu.", 1, "radio")
 
 
-static func _camera(monde: Node) -> void:
+## Bouton Caméra (écran de conduite ou couche VoiceOver).
+static func changer_camera(principal: Node) -> void:
+	var monde: Node = principal.get("monde")
 	if monde != null and monde.has_method("changer_camera"):
 		monde.call("changer_camera")
 	else:

@@ -11,8 +11,8 @@ import zlib
 
 import numpy as np
 
-FREQ = 22050                      # fréquence d'échantillonnage (Hz)
-CRETE_MAX = 10 ** (-1.0 / 20)     # crête visée : -1 dBFS
+FREQ = 44100                      # fréquence d'échantillonnage (Hz)
+CRETE_MAX = 10 ** (-1.5 / 20)     # crête visée : -1,5 dBFS (marge sous -1 dBFS)
 DEUX_PI = 2.0 * np.pi
 
 

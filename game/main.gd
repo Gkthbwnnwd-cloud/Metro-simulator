@@ -114,6 +114,10 @@ func _creer_session(id: String) -> void:
 	add_child(calque)
 	ecran.brancher(session)
 	ecran.pause_demandee.connect(_sur_pause_demandee)
+	if ecran.has_signal("camera_demandee"):
+		ecran.camera_demandee.connect(CommandesExternes.changer_camera.bind(self))
+	if ecran.has_signal("bien_recu_donne"):
+		ecran.bien_recu_donne.connect(CommandesExternes.accuser_reception.bind(self))
 	_sur_reglages(Reglages.valeurs)
 
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
