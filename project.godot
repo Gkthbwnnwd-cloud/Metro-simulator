@@ -8,8 +8,17 @@ config_version=5
 config/name="Métro de Paris – Simulateur"
 config/description="Simulateur de métro parisien accessible, joué au doigt."
 run/main_scene="res://game/main.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://web/icones/icone_512.png"
 run/low_processor_mode=false
+
+[shader_globals]
+
+metro_phare_g={"type": "vec3", "value": Vector3(0, -1000, 0)}
+metro_phare_d={"type": "vec3", "value": Vector3(0, -1000, 0)}
+metro_phare_dir={"type": "vec3", "value": Vector3(0, 0, -1)}
+metro_phare_puissance={"type": "float", "value": 0.0}
+metro_luminosite={"type": "float", "value": 1.0}
 
 [audio]
 

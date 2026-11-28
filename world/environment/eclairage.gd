@@ -19,17 +19,10 @@ static func globaux() -> Dictionary:
 	}
 
 
-## Crée les uniformes globaux s'ils n'existent pas (avant de charger le shader !).
+## Les uniformes globaux sont déclarés dans project.godot ([shader_globals]) :
+## les créer à l'exécution n'est possible que dans l'éditeur.
 static func preparer_globaux() -> void:
-	var existants: Array[String] = []
-	for nom in RenderingServer.global_shader_parameter_get_list():
-		existants.append(str(nom))
-	var g := globaux()
-	for cle in g.keys():
-		var nom: String = cle
-		if not existants.has(nom):
-			var def: Array = g[cle]
-			RenderingServer.global_shader_parameter_add(StringName(nom), def[0], def[1])
+	pass
 
 
 static func materiau() -> ShaderMaterial:

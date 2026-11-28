@@ -709,7 +709,9 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 
   // Texte lu d'un bouton (sans l'icône).
   function texteBouton(b) {
-    const t = (b.getAttribute("aria-label") || b.textContent || "").replace("✓", "").trim();
+    // innerText garde les retours à la ligne entre le mot et sa description : on les lit « . ».
+    const brut = b.getAttribute("aria-label") || b.innerText || b.textContent || "";
+    const t = brut.replace("✓", "").trim().split(/\s*\n+\s*/).filter(Boolean).join(". ");
     return b.getAttribute("aria-pressed") === "true" ? t + ", choisi" : t;
   }
 
@@ -733,7 +735,8 @@ const GODOT_CONFIG = $GODOT_CONFIG;
     const intro = Array.prototype.slice.call(racine.querySelectorAll(".lu")).map(function (p) {
       return p.textContent.trim();
     }).join(" ");
-    return def.titre + ". " + (intro ? intro + " " : "") +
+    const titre = /[.?!]$/.test(def.titre) ? def.titre + " " : def.titre + ". ";
+    return titre + (intro ? intro + " " : "") +
       "Choix : " + boutons.map(texteBouton).join(" ; ") + ".";
   }
 
