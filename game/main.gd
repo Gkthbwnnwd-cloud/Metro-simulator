@@ -16,7 +16,6 @@ var trajet_id := ""
 var ecran: EcranConduite
 var monde: Monde
 var audio: AudioDirector
-var vue: SubViewportContainer
 var _minuterie_sauvegarde := 0.0
 var _minuterie_telemetrie := 0.0
 
@@ -100,32 +99,20 @@ func _creer_session(id: String) -> void:
 	session.message.connect(func(texte: String, prio: int, cle: String) -> void: Voix.dire(texte, prio, cle))
 	session.son.connect(audio.jouer)
 	session.trajet_termine.connect(_sur_fin)
-	vue = SubViewportContainer.new()
-	vue.stretch = true
-	var sv := SubViewport.new()
-	sv.handle_input_locally = false
-	vue.add_child(sv)
-	add_child(vue)
+	# Le monde 3D est rendu directement dans la fenêtre principale, en pleine
+	# résolution de l'écran (densité de pixels comprise) : pas de vue intermédiaire.
 	monde = Monde.new()
-	sv.add_child(monde)
+	add_child(monde)
 	monde.construire(t)
 	ecran = EcranConduite.new()
 	var calque := CanvasLayer.new()
 	calque.add_child(ecran)
 	add_child(calque)
-	ecran.zone_vue_changee.connect(_placer_vue)
 	ecran.brancher(session)
 	ecran.pause_demandee.connect(_sur_pause_demandee)
-	_placer_vue(ecran.zone_vue)
 	_sur_reglages(Reglages.valeurs)
 
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
-
-
-func _placer_vue(r: Rect2) -> void:
-	if vue != null:
-		vue.position = r.position
-		vue.size = r.size
 
 
 func _arreter() -> void:
@@ -135,10 +122,9 @@ func _arreter() -> void:
 	Voix.file.vider()
 	if ecran != null:
 		ecran.get_parent().queue_free()
-	if vue != null:
-		vue.queue_free()
+	if monde != null:
+		monde.queue_free()
 	ecran = null
-	vue = null
 	monde = null
 	audio.mettre_a_jour({"vitesse_ms": 0.0, "zone": "tunnel", "arret": true}, 0.0)
 	WebBridge.envoyer({"type": "etat", "en_partie": false})
@@ -211,8 +197,6 @@ func _sur_reglages(v: Dictionary) -> void:
 		session.mode_simple = str(v.get("mode_commande", "complet")) == "simple"
 	if monde != null:
 		monde.regler(v)
-	if vue != null:
-		vue.stretch_shrink = 2 if bool(v.get("economie_batterie", false)) else 1
 
 
 func _notification(what: int) -> void:

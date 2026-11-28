@@ -16,6 +16,11 @@ const DEFAUTS := {
 	"lecture_menus": "annonce",
 	"economie_batterie": false,
 	"secousses_camera": true,
+	"taille_interface": "petite",
+	"transparence_panneaux": "legere",
+	"sous_titres": false,
+	"qualite_graphique": "auto",
+	"taille_menus": "normale",
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()
@@ -46,6 +51,15 @@ func mode_simple() -> bool:
 	return valeurs["mode_commande"] == "simple"
 
 
-## Facteur d'agrandissement des textes de conduite.
+const ECHELLES_INTERFACE := {"tres_petite": 0.8, "petite": 1.0, "moyenne": 1.25, "grande": 1.5}
+const OPACITES := {"opaque": 1.0, "legere": 0.8, "moyenne": 0.6, "forte": 0.4}
+
+
+## Facteur d'agrandissement de l'écran de conduite (réglage « Taille de l'interface »).
 func echelle_texte() -> float:
-	return 1.25 if valeurs["taille_texte"] == "tres_grand" else 1.0
+	return float(ECHELLES_INTERFACE.get(valeurs["taille_interface"], 1.0))
+
+
+## Opacité du fond des panneaux (réglage « Transparence des panneaux »).
+func opacite_panneaux() -> float:
+	return float(OPACITES.get(valeurs["transparence_panneaux"], 0.8))

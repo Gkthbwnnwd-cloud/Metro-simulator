@@ -9,9 +9,16 @@ extends RefCounted
 ## - UV        : coordonnées du motif en mètres (u = le long de la voie, v = autour du profil) ;
 ## - UV2.x     : ambiance lumineuse de la zone (0 = aucune) ; UV2.y : force d'émission.
 
+## Matériaux (COLOR.a), voir docs/contrats/rendu.md.
 const UNI := 0.0
-const MACONNERIE := 0.5
-const CARRELAGE := 1.0
+const MACONNERIE := 0.125
+const CARRELAGE := 0.25
+const BETON := 0.375
+const ACIER := 0.5
+const BOIS := 0.625
+const DALLES := 0.75
+const PISTE := 0.875
+const EMISSIF := 1.0
 
 var sommets := PackedVector3Array()
 var normales := PackedVector3Array()

@@ -46,6 +46,11 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
   "formes_signaux": true,
   "debit_voix": 1.0,
   "taille_texte": "grand",
+  "taille_interface": "petite",
+  "transparence_panneaux": "legere",
+  "sous_titres": false,
+  "qualite_graphique": "auto",
+  "taille_menus": "normale",
   "notation": "indulgente",
   "lecture_menus": "annonce",
   "economie_batterie": false,
@@ -55,6 +60,11 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 
 `mode_commande` ∈ {"complet", "simple"} ; `taille_texte` ∈ {"grand", "tres_grand"} ;
 `notation` ∈ {"indulgente", "stricte"} ;
+`taille_interface` ∈ {"tres_petite", "petite", "moyenne", "grande"} (taille de l'écran de conduite) ;
+`transparence_panneaux` ∈ {"opaque", "legere", "moyenne", "forte"} ;
+`qualite_graphique` ∈ {"auto", "economie", "normal", "beau"} ;
+`taille_menus` ∈ {"petite", "normale", "grande", "tres_grande"} (taille du texte des menus HTML) ;
+`taille_texte` est conservé pour compatibilité (ancien réglage) ;
 `lecture_menus` ∈ {"non", "annonce", "toucher_pour_lire"}.
 Les curseurs vont de 0.5 à 2.0.
 

@@ -7,6 +7,13 @@ refuser toute livraison qui ne la respecte pas.
 Le joueur principal est très malvoyant et joue au doigt sur un iPhone 13, surtout
 à l'horizontale, dans Safari (jeu ajouté à l'écran d'accueil).
 
+**Révision du 28/11/2026 (décision du joueur après l'essai du prototype 1A)** : la vue de
+cabine devient la priorité visuelle. L'interface de conduite est **beaucoup plus petite**
+(dessins petits, contraste fort), la **zone de toucher** de chaque commande reste d'au moins
+**44 × 44 pt**, et **le centre de l'écran reste toujours libre**. Les menus HTML gardent tout
+(VoiceOver, Zoom, texte agrandi), avec un texte moins énorme et réglable.
+Voir `docs/contrats/interface_conduite.md`.
+
 Unité : le « point » (pt) iOS. Le jeu est conçu sur une base de 390 × 390 unités
 qui s'étire : sur iPhone 13, 1 unité = 1 point.
 
@@ -14,14 +21,15 @@ qui s'étire : sur iPhone 13, 1 unité = 1 point.
 
 | Règle | Valeur |
 |---|---|
-| Taille minimale d'un bouton de jeu | 88 × 88 pt (le double du minimum Apple) |
-| Espace minimal entre deux boutons | 16 pt |
-| Contour des boutons | 4 pt minimum |
+| Zone de toucher minimale d'une commande de conduite | 44 × 44 pt (le dessin peut être plus petit) |
+| Espace minimal entre deux zones de toucher | 8 pt |
+| Contour des boutons | 2 pt minimum |
+| Vue de cabine libre (paysage) | au moins 85 % de l'écran, centre toujours libre |
 | Couleurs des boutons | texte blanc `#FFFFFF` ou jaune `#FFD200` sur fond noir `#000000` |
 | Contraste minimal texte / fond | 7:1 (niveau AAA) |
-| Taille minimale du texte en jeu | 22 pt (réglable vers « très grand ») |
-| Chiffres de vitesse | 48 pt minimum |
-| Nom de la station à l'approche | 56 pt minimum, en bandeau plein |
+| Taille minimale du texte en jeu | 12 pt (réglage « Taille de l'interface » : 4 niveaux) |
+| Chiffres de vitesse | 20 pt minimum ; loupe en très gros sur appui long |
+| Nom de la station à l'approche | grossi dans le bandeau du haut, jamais au centre |
 
 - Chaque bouton a **une icône et un mot**.
 - Chaque information importante passe par **au moins trois canaux** :
@@ -39,7 +47,8 @@ qui s'étire : sur iPhone 13, 1 unité = 1 point.
   aucun geste à plusieurs doigts, aucun appui long obligatoire.
 - Un bouton s'active quand le doigt se **lève sur ce même bouton**. Si le doigt glisse
   hors du bouton avant de se lever, rien ne se passe.
-- Les boutons ne bougent jamais tout seuls et **ne se cachent jamais pendant la conduite**.
+- Les boutons ne bougent jamais tout seuls et **ne se cachent jamais pendant la conduite**,
+  sauf quand le joueur demande la « Vue dégagée » (un toucher n'importe où les fait revenir).
 - Plusieurs doigts en même temps sont gérés (tenir le manipulateur et toucher Portes).
 - Doigt retiré du manipulateur : passage au **neutre** et annonce « Manipulateur relâché ».
   À l'arrêt, le frein de maintien s'applique tout seul. Le contrôle de vitesse et le
@@ -55,7 +64,8 @@ qui s'étire : sur iPhone 13, 1 unité = 1 point.
   3. radio du PCC (précédée d'un bip radio) ;
   4. annonces aux voyageurs (précédées d'un carillon).
 - Quand une voix parle, les autres sons baissent.
-- Chaque message parlé est aussi **écrit en très gros** (sous-titre).
+- Chaque message parlé peut aussi être **écrit** (réglage « Sous-titres », désactivé par défaut
+  à la demande du joueur : une ligne fine sous le bandeau du haut).
 - Bouton « Répéter » : redit le dernier message.
 - Au lancement : test du son et de la voix. Si le joueur n'entend rien, le jeu affiche
   en très gros quoi vérifier (volume, bouton silencieux, écouteurs Bluetooth).

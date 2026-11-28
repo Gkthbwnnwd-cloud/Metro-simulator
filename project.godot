@@ -32,6 +32,7 @@ Reglages="*res://core/reglages.gd"
 
 [display]
 
+window/dpi/allow_hidpi=true
 window/size/viewport_width=390
 window/size/viewport_height=390
 window/size/window_width_override=1266
