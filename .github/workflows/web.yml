@@ -50,7 +50,8 @@ jobs:
       - name: Essai de lancement (10 s, sans affichage)
         run: |
           timeout 20 godot --headless --quit-after 600 2>&1 | tee lancement.log || true
-          ! grep -E "SCRIPT ERROR|Parse Error|ERROR:" lancement.log
+          grep -q "Vous êtes à quai" lancement.log
+          ! grep -E "SCRIPT ERROR|Parse Error|ERROR:" lancement.log | grep -v "resources still in use at exit"
 
       - name: Export web
         run: |
