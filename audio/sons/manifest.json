@@ -41,6 +41,13 @@
     "frequence": 22050,
     "gain_db": -4.0
   },
+  "chuintement_air.wav": {
+    "boucle": false,
+    "duree_s": 1.55,
+    "echantillons": 34178,
+    "frequence": 22050,
+    "gain_db": -8.0
+  },
   "compresseur.wav": {
     "boucle": true,
     "duree_s": 4.0,
@@ -83,6 +90,14 @@
     "frequence": 22050,
     "gain_db": -6.0
   },
+  "freinage_electrique.wav": {
+    "boucle": true,
+    "duree_s": 5.5179,
+    "echantillons": 121669,
+    "frequence": 22050,
+    "gain_db": -17.48,
+    "vitesse_ref_kmh": 41.8
+  },
   "joint_rail.wav": {
     "boucle": false,
     "duree_s": 0.25,
@@ -99,18 +114,37 @@
   },
   "moteur_traction.wav": {
     "boucle": true,
-    "duree_s": 2.0,
-    "echantillons": 44100,
+    "duree_s": 5.9857,
+    "echantillons": 131984,
     "frequence": 22050,
-    "gain_db": -9.0,
-    "vitesse_ref_kmh": 40
+    "gain_db": -15.0,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 32.9
+  },
+  "moteur_traction_air_libre.wav": {
+    "boucle": true,
+    "duree_s": 5.9857,
+    "echantillons": 131984,
+    "frequence": 22050,
+    "gain_db": -19.87,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 32.9
   },
   "moteur_traction_haut.wav": {
     "boucle": true,
-    "duree_s": 2.0,
-    "echantillons": 44100,
+    "duree_s": 1.9919,
+    "echantillons": 43922,
     "frequence": 22050,
-    "gain_db": -13.0
+    "gain_db": -23.02
+  },
+  "moteur_traction_station.wav": {
+    "boucle": true,
+    "duree_s": 5.9857,
+    "echantillons": 131984,
+    "frequence": 22050,
+    "gain_db": -15.27,
+    "lieu": "station",
+    "vitesse_ref_kmh": 32.9
   },
   "portes_fermeture.wav": {
     "boucle": false,
@@ -133,21 +167,86 @@
     "frequence": 22050,
     "gain_db": -5.0
   },
+  "roues_guidage.wav": {
+    "boucle": true,
+    "duree_s": 4.0,
+    "echantillons": 88200,
+    "frequence": 22050,
+    "gain_db": -17.64,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 40
+  },
+  "roues_guidage_air_libre.wav": {
+    "boucle": true,
+    "duree_s": 4.0,
+    "echantillons": 88200,
+    "frequence": 22050,
+    "gain_db": -19.91,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 40
+  },
+  "roues_guidage_station.wav": {
+    "boucle": true,
+    "duree_s": 4.0,
+    "echantillons": 88200,
+    "frequence": 22050,
+    "gain_db": -18.16,
+    "lieu": "station",
+    "vitesse_ref_kmh": 40
+  },
   "roulement_pneus.wav": {
     "boucle": true,
-    "duree_s": 8.0,
-    "echantillons": 176400,
+    "duree_s": 8.521,
+    "echantillons": 187889,
     "frequence": 22050,
-    "gain_db": -4.0,
-    "vitesse_ref_kmh": 40
+    "gain_db": -5.72,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 58.4
+  },
+  "roulement_pneus_air_libre.wav": {
+    "boucle": true,
+    "duree_s": 8.521,
+    "echantillons": 187889,
+    "frequence": 22050,
+    "gain_db": -8.06,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 58.4
   },
   "roulement_pneus_grave.wav": {
     "boucle": true,
     "duree_s": 8.0,
     "echantillons": 176400,
     "frequence": 22050,
-    "gain_db": -3.0,
-    "vitesse_ref_kmh": 40
+    "gain_db": -4.55,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 32.9
+  },
+  "roulement_pneus_grave_air_libre.wav": {
+    "boucle": true,
+    "duree_s": 8.0,
+    "echantillons": 176400,
+    "frequence": 22050,
+    "gain_db": -6.86,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 32.9
+  },
+  "roulement_pneus_grave_station.wav": {
+    "boucle": true,
+    "duree_s": 8.0,
+    "echantillons": 176400,
+    "frequence": 22050,
+    "gain_db": -5.91,
+    "lieu": "station",
+    "vitesse_ref_kmh": 32.9
+  },
+  "roulement_pneus_station.wav": {
+    "boucle": true,
+    "duree_s": 8.521,
+    "echantillons": 187889,
+    "frequence": 22050,
+    "gain_db": -4.79,
+    "lieu": "station",
+    "vitesse_ref_kmh": 58.4
   },
   "sonnerie_fermeture.wav": {
     "boucle": false,
@@ -169,5 +268,12 @@
     "echantillons": 48510,
     "frequence": 22050,
     "gain_db": -1.0
+  },
+  "ventilation_cabine.wav": {
+    "boucle": true,
+    "duree_s": 6.0,
+    "echantillons": 132300,
+    "frequence": 22050,
+    "gain_db": -17.22
   }
 }

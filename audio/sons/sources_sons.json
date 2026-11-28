@@ -1,0 +1,364 @@
+{
+  "alerte.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "ambiance_quai.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "ambiance_tunnel.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "bip_repere.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "bouton.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "carillon_annonce.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "chuintement_air.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          98.2,
+          99.75
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "passe-haut 600 Hz, fondus d'entrée et de sortie",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "compresseur.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "cran.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "cran_neutre.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "crissement_courbe.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "frein_fin_arret.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "freinage.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "freinage_electrique.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          153.0,
+          161.4
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "annonce effacée (anti-voix fort puis seules les raies fixes gardées), vitesse rendue constante, boucle",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "joint_rail.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "klaxon.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "moteur_traction.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "moteur_traction_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "moteur_traction_haut.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          102.1,
+          104.8
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, raies des onduleurs isolées, boucle",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "moteur_traction_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées (souffle retiré), boucle ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "portes_fermeture.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "portes_ouverture.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "radio_bip.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "roues_guidage.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "roues_guidage_air_libre.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "roues_guidage_station.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "roulement_pneus.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          130.0,
+          140.0
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          130.0,
+          140.0
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_grave.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_grave_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_grave_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          105.0,
+          114.5
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          130.0,
+          140.0
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "sonnerie_fermeture.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "test_son.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "urgence.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "ventilation_cabine.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          99.45,
+          100.35
+        ],
+        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "spectre moyen mesuré seulement ; bruit et raies recréés par synthèse",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  }
+}

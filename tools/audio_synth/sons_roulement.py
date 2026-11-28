@@ -1,4 +1,7 @@
-"""Roulement sur pneus, freins, crissement en courbe, grondement de tunnel (boucles)."""
+"""Freins à friction, crissement en courbe, grondement de tunnel (boucles de synthèse).
+
+Le roulement sur pneus vient d'un enregistrement réel : voir sons_rame.py.
+"""
 import numpy as np
 
 from commun import (DEUX_PI, bruit, bruit_lent, convoluer_circulaire, filtrer,
@@ -7,33 +10,8 @@ from commun import (DEUX_PI, bruit, bruit_lent, convoluer_circulaire, filtrer,
                     rng_pour, somme, temps)
 
 
-def roulement_pneus():
-    """Roulement doux d'une rame sur pneus à 40 km/h (vitesse de référence).
-
-    Bruit de contact pneu/piste large bande (maximum vers 800 Hz), légère
-    modulation par la rotation des roues (~3,5 tours/s) et par la piste,
-    plus le bourdonnement des sculptures du pneu (≈ 175 Hz).
-    """
-    rng = rng_pour("roulement_pneus")
-    n = nb(8.0)
-    t = temps(n)
-    forme = produit(passe_bande(70, 4500, 2), pente(-2.0),
-                    somme(lambda f: 0.35 + 0 * f, resonance(850, 0.9),
-                          resonance(320, 1.2, 0.5), resonance(2100, 2.0, 0.15)))
-    x = filtrer(bruit(n, rng), forme, circulaire=True)
-    mod = (1 + 0.12 * np.sin(DEUX_PI * 0.5 * t) + 0.07 * np.sin(DEUX_PI * 1.25 * t + 1.3)
-           + 0.06 * bruit_lent(n, rng, 4.0))
-    rotation = 1 + 0.05 * np.sin(DEUX_PI * 3.5 * t)
-    x = norm_rms(x * mod * rotation)
-    sculptures = sum(a * np.sin(DEUX_PI * h * 175.0 * t + p)
-                     for h, a, p in [(1, 1.0, 0.0), (2, 0.45, 1.1), (3, 0.2, 2.3)])
-    sculptures *= 1 + 0.3 * np.sin(DEUX_PI * 3.5 * t)
-    return x + 0.16 * norm_rms(sculptures), {"boucle": True, "gain_db": -4.0,
-                                             "vitesse_ref_kmh": 40}
-
-
 def roulement_pneus_grave():
-    """Couche grave : grondement de caisse et de bogie, dominant aux basses vitesses."""
+    """Infra-grave de caisse et de bogie (synthèse), mêlé au grave réel par sons_rame.py."""
     rng = rng_pour("roulement_pneus_grave")
     n = nb(8.0)
     t = temps(n)
@@ -103,8 +81,6 @@ def ambiance_tunnel():
 
 
 SONS = {
-    "roulement_pneus": roulement_pneus,
-    "roulement_pneus_grave": roulement_pneus_grave,
     "freinage": freinage,
     "crissement_courbe": crissement_courbe,
     "ambiance_tunnel": ambiance_tunnel,

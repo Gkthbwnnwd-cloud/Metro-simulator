@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Tests des sons générés (pytest, ou exécution directe : python3 test_sons.py).
 
-À lancer après generer_tout.py. Vérifie : présence des fichiers du contrat,
-format, durées, absence de saturation, boucles continues, fondus des sons
-ponctuels, cohérence du manifeste, taille totale et déterminisme.
+À lancer après generer_tout.py. Vérifie : présence des fichiers du contrat et des
+couches de la rame (avec leurs variantes de lieu), format, durées, absence de
+saturation, boucles continues, fondus des sons ponctuels, cohérence du manifeste,
+licences (sources_sons.json et CREDITS.md), taille totale et déterminisme.
 """
 import json
 import sys
@@ -15,6 +16,7 @@ import numpy as np
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 DOSSIER = ICI.parents[1] / "audio" / "sons"
+CREDITS = ICI.parents[1] / "CREDITS.md"
 
 # Fichiers exigés par docs/contrats/audio.md : nom -> boucle
 CONTRAT = {
@@ -26,9 +28,19 @@ CONTRAT = {
     "carillon_annonce": False, "bouton": False, "ambiance_quai": True,
     "ambiance_tunnel": True, "test_son": False,
 }
-# Couches supplémentaires déclarées dans le manifeste et gérées par le directeur.
-SUPPLEMENTS = {"moteur_traction_haut": True}
-TAILLE_MAX = 6 * 1024 * 1024
+# Couches de la rame MP89CC ajoutées à l'étape A1 (gérées par le directeur).
+SUPPLEMENTS = {"moteur_traction_haut": True, "freinage_electrique": True, "roues_guidage": True,
+               "ventilation_cabine": True, "chuintement_air": False}
+# Couches dont le directeur fait le fondu selon le lieu (nom de base = tunnel).
+AVEC_VARIANTES = ["roulement_pneus", "roulement_pneus_grave", "roues_guidage", "moteur_traction"]
+for _base in AVEC_VARIANTES:
+    for _v in ("station", "air_libre"):
+        SUPPLEMENTS[f"{_base}_{_v}"] = True
+# Couches dont la hauteur suit la vitesse : vitesse_ref_kmh obligatoire.
+SELON_VITESSE = ["roulement_pneus", "roulement_pneus_grave", "roues_guidage", "moteur_traction",
+                 "freinage_electrique"]
+LICENCES_ADMISES = {"CC0 1.0", "CC BY 3.0", "CC BY 4.0"}
+TAILLE_MAX = 10 * 1024 * 1024
 
 
 def _manifeste() -> dict:
@@ -125,13 +137,54 @@ def test_manifeste_coherent():
         assert entree["echantillons"] == len(x), f"{nom} : nombre d'échantillons faux"
         assert entree["frequence"] == freq, f"{nom} : fréquence fausse"
         assert -30.0 <= entree["gain_db"] <= 0.0, f"{nom} : gain_db hors bornes"
-    assert m["roulement_pneus.wav"]["vitesse_ref_kmh"] == 40
-    assert m["moteur_traction.wav"]["vitesse_ref_kmh"] == 40
+    for nom in SELON_VITESSE:
+        ref = m[nom + ".wav"].get("vitesse_ref_kmh", 0)
+        assert 10 <= ref <= 90, f"{nom} : vitesse de référence {ref} km/h invraisemblable"
+    fichiers = {p.name for p in DOSSIER.glob("*.wav")}
+    assert fichiers == set(m), f"manifeste et dossier différents : {fichiers ^ set(m)}"
+
+
+def test_variantes_de_lieu():
+    """Chaque couche à variantes existe pour les 3 lieux, et les 3 versions diffèrent."""
+    m = _manifeste()
+    for base in AVEC_VARIANTES:
+        noms = {"tunnel": base, "station": base + "_station", "air_libre": base + "_air_libre"}
+        spectres = {}
+        for lieu, nom in noms.items():
+            assert m[nom + ".wav"].get("lieu") == lieu, f"{nom} : lieu mal déclaré"
+            assert m[nom + ".wav"].get("vitesse_ref_kmh") == m[base + ".wav"].get("vitesse_ref_kmh")
+            x, _ = _lire(nom)
+            s = np.abs(np.fft.rfft(x[:65536], 65536))
+            bandes = np.add.reduceat(s, np.geomspace(1, 32768, 40).astype(int))
+            spectres[lieu] = 20 * np.log10(bandes / bandes.sum() + 1e-12)
+        for a, b in (("tunnel", "station"), ("tunnel", "air_libre"), ("station", "air_libre")):
+            ecart = float(np.mean(np.abs(spectres[a] - spectres[b])))
+            assert ecart > 0.4, f"{base} : variantes {a} et {b} presque identiques ({ecart:.2f} dB)"
+
+
+def test_licences_renseignees():
+    """sources_sons.json couvre chaque fichier ; chaque son réel est crédité dans CREDITS.md."""
+    with open(DOSSIER / "sources_sons.json", encoding="utf-8") as f:
+        origines = json.load(f)
+    credits = CREDITS.read_text(encoding="utf-8")
+    assert set(origines) == set(_manifeste()), "sources_sons.json incomplet"
+    for fichier, o in origines.items():
+        assert o["type"] in ("synthese", "enregistrement_traite"), fichier
+        for licence in o["licence"].split(" + "):
+            assert licence in LICENCES_ADMISES, f"{fichier} : licence {licence} non admise"
+        if o["type"] == "synthese":
+            continue
+        assert o["sources"], f"{fichier} : sources vides"
+        assert f"audio/sons/{fichier}" in credits, f"{fichier} absent de CREDITS.md"
+        for src in o["sources"]:
+            for cle in ("titre", "auteur", "url", "licence", "modifications", "extrait_s"):
+                assert src.get(cle), f"{fichier} : champ {cle} manquant"
+            assert src["url"] in credits, f"{src['url']} absent de CREDITS.md"
 
 
 def test_taille_totale():
     total = sum(p.stat().st_size for p in DOSSIER.glob("*.wav"))
-    assert total < TAILLE_MAX, f"total {total / 1048576:.2f} Mio > 6 Mio"
+    assert total < TAILLE_MAX, f"total {total / 1048576:.2f} Mio > 10 Mio"
 
 
 def test_signaux_distincts():
@@ -151,7 +204,10 @@ def test_signaux_distincts():
 
 def test_deterministe():
     from generer_tout import rendre
-    for nom in ("cran", "joint_rail", "moteur_traction"):
+    noms = ["cran", "joint_rail", "compresseur"]
+    if any((ICI.parents[1] / "data" / "raw" / "sons").glob("fs_141591.*")):
+        noms.append("chuintement_air")          # son réel : seulement si la source est là
+    for nom in noms:
         a, _ = rendre(nom)
         b, _ = rendre(nom)
         x, _ = _lire(nom)
