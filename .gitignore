@@ -32,3 +32,8 @@ data/raw/
 
 # Exports
 build/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
