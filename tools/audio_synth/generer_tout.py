@@ -2,12 +2,16 @@
 """Régénère tous les sons du jeu dans audio/sons/, manifest.json et sources_sons.json.
 
 Usage : python3 tools/audio_synth/generer_tout.py
-Dépendances : numpy, scipy, ffmpeg (décodage des enregistrements réels, téléchargés
-dans data/raw/sons/ s'ils manquent : voir sources_reelles.py).
+Dépendances : numpy, scipy, ffmpeg (avec libvorbis et soxr). Les enregistrements réels sont
+téléchargés dans data/raw/sons/ s'ils manquent (voir sources_reelles.py).
+Format : 44 100 Hz, 16 bits ; WAV mono pour la cabine et les sons ponctuels (boucles à
+l'échantillon près), OGG Vorbis stéréo qualité 7 pour les longues ambiances.
 Déterministe : chaque son a sa propre graine fixe (dérivée de son nom).
 """
 import json
+import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 
@@ -18,33 +22,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sons_interface  # noqa: E402
 import sons_mecanique  # noqa: E402
 import sons_musique  # noqa: E402
-import sons_quai  # noqa: E402
 import sons_rame  # noqa: E402
+import sons_reels  # noqa: E402
 import sons_roulement  # noqa: E402
 import sons_traction  # noqa: E402
-from commun import FREQ, fondu, normaliser_crete  # noqa: E402
+from commun import CRETE_MAX, FREQ, fondu  # noqa: E402
 
 RACINE = Path(__file__).resolve().parents[2]
 DOSSIER_SONS = RACINE / "audio" / "sons"
+QUALITE_OGG = 7
+CRETE_OGG = 10 ** (-2.5 / 20)     # marge : le codage avec pertes remonte un peu les crêtes
 
 SONS = {}
-for module in (sons_roulement, sons_traction, sons_mecanique, sons_interface,
-               sons_musique, sons_quai, sons_rame):
+for module in (sons_traction, sons_mecanique, sons_interface, sons_musique, sons_roulement,
+               sons_rame, sons_reels):
     SONS.update(module.SONS)
 
 
 def rendre(nom: str):
-    """Calcule un son : renvoie (échantillons int16, métadonnées)."""
+    """Calcule un son : renvoie (échantillons int16 (n,) ou (n, 2), métadonnées)."""
     x, meta = SONS[nom]()
     x = np.asarray(x, dtype=np.float64)
-    x = x - np.mean(x) if meta["boucle"] else x     # pas de composante continue
+    x = x - np.mean(x, axis=0) if meta["boucle"] else x     # pas de composante continue
     if not meta["boucle"]:
-        x = fondu(x, 0.0005, 0.012)                   # début et fin à zéro, sans clic
-    x = normaliser_crete(x)
+        x = fondu(x, 0.0005, 0.012) if x.ndim == 1 else np.stack(
+            [fondu(x[:, c], 0.0005, 0.012) for c in range(2)], axis=1)
+    crete = CRETE_OGG if meta.get("stereo") else CRETE_MAX
+    x = x * (crete / (np.max(np.abs(x)) + 1e-12))
     meta = dict(meta)
     if "niveau_rms_dbfs" in meta:
-        # Crête normalisée : on corrige le gain pour que la couche sonne au niveau voulu,
-        # quelle que soit sa forme (une variante plus « piquée » n'en paraît pas plus forte).
+        # Normalisation RMS : le fichier a sa crête à -1,5 dBFS (meilleure résolution) et
+        # gain_db ramène la couche au niveau RMS visé, quelle que soit sa forme.
         rms_db = 20 * np.log10(np.sqrt(np.mean(x * x)) + 1e-12)
         meta["gain_db"] = round(meta["gain_db"] + meta.pop("niveau_rms_dbfs") - rms_db, 2)
     return np.round(x * 32767).astype("<i2"), meta
@@ -52,36 +60,48 @@ def rendre(nom: str):
 
 def ecrire_wav(chemin: Path, echantillons: np.ndarray) -> None:
     with wave.open(str(chemin), "wb") as f:
-        f.setnchannels(1)
+        f.setnchannels(1 if echantillons.ndim == 1 else echantillons.shape[1])
         f.setsampwidth(2)
         f.setframerate(FREQ)
         f.writeframes(echantillons.tobytes())
 
 
+def ecrire_ogg(chemin: Path, echantillons: np.ndarray) -> None:
+    with tempfile.TemporaryDirectory() as dossier:
+        tmp = Path(dossier) / "son.wav"
+        ecrire_wav(tmp, echantillons)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-c:a", "libvorbis",
+                        "-q:a", str(QUALITE_OGG), "-map_metadata", "-1", "-fflags", "+bitexact",
+                        str(chemin)], check=True)
+
+
 def generer_tout(dossier: Path = DOSSIER_SONS) -> dict:
     dossier.mkdir(parents=True, exist_ok=True)
+    for ancien in list(dossier.glob("*.wav")) + list(dossier.glob("*.ogg")):
+        ancien.unlink()
     manifeste, origines = {}, {}
     for nom in sorted(SONS):
         echantillons, meta = rendre(nom)
-        fichier = nom + ".wav"
-        ecrire_wav(dossier / fichier, echantillons)
+        stereo = echantillons.ndim == 2
+        fichier = nom + (".ogg" if stereo else ".wav")
+        (ecrire_ogg if stereo else ecrire_wav)(dossier / fichier, echantillons)
         entree = {"boucle": bool(meta["boucle"]), "gain_db": float(meta["gain_db"])}
         for cle in ("vitesse_ref_kmh", "lieu"):
             if cle in meta:
                 entree[cle] = meta[cle]
+        entree["canaux"] = 2 if stereo else 1
         entree["echantillons"] = int(len(echantillons))
         entree["frequence"] = FREQ
         entree["duree_s"] = round(len(echantillons) / FREQ, 4)
         manifeste[fichier] = entree
         origines[fichier] = _origine(meta)
-        print(f"  {fichier:28s} {entree['duree_s']:6.2f} s  "
-              f"{'boucle' if entree['boucle'] else '      '}  {len(echantillons) * 2 / 1024:7.1f} Kio")
-    with open(dossier / "manifest.json", "w", encoding="utf-8") as f:
-        json.dump(manifeste, f, ensure_ascii=False, indent=2, sort_keys=True)
-        f.write("\n")
-    with open(dossier / "sources_sons.json", "w", encoding="utf-8") as f:
-        json.dump(origines, f, ensure_ascii=False, indent=2, sort_keys=True)
-        f.write("\n")
+        taille = (dossier / fichier).stat().st_size / 1024
+        print(f"  {fichier:36s} {entree['duree_s']:6.2f} s  "
+              f"{'boucle' if entree['boucle'] else '      '}  {taille:7.1f} Kio")
+    for chemin, donnees in (("manifest.json", manifeste), ("sources_sons.json", origines)):
+        with open(dossier / chemin, "w", encoding="utf-8") as f:
+            json.dump(donnees, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.write("\n")
     ecrire_credits(origines)
     return manifeste
 
@@ -91,13 +111,15 @@ ENTETE_CREDITS = """## Sons
 Les sons sont produits par les scripts de `tools/audio_synth/` (`python3 tools/audio_synth/generer_tout.py`,
 qui réécrit aussi cette section). La provenance de chaque fichier est détaillée dans
 `audio/sons/sources_sons.json` (versionné). Aucune annonce, voix, sonnerie ni jingle RATP / IDFM
-n'est utilisé : les annonces enregistrées par-dessus la source ont été effacées (traitement
-« anti-voix »), et la sonnerie de fermeture, le carillon et les signaux sont des créations originales.
+n'est utilisé : les extraits sont choisis sans annonce, la sonnerie de porte enregistrée sous
+une source est retirée par filtrage, et la sonnerie de fermeture, le carillon et les signaux
+sont des créations originales.
 
 ### Sons tirés d'enregistrements réels
 
-Licences vérifiées sur la page de chaque son le 2026-11-28. Fichiers utilisés : aperçus MP3 de
-Freesound (les originaux demandent un compte).
+Licences vérifiées sur la page de chaque son le 2026-11-28 (toutes CC0 1.0 : attribution non
+exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.html —
+« Additional sounds: Joseph SARDIN - BigSoundBank.com ».
 
 """
 
@@ -133,5 +155,5 @@ def _origine(meta: dict) -> dict:
 if __name__ == "__main__":
     print(f"Génération des sons dans {DOSSIER_SONS}")
     m = generer_tout()
-    total = sum(p.stat().st_size for p in DOSSIER_SONS.glob("*.wav"))
+    total = sum(p.stat().st_size for p in DOSSIER_SONS.iterdir() if p.suffix in (".wav", ".ogg"))
     print(f"{len(m)} fichiers, total {total / 1024 / 1024:.2f} Mio")
