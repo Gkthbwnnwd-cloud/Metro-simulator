@@ -1,279 +1,391 @@
 {
   "alerte.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 1.2,
-    "echantillons": 26460,
-    "frequence": 22050,
+    "echantillons": 52920,
+    "frequence": 44100,
     "gain_db": -3.0
   },
-  "ambiance_quai.wav": {
+  "ambiance_quai.ogg": {
     "boucle": true,
-    "duree_s": 20.0,
-    "echantillons": 441000,
-    "frequence": 22050,
-    "gain_db": -10.0
+    "canaux": 2,
+    "duree_s": 23.9998,
+    "echantillons": 1058389,
+    "frequence": 44100,
+    "gain_db": -13.89
   },
-  "ambiance_tunnel.wav": {
+  "ambiance_tunnel.ogg": {
     "boucle": true,
-    "duree_s": 10.0,
-    "echantillons": 220500,
-    "frequence": 22050,
-    "gain_db": -8.0
+    "canaux": 2,
+    "duree_s": 23.9851,
+    "echantillons": 1057743,
+    "frequence": 44100,
+    "gain_db": -13.15
+  },
+  "ambiance_viaduc.ogg": {
+    "boucle": true,
+    "canaux": 2,
+    "duree_s": 24.0196,
+    "echantillons": 1059263,
+    "frequence": 44100,
+    "gain_db": -8.12
   },
   "bip_repere.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 0.12,
-    "echantillons": 2646,
-    "frequence": 22050,
+    "echantillons": 5292,
+    "frequence": 44100,
     "gain_db": -6.0
   },
   "bouton.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 0.09,
-    "echantillons": 1984,
-    "frequence": 22050,
+    "echantillons": 3969,
+    "frequence": 44100,
     "gain_db": -6.0
   },
   "carillon_annonce.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 2.8,
-    "echantillons": 61740,
-    "frequence": 22050,
+    "echantillons": 123480,
+    "frequence": 44100,
     "gain_db": -4.0
   },
   "chuintement_air.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 1.55,
-    "echantillons": 34178,
-    "frequence": 22050,
+    "echantillons": 68355,
+    "frequence": 44100,
     "gain_db": -8.0
   },
   "compresseur.wav": {
     "boucle": true,
+    "canaux": 1,
     "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -12.0
+    "echantillons": 176400,
+    "frequence": 44100,
+    "gain_db": -21.25
   },
   "cran.wav": {
     "boucle": false,
-    "duree_s": 0.06,
-    "echantillons": 1323,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 0.12,
+    "echantillons": 5292,
+    "frequence": 44100,
     "gain_db": -4.0
   },
   "cran_neutre.wav": {
     "boucle": false,
-    "duree_s": 0.24,
-    "echantillons": 5292,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 0.3,
+    "echantillons": 13230,
+    "frequence": 44100,
     "gain_db": -4.0
   },
   "crissement_courbe.wav": {
     "boucle": true,
+    "canaux": 1,
     "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -10.0
+    "echantillons": 176400,
+    "frequence": 44100,
+    "gain_db": -15.06
   },
   "frein_fin_arret.wav": {
     "boucle": false,
-    "duree_s": 1.7,
-    "echantillons": 37485,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 3.8,
+    "echantillons": 167580,
+    "frequence": 44100,
     "gain_db": -7.0
   },
   "freinage.wav": {
     "boucle": true,
-    "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -6.0
+    "canaux": 1,
+    "duree_s": 2.975,
+    "echantillons": 131198,
+    "frequence": 44100,
+    "gain_db": -14.34
   },
   "freinage_electrique.wav": {
     "boucle": true,
-    "duree_s": 5.5179,
-    "echantillons": 121669,
-    "frequence": 22050,
-    "gain_db": -17.48,
+    "canaux": 1,
+    "duree_s": 5.511,
+    "echantillons": 243033,
+    "frequence": 44100,
+    "gain_db": -16.79,
     "vitesse_ref_kmh": 41.8
   },
   "joint_rail.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 0.25,
-    "echantillons": 5512,
-    "frequence": 22050,
+    "echantillons": 11025,
+    "frequence": 44100,
     "gain_db": -6.0
   },
   "klaxon.wav": {
     "boucle": false,
-    "duree_s": 1.0,
-    "echantillons": 22050,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 1.8286,
+    "echantillons": 80640,
+    "frequence": 44100,
     "gain_db": -3.0
   },
   "moteur_traction.wav": {
     "boucle": true,
-    "duree_s": 5.9768,
-    "echantillons": 131788,
-    "frequence": 22050,
-    "gain_db": -15.08,
+    "canaux": 1,
+    "duree_s": 3.024,
+    "echantillons": 133357,
+    "frequence": 44100,
+    "gain_db": -13.07,
     "lieu": "tunnel",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 23.4
   },
   "moteur_traction_air_libre.wav": {
     "boucle": true,
-    "duree_s": 5.9768,
-    "echantillons": 131788,
-    "frequence": 22050,
-    "gain_db": -18.15,
+    "canaux": 1,
+    "duree_s": 3.024,
+    "echantillons": 133357,
+    "frequence": 44100,
+    "gain_db": -19.51,
     "lieu": "air_libre",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 23.4
   },
   "moteur_traction_haut.wav": {
     "boucle": true,
-    "duree_s": 1.9919,
-    "echantillons": 43922,
-    "frequence": 22050,
-    "gain_db": -23.02
+    "canaux": 1,
+    "duree_s": 1.9911,
+    "echantillons": 87807,
+    "frequence": 44100,
+    "gain_db": -24.77
   },
   "moteur_traction_station.wav": {
     "boucle": true,
-    "duree_s": 5.9768,
-    "echantillons": 131788,
-    "frequence": 22050,
-    "gain_db": -14.75,
+    "canaux": 1,
+    "duree_s": 3.024,
+    "echantillons": 133357,
+    "frequence": 44100,
+    "gain_db": -14.54,
     "lieu": "station",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 23.4
   },
   "portes_fermeture.wav": {
     "boucle": false,
-    "duree_s": 1.7,
-    "echantillons": 37485,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 1.75,
+    "echantillons": 77175,
+    "frequence": 44100,
     "gain_db": -3.0
   },
   "portes_ouverture.wav": {
     "boucle": false,
-    "duree_s": 2.0,
-    "echantillons": 44100,
-    "frequence": 22050,
+    "canaux": 1,
+    "duree_s": 2.55,
+    "echantillons": 112455,
+    "frequence": 44100,
     "gain_db": -4.0
   },
   "radio_bip.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 0.4,
-    "echantillons": 8820,
-    "frequence": 22050,
+    "echantillons": 17640,
+    "frequence": 44100,
     "gain_db": -5.0
+  },
+  "rame_croisee_viaduc.wav": {
+    "boucle": false,
+    "canaux": 1,
+    "duree_s": 8.5333,
+    "echantillons": 376320,
+    "frequence": 44100,
+    "gain_db": -4.0
   },
   "roues_guidage.wav": {
     "boucle": true,
-    "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -17.64,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -6.37,
     "lieu": "tunnel",
-    "vitesse_ref_kmh": 40
+    "vitesse_ref_kmh": 46.3
   },
   "roues_guidage_air_libre.wav": {
     "boucle": true,
-    "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -19.91,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -9.75,
     "lieu": "air_libre",
-    "vitesse_ref_kmh": 40
+    "vitesse_ref_kmh": 46.3
   },
   "roues_guidage_station.wav": {
     "boucle": true,
-    "duree_s": 4.0,
-    "echantillons": 88200,
-    "frequence": 22050,
-    "gain_db": -18.16,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -8.4,
     "lieu": "station",
-    "vitesse_ref_kmh": 40
-  },
-  "roulement_pneus.wav": {
-    "boucle": true,
-    "duree_s": 8.521,
-    "echantillons": 187889,
-    "frequence": 22050,
-    "gain_db": -5.72,
-    "lieu": "tunnel",
-    "vitesse_ref_kmh": 58.4
-  },
-  "roulement_pneus_air_libre.wav": {
-    "boucle": true,
-    "duree_s": 8.521,
-    "echantillons": 187889,
-    "frequence": 22050,
-    "gain_db": -8.06,
-    "lieu": "air_libre",
-    "vitesse_ref_kmh": 58.4
+    "vitesse_ref_kmh": 46.3
   },
   "roulement_pneus_grave.wav": {
     "boucle": true,
-    "duree_s": 8.0,
-    "echantillons": 176400,
-    "frequence": 22050,
-    "gain_db": -4.55,
+    "canaux": 1,
+    "duree_s": 9.0032,
+    "echantillons": 397043,
+    "frequence": 44100,
+    "gain_db": -4.57,
     "lieu": "tunnel",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 46.3
   },
   "roulement_pneus_grave_air_libre.wav": {
     "boucle": true,
-    "duree_s": 8.0,
-    "echantillons": 176400,
-    "frequence": 22050,
-    "gain_db": -6.86,
+    "canaux": 1,
+    "duree_s": 9.0032,
+    "echantillons": 397043,
+    "frequence": 44100,
+    "gain_db": -9.1,
     "lieu": "air_libre",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 46.3
   },
   "roulement_pneus_grave_station.wav": {
     "boucle": true,
-    "duree_s": 8.0,
-    "echantillons": 176400,
-    "frequence": 22050,
-    "gain_db": -5.91,
+    "canaux": 1,
+    "duree_s": 9.0032,
+    "echantillons": 397043,
+    "frequence": 44100,
+    "gain_db": -6.67,
     "lieu": "station",
-    "vitesse_ref_kmh": 32.9
+    "vitesse_ref_kmh": 46.3
   },
-  "roulement_pneus_station.wav": {
+  "roulement_pneus_lent.wav": {
     "boucle": true,
-    "duree_s": 8.521,
-    "echantillons": 187889,
-    "frequence": 22050,
-    "gain_db": -4.79,
+    "canaux": 1,
+    "duree_s": 2.9983,
+    "echantillons": 132226,
+    "frequence": 44100,
+    "gain_db": -4.2,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 23.4
+  },
+  "roulement_pneus_lent_air_libre.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 2.9983,
+    "echantillons": 132226,
+    "frequence": 44100,
+    "gain_db": -6.35,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 23.4
+  },
+  "roulement_pneus_lent_station.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 2.9983,
+    "echantillons": 132226,
+    "frequence": 44100,
+    "gain_db": -4.47,
     "lieu": "station",
-    "vitesse_ref_kmh": 58.4
+    "vitesse_ref_kmh": 23.4
+  },
+  "roulement_pneus_moyen.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -3.3,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 46.3
+  },
+  "roulement_pneus_moyen_air_libre.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -8.55,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 46.3
+  },
+  "roulement_pneus_moyen_station.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 9.003,
+    "echantillons": 397031,
+    "frequence": 44100,
+    "gain_db": -4.87,
+    "lieu": "station",
+    "vitesse_ref_kmh": 46.3
+  },
+  "roulement_pneus_rapide.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 11.9802,
+    "echantillons": 528329,
+    "frequence": 44100,
+    "gain_db": -0.95,
+    "lieu": "tunnel",
+    "vitesse_ref_kmh": 57.8
+  },
+  "roulement_pneus_rapide_air_libre.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 11.9802,
+    "echantillons": 528329,
+    "frequence": 44100,
+    "gain_db": -5.07,
+    "lieu": "air_libre",
+    "vitesse_ref_kmh": 57.8
+  },
+  "roulement_pneus_rapide_station.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 11.9802,
+    "echantillons": 528329,
+    "frequence": 44100,
+    "gain_db": -2.39,
+    "lieu": "station",
+    "vitesse_ref_kmh": 57.8
   },
   "sonnerie_fermeture.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 2.15,
-    "echantillons": 47408,
-    "frequence": 22050,
+    "echantillons": 94815,
+    "frequence": 44100,
     "gain_db": -3.0
   },
   "test_son.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 1.8,
-    "echantillons": 39690,
-    "frequence": 22050,
+    "echantillons": 79380,
+    "frequence": 44100,
     "gain_db": -3.0
   },
   "urgence.wav": {
     "boucle": false,
+    "canaux": 1,
     "duree_s": 2.2,
-    "echantillons": 48510,
-    "frequence": 22050,
+    "echantillons": 97020,
+    "frequence": 44100,
     "gain_db": -1.0
   },
   "ventilation_cabine.wav": {
     "boucle": true,
-    "duree_s": 6.0,
-    "echantillons": 132300,
-    "frequence": 22050,
-    "gain_db": -17.22
+    "canaux": 1,
+    "duree_s": 12.005,
+    "echantillons": 529422,
+    "frequence": 44100,
+    "gain_db": -19.32
   }
 }

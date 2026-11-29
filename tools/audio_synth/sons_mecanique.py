@@ -15,7 +15,8 @@ def joint_rail():
     x = modes(n, [(85, 0.05, 1.0), (140, 0.035, 0.6), (410, 0.018, 0.25), (1250, 0.006, 0.12)])
     clic = filtrer(bruit(n, rng), passe_bande(1500, 6000, 2)) * np.exp(-temps(n) / 0.003)
     x = x * (1 - np.exp(-temps(n) / 0.0012))             # attaque arrondie (caoutchouc)
-    return x + 0.01 * norm_rms(clic), {"boucle": False, "gain_db": -6.0}
+    x = filtrer(x + 0.01 * norm_rms(clic), passe_bande(None, 3000, 2))   # choc sourd du pneu
+    return x, {"boucle": False, "gain_db": -6.0}
 
 
 SONS = {"joint_rail": joint_rail}

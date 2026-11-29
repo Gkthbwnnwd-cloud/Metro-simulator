@@ -90,7 +90,7 @@ static func calculer(taille: Vector2, reglages: Dictionary) -> Dictionary:
 	var hband := hb
 	if paysage:
 		var demi := minf(W * 0.5 - (pause_t.end.x + g), xb - wl - g - W * 0.5)
-		demi = minf(demi, minf(0.35 * W, fst * 23.0 + 12.0) * 0.5)
+		demi = minf(demi, minf(0.28 * W, fst * 23.0 + 12.0) * 0.5)
 		station = Rect2(W * 0.5 - demi, 0, 2.0 * demi, hb)
 	else:
 		# Portrait : la station passe sur une deuxième ligne, sur toute la largeur.

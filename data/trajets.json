@@ -14,5 +14,23 @@
     "stations": ["saint_mande", "berault", "chateau_de_vincennes"],
     "voyageurs": 300,
     "temps_arret_s": 15
+  },
+  "nation_place_italie": {
+    "nom": "Nation → Place d'Italie",
+    "ligne": "M6",
+    "sens": 1,
+    "stations": ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy", "quai_de_la_gare", "chevaleret", "nationale", "place_d_italie"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
+  },
+  "place_italie_nation": {
+    "nom": "Place d'Italie → Nation",
+    "ligne": "M6",
+    "sens": -1,
+    "stations": ["place_d_italie", "nationale", "chevaleret", "quai_de_la_gare", "bercy", "dugommier", "daumesnil", "bel_air", "picpus", "nation"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
   }
 }

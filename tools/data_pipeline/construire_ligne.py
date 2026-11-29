@@ -1,6 +1,7 @@
 """Construit data/lines/M1.json (ligne 1, La Défense ↔ Château de Vincennes, vers 2010).
 
-Usage : python3 tools/data_pipeline/construire_ligne.py [--hors-ligne]
+Usage : python3 tools/data_pipeline/construire_ligne.py [--hors-ligne] [--ligne M1|M6]
+(--ligne M6 : tronçon Nation ⇄ Place d'Italie, voir construire_ligne6.py)
 Sources : OSM (API 0.6, relations 3328692 / 123784) et GTFS IDFM, en cache dans
 data/raw/. Avec --hors-ligne (ou METRO_HORS_LIGNE=1), aucun accès réseau.
 """
@@ -258,4 +259,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--ligne" in sys.argv and sys.argv[sys.argv.index("--ligne") + 1].upper() == "M6":
+        import construire_ligne6
+        construire_ligne6.main()
+    else:
+        main()

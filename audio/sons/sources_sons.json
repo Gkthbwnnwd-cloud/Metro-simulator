@@ -4,15 +4,79 @@
     "licence": "CC0 1.0",
     "type": "synthese"
   },
-  "ambiance_quai.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
+  "ambiance_quai.ogg": {
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          20.0,
+          46.0
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "brouhaha d'une foule de 50 à 60 personnes en intérieur, Neumann KM184 ORTF",
+        "modifications": "passe-bande doux 90-6 000 Hz, boucle 24 s, voûte de station pré-calculée (75 %)",
+        "titre": "Crowd of 50-60 People #1",
+        "url": "https://bigsoundbank.com/crowd-of-50-60-people-1-s3515.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
-  "ambiance_tunnel.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
+  "ambiance_tunnel.ogg": {
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          62.0,
+          88.0
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame parisienne récente (modèle non précisé), intérieur, Neumann KM184 ORTF",
+        "modifications": "raies du moteur retirées (seul le souffle reste), passe-bas doux 1 800 Hz, boucle 24 s, écho de tunnel pré-calculé",
+        "titre": "Recent metro, interior",
+        "url": "https://bigsoundbank.com/recent-metro-interior-s3042.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "ambiance_viaduc.ogg": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          55.0,
+          81.0
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rue de Paris en journée (rue des Croissants), Rode NT5 ORTF",
+        "modifications": "passe-bande doux 60-11 000 Hz, mêlé au vent, boucle 24 s, aucun écho (air libre)",
+        "titre": "Little Parisian Street",
+        "url": "https://bigsoundbank.com/little-parisian-street-s1713.html"
+      },
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          20.0,
+          46.0
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "vent entendu de l'intérieur d'un bâtiment, Rode NT5",
+        "modifications": "vent, passe-bas doux 2 500 Hz, -7 dB sous la ville",
+        "titre": "Wind from inside #1",
+        "url": "https://bigsoundbank.com/wind-from-inside-1-s1714.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "bip_repere.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
@@ -38,10 +102,11 @@
           98.2,
           99.75
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "passe-haut 600 Hz, fondus d'entrée et de sortie",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "passe-bande 500-10 000 Hz, souffle de fond réduit, fondus",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -54,14 +119,44 @@
     "type": "synthese"
   },
   "cran.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          0.3,
+          0.42
+        ],
+        "format_source": "MP3 44,1 kHz 96 kbit/s (seul format proposé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "interrupteur électrique mécanique, studio",
+        "modifications": "un clic isolé, passe-bande 150-14 000 Hz (bande parasite du MP3 vers 19 kHz retirée), fondus",
+        "titre": "Electric switch",
+        "url": "https://bigsoundbank.com/electric-switch-s0026.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "cran_neutre.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          0.0,
+          0.3
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "gros interrupteur industriel (traité par l'auteur : « sound design »)",
+        "modifications": "attaque du clic seule (traîne coupée), passe-bande 80-12 000 Hz",
+        "titre": "Industrial switch #1",
+        "url": "https://bigsoundbank.com/industrial-switch-1-s3061.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "crissement_courbe.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
@@ -69,14 +164,44 @@
     "type": "synthese"
   },
   "frein_fin_arret.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          159.6,
+          163.4
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "freinage.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          157.0,
+          161.3
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "raies des moteurs retirées, bande 200-3 500 Hz, souffle réduit, boucle",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "freinage_electrique.wav": {
     "licence": "CC0 1.0",
@@ -87,10 +212,11 @@
           153.0,
           161.4
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "annonce effacée (anti-voix fort puis seules les raies fixes gardées), vitesse rendue constante, boucle",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "seules les raies des moteurs gardées (l'annonce enregistrée par-dessus disparaît), vitesse constante, boucle",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -103,9 +229,24 @@
     "type": "synthese"
   },
   "klaxon.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "DenisChardonnet (BigSoundBank)",
+        "extrait_s": [
+          0.0,
+          1.83
+        ],
+        "format_source": "MP3 44,1 kHz 320 kbit/s (seul format proposé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "avertisseur pneumatique de train à deux tons, extérieur",
+        "modifications": "passe-bande doux 80-10 000 Hz, fondus",
+        "titre": "Train horn #1",
+        "url": "https://bigsoundbank.com/train-horn-s0277.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "moteur_traction.wav": {
     "licence": "CC0 1.0",
@@ -113,13 +254,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          104.0,
+          108.2
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « tunnel » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "raies des moteurs isolées (souffle retiré), vitesse rendue constante, boucle ; variante « tunnel » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -132,13 +274,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          104.0,
+          108.2
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « air_libre » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "raies des moteurs isolées (souffle retiré), vitesse rendue constante, boucle ; variante « air_libre » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -154,10 +297,11 @@
           102.1,
           104.8
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, raies des onduleurs isolées, boucle",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "raies des onduleurs isolées, boucle",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -170,13 +314,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          104.0,
+          108.2
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, raies des moteurs isolées plus un peu de souffle filtré, boucle ; variante « station » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "raies des moteurs isolées (souffle retiré), vitesse rendue constante, boucle ; variante « station » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -184,67 +329,124 @@
     "type": "enregistrement_traite"
   },
   "portes_fermeture.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          45.0,
+          46.75
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame parisienne récente (modèle non précisé), intérieur, Neumann KM184 ORTF",
+        "modifications": "sonnerie d'origine retirée (encoches 1 924 Hz et harmoniques), souffle réduit, passe-haut 50 Hz, fondus",
+        "titre": "Recent metro, interior",
+        "url": "https://bigsoundbank.com/recent-metro-interior-s3042.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "portes_ouverture.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          28.85,
+          31.4
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame parisienne récente (modèle non précisé), intérieur, Neumann KM184 ORTF",
+        "modifications": "souffle réduit au-dessus de 3 kHz, passe-haut 50 Hz, fondus",
+        "titre": "Recent metro, interior",
+        "url": "https://bigsoundbank.com/recent-metro-interior-s3042.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "radio_bip.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
     "type": "synthese"
   },
+  "rame_croisee_viaduc.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          0.0,
+          8.53
+        ],
+        "format_source": "FLAC 48 kHz / 16 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy (« Paris metro train passing by Bercy, where the line runs above ground »), Zoom H4e",
+        "modifications": "mono, passe-bande 35-12 000 Hz, fondus",
+        "titre": "Subway underpass #2",
+        "url": "https://bigsoundbank.com/subway-underpass-2-s3596.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
   "roues_guidage.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
-    "licence": "CC0 1.0",
-    "type": "synthese"
-  },
-  "roues_guidage_air_libre.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
-    "licence": "CC0 1.0",
-    "type": "synthese"
-  },
-  "roues_guidage_station.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
-    "licence": "CC0 1.0",
-    "type": "synthese"
-  },
-  "roulement_pneus.wav": {
     "licence": "CC0 1.0",
     "sources": [
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          130.0,
-          140.0
+          114.5,
+          126.0
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « tunnel » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « tunnel » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
     ],
     "type": "enregistrement_traite"
   },
-  "roulement_pneus_air_libre.wav": {
+  "roues_guidage_air_libre.wav": {
     "licence": "CC0 1.0",
     "sources": [
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          130.0,
-          140.0
+          114.5,
+          126.0
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « air_libre » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roues_guidage_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          114.5,
+          126.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « station » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -257,13 +459,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          114.5,
+          126.0
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « tunnel » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « tunnel » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -276,13 +479,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          114.5,
+          126.0
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « air_libre » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « air_libre » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -295,32 +499,194 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          105.0,
-          114.5
+          114.5,
+          126.0
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, vitesse rendue constante, bande 25-280 Hz, boucle, mêlé à une couche grave de synthèse ; variante « station » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « station » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
     ],
     "type": "enregistrement_traite"
   },
-  "roulement_pneus_station.wav": {
+  "roulement_pneus_lent.wav": {
     "licence": "CC0 1.0",
     "sources": [
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          130.0,
-          140.0
+          104.0,
+          108.2
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "anti-voix, raies auxiliaires retirées, vitesse rendue constante, bande 150-7 500 Hz, boucle en fondu ; variante « station » pré-calculée",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_lent_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          104.0,
+          108.2
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_lent_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          104.0,
+          108.2
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_moyen.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          114.5,
+          126.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_moyen_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          114.5,
+          126.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_moyen_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          114.5,
+          126.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_rapide.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          131.0,
+          148.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « tunnel » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_rapide_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          131.0,
+          148.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « air_libre » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_pneus_rapide_station.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          131.0,
+          148.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « station » pré-calculée",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -348,13 +714,14 @@
       {
         "auteur": "Mxsmanic (Freesound)",
         "extrait_s": [
-          99.45,
-          100.35
+          33.0,
+          46.5
         ],
-        "format_source": "aperçu MP3 Freesound (original 96 kHz / 24 bits non téléchargé)",
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "modifications": "spectre moyen mesuré seulement ; bruit et raies recréés par synthèse",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "souffle réduit, passe-bas doux 6 kHz, boucle",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }

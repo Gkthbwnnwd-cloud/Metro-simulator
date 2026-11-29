@@ -17,7 +17,7 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import median_filter, uniform_filter1d
 
-from commun import FREQ, filtrer, passe_bande
+from commun import FREQ, filtrer, passe_bande, produit
 
 
 def extrait(x: np.ndarray, debut: float, fin: float, fs: int = FREQ) -> np.ndarray:
@@ -57,8 +57,13 @@ def debruiter(x: np.ndarray, fs: int = FREQ, f_debut: float = 3000.0, plancher_d
 
 def adoucir(x: np.ndarray, aigu: float = 9000.0, grave: float = 30.0,
             circulaire: bool = False) -> np.ndarray:
-    """Passe-bas doux (Butterworth 2e ordre, phase nulle) et passe-haut des infra-graves."""
-    return filtrer(x, passe_bande(grave, aigu, 2), circulaire)
+    """Passe-bas doux (Butterworth 2e ordre, phase nulle) et passe-haut des infra-graves.
+
+    Plus une coupure raide au-dessus de 15,5 kHz : les fichiers MP3 sources y ont des
+    artefacts de codage (« gazouillis »), inaudibles sur iPhone mais inutiles.
+    """
+    return filtrer(x, produit(passe_bande(grave, aigu, 2), passe_bande(None, 15500, 8)),
+                   circulaire)
 
 
 def coupe_raies(x: np.ndarray, frequences, largeur_hz: float = 40.0, fs: int = FREQ) -> np.ndarray:

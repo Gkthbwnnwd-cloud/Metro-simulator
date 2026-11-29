@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const PAYSAGE := Vector2(750, 390) # iPhone 13 en paysage, zone sûre (pt)
 const PORTRAIT := Vector2(390, 750)
 const TAILLES := ["tres_petite", "petite", "moyenne", "grande"]
+const STYLES := ["simulateur", "grande"] # réglage « manette_style »
 
 
 func test_contrastes() -> void:
@@ -24,21 +25,24 @@ func test_constantes() -> void:
 	verifier(StyleConduite.VITESSE_MIN >= 20, "vitesse ≥ 20 pt")
 
 
-func _reglages(taille: String, main: String, mode: String, sous: bool, bien_recu: bool = false) -> Dictionary:
+func _reglages(taille: String, main: String, mode: String, sous: bool, bien_recu: bool = false,
+		style: String = "simulateur") -> Dictionary:
 	return {"taille_interface": taille, "main": main, "mode_commande": mode, "sous_titres": sous,
-		"bien_recu": bien_recu}
+		"bien_recu": bien_recu, "manette_style": style}
 
 
-## Toutes les combinaisons en paysage : 4 tailles, droitier / gaucher, complet / simple.
+## Toutes les combinaisons en paysage : 2 styles de manette, 4 tailles, droitier / gaucher,
+## complet / simple.
 func test_paysage_toutes_tailles() -> void:
-	for taille in TAILLES:
-		for main in ["droite", "gauche"]:
-			for mode in ["complet", "simple"]:
-				var nom := "%s/%s/%s" % [taille, main, mode]
-				var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, mode, false))
-				_verifier_paysage(d, nom)
-				var libre := DispositionConduite.part_libre(d, PAYSAGE)
-				verifier(libre >= 0.85, "%s : vue libre ≥ 85 %% (%.1f %%)" % [nom, libre * 100.0])
+	for style in STYLES:
+		for taille in TAILLES:
+			for main in ["droite", "gauche"]:
+				for mode in ["complet", "simple"]:
+					var nom := "%s/%s/%s/%s" % [style, taille, main, mode]
+					var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, mode, false, false, style))
+					_verifier_paysage(d, nom)
+					var libre := DispositionConduite.part_libre(d, PAYSAGE)
+					verifier(libre >= 0.85, "%s : vue libre ≥ 85 %% (%.1f %%)" % [nom, libre * 100.0])
 
 
 func _verifier_paysage(d: Dictionary, nom: String) -> void:
@@ -71,15 +75,32 @@ func _verifier_paysage(d: Dictionary, nom: String) -> void:
 	verifier((tab.get_center().x < W * 0.5) != gaucher, "%s : tableau près de la manette" % nom)
 
 
-## Grande manette verticale : quasi toute la hauteur, ≤ 14 % de la largeur, 10 crans
-## (T4…T1, N, F1…F4, Urgence), zone de maintien de chaque cran ≥ 44 pt, urgence à part.
+## Manette : 10 crans (T4…T1, N, F1…F4, Urgence), zone de maintien (hystérésis) de chaque
+## cran ≥ 44 pt, urgence à part et protégée. Style « grande » : quasi toute la hauteur,
+## ≤ 14 % de la largeur. Style « simulateur » : plaque dans la partie basse à gauche (fente
+## vers 9 % de la largeur, de 38 % à 90 % de la hauteur), zone de toucher globale ≥ 64 pt
+## de large qui couvre et déborde la plaque (la règle des 44 pt s'applique à cette zone
+## globale et aux zones de maintien, les crans dessinés faisant environ 18 pt).
 func _verifier_manette(d: Dictionary, nom: String) -> void:
 	var W := PAYSAGE.x
 	var H := PAYSAGE.y
 	var manip: Rect2 = d["manip"]
-	verifier(manip.size.x <= W * 0.14 + 0.01, "%s : manette ≤ 14 %% de la largeur" % nom)
+	var simulateur := str(d["style_manette"]) == "simulateur"
 	verifier(manip.size.x >= 44.0, "%s : manette ≥ 44 pt de large" % nom)
-	verifier(manip.size.y >= H * 0.95, "%s : manette sur quasi toute la hauteur" % nom)
+	if simulateur:
+		var plaque: Rect2 = d["plaque"]
+		verifier(manip.size.x >= 64.0, "%s : zone de toucher ≥ 64 pt de large" % nom)
+		verifier(manip.encloses(plaque) and manip.size.y > plaque.size.y, "%s : la zone couvre et déborde la plaque" % nom)
+		var gaucher: bool = d["gaucher"]
+		var xc := plaque.get_center().x if not gaucher else W - plaque.get_center().x
+		verifier_entre(xc / W, 0.08, 0.10, "%s : fente vers 9 %% de la largeur" % nom)
+		verifier_entre(plaque.position.y / H, 0.37, 0.39, "%s : plaque à partir de 38 %% de la hauteur" % nom)
+		verifier_entre(plaque.end.y / H, 0.89, 0.91, "%s : plaque jusqu'à 90 %% de la hauteur" % nom)
+		var tab: Rect2 = d["tableau"]
+		verifier(not tab.intersects(d["colonne"]), "%s : tableau de bord hors de la manette" % nom)
+	else:
+		verifier(manip.size.x <= W * 0.14 + 0.01, "%s : manette ≤ 14 %% de la largeur" % nom)
+		verifier(manip.size.y >= H * 0.95, "%s : manette sur quasi toute la hauteur" % nom)
 	var crans: Array[Rect2] = d["crans"]
 	var captures: Array[Rect2] = d["captures"]
 	verifier_egal(crans.size(), Manipulateur.CRANS.size(), "%s : un cran par cran du manipulateur" % nom)
@@ -94,9 +115,10 @@ func _verifier_manette(d: Dictionary, nom: String) -> void:
 	verifier(crans[u].position.y - crans[u - 1].end.y >= DispositionConduite.ESPACE_URGENCE - 0.01, "%s : urgence à part" % nom)
 	var seuil: float = d["seuil_urgence"]
 	verifier(seuil >= crans[u].get_center().y - 0.01, "%s : urgence protégée (aller au bout)" % nom)
+	var colonne: Rect2 = d["colonne"]
 	for cle in ["barre", "poignee", "libelle"]:
 		var r: Rect2 = d[cle]
-		verifier(manip.encloses(r), "%s : %s dans la colonne de la manette" % [nom, cle])
+		verifier(colonne.encloses(r), "%s : %s dans la colonne de la manette" % [nom, cle])
 
 
 func _verifier_touchers(touchers: Array[Rect2], nom: String) -> void:

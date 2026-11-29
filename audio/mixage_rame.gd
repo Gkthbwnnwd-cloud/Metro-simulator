@@ -1,6 +1,6 @@
 class_name MixageRame
 extends RefCounted
-## Calcul du mélange des couches de la rame MP89CC d'après l'état de la conduite.
+## Calcul du mélange des couches de la rame MP89CC (ligne 6) d'après l'état de la conduite.
 ##
 ## Utilisé par AudioDirector : calculer() renvoie, pour chaque couche logique, le
 ## volume (0..1) et la hauteur (pitch_scale) visés, et remplit `evenements` avec les
@@ -18,6 +18,10 @@ const COMPRESSEUR_MARCHE_S: float = 9.0
 const RAYON_CRISSEMENT_M: float = 400.0   # crissement en dessous de ce rayon
 const RAYON_CRISSEMENT_MAX_M: float = 80.0  # crissement maximal à ce rayon
 const DELAI_AIR_ARRET_S: float = 1.2      # détente d'air après l'immobilisation
+const HAUTEUR_MIN: float = 0.6            # étirement maximal d'un enregistrement (pitch_scale)
+const HAUTEUR_MAX: float = 1.6
+## Enregistrements du roulement, du plus lent au plus rapide (vitesse_ref_kmh croissante).
+const ROULEMENTS: Array = ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide"]
 
 ## Sons ponctuels à jouer après calculer() : [nom, volume, hauteur, délai (s)].
 var evenements: Array = []
@@ -53,40 +57,45 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	var roule: float = 0.0 if arret else 1.0
 	var c: Dictionary = {}
 
-	# Roulement des pneus : médium (enregistré en croisière), grave (enregistré à basse vitesse).
-	c["roulement_pneus"] = [roule * smoothstep(3.0, 30.0, kmh) * (0.3 + 0.7 * f_vitesse),
-			_hauteur(kmh, "roulement_pneus", 0.45, 1.35)]
-	c["roulement_pneus_grave"] = [roule * smoothstep(0.3, 6.0, kmh)
-			* (1.0 - 0.5 * smoothstep(35.0, 65.0, kmh)),
-			_hauteur(kmh, "roulement_pneus_grave", 0.35, 1.8)]
+	# Roulement des pneus : trois enregistrements (lent, moyen, rapide) en fondu selon la
+	# vitesse ; chacun n'est étiré qu'entre 0,6 et 1,6 (au-delà, un son « grogne »).
+	var roulement: float = roule * smoothstep(1.5, 18.0, kmh) * (0.45 + 0.55 * f_vitesse)
+	var poids: Dictionary = _poids_vitesse(kmh, ROULEMENTS)
+	for nom in ROULEMENTS:
+		c[nom] = [roulement * float(poids[nom]), _hauteur(kmh, nom)]
+	c["roulement_pneus_grave"] = [roule * smoothstep(2.0, 20.0, kmh)
+			* (1.0 - 0.35 * smoothstep(45.0, 70.0, kmh)), _hauteur(kmh, "roulement_pneus_grave")]
 
-	# Courbe : crissement et roues de guidage plus présentes.
+	# Courbe : crissement ; « rails » (roues de guidage sur les barres) toujours bien présents.
 	var courbe: float = 0.0
 	if rayon > 0.0 and rayon < RAYON_CRISSEMENT_M:
 		var plage: float = RAYON_CRISSEMENT_M - RAYON_CRISSEMENT_MAX_M
 		courbe = clampf((RAYON_CRISSEMENT_M - rayon) / plage, 0.0, 1.0)
-	c["roues_guidage"] = [roule * smoothstep(5.0, 25.0, kmh) * (0.6 + 0.4 * courbe),
-			_hauteur(kmh, "roues_guidage", 0.5, 1.8)]
+	c["roues_guidage"] = [roule * smoothstep(4.0, 22.0, kmh) * (0.85 + 0.15 * courbe),
+			_hauteur(kmh, "roues_guidage")]
 	c["crissement_courbe"] = [courbe * smoothstep(8.0, 30.0, kmh),
 			0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0)]
 
 	# Traction : chant des moteurs (hauteur ∝ vitesse) et porteuse des onduleurs aux bas régimes.
 	var t_eff: float = 0.0 if urgence else traction
-	c["moteur_traction"] = [t_eff * smoothstep(0.5, 5.0, kmh) * (0.5 + 0.5 * t_eff),
-			_hauteur(kmh, "moteur_traction", 0.15, 2.4)]
+	# Chant des moteurs enregistré vers 23 km/h : utilisé de ~10 à ~40 km/h seulement
+	# (hauteur 0,6..1,6) ; aux bas régimes, la porteuse des onduleurs prend le relais.
+	c["moteur_traction"] = [t_eff * smoothstep(6.0, 14.0, kmh) * (1.0 - smoothstep(32.0, 42.0, kmh))
+			* (0.5 + 0.5 * t_eff), _hauteur(kmh, "moteur_traction")]
 	var elec: float = 0.0 if urgence else frein * smoothstep(6.0, 14.0, kmh)
 	var palier: float = floorf(kmh / 7.0)
 	c["moteur_traction_haut"] = [maxf(t_eff, 0.6 * elec) * (1.0 - smoothstep(24.0, 42.0, kmh)),
 			clampf(1.0 + 0.06 * palier + 0.02 * (kmh / 7.0 - palier), 1.0, 1.4)]
 	# Freinage électrique (récupération) au-dessus de ~10 km/h, puis frein à friction.
-	c["freinage_electrique"] = [elec * (0.5 + 0.5 * frein),
-			_hauteur(kmh, "freinage_electrique", 0.15, 2.0)]
-	var friction: float = 1.0 if urgence else frein * (1.0 - 0.7 * smoothstep(8.0, 20.0, kmh))
+	c["freinage_electrique"] = [elec * (0.5 + 0.5 * frein) * smoothstep(18.0, 28.0, kmh),
+			_hauteur(kmh, "freinage_electrique")]
+	var friction: float = 1.0 if urgence else frein * (1.0 - 0.7 * smoothstep(18.0, 28.0, kmh))
 	c["freinage"] = [friction * smoothstep(0.3, 4.0, kmh), 0.8 + 0.4 * clampf(kmh / 40.0, 0.0, 1.0)]
 
 	# Ambiances (le directeur choisit tunnel / station / air libre) et auxiliaires de la cabine.
 	c["ambiance_quai"] = [1.0, 1.0]
-	c["ambiance_tunnel"] = [0.35 + 0.65 * f_vitesse, 0.85 + 0.3 * f_vitesse]
+	c["ambiance_tunnel"] = [0.35 + 0.65 * f_vitesse, 0.9 + 0.2 * f_vitesse]
+	c["ambiance_viaduc"] = [1.0, 1.0]
 	c["ventilation_cabine"] = [1.0, 1.0]
 	c["compresseur"] = [_compresseur(delta), 1.0]
 
@@ -95,8 +104,31 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	return c
 
 
-func _hauteur(kmh: float, couche: String, mini: float, maxi: float) -> float:
-	return clampf(kmh / maxf(1.0, float(_refs.get(couche, 40.0))), mini, maxi)
+## pitch_scale = v / v_ref, borné à HAUTEUR_MIN..HAUTEUR_MAX (0,6..1,6).
+func _hauteur(kmh: float, couche: String) -> float:
+	return clampf(kmh / maxf(1.0, float(_refs.get(couche, 40.0))), HAUTEUR_MIN, HAUTEUR_MAX)
+
+
+## Poids (fondu à puissance constante) de chaque enregistrement selon la vitesse :
+## interpolation sur log(vitesse) entre les vitesses de référence voisines.
+func _poids_vitesse(kmh: float, noms: Array) -> Dictionary:
+	var poids: Dictionary = {}
+	var refs: Array = []
+	for nom in noms:
+		poids[nom] = 0.0
+		refs.append(float(_refs.get(nom, 40.0)))
+	var v: float = maxf(kmh, 1.0)
+	if v <= refs[0]:
+		poids[noms[0]] = 1.0
+		return poids
+	for i in range(refs.size() - 1):
+		if v <= refs[i + 1]:
+			var k: float = log(v / refs[i]) / log(refs[i + 1] / refs[i])
+			poids[noms[i]] = cos(k * PI * 0.5)
+			poids[noms[i + 1]] = sin(k * PI * 0.5)
+			return poids
+	poids[noms[noms.size() - 1]] = 1.0
+	return poids
 
 
 func _compresseur(delta: float) -> float:

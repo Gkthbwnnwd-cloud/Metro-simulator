@@ -1,9 +1,12 @@
 class_name ManipulateurTactile
 extends Control
-## Grande manette verticale (MP89CC) : T4 tout en haut (très vite) … Neutre … F4, puis
-## Urgence, cran à part tout en bas. Le Control couvre toute la colonne : on pose le doigt
-## et on le fait glisser ; la poignée jaune suit le doigt, le cran actif est jaune et son
-## petit libellé (« T3 », « N », « F2 ») s'affiche à côté de la poignée.
+## Manette traction / freinage (MP89CC) : T4 tout en haut (très vite) … Neutre … F4, puis
+## Urgence, cran à part tout en bas. Deux styles (réglage « manette_style ») :
+## « simulateur » (plaque métallique, fente, poignée en T, voir DessinManette) ou « grande »
+## (barre pleine hauteur, poignée jaune). Le Control couvre toute la zone de toucher : on pose
+## le doigt et on le fait glisser ; la poignée suit le doigt, le cran actif est jaune et son
+## petit libellé (« T3 », « N », « F2 ») s'affiche à côté de la poignée. Doigt levé : la
+## poignée revient au neutre avec une petite animation.
 ## Chaque cran garde le doigt tant qu'il reste dans sa zone de maintien (≥ 44 pt).
 ## Urgence protégée : il faut descendre au moins jusqu'au milieu de son cran.
 ## Doigt levé = neutre (signal « relache »). Le son et la vibration de cran viennent de la session.
@@ -16,7 +19,9 @@ var urgence_active := false # freinage d'urgence en cours
 ## Coordonnées locales (posées par PoseConduite d'après DispositionConduite).
 var bandes: Array[Rect2] = [] # une par cran, de T4 (en haut) à Urgence (en bas)
 var captures: Array[Rect2] = [] # zone de maintien de chaque cran
-var barre := Rect2() # barre graduée
+var barre := Rect2() # barre graduée (style « grande ») ou fente (style « simulateur »)
+var plaque := Rect2() # plaque métallique (style « simulateur » ; vide sinon)
+var style := "simulateur"
 var taille_poignee := Vector2(40, 26)
 var zone_libelle := Rect2() # colonne du libellé (seuls x et la largeur servent)
 var seuil_urgence := 0.0
@@ -25,6 +30,7 @@ var opacite := 0.8
 var _doigt := false
 var _y_doigt := 0.0
 var _cran_doigt := -1
+var _y_poignee := -1.0 # hauteur dessinée de la poignée (animée au retour au neutre)
 
 
 func _init() -> void:
@@ -75,6 +81,21 @@ func toucher_fin(_pos: Vector2, _dedans: bool) -> void:
 	queue_redraw()
 
 
+## Poignée : suit le doigt ; sinon glisse doucement vers le cran affiché.
+func _process(delta: float) -> void:
+	if bandes.size() < Manipulateur.CRANS.size():
+		return
+	var cible := _y_doigt if _doigt else bandes[index].get_center().y
+	if _y_poignee < 0.0 or _doigt:
+		_y_poignee = cible
+	elif absf(_y_poignee - cible) > 0.5:
+		_y_poignee = lerpf(_y_poignee, cible, minf(1.0, delta * 14.0))
+	else:
+		_y_poignee = cible
+		return
+	queue_redraw()
+
+
 func afficher(p_index: int, p_urgence: bool) -> void:
 	if p_index != index or p_urgence != urgence_active:
 		index = p_index
@@ -101,6 +122,10 @@ func _draw() -> void:
 	var S := StyleConduite
 	if bandes.size() < Manipulateur.CRANS.size() or not barre.has_area():
 		return
+	if style == "simulateur" and plaque.has_area():
+		DessinManette.plaque(self, plaque, barre, bandes, index)
+		_dessiner_poignee()
+		return
 	# Barre : fond noir, contour blanc ; une graduation nette par cran.
 	var corps := Rect2(barre.position, Vector2(barre.size.x, bandes[Manipulateur.DERNIER_FREIN].end.y - barre.position.y))
 	draw_rect(corps, S.fond(opacite))
@@ -121,17 +146,18 @@ func _draw() -> void:
 
 func _dessiner_poignee() -> void:
 	var S := StyleConduite
-	var cy := bandes[index].get_center().y
-	if _doigt:
-		cy = _y_doigt # la poignée suit le doigt
+	var cy := _y_poignee if _y_poignee >= 0.0 else bandes[index].get_center().y
 	var h := taille_poignee.y
 	cy = clampf(cy, barre.position.y + h * 0.5, barre.end.y - h * 0.5)
 	var xc := barre.get_center().x
 	var rp := Rect2(xc - taille_poignee.x * 0.5, cy - h * 0.5, taille_poignee.x, h)
 	var urg := index == Manipulateur.URGENCE
-	draw_rect(rp, S.ROUGE if urg else S.JAUNE)
-	draw_rect(rp.grow(-1.5), S.NOIR, false, 3.0)
-	draw_line(Vector2(rp.position.x + 5.0, cy), Vector2(rp.end.x - 5.0, cy), S.BLANC if urg else S.NOIR, 2.0)
+	if style == "simulateur" and plaque.has_area():
+		DessinManette.poignee(self, rp, urg or urgence_active)
+	else:
+		draw_rect(rp, S.ROUGE if urg else S.JAUNE)
+		draw_rect(rp.grow(-1.5), S.NOIR, false, 3.0)
+		draw_line(Vector2(rp.position.x + 5.0, cy), Vector2(rp.end.x - 5.0, cy), S.BLANC if urg else S.NOIR, 2.0)
 	# Petit libellé à côté de la poignée.
 	if not zone_libelle.has_area():
 		return

@@ -70,7 +70,7 @@ static func calculer(d: Dictionary, W: float, H: float, k: float, style: String)
 ## Une bande par cran le long de la course, zones de maintien (hystérésis) et seuil d'urgence.
 static func _crans(d: Dictionary, course: Rect2, H: float) -> void:
 	var pas := (course.size.y - ESPACE_URGENCE) / NB_CRANS
-	var marge := maxf(HYSTERESIS * pas, (44.0 - pas) * 0.5)
+	var marge := maxf(HYSTERESIS * pas, (44.0 - pas) * 0.5 + 0.5)
 	var bandes: Array[Rect2] = []
 	var captures: Array[Rect2] = []
 	var x := course.position.x

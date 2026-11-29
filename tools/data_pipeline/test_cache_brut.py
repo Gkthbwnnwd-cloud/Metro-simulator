@@ -50,6 +50,19 @@ def test_reconstruction_hors_ligne_identique_au_fichier_versionne():
     assert len(nouveau["axe"]["points"]) == len(versionne["axe"]["points"])
 
 
+def test_reconstruction_hors_ligne_m6_identique():
+    chemin = sources.DOSSIER_OSM / f"relation_{sources.RELATION_M6_SENS1}_full.json"
+    if not chemin.exists():
+        return  # cache de la ligne 6 absent
+    import construire_ligne6
+    nouveau, _ = construire_ligne6.construire()
+    versionne = json.loads(construire_ligne6.SORTIE.read_text(encoding="utf-8"))
+    assert [s["id"] for s in nouveau["stations"]] == [s["id"] for s in versionne["stations"]]
+    for a, b in zip(nouveau["stations"], versionne["stations"]):
+        assert abs(a["pk"] - b["pk"]) < 0.5
+    assert len(nouveau["axe"]["points"]) == len(versionne["axe"]["points"])
+
+
 if __name__ == "__main__":
     if not CACHE_PRESENT:
         print("Cache data/raw/ absent : tests sautés.")

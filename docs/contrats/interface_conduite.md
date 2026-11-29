@@ -28,6 +28,21 @@ la vue de cabine est la priorité numéro 1.
   cran a donc une **zone de maintien ≥ 44 pt** (le cran ne change pas tant que le doigt y
   reste), et la manette entière est une seule zone de toucher glissée bien plus grande que
   44 × 44 pt. Mode simple : deux boutons Avancer (= T3) / Freiner (= F2) à la même place.
+- **Style de manette** (réglage `manette_style`, `core/reglages.gd`) :
+  - `simulateur` (**défaut**, paysage) : à gauche, dans la partie basse, comme dans les
+    simulateurs de train (dessin original, fait par code : `ui/driving/dessin_manette.gd`).
+    Plaque métallique grise verticale (coins arrondis, 4 vis), fente sombre arrondie centrée
+    vers **x ≈ 9 %** de la largeur, de **y ≈ 38 % à 90 %** de la hauteur ; poignée
+    horizontale en T (barre cylindrique gris métal plus large que la fente, embouts foncés,
+    reflet) qui suit le doigt ; graduations discrètes de chaque côté ; libellé jaune sur noir
+    à côté de la poignée. Doigt levé : la poignée revient au neutre avec une petite animation.
+    Les 10 crans dessinés font environ 18 pt : la **règle des 44 pt s'applique à la zone de
+    toucher globale** (≥ 64 pt de large, couvre toute la plaque et déborde) **et aux zones de
+    maintien** (hystérésis : le cran ne change que si le doigt dépasse sa frontière d'au moins
+    0,35 cran, et chaque zone fait ≥ 44 pt). Le bandeau du haut passe alors sur toute la
+    largeur ; le tableau de bord se place à côté de la plaque, sans la chevaucher.
+  - `grande` : la barre pleine hauteur décrite ci-dessus (colonne ≤ 14 % de la largeur).
+  - En portrait, le style `grande` est toujours utilisé.
 - **En bas** : rangée fine de petits boutons à icône, **boutons de base seulement** (aucun
   autre bouton de vitesse) : Portes, Urgence, Aide, Répéter, Caméra (signal
   `camera_demandee`), Menu, et **Bien reçu**, à un emplacement fixe, visible seulement quand la
@@ -60,5 +75,6 @@ la vue de cabine est la priorité numéro 1.
 ## Réglages lus (`Reglages`, voir `pont_web.md`)
 
 `taille_interface` (`tres_petite` 0,8 · `petite` 1,0 · `moyenne` 1,25 · `grande` 1,5 ; défaut `petite`),
+`manette_style` (`simulateur` · `grande` ; défaut `simulateur`),
 `transparence_panneaux` (`opaque` 1,0 · `legere` 0,8 · `moyenne` 0,6 · `forte` 0,4 = opacité du fond ;
 défaut `legere`), `sous_titres` (bool), `main`, `mode_commande`.

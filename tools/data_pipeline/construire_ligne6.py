@@ -63,13 +63,13 @@ TUILE_NATION = (2.3955, 48.8476, "m6_nation_2.39550_48.84760", 300.0)
 
 # ---- Valeurs ESTIMÉES du profil en long (m) ----
 # Profondeur du rail sous le sol (IGN) des stations souterraines : stations de
-# 1909 sous chaussée (≈ 6-8 m) ; Bercy et Place d'Italie un peu plus bas.
+# 1909 sous chaussée (≈ 6-8 m) ; Bercy peu profonde (rampe vers le viaduc), Place d'Italie plus bas.
 PROFONDEURS = {"nation": 7.0, "picpus": 6.5, "daumesnil": 6.5, "dugommier": 6.5,
-               "bercy": 7.5, "place_d_italie": 8.0}
+               "bercy": 5.5, "place_d_italie": 8.0}
 PROFONDEUR_TRANCHEE_M = 5.5   # Bel-Air : tranchée ouverte (OSM layer=-1 sans tunnel)
 HAUTEUR_VIADUC_M = 7.5        # rail au-dessus de la chaussée sur le viaduc
 HAUTEUR_PONT_M = 8.5          # rail au-dessus du tablier routier du pont de Bercy
-COUVERTURE_PORTAIL_M = 5.5    # rail sous le sol à la sortie d'un tunnel
+COUVERTURE_PORTAIL_M = 4.5    # rail sous le sol à la sortie d'un tunnel
 PALIER_STATION_M = 90.0
 PENTE_MAX = 40.0
 
@@ -275,26 +275,39 @@ def profil_rail(s: np.ndarray, sol: np.ndarray, stations: list[dict], sections: 
     ctrl.sort()
     pks = np.array([c[0] for c in ctrl])
     alts = np.array([c[1] for c in ctrl])
-    return np.interp(s, pks, alts), ctrl
+    cible = np.interp(s, pks, alts)
+    # Pentes ≤ PENTE_MAX : enveloppes issues des paliers de station (fixes), puis plus
+    # grande fonction de pente bornée sous la cible (le viaduc s'abaisse près des rampes).
+    g = (PENTE_MAX - 1.0) / 1000.0
+    fixes = [(c[0], c[1]) for c in ctrl if c[2] in {st["id"] for st in stations}]
+    bas = np.max([z - g * np.abs(s - p) for p, z in fixes], axis=0)
+    haut = np.min([z + g * np.abs(s - p) for p, z in fixes], axis=0)
+    z = np.clip(cible, bas, haut)
+    ds = np.diff(s)
+    for i in range(1, len(z)):
+        z[i] = min(z[i], z[i - 1] + g * ds[i - 1])
+    for i in range(len(z) - 2, -1, -1):
+        z[i] = min(z[i], z[i + 1] + g * ds[i])
+    return z, ctrl
 
 
-def segments_profil(s: np.ndarray, rail: np.ndarray, ctrl: list[tuple]) -> list[dict]:
-    pks = sorted({0.0, float(s[-1])} | {round(c[0], 1) for c in ctrl if 0 < c[0] < s[-1]})
+def segments_profil(s: np.ndarray, rail: np.ndarray) -> list[dict]:
+    """Profil en long en tronçons de pente quasi constante (écart < 1 ‰)."""
+    pentes = np.diff(rail) / np.diff(s) * 1000
     segments: list[dict] = []
-    for p0, p1 in zip(pks, pks[1:]):
-        if p1 - p0 < 0.5:
-            continue
-        z0, z1 = np.interp(p0, s, rail), np.interp(p1, s, rail)
-        pente = round(float((z1 - z0) / (p1 - p0) * 1000), 1)
-        if segments and abs(segments[-1]["pente_pour_mille"] - pente) < 0.05:
-            segments[-1]["pk_fin"] = round(p1, 1)
-            continue
-        segments.append({"pk_debut": round(p0, 1), "pk_fin": round(p1, 1),
-                         "pente_pour_mille": pente, "estime": True,
-                         "methode": "interpolation entre points de contrôle : paliers de "
-                                    "station (sol IGN − profondeur estimée ou + hauteur de "
-                                    "viaduc), portails de tunnel, viaduc à 7,5 m et pont de "
-                                    "Bercy à 8,5 m au-dessus du sol lissé (estimés)"})
+    i0 = 0
+    for i in range(1, len(pentes) + 1):
+        if i == len(pentes) or abs(pentes[i] - pentes[i0]) >= 1.0:
+            p0, p1 = float(s[i0]), float(s[i])
+            pente = round(float((rail[i] - rail[i0]) / (p1 - p0) * 1000), 1)
+            segments.append({"pk_debut": round(p0, 1), "pk_fin": round(p1, 1),
+                             "pente_pour_mille": pente, "estime": True,
+                             "methode": "points de contrôle : paliers de station (sol IGN − "
+                                        "profondeur estimée, ou + hauteur de viaduc), portails "
+                                        "de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m "
+                                        "au-dessus du sol lissé (estimés) ; pentes ramenées "
+                                        "à ≤ 40 ‰"})
+            i0 = i
     return segments
 
 
@@ -460,10 +473,10 @@ def construire() -> tuple[dict, dict]:
                    + (zones[z]["lat"] - arret.lat) ** 2)
         corresp = idfm.correspondances(donnees_idfm, zone, ID)
         type_quai, type_estime = m["type_quai"], m["type_quai"] is None
+        cotes_mesurees = m["cote1"] is not None and m["cote2"] is not None
         if type_estime:
             type_quai = "lateral"
         c1, c2 = st_mod.cotes_quai(type_quai)
-        cotes_mesurees = m["cote1"] is not None and m["cote2"] is not None
         if cotes_mesurees:
             c1, c2 = m["cote1"], m["cote2"]
         stations.append({
@@ -476,7 +489,10 @@ def construire() -> tuple[dict, dict]:
                        "longueur_quai_m": True, "pk": not m["centre_depuis_quais"],
                        "cotes_quai": not cotes_mesurees},
             "methode": {
-                "type_quai": ("estimation : quais non trouvés dans OSM, quais latéraux supposés"
+                "type_quai": ("OSM : un quai par voie, côtés différents selon la voie (voir "
+                              "cote_quai_*) ; « lateral » conventionnel"
+                              if type_estime and cotes_mesurees else
+                              "estimation : quais non trouvés dans OSM, quais latéraux supposés"
                               if type_estime else "OSM : position des quais par rapport aux voies"),
                 "cotes_quai": ("OSM : côté de chaque quai par rapport à sa voie, dans son sens"
                                if cotes_mesurees else "déduit du type de quai"),
@@ -592,7 +608,7 @@ def construire() -> tuple[dict, dict]:
         "sections": sections,
         "limites_vitesse": vitesses,
         "courbes": courbes,
-        "profil": segments_profil(s, rail, ctrl),
+        "profil": segments_profil(s, rail),
         "voies_extremites": _voies_extremites(boucle, appareils, stations),
         "boucle_nation": boucle,
         "aiguillages": appareils,

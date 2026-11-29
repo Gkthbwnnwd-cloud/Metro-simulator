@@ -41,6 +41,9 @@ static func appliquer(e: EcranConduite, d: Dictionary, opacite: float) -> void:
 	var r_poignee: Rect2 = d["poignee"]
 	var r_libelle: Rect2 = d["libelle"]
 	e.manip.barre = _local(r_barre, r_manip)
+	var r_plaque: Rect2 = d["plaque"]
+	e.manip.plaque = _local(r_plaque, r_manip) if r_plaque.has_area() else Rect2()
+	e.manip.style = str(d["style_manette"])
 	e.manip.taille_poignee = r_poignee.size
 	e.manip.zone_libelle = _local(r_libelle, r_manip)
 	e.manip.seuil_urgence = float(d["seuil_urgence"]) - r_manip.position.y
