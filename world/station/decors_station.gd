@@ -8,6 +8,8 @@ extends RefCounted
 ## - « sorties » : positions des accès, en fraction du demi-quai (-1 = début, +1 = fin,
 ##   dans le sens des PK croissants) et côté ("droite" : quai x > 0, "gauche", "deux") ;
 ## - « plans » : positions des cadres de plans ; « publicites » : cadres d'affiches par mur.
+## Les lignes qui ont un fichier de style (ligne 6) passent par StyleStation ; l'habillage
+## (voûte, bandeaux lumineux, bordures) est dessiné ici pour toutes les lignes.
 
 const DEFAUT := {
 	"sieges": "coques",
@@ -78,3 +80,133 @@ static func direction(ligne: LineData, sens: float) -> String:
 		return ""
 	var s: Dictionary = ligne.stations[ligne.stations.size() - 1] if sens > 0.0 else ligne.stations[0]
 	return str(s.get("nom", ""))
+
+
+## Voûte et sol de voie. Voûte « peinte » : piédroits carrelés jusqu'à h_carrelage, puis
+## enduit peint (BETON clair) jusqu'à la clé. Quai central à trémies : pas de sol sous le quai.
+static func voute(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
+	var pts := SectionStation.profil(a)
+	var centre := Vector2(0.0, 2.5)
+	var h: float = st["h_carrelage"]
+	if str(st["voute"]) == "peinte" and h > SectionStation.Y0 and h < SectionStation.Y0 + SectionStation.FLECHE:
+		var bas_g := PackedVector2Array()
+		var haut := PackedVector2Array()
+		var bas_d := PackedVector2Array()
+		var ang_h := asin((h - SectionStation.Y0) / SectionStation.FLECHE)
+		var limite_g := Vector2(-cos(ang_h) * a, h)
+		var limite_d := Vector2(cos(ang_h) * a, h)
+		bas_g.append(pts[0])
+		haut.append(limite_g)
+		for j in range(1, pts.size() - 1):
+			var p: Vector2 = pts[j]
+			if p.y < h:
+				if p.x < 0.0:
+					bas_g.append(p)
+				else:
+					if bas_d.is_empty():
+						bas_d.append(limite_d)
+					bas_d.append(p)
+			else:
+				haut.append(p)
+		bas_g.append(limite_g)
+		haut.append(limite_d)
+		if bas_d.is_empty():
+			bas_d.append(limite_d)
+		bas_d.append(pts[pts.size() - 1])
+		b.profil(bas_g, centre, st["c_carrelage"])
+		b.profil(haut, centre, st["c_voute"])
+		b.profil(bas_d, centre, st["c_carrelage"])
+	else:
+		b.profil(pts, centre, st["c_carrelage"])
+	if bool(z["central"]) and AccesStation.a_des_tremies(z, st):
+		var hq := SectionStation.demi_quai_central(z, b.plan.ligne.entraxe)
+		b.ruban(Vector2(-a, SectionTunnel.Y_SOL), Vector2(-hq, SectionTunnel.Y_SOL), Vector2(0, 1), SectionStation.C_SOL)
+		b.ruban(Vector2(hq, SectionTunnel.Y_SOL), Vector2(a, SectionTunnel.Y_SOL), Vector2(0, 1), SectionStation.C_SOL)
+	else:
+		b.ruban(Vector2(-a, SectionTunnel.Y_SOL), Vector2(a, SectionTunnel.Y_SOL), Vector2(0, 1), SectionStation.C_SOL)
+
+
+## Bandeaux lumineux selon le style, frise et bordure colorées, des deux côtés.
+static func bandeaux(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
+	var entraxe := b.plan.ligne.entraxe
+	var lum: Color = st["lumiere"]
+	var force: float = st["force_lumiere"]
+	var cb: Color = st["c_bandeau"]
+	for s in [-1.0, 1.0]:
+		var sg: float = s
+		match str(st["bandeau"]):
+			"motte":
+				# Caisson rectangulaire coloré fixé au piédroit, tubes dessous.
+				var xr := SectionStation.x_mur(a, 3.25)
+				var xa := sg * (xr - 0.75)
+				var xb := sg * (xr - 0.02)
+				b.caisson(minf(xa, xb), maxf(xa, xb), 3.25, 3.5, cb)
+				b.ruban(Vector2(sg * (xr - 0.72), 3.245), Vector2(sg * (xr - 0.1), 3.245), Vector2(0, -1), lum, 0.0, force)
+			"gaudin":
+				# Luminaire blanc arrondi qui suit la voûte, lumière vers le bas et vers la voûte.
+				var arc := PackedVector2Array()
+				for y in [3.45, 3.85, 4.25, 4.6]:
+					var pose: Array = SectionStation.sur_mur(a, float(y), 0.32)
+					var p: Vector2 = pose[0]
+					arc.append(Vector2(p.x * sg, p.y))
+				b.profil(arc, Vector2(0.0, 2.5), cb)
+				var bas: Vector2 = arc[0]
+				var vers_mur := Vector2(sg, 0.0) * 0.25
+				b.ruban(bas, bas + vers_mur, Vector2(0, -1), lum, 0.0, force)
+				var lueur: Array = SectionStation.sur_mur(a, 4.75, 0.01)
+				var l2: Array = SectionStation.sur_mur(a, 5.1, 0.01)
+				var pl: Vector2 = lueur[0]
+				var pl2: Vector2 = l2[0]
+				var nl: Vector2 = lueur[1]
+				# Lumière indirecte : la voûte au-dessus du luminaire est plus claire (émission douce).
+				b.ruban(Vector2(pl.x * sg, pl.y), Vector2(pl2.x * sg, pl2.y), Vector2(nl.x * sg, nl.y), st["c_voute"], 1.0, 0.3)
+			"mouton", "tubes":
+				# Rampes suspendues au-dessus du bord de quai (Mouton : capot ; tubes : nus).
+				var xc := _x_rampe(z, entraxe, sg)
+				var y := 3.35 if str(st["bandeau"]) == "mouton" else 3.55
+				if str(st["bandeau"]) == "mouton":
+					b.caisson(xc - 0.2, xc + 0.2, y, y + 0.12, cb)
+					b.ruban(Vector2(xc - 0.17, y - 0.005), Vector2(xc + 0.17, y - 0.005), Vector2(0, -1), lum, 0.0, force)
+				else:
+					b.caisson(xc - 0.05, xc + 0.05, y, y + 0.06, lum, 0.0, force)
+				_tiges(b, xc, y, a, cb)
+			_:
+				# Historique (ligne 1) : caisson clair et tubes lumineux dessous, à 4,3 m.
+				var xr := SectionStation.x_mur(a, 4.3)
+				b.ruban(Vector2(sg * (xr - 0.55), 4.3), Vector2(sg * (xr - 0.1), 4.3), Vector2(0, -1), lum, 0.0, force)
+				b.ruban(Vector2(sg * (xr - 0.55), 4.3), Vector2(sg * (xr - 0.55), 4.48), Vector2(-sg, 0), cb)
+		if st["frise"] != null:
+			_bande_mur(b, a, sg, 3.55, 3.75, st["frise"])
+		if st["bordure"] != null:
+			_bande_mur(b, a, sg, SectionStation.Y_QUAI, SectionStation.Y_QUAI + 0.3, st["bordure"])
+
+
+## Bande colorée plaquée sur le mur du côté sg entre les hauteurs y0 et y1.
+static func _bande_mur(b: Balayage, a: float, sg: float, y0: float, y1: float, c: Color) -> void:
+	var f0: Array = SectionStation.sur_mur(a, maxf(y0, SectionStation.Y0 + 0.001), 0.004)
+	var f1: Array = SectionStation.sur_mur(a, y1, 0.004)
+	var p0: Vector2 = f0[0]
+	var p1: Vector2 = f1[0]
+	var nf: Vector2 = f0[1]
+	if y0 < SectionStation.Y0:
+		p0 = Vector2(a - 0.004, y0)
+	b.ruban(Vector2(p0.x * sg, p0.y), Vector2(p1.x * sg, p1.y), Vector2(nf.x * sg, nf.y), c)
+
+
+## Abscisse d'une rampe suspendue : au-dessus du quai, 1,2 m en retrait du nez.
+static func _x_rampe(z: Dictionary, entraxe: float, sg: float) -> float:
+	if bool(z["central"]):
+		return sg * (SectionStation.demi_quai_central(z, entraxe) - 1.0)
+	return sg * (entraxe * 0.5 + PlanLigne.DEGAGEMENT + 1.2)
+
+
+## Tiges de suspension tous les 5 m, de la rampe à la voûte.
+static func _tiges(b: Balayage, xc: float, y: float, a: float, c: Color) -> void:
+	var t := absf(xc) / a
+	var y_voute := SectionStation.Y0 + SectionStation.FLECHE * sqrt(maxf(0.0, 1.0 - t * t))
+	for pk in b.multiples(5.0, 2.5):
+		var tf := b.repere(pk)
+		var bas := tf.origin + tf.basis.x * xc + Vector3.UP * y
+		var haut := Vector3.UP * (y_voute - y)
+		var ep := tf.basis.z * 0.012
+		b.m.quad(bas - ep, bas + ep, bas + ep + haut, bas - ep + haut, tf.basis.x, c, PlanLigne.AMB_STATION, 0.0)

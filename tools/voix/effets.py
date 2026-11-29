@@ -18,7 +18,7 @@ from scipy.signal import butter, sosfilt, sosfiltfilt, resample_poly, fftconvolv
 
 TAUX = 32000            # Hz, taux des fichiers du jeu
 CIBLE_RMS_DB = -16.0    # dBFS, niveau des passages parlés
-CRETE_MAX_DB = -1.5     # dBFS, crête maximale (marge sous -1 dBFS après encodage)
+CRETE_MAX_DB = -2.0     # dBFS, crête maximale (marge sous -1 dBFS après encodage Vorbis)
 EFFETS = ("aucun", "rame", "quai", "radio", "radio_cri")
 
 

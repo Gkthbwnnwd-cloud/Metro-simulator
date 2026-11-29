@@ -1,0 +1,141 @@
+{
+  "id": "M6_stations_style",
+  "ligne": "M6",
+  "version": 1,
+  "description": "Décor des stations souterraines de la ligne 6 (Nation → Place d'Italie), d'après docs/ligne6/stations/*.md. Lu par world/station/style_station.gd. Couleurs [r, g, b] (0-1). Fractions « f » : position le long du quai, -1 = bout côté PK décroissants (Nation), +1 = bout côté PK croissants (Place d'Italie). Côtés : « droite » = quai x > 0 (voie 1), « gauche », « deux ».",
+  "directions": {"1": "Charles de Gaulle – Étoile", "-1": "Nation"},
+  "temps_passages": [[2, 7], [4, 9], [1, 6], [3, 8], [5, 11], [2, 6]],
+  "tunnel": {
+    "couleur_mur": [0.6, 0.555, 0.49],
+    "couleur_radier": [0.4, 0.385, 0.36],
+    "suintements": true,
+    "note": "Tunnel maçonné de 1909 (meulière et mortier, plus chaud que la ligne 1) ; gabarit à deux voies identique (7,10 m d'ouverture), le profil reste celui de SectionTunnel."
+  },
+  "defaut": {
+    "demi_largeur": 7.07,
+    "voute": "peinte",
+    "couleur_voute": [0.9, 0.895, 0.86],
+    "hauteur_carrelage": 2.7,
+    "carrelage": "biseaute",
+    "couleur_carrelage": [0.95, 0.95, 0.92],
+    "bandeau": "gaudin",
+    "couleur_bandeau": [0.93, 0.93, 0.9],
+    "lumiere": [1.0, 0.96, 0.88],
+    "force_lumiere": 1.5,
+    "frise": null,
+    "bordure": null,
+    "bande_quai": null,
+    "sieges": "coques",
+    "couleur_sieges": [0.9, 0.9, 0.88],
+    "couleur_socle": [0.88, 0.87, 0.84],
+    "assis_debout": false,
+    "couleur_debouche": null,
+    "plans": [-0.55, 0.3],
+    "publicites": true,
+    "horloges": true,
+    "details": true,
+    "rats": 2
+  },
+  "stations": {
+    "nation": {
+      "nom_affiche": "Nation",
+      "quai_central": true,
+      "largeur_quai_central": 7.0,
+      "carrelage": "aligne",
+      "couleur_carrelage": [0.86, 0.76, 0.58],
+      "hauteur_carrelage": 2.4,
+      "bandeau": "mouton",
+      "couleur_bandeau": [0.74, 0.75, 0.73],
+      "sieges": "coques",
+      "couleur_sieges": [0.94, 0.94, 0.91],
+      "couleur_socle": [0.86, 0.76, 0.58],
+      "assis_debout": true,
+      "tremies": [-0.42, 0.34],
+      "sorties": [
+        {"f": -0.42, "cote": "deux", "type": "tremie", "texte": "Sortie\nPlace de la Nation"},
+        {"f": 0.34, "cote": "deux", "type": "tremie", "texte": "Sortie\nAvenue du Trône"}
+      ],
+      "correspondances": [
+        {"f": -0.42, "cote": "deux", "texte": "Correspondance\nLignes 1 · 2 · 9 · RER A"}
+      ],
+      "rats": 2,
+      "source": "nation.md : quai central (îlot), style Mouton, deux rampes suspendues, carreaux beiges plats alignés, voûte peinte, sièges Motte blancs, trémies au centre du quai."
+    },
+    "picpus": {
+      "nom_affiche": "PICPUS",
+      "bandeau": "gaudin",
+      "sieges": "coques",
+      "couleur_sieges": [0.14, 0.33, 0.68],
+      "sorties": [
+        {"f": 0.8, "cote": "deux", "type": "escalier", "texte": "Sortie\nAvenue de Saint-Mandé"}
+      ],
+      "correspondances": [],
+      "source": "picpus.md : voûte enduite peinte, carreaux blancs biseautés, bandeau Gaudin, sièges Motte bleus, accès unique côté est (sortie OSM à +56 m)."
+    },
+    "daumesnil": {
+      "nom_affiche": "Daumesnil",
+      "bandeau": "motte",
+      "couleur_bandeau": [0.72, 0.09, 0.08],
+      "sieges": "coques",
+      "couleur_sieges": [0.82, 0.07, 0.07],
+      "couleur_socle": [0.7, 0.13, 0.1],
+      "couleur_debouche": [0.72, 0.12, 0.1],
+      "sorties": [
+        {"f": 0.06, "cote": "deux", "type": "couloir", "texte": "Sortie\nAvenue Daumesnil"},
+        {"f": 0.82, "cote": "deux", "type": "escalier", "texte": "Sortie\nPlace Félix-Éboué"}
+      ],
+      "correspondances": [
+        {"f": -0.7, "cote": "deux", "texte": "Correspondance\nLigne 8"}
+      ],
+      "source": "daumesnil.md : style Andreu-Motte rouge (rampes, banquettes et débouchés rouges), sièges coques rouges, voûte peinte, sorties OSM à +2 m et +40 m."
+    },
+    "dugommier": {
+      "nom_affiche": "Dugommier",
+      "bandeau": "gaudin",
+      "sieges": "coques",
+      "couleur_sieges": [0.13, 0.52, 0.24],
+      "couleur_socle": [0.86, 0.81, 0.68],
+      "bande_quai": [0.86, 0.81, 0.68],
+      "assis_debout": true,
+      "sorties": [
+        {"f": 0.82, "cote": "deux", "type": "escalier", "texte": "Sortie\nBoulevard de Reuilly"}
+      ],
+      "correspondances": [],
+      "source": "dugommier.md : bandeau Gaudin, sièges Motte verts, carrelage beige au périmètre des quais et sous les sièges, escaliers OSM à +32,8 m sur les deux quais."
+    },
+    "bercy": {
+      "nom_affiche": "Bercy",
+      "voute": "carrelage",
+      "bandeau": "tubes",
+      "couleur_bandeau": [0.8, 0.8, 0.78],
+      "sieges": "banc",
+      "couleur_sieges": [0.62, 0.44, 0.27],
+      "sorties": [
+        {"f": -0.82, "cote": "deux", "type": "escalier", "texte": "Sortie\nRue Corbineau"},
+        {"f": 0.78, "cote": "deux", "type": "escalier", "texte": "Sortie\nBoulevard de Bercy"}
+      ],
+      "correspondances": [
+        {"f": -0.3, "cote": "deux", "texte": "Correspondance\nLigne 14"}
+      ],
+      "rats": 3,
+      "source": "bercy.md : voûte entièrement carrelée blanc biseauté, deux bandeaux-tubes suspendus, bancs en lattes de bois ; sorties OSM aux deux bouts."
+    },
+    "place_d_italie": {
+      "nom_affiche": "Place d'Italie",
+      "voute": "carrelage",
+      "bandeau": "motte",
+      "couleur_bandeau": [0.1, 0.28, 0.68],
+      "sieges": "akiko",
+      "couleur_sieges": [0.1, 0.3, 0.74],
+      "bordure": [0.1, 0.3, 0.7],
+      "sorties": [
+        {"f": -0.08, "cote": "deux", "type": "couloir", "texte": "Sortie\nBoulevard Vincent-Auriol"},
+        {"f": 0.8, "cote": "deux", "type": "escalier", "texte": "Sortie\nMairie du 13e"}
+      ],
+      "correspondances": [
+        {"f": 0.55, "cote": "deux", "texte": "Correspondance\nLignes 5 · 7"}
+      ],
+      "source": "place_d_italie.md : style Andreu-Motte bleu, voûte et piédroits carrelés blanc, bordure bleue en bas du piédroit, sièges Akiko bleus ; sorties OSM près du centre (-4,6 m, +1,7 m)."
+    }
+  }
+}

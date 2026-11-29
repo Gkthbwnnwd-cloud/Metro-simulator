@@ -19,6 +19,9 @@ const BOIS := 0.625
 const DALLES := 0.75
 const PISTE := 0.875
 const EMISSIF := 1.0
+## Matériaux ajoutés aux valeurs impaires de 1/16 (le shader décode COLOR.a × 16) :
+## carreaux plats carrés alignés en grille (10 × 10 cm, Nation), dessinés par le shader.
+const CARRELAGE_ALIGNE := 0.0625
 
 var sommets := PackedVector3Array()
 var normales := PackedVector3Array()

@@ -20,6 +20,7 @@ const C_BANQUETTE := Color(0.55, 0.54, 0.52, 0.375) # BETON
 const C_CHEMIN := Color(0.5, 0.5, 0.52, 0.5) # ACIER galvanisé
 const C_CABLES := Color(0.07, 0.07, 0.08, 0.0) # UNI sombre
 const C_CONSOLE := Color(0.3, 0.3, 0.32, 0.5) # ACIER
+const C_COULURE := Color(0.3, 0.27, 0.22, 0.125) # MACONNERIE assombrie (humidité)
 
 
 ## Profil intérieur, du sol gauche au sol droit (SEGMENTS + 3 points).
@@ -38,9 +39,14 @@ static func profil() -> PackedVector2Array:
 	return pts
 
 
+## Style de la ligne (StyleStation.tunnel) : ligne 6 = maçonnerie de 1909 plus chaude,
+## coulures d'humidité ; même gabarit (le profil reste commun : raccords des tympans).
 static func construire(b: Balayage) -> void:
-	b.profil(profil(), CENTRE, C_MUR)
-	b.ruban(Vector2(-DEMI_LARGEUR, Y_SOL), Vector2(DEMI_LARGEUR, Y_SOL), Vector2(0, 1), C_RADIER)
+	var style := StyleStation.tunnel(b.plan.ligne.id)
+	b.profil(profil(), CENTRE, style.get("c_mur", C_MUR))
+	b.ruban(Vector2(-DEMI_LARGEUR, Y_SOL), Vector2(DEMI_LARGEUR, Y_SOL), Vector2(0, 1), style.get("c_radier", C_RADIER))
+	if bool(style.get("suintements", false)):
+		_suintements(b)
 	var xb := DEMI_LARGEUR - LARGEUR_BANQUETTE
 	for s in [-1.0, 1.0]:
 		var sg: float = s
@@ -77,3 +83,16 @@ static func _caisson_cote(b: Balayage, sg: float, d0: float, d1: float, y0: floa
 		b.caisson(d0, d1, y0, y1, c)
 	else:
 		b.caisson(-d1, -d0, y0, y1, c)
+
+
+## Coulures d'humidité sombres sur les piédroits (tous les 17 m, côtés alternés).
+static func _suintements(b: Balayage) -> void:
+	for pk in b.multiples(17.0, 6.0):
+		var k := roundi((pk - 6.0) / 17.0)
+		var sg := 1.0 if k % 2 == 0 else -1.0
+		var tf := b.repere(pk)
+		var vers_voie := -tf.basis.x * sg
+		var mur := tf.origin + tf.basis.x * (sg * (DEMI_LARGEUR - 0.012))
+		var largeur := 0.25 + 0.2 * float(absi(k) % 3)
+		b.m.panneau(Transform3D(Basis(tf.basis.z * sg, Vector3.UP, vers_voie), mur + Vector3.UP * 1.25),
+				Vector2(largeur, 1.05), C_COULURE, b.plan.ambiance(pk), 0.0)

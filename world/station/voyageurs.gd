@@ -62,7 +62,7 @@ static func construire(b: Balayage, z: Dictionary, entraxe: float) -> void:
 			var echelle := Vector3.ONE * rng.randf_range(0.93, 1.07)
 			echelle.y *= rng.randf_range(0.92, 1.06)
 			var v := rng.randi() % PEAUX.size()
-			if pk < b.pk_a or pk >= b.pk_b:
+			if pk < b.pk_a or pk >= b.pk_b or _sur_un_acces(z, entraxe, pk, x):
 				continue
 			var tf := b.repere(pk)
 			var vers_voie := tf.basis.x * vv
@@ -86,3 +86,14 @@ static func construire(b: Balayage, z: Dictionary, entraxe: float) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		b.ctx.racine.add_child(mmi)
 		b.ctx.voyageurs += liste.size()
+
+
+## Vrai si la place tombe dans une trémie ou sur un escalier / massif d'accès (style).
+static func _sur_un_acces(z: Dictionary, entraxe: float, pk: float, x: float) -> bool:
+	var st: Dictionary = z.get("style", {})
+	if st.is_empty() or bool(st.get("historique", true)):
+		return false
+	if AccesStation.dans_tremie(z, st, pk, x):
+		return true
+	var a := SectionStation.demi_largeur(z, entraxe)
+	return not bool(z["central"]) and absf(x) > a - 2.3 and AccesStation.pres_d_un_acces(z, st, pk, 0.3, signf(x))

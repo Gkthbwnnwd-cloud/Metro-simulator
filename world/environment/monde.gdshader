@@ -5,7 +5,8 @@
 //   puis brouillard de poussière maison (faible sur les surfaces très lumineuses).
 // Attributs : COLOR.rgb = teinte (× texture) ou couleur d'émission ; COLOR.a = matériau
 // (0 uni, 1/8 maçonnerie, 2/8 carrelage, 3/8 béton, 4/8 acier, 5/8 bois, 6/8 dalles,
-// 7/8 piste, 1 émissif) ; UV en mètres ; UV2.x = ambiance (0 tunnel, 1 station) ;
+// 7/8 piste, 1 émissif ; valeurs impaires de 1/16 : matériaux ajoutés, 1/16 = carreaux
+// alignés procéduraux) ; UV en mètres ; UV2.x = ambiance (0 tunnel, 1 station) ;
 // UV2.y = force d'émission.
 // Textures : canal A = brillance (0 mat → 1 brillant). Normales : R = -dh/du,
 // G = -dh/dv (v vers le bas de l'image), voir tools/textures/tex_commun.py.
@@ -37,6 +38,11 @@ uniform float lampes_puissance = 1.4;
 uniform float brouillard_densite = 0.012; // par mètre
 uniform float distance_visible = 300.0;   // fondu au noir avant la fin de la zone chargée
 uniform float relief = 1.0;               // 0 : cartes de normales ignorées (économie)
+
+// Air libre (agent Environnement 3D, ligne 6) : soleil, ciel, brume, nuit, pluie, neige.
+// UV2.x > 1 : 1 → 2 part de la lumière du jour (2 = plein air), 2 → 3 sous un abri éclairé ;
+// UV2.y < 0 sur un matériau émissif : lampe allumée seulement la nuit.
+#include "res://world/environment/air_libre.gdshaderinc"
 
 // Mètres couverts par une répétition de chaque texture (voir tools/textures/).
 const float M_MACONNERIE = 1.8;
@@ -91,13 +97,40 @@ float lampes_tunnel(vec3 p, vec3 nrm) {
 	return somme;
 }
 
+// Carreaux plats carrés de M_ALIGNE m alignés en grille (pas de quinconce), joints gris
+// clair, légère variation de teinte par carreau, petit chanfrein (relief). Les joints
+// s'estompent quand ils deviennent plus fins qu'un pixel (pas de moiré au loin).
+const float M_ALIGNE = 0.1;
+vec4 carreaux_alignes(vec2 uv, vec2 gx, vec2 gy, inout vec3 tn) {
+	vec2 q = uv / M_ALIGNE;
+	vec2 f = fract(q);
+	vec2 bord = min(f, 1.0 - f);
+	float e = min(bord.x, bord.y);
+	float px = max(length(gx), length(gy)) / M_ALIGNE;
+	float net = 1.0 - smoothstep(0.08, 0.35, px);
+	float joint = (1.0 - smoothstep(0.025, 0.045 + px, e)) * net;
+	vec2 cellule = floor(q);
+	float h = fract(sin(dot(cellule, vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 teinte = vec3(1.0) * (0.95 + 0.08 * h);
+	vec3 c = mix(teinte, vec3(0.72, 0.7, 0.66), joint);
+	vec2 pente = vec2(f.x < 0.5 ? -1.0 : 1.0, f.y < 0.5 ? 1.0 : -1.0);
+	vec2 chanfrein = (1.0 - smoothstep(0.03, 0.09, bord)) * pente * 0.35 * net;
+	tn.xy = chanfrein;
+	return vec4(c, mix(0.55, 0.1, joint));
+}
+
 void fragment() {
 	vec3 n = normalize(v_normale);
 	vec3 oeil = INV_VIEW_MATRIX[3].xyz;
 	vec3 vers_oeil = oeil - v_monde;
 	float dist = length(vers_oeil);
 	vec3 vue = vers_oeil / max(dist, 1e-4);
-	int id = int(COLOR.a * 8.0 + 0.5);
+	// Matériau : multiples de 1/8 (id 0 à 8) ; valeurs impaires de 1/16 = matériaux ajoutés.
+	int id16 = int(COLOR.a * 16.0 + 0.5);
+	int id = id16 / 2;
+	if (id16 == 1) {
+		id = 9; // CARRELAGE_ALIGNE (procédural, sans texture)
+	}
 
 	// Dérivées hors des branches (textureGrad : mipmaps corrects partout).
 	vec2 gx = dFdx(UV);
@@ -140,6 +173,8 @@ void fragment() {
 		tex = textureGrad(tex_dalles, UV / M_DALLES, gx / M_DALLES, gy / M_DALLES);
 	} else if (id == 7) {
 		tex = textureGrad(tex_piste, UV / M_PISTE, gx / M_PISTE, gy / M_PISTE);
+	} else if (id == 9) {
+		tex = carreaux_alignes(UV, gx, gy, tn);
 	}
 	tn.xy *= f_relief;
 	tn.z = sqrt(max(1.0 - dot(tn.xy, tn.xy), 0.0));
@@ -206,6 +241,29 @@ void fragment() {
 	// c'est le point de lumière blanche qui annonce la station.
 	float fondu = 1.0 - smoothstep(distance_visible * 0.8, distance_visible, dist);
 	c *= mix(fondu, 1.0, smoothstep(0.25, 0.6, lum));
+	// Air libre (UV2.x > 1) : lumière du jour à la place de l'ambiance de zone, brume claire
+	// au lieu de la poussière noire, lampes de nuit (UV2.y < 0).
+	if (UV2.x > 1.0005) {
+		float ext = clamp(UV2.x - 1.0, 0.0, 1.0);
+		float abri = clamp(UV2.x - 2.0, 0.0, 1.0);
+		vec3 alb = mix(air_neige(albedo, np), albedo, abri);
+		vec3 l_air = air_lumiere(np, 1.0 - 0.5 * abri) * ext;
+		vec3 l_base = COUL_STATION * AMB_TUNNEL * metro_luminosite + COUL_PHARE * ph.x;
+		vec3 l_abri = COUL_STATION * abri * LUM_STATION * (0.2 + 0.6 * nuit);
+		vec3 ce = alb * (l_air + l_base + l_abri);
+		ce += air_reflets(np, vue, brillance) * ext * (1.0 - 0.7 * abri) + COUL_PHARE * ph.y * brillance * 0.6;
+		ce = air_epaule(ce);
+		vec3 em = COLOR.rgb * (max(UV2.y, 0.0) + max(-UV2.y, 0.0) * air_allumage());
+		if (id == 8) {
+			ce = UV2.y < 0.0 ? alb * l_air * 0.8 + em : em;
+		} else {
+			ce += em;
+		}
+		vec3 brume_c = brume_couleur * ext;
+		ce = mix(brume_c, ce, exp(-brume_densite * dist * ext));
+		ce = mix(ce, brume_c, smoothstep(distance_visible * 0.85, distance_visible * 1.05, dist) * ext);
+		c = ce;
+	}
 	// Tramage d'un demi-niveau sRGB : pas de bandes dans les dégradés sombres.
 	float bruit_ecran = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	c += (bruit_ecran - 0.5) * 0.0075 * sqrt(max(c, vec3(0.0)));

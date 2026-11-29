@@ -42,9 +42,10 @@ VOIX = {
     # Régulateur qui hausse le ton (faute grave) : même voix, plus rapide et plus tendue.
     "pcc_cri": {"modele": "upmc", "locuteur": 1,
                 "length_scale": 0.98, "noise_scale": 0.6, "noise_w_scale": 0.6},
-    # Seconde voix du PCC (poste de commande énergie, régulatrice de relève).
-    "pcc2": {"modele": "upmc", "locuteur": 0,
-             "length_scale": 1.12, "noise_scale": 0.45, "noise_w_scale": 0.55},
+    # Seconde voix du PCC (poste énergie, régulatrice de relève) : voix féminine, la plus
+    # nette à la radio (la voix « jessica » d'upmc, essayée, était trop peu compréhensible).
+    "pcc2": {"modele": "siwis", "locuteur": None,
+             "length_scale": 1.12, "noise_scale": 0.42, "noise_w_scale": 0.5},
 }
 
 

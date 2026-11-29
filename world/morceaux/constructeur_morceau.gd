@@ -28,11 +28,21 @@ static func construire(plan: PlanLigne, k: int, materiau: Material, formes_visib
 			var pc: Dictionary = piece
 			var bal := Balayage.new(ctx, plan, float(pc["a"]), float(pc["b"]), base_u)
 			var type: String = pc["type"]
-			if type == "tunnel":
-				SectionTunnel.construire(bal)
-			else:
-				SectionStation.construire(bal, pc["zone"], type == "quai")
+			match type:
+				"tunnel":
+					SectionTunnel.construire(bal)
+				"quai", "station":
+					SectionStation.construire(bal, pc["zone"], type == "quai")
+				"station_aerienne":
+					StationAerienne.construire(bal, pc["zone"], bool(pc["quai"]))
+				"viaduc":
+					SectionViaduc.construire(bal)
+				"pont":
+					PontBercy.construire(bal, plan.ligne.section_a((bal.pk_a + bal.pk_b) * 0.5))
+				_: # "tranchee", "rampe"
+					SectionTranchee.construire(bal, type)
 		_raccords(plan, ctx.m, origine, a, b)
+		Portail.construire(ctx, plan, a, b)
 		Signaux.construire(ctx, plan, a, b)
 		Aiguillages.construire(ctx.m, plan, origine, a, b)
 	_instance(racine, "Maillage", ctx.m, materiau)
@@ -48,6 +58,7 @@ static func construire(plan: PlanLigne, k: int, materiau: Material, formes_visib
 	racine.set_meta("carrelage", ctx.m.sommets_du_materiau(MaillageMonde.CARRELAGE))
 	racine.set_meta("signaux", ctx.signaux)
 	racine.set_meta("voyageurs", ctx.voyageurs)
+	racine.set_meta("air_libre", plan.ligne.air_libre((a + b) * 0.5))
 	return racine
 
 
@@ -64,6 +75,8 @@ static func _instance(parent: Node3D, nom: String, m: MaillageMonde, materiau: M
 static func _raccords(plan: PlanLigne, m: MaillageMonde, origine: Vector3, a: float, b: float) -> void:
 	var ligne := plan.ligne
 	for z in plan.zones:
+		if bool(z.get("air_libre", false)):
+			continue # station à l'air libre : pas de tympan de voûte
 		var debut: float = float(z["debut"])
 		var fin: float = float(z["fin"])
 		var ext := SectionStation.profil(SectionStation.demi_largeur(z, ligne.entraxe))

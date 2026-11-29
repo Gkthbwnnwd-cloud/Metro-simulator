@@ -15,7 +15,7 @@ RACINE = Path(__file__).resolve().parents[2]
 # Corrections de prononciation (espeak lit certains noms à l'anglaise).
 PRONONCIATION = {
     "Bercy": "Bèrsi", "Reuilly": "Reu-yi", "Roosevelt": "Rozvèlt", "George V": "George Cinq",
-    "PCC": "P.C.C.", "RER": "R.E.R.", "Tuileries": "Tuil-ri",
+    "PCC": "P.C.C.", "RER": "[[ ɛʁøˈɛʁ ]]", "Neuilly": "Neu-yi",
 }
 
 # Ligne 6, Nation -> Place d'Italie (id, nom, correspondances).

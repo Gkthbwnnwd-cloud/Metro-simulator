@@ -48,3 +48,68 @@ et les courbes (désactivables : `secousses_camera`).
   sièges simples, éclairage fort.
 - Terminus : fin de voie au-delà de l'arrière-gare avec heurtoir lumineux.
 - Intérieur de cabine minimal : bas du pare-brise, montants, pupitre sombre.
+
+## Ligne 6 : styles des stations souterraines (vague 2)
+
+Données : `data/lines/M6_stations_style.json` (une entrée par station souterraine, d'après
+`docs/ligne6/stations/*.md` ; `defaut` + surcharges ; `tunnel` ; `directions` des écrans).
+Lecteur : `world/station/style_station.gd` (`class_name StyleStation`). Une ligne **sans**
+fichier `<ligne>_stations_style.json` (ligne 1) garde exactement le décor historique
+(`DecorsStation.decor()`).
+
+```gdscript
+StyleStation.pour(ligne_id: String, station: Dictionary) -> Dictionary  # style résolu (toutes les clés)
+StyleStation.de_zone(ligne_id: String, z: Dictionary) -> Dictionary     # idem, mis en cache dans z["style"]
+StyleStation.ajuster_plan(plan: PlanLigne) -> void   # À APPELER à la fin de PlanLigne._init (ou juste après)
+StyleStation.tunnel(ligne_id: String) -> Dictionary  # {c_mur, c_radier, suintements} ou {}
+```
+
+**Demande à l'agent « tracé / morceaux »** : `M6.json` décrit Nation en `type_quai: "lateral"`
+alors que la fiche (et la réalité) donne un **quai central** de 7 m. Le style le corrige :
+`StyleStation.ajuster_plan(self)` en dernière ligne de `PlanLigne._init` rend la zone centrale,
+règle `ecart` (3,2 m par voie) et les marges. Sans cet appel, Nation est dessinée avec deux
+quais latéraux (aucune erreur). Côté conduite, `cote_quai_sens2` de Nation devrait être
+« gauche » (quai central).
+
+Cotes : voûte elliptique 14,14 m (demi-largeur 7,07 m, `demi_largeur` du style) × 5,90 m
+au-dessus des pistes (naissance 1,0 m, flèche 4,9 m : profil commun avec les tympans).
+Voûte « peinte » : piédroits carrelés jusqu'à `hauteur_carrelage`, enduit clair au-dessus.
+Bandeaux : `classique` (ligne 1), `motte` (caisson coloré), `gaudin` (luminaire blanc qui suit
+la voûte), `mouton` (rampes suspendues sous capot), `tubes` (tubes nus suspendus).
+
+### Construire un quai sans voûte (stations aériennes)
+
+`st` = `StyleStation.de_zone(b.plan.ligne.id, z)` ; `b` : le `Balayage` du morceau ; `z` : la zone.
+
+```gdscript
+SectionStation.construire_quais(b, z, st)          # sol, nez, bande claire, bande d'éveil, bouts
+SectionStation.reperes(b, z)                       # marques et panneaux d'arrêt des deux sens
+SectionStation.noms_sans_voute(b, z, x_mur, y, st) # plaques du nom sur des murs plans en ±x_mur
+MobilierStation.construire_sans_voute(b, z, x_mur, st) # sièges, assis-debout, écrans + horloges, poubelles
+AffichesStation.dessiner_affiche(b, t, demi_l, demi_h, creux, amb, k) # affiche originale n° k sur le repère t
+AffichesStation.dessiner_plan(b, t, demi_h, creux, amb, station)      # plan de ligne original
+Signaletique.suspendu(parent, m, centre, face, texte, h, fond, encre, amb, y_plafond) # panneau suspendu
+Signaletique.horloge(m, centre, face, rayon, amb)
+Voyageurs.construire(b, z, entraxe)
+```
+
+Repère `t` des affiches : x le long du mur, y vers le haut, z vers le public, origine au centre
+(`creux` = 0 sur un mur plan). Les accès (`AccesStation`) et les détails (`DetailsStation`,
+`RatsVoie`) supposent une voûte : ne pas les appeler sans voûte.
+
+### Matériau ajouté : `MaillageMonde.CARRELAGE_ALIGNE` (COLOR.a = 1/16)
+
+Carreaux plats carrés de 10 cm **alignés en grille** (Nation), dessinés par le shader sans
+texture (joints, chanfrein, variation de teinte ; aucune texture de plus : ≤ 16 conservées).
+Le shader décode désormais `COLOR.a × 16` : les matériaux existants (multiples de 1/8) gardent
+leur valeur ; les valeurs impaires de 1/16 sont réservées aux matériaux ajoutés.
+À reporter dans le tableau de `docs/contrats/rendu.md` (agent Rendu).
+
+### Détails de vie (ligne 6)
+
+Affiches originales (8 dessins inventés : formes + textes), plans de ligne originaux, panneaux
+« Sortie » / « Correspondance » suspendus (texte du style), escaliers montants le long du mur
+vers un palier sombre, débouchés en plein cintre (rouges à Daumesnil), trémies à parapets
+carrelés au milieu du quai central de Nation, distributeurs verts, écrans « prochains passages »
+(deux temps, textes originaux) avec horloge, extincteurs, poubelles, papiers, une bouteille sur la
+voie et 2-3 rats par station (nœud `Rats`, `RatsVoie`, animés dans `_process`).

@@ -15,6 +15,15 @@ var courbes: Array = []
 var profil: Array = []
 var extremites: Array = []
 var vitesse_defaut_kmh := 70.0
+## Ligne 6 (facultatif, voir docs/contrats/donnees_ligne.md) : sections contiguës
+## {pk_debut, pk_fin, type ∈ tunnel/tranchee/rampe/viaduc/pont, …}, rues et cours d'eau
+## franchis, stations sur viaduc, altitude du sol au droit de chaque point de l'axe.
+## Sans « sections » (ligne 1), toute la ligne est en tunnel.
+var sections: Array = []
+var franchissements: Array = []
+var stations_aeriennes: Array = []
+var sol_points := PackedFloat32Array()
+var altitude_reference_ngf := 0.0
 
 
 static func charger(chemin: String) -> LineData:
@@ -43,6 +52,15 @@ static func depuis_dict(d: Dictionary) -> LineData:
 	l.courbes = d.get("courbes", [])
 	l.profil = d.get("profil", [])
 	l.extremites = d.get("voies_extremites", [])
+	l.sections = d.get("sections", [])
+	l.sections.sort_custom(func(a, b): return float(a["pk_debut"]) < float(b["pk_debut"]))
+	l.franchissements = d.get("franchissements", [])
+	l.stations_aeriennes = d.get("stations_aeriennes", [])
+	l.altitude_reference_ngf = float(d.get("altitude_reference_ngf_m", 0.0))
+	var sol: Array = d.get("axe", {}).get("sol", [])
+	if sol.size() == l.points.size():
+		for v in sol:
+			l.sol_points.append(float(v) if v != null else NAN)
 	return l
 
 
@@ -121,6 +139,49 @@ func rayon(pk: float) -> float:
 		if pk >= c["pk_debut"] and pk < c["pk_fin"]:
 			return float(c["rayon_m"])
 	return 0.0
+
+
+## Section de la ligne contenant pk ({} si la ligne n'a pas de sections).
+func section_a(pk: float) -> Dictionary:
+	var n := sections.size()
+	if n == 0:
+		return {}
+	var bas := 0
+	var haut := n - 1
+	while bas < haut: # dernière section dont pk_debut <= pk
+		var m := (bas + haut + 1) >> 1
+		if float(sections[m]["pk_debut"]) <= pk:
+			bas = m
+		else:
+			haut = m - 1
+	return sections[bas]
+
+
+## Type de section au PK : "tunnel", "tranchee", "rampe", "viaduc" ou "pont".
+func section(pk: float) -> String:
+	var s := section_a(pk)
+	return str(s.get("type", "tunnel")) if not s.is_empty() else "tunnel"
+
+
+## Vrai si la voie est à ciel ouvert (tout sauf "tunnel").
+func air_libre(pk: float) -> bool:
+	return section(pk) != "tunnel"
+
+
+## Altitude du sol (même repère que le rail) au droit de l'axe ; sans donnée :
+## 6 m au-dessus du rail (souterrain).
+func sol(pk: float) -> float:
+	if sol_points.size() != points.size() or points.size() < 2:
+		return position_axe(pk).y + 6.0
+	pk = clampf(pk, 0.0, longueur())
+	var i := _indice(pk)
+	var longueur_seg := pk_points[i + 1] - pk_points[i]
+	var t := 0.0 if longueur_seg <= 0.0 else (pk - pk_points[i]) / longueur_seg
+	var a := sol_points[i]
+	var b := sol_points[i + 1]
+	if is_nan(a) or is_nan(b):
+		return position_axe(pk).y + 6.0
+	return lerpf(a, b, t)
 
 
 func station(id_station: String) -> Dictionary:

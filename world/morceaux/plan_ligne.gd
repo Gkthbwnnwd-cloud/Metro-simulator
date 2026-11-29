@@ -14,6 +14,12 @@ const RAMPE_LUMIERE := 40.0 # m de tunnel éclairés en dégradé aux abords d'u
 const MARGE_SIGNAL := 14.0 # m entre le bout du quai et le signal de sortie
 const AMB_STATION := 1.0
 const AMB_TUNNEL := 0.0
+## Air libre (contrat rendu : UV2.x > 1) : 1 → 2 = part de la lumière du jour (sortie de
+## tunnel), 2 = plein air, 2 → 3 = sous un abri (verrière, marquise) éclairé en plus.
+const AMB_AIR := 2.0
+const AMB_ABRI := 2.75
+const AMB_MARQUISE := 2.4
+const RAMPE_PORTAIL := 60.0 # m de tunnel éclairés par le jour derrière une tête de tunnel
 
 var trajet: Trajet
 var ligne: LineData
@@ -24,6 +30,8 @@ var signaux: Array[Dictionary] = []
 ## Aiguillages (si les données en ont) : {pk, type ("bretelle"/"simple"), voie (0 = les deux,
 ## 1, 2), cote ("droite"/"gauche"), pointe ("sens1"/"sens2"), pk_voie1, pk_voie2}.
 var aiguillages: Array[Dictionary] = []
+## Têtes de tunnel : {pk, vers_ext (+1 : l'air libre est du côté des PK croissants)}.
+var portails: Array[Dictionary] = []
 var pk_min := 0.0
 var pk_max := 0.0
 
@@ -48,6 +56,7 @@ func _init(p_trajet: Trajet) -> void:
 		zones.append({
 			"station": st, "pk": pk, "demi_quai": demi, "central": central,
 			"debut": pk - demi - marge, "fin": pk + demi + marge, "ecart": ecart_max,
+			"air_libre": ligne.air_libre(pk), "situation": str(st.get("situation", "souterraine")),
 		})
 		for sens in [1, -1]:
 			var sn: int = sens
@@ -55,6 +64,11 @@ func _init(p_trajet: Trajet) -> void:
 			if pk_sig > 1.0 and pk_sig < longueur - 1.0:
 				signaux.append({"pk": pk_sig, "sens": sn, "station": str(st.get("id", "")), "etat": "voie_libre"})
 	_lire_aiguillages()
+	for i in range(1, ligne.sections.size()):
+		var t0 := str(ligne.sections[i - 1].get("type", "tunnel"))
+		var t1 := str(ligne.sections[i].get("type", "tunnel"))
+		if (t0 == "tunnel") != (t1 == "tunnel"):
+			portails.append({"pk": float(ligne.sections[i]["pk_debut"]), "vers_ext": 1.0 if t0 == "tunnel" else -1.0})
 
 
 ## Le champ « aiguillages » est facultatif (ajouté par l'agent Données) : rien s'il manque.
@@ -123,8 +137,16 @@ func ecart(pk: float) -> float:
 ## sur RAMPE_LUMIERE m aux abords (la lumière de la station déborde dans le tunnel).
 ## Les lampes du tunnel sont éclairées par le shader (EclairageMonde.regler_lampes).
 func ambiance(pk: float) -> float:
-	if not zone_a(pk).is_empty():
+	var za := zone_a(pk)
+	if ligne.air_libre(pk):
+		if za.is_empty():
+			return AMB_AIR
+		return AMB_MARQUISE if str(za["situation"]) == "tranchee" else AMB_ABRI
+	if not za.is_empty():
 		return AMB_STATION
+	var jour := lumiere_portail(pk)
+	if jour > 0.0:
+		return 1.001 + 0.85 * jour * jour
 	var dz := INF
 	for z in zones:
 		dz = minf(dz, minf(absf(pk - float(z["debut"])), absf(pk - float(z["fin"]))))
@@ -134,6 +156,8 @@ func ambiance(pk: float) -> float:
 
 ## Vrai si une lampe de tunnel est posée à ce PK (multiple de 25 m, hors station).
 func lampe_a(pk: float) -> bool:
+	if ligne.air_libre(pk) or lumiere_portail(pk) > 0.6:
+		return false
 	for z in zones:
 		if pk >= float(z["debut"]) - 3.0 and pk <= float(z["fin"]) + 3.0:
 			return false
@@ -161,6 +185,10 @@ func decouper(a: float, b: float) -> Array[Dictionary]:
 			var cf: float = c
 			if cf > a + 0.01 and cf < b - 0.01:
 				coupes.append(cf)
+	for sec in ligne.sections:
+		var cs: float = float(sec["pk_debut"])
+		if cs > a + 0.01 and cs < b - 0.01:
+			coupes.append(cs)
 	coupes.sort()
 	var pieces: Array[Dictionary] = []
 	for i in coupes.size() - 1:
@@ -171,7 +199,34 @@ func decouper(a: float, b: float) -> Array[Dictionary]:
 		var milieu := (pa + pb) * 0.5
 		var z := zone_a(milieu)
 		var type := "tunnel"
-		if not z.is_empty():
-			type = "quai" if absf(milieu - float(z["pk"])) < float(z["demi_quai"]) else "station"
-		pieces.append({"a": pa, "b": pb, "type": type, "zone": z})
+		var sec := ligne.section(milieu)
+		var sur_quai := not z.is_empty() and absf(milieu - float(z["pk"])) < float(z["demi_quai"])
+		if sec != "tunnel":
+			type = "station_aerienne" if not z.is_empty() else sec
+		elif not z.is_empty():
+			type = "quai" if sur_quai else "station"
+		pieces.append({"a": pa, "b": pb, "type": type, "zone": z, "quai": sur_quai, "section": sec})
 	return pieces
+
+
+## Lumière du jour qui entre dans le tunnel près d'une tête (1 au portail, 0 à 60 m).
+func lumiere_portail(pk: float) -> float:
+	var t := 0.0
+	for p in portails:
+		var d: float = (pk - float(p["pk"])) * -float(p["vers_ext"]) # > 0 : dans le tunnel
+		if d >= 0.0 and d < RAMPE_PORTAIL:
+			t = maxf(t, 1.0 - d / RAMPE_PORTAIL)
+	return t
+
+
+## Distance (m, le long de la ligne) jusqu'à la partie à l'air libre la plus proche
+## (0 si pk y est ; INF si la ligne n'en a pas).
+func distance_air_libre(pk: float) -> float:
+	var d := INF
+	for sec in ligne.sections:
+		if str(sec.get("type", "tunnel")) == "tunnel":
+			continue
+		var a: float = float(sec["pk_debut"])
+		var b: float = float(sec["pk_fin"])
+		d = minf(d, maxf(0.0, maxf(a - pk, pk - b)))
+	return d
