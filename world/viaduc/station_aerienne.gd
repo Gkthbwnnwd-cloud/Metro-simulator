@@ -8,25 +8,13 @@ extends RefCounted
 ## Quais latéraux de 4 m (même géométrie que SectionStation.quais : les voyageurs et les
 ## repères d'arrêt y retrouvent leurs marques), bande claire de bord de quai, bande d'éveil,
 ## plaques du nom, repères d'arrêt (même règle que les stations souterraines), sièges.
-## NB : l'API publique de world/station/ n'étant pas encore documentée dans
-## docs/contrats/monde.md, les quais sont construits ici (simples).
+## Quais, repères, plaques et mobilier : API de world/station/ (docs/contrats/monde.md,
+## « Construire un quai sans voûte »), avec le style de la station (StyleStation).
 
 const Y_QUAI := SectionStation.Y_QUAI
-const LARGEUR_BANDE := SectionStation.LARGEUR_BANDE
-const LARGEUR_EVEIL := SectionStation.LARGEUR_EVEIL
 const H_MUR := 3.0 # haut des murs de brique au-dessus du rail
 const EPAIS_MUR := 0.35
-const ESPACE_NOMS := 15.0
-const C_QUAI := Color(0.36, 0.36, 0.37, 0.75) # DALLES gris foncé (fiches : sol gris foncé)
-const C_BANDE := Color(0.96, 0.95, 0.9, 1.0) # EMISSIF faible
-const C_EVEIL := Color(0.7, 0.7, 0.68, 0.75)
-const C_POINTILLE := Color(0.95, 0.95, 0.92, 0.0)
-const C_NEZ := Color(0.32, 0.32, 0.32, 0.375)
 const C_CARREAU := Color(0.95, 0.95, 0.92, 0.25) # CARRELAGE
-## Couleur des sièges par station (fiches) : blancs (Quai de la Gare), rouges (Chevaleret),
-## bancs bordeaux (Nationale), rouge-orangé (Bel-Air).
-const SIEGES := {"quai_de_la_gare": Color(0.92, 0.92, 0.9, 0.0), "chevaleret": Color(0.72, 0.1, 0.08, 0.0),
-		"nationale": Color(0.45, 0.08, 0.08, 0.625), "bel_air": Color(0.88, 0.36, 0.12, 0.0)}
 
 
 static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
@@ -37,7 +25,8 @@ static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
 	var e := entraxe * 0.5 + PlanLigne.DEGAGEMENT
 	OutilsAirLibre.ballast(b, a)
 	SectionVoie.voies(b)
-	_quais(b, z, entraxe)
+	var st := StyleStation.de_zone(b.plan.ligne.id, z)
+	SectionStation.construire_quais(b, z, st)
 	if tranchee:
 		SectionTranchee.murs(b, a, hs, OutilsAirLibre.C_BLANC)
 		for s in [-1.0, 1.0]:
@@ -53,37 +42,10 @@ static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
 				OutilsAirLibre.C_BRIQUE)
 		_piliers_angle(b, z, a + EPAIS_MUR)
 	if quai:
-		_noms(b, z, a)
-		_sieges(b, z, a)
+		SectionStation.noms_sans_voute(b, z, a - 0.04, 2.3, st)
+		MobilierStation.construire_sans_voute(b, z, a, st)
 		Voyageurs.construire(b, z, entraxe)
-	_reperes(b, z, entraxe)
-
-
-## Quais : dessus, nez, arête et bande claire faiblement lumineuses, bande d'éveil,
-## ligne pointillée blanche (stations aériennes).
-static func _quais(b: Balayage, z: Dictionary, entraxe: float) -> void:
-	var pk: float = float(z["pk"])
-	var demi: float = float(z["demi_quai"])
-	if b.pk_b <= pk - demi + 0.01 or b.pk_a >= pk + demi - 0.01:
-		return
-	for q in SectionStation.quais(z, entraxe):
-		var pq: Array = q
-		b.ruban(Vector2(float(pq[0]), Y_QUAI), Vector2(float(pq[1]), Y_QUAI), Vector2(0, 1), C_QUAI)
-		for bord in pq[2]:
-			var bd: Array = bord
-			var xb: float = bd[0]
-			var vv: float = bd[1]
-			b.ruban(Vector2(xb, SectionVoie.Y_SOL), Vector2(xb, Y_QUAI - 0.06), Vector2(vv, 0), C_NEZ)
-			b.ruban(Vector2(xb, Y_QUAI - 0.06), Vector2(xb, Y_QUAI + 0.005), Vector2(vv, 0), C_BANDE, 1.0, 0.5)
-			var xi := xb - vv * LARGEUR_BANDE
-			b.ruban(Vector2(xb, Y_QUAI + 0.005), Vector2(xi, Y_QUAI + 0.005), Vector2(0, 1), C_BANDE, 1.0, 0.7)
-			b.ruban(Vector2(xi, Y_QUAI + 0.004), Vector2(xi - vv * LARGEUR_EVEIL, Y_QUAI + 0.004), Vector2(0, 1), C_EVEIL)
-			var xp := xi - vv * (LARGEUR_EVEIL + 0.25)
-			for p in b.multiples(0.6):
-				var tf := b.repere(p)
-				var c := tf.origin + tf.basis.x * xp + Vector3.UP * (Y_QUAI + 0.006)
-				b.m.panneau(Transform3D(Basis(tf.basis.x, -tf.basis.z, Vector3.UP), c), Vector2(0.04, 0.15),
-						C_POINTILLE, b.plan.ambiance(p), 0.0)
+	SectionStation.reperes(b, z)
 
 
 ## Murs de rive : carreaux blancs côté quai, brique à motifs côté rue (deux bandeaux clairs),
@@ -154,56 +116,3 @@ static func _piliers_angle(b: Balayage, z: Dictionary, ae: float) -> void:
 			b.m.boite(Transform3D(base, haut), Vector3(0.9, 0.35, 0.9), OutilsAirLibre.C_PIERRE_SOMBRE, amb, 0.0)
 			b.m.disque(Transform3D(Basis(tf.basis.z, Vector3.UP, tf.basis.x * sg), c + tf.basis.x * (sg * 0.77) + Vector3.UP * (h * 0.3)),
 					0.45, 12, OutilsAirLibre.C_PIERRE_SOMBRE, amb, 0.0)
-
-
-## Plaques du nom sur les murs, côté quai, tous les 15 m.
-static func _noms(b: Balayage, z: Dictionary, a: float) -> void:
-	var nom := str((z["station"] as Dictionary).get("nom", ""))
-	for pk in SectionStation.multiples_centres(b, float(z["pk"]), ESPACE_NOMS, float(z["demi_quai"]) - 6.0):
-		var tf := b.repere(pk)
-		for s in [-1.0, 1.0]:
-			var sg: float = s
-			var centre := tf.origin + tf.basis.x * (sg * (a - 0.04)) + Vector3.UP * 2.3
-			Signaletique.plaque_nom(b.ctx.racine, b.m, centre, -tf.basis.x * sg, nom, SectionStation.H_LETTRES,
-					b.plan.ambiance(pk))
-
-
-## Sièges (groupes de 4) ou bancs contre les murs, tous les 15 m entre les plaques.
-static func _sieges(b: Balayage, z: Dictionary, a: float) -> void:
-	var id := str((z["station"] as Dictionary).get("id", ""))
-	var c: Color = SIEGES.get(id, Color(0.8, 0.8, 0.78, 0.0))
-	for pk in SectionStation.multiples_centres(b, float(z["pk"]) + 7.5, ESPACE_NOMS, float(z["demi_quai"]) - 10.0):
-		var tf := b.repere(pk)
-		var amb := b.plan.ambiance(pk)
-		for s in [-1.0, 1.0]:
-			var sg: float = s
-			var base := Basis(tf.basis.z, Vector3.UP, -tf.basis.x * sg)
-			var pied := tf.origin + tf.basis.x * (sg * (a - 0.45)) + Vector3.UP * Y_QUAI
-			b.m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.2), Vector3(1.0, 0.2, 0.2), OutilsAirLibre.C_FONTE, amb, 0.0)
-			for k in 4:
-				var p := pied + tf.basis.z * (float(k) - 1.5) * 0.52
-				b.m.boite_vue(Transform3D(base, p + Vector3.UP * 0.45), Vector3(0.23, 0.04, 0.22), c, amb, 0.0)
-				b.m.boite_vue(Transform3D(base, p + Vector3.UP * 0.75 + tf.basis.x * (sg * 0.2)), Vector3(0.23, 0.26, 0.03),
-						c, amb, 0.0)
-
-
-## Repères d'arrêt (même règle que SectionStation : marque au sol au point d'arrêt exact,
-## panneau de visée 7 m plus loin côté quai).
-static func _reperes(b: Balayage, z: Dictionary, entraxe: float) -> void:
-	for s in [1.0, -1.0]:
-		var sens: float = s
-		var cote_quai := sens
-		var pk_arret := PlanLigne.pk_repere(z, sens)
-		if pk_arret >= b.pk_a and pk_arret < b.pk_b:
-			var tf := b.repere(pk_arret)
-			var xb := sens * entraxe * 0.5 + cote_quai * PlanLigne.DEGAGEMENT
-			var vers_voie := -tf.basis.x * cote_quai
-			var bande := tf.origin + tf.basis.x * (xb + cote_quai * LARGEUR_BANDE * 0.5) + Vector3.UP * Y_QUAI
-			var nez := tf.origin + tf.basis.x * xb + Vector3.UP * (Y_QUAI - 0.15)
-			Signaletique.marque_arret(b.m, bande, nez, vers_voie, tf.basis.z, b.plan.ambiance(pk_arret))
-		var pk_panneau := pk_arret + sens * SectionStation.AVANCE_REPERE
-		if pk_panneau >= b.pk_a and pk_panneau < b.pk_b:
-			var tf2 := b.repere(pk_panneau)
-			var x := sens * entraxe * 0.5 + cote_quai * 1.7
-			var pied := tf2.origin + tf2.basis.x * x + Vector3.UP * SectionTunnel.Y_SOL
-			Signaletique.repere_arret(b.ctx.racine, b.m, pied, tf2.basis.z * sens, b.plan.ambiance(pk_panneau))

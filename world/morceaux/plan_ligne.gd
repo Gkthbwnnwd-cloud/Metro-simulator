@@ -69,6 +69,7 @@ func _init(p_trajet: Trajet) -> void:
 		var t1 := str(ligne.sections[i].get("type", "tunnel"))
 		if (t0 == "tunnel") != (t1 == "tunnel"):
 			portails.append({"pk": float(ligne.sections[i]["pk_debut"]), "vers_ext": 1.0 if t0 == "tunnel" else -1.0})
+	StyleStation.ajuster_plan(self) # styles des stations (Nation : quai central), agent Stations
 
 
 ## Le champ « aiguillages » est facultatif (ajouté par l'agent Données) : rien s'il manque.
