@@ -1,6 +1,6 @@
 class_name AudioDirector
 extends Node
-## Directeur du son de la cabine (rame MP89CC sur pneus, ligne 1).
+## Directeur du son de la cabine (rame MP89CC sur pneus, ligne 6).
 ##
 ## Contrat : docs/contrats/audio.md. Les lecteurs de la cabine sont des AudioStreamPlayer
 ## NON positionnels : on ne règle que volume_db et pitch_scale (pas d'effet de bus,
@@ -9,6 +9,8 @@ extends Node
 ## versions pré-calculées (tunnel, station, air libre) : on passe de l'une à l'autre par
 ## un fondu lent selon la zone. Les signaux et la voix ne sont jamais couverts : les
 ## autres couches baissent pendant une voix et pendant un son-repère.
+## Zones : "tunnel", "station", "air_libre" (alias "viaduc") ; chaque zone a son ambiance
+## stéréo propre (ambiance_tunnel, ambiance_quai, ambiance_viaduc) et ses variantes.
 
 const DOSSIER: String = "res://audio/sons/"
 const CHEMIN_MANIFESTE: String = "res://audio/sons/manifest.json"
@@ -25,24 +27,30 @@ const VOLUME_MAX_COUCHE: float = 1.5
 
 ## Couches en boucle (noms logiques, sans extension).
 const COUCHES: Array = [
-	"roulement_pneus", "roulement_pneus_grave", "roues_guidage", "moteur_traction",
+	"roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
+	"roulement_pneus_grave", "roues_guidage", "moteur_traction",
 	"moteur_traction_haut", "freinage_electrique", "freinage", "crissement_courbe",
-	"compresseur", "ventilation_cabine", "ambiance_quai", "ambiance_tunnel",
+	"compresseur", "ventilation_cabine", "ambiance_quai", "ambiance_tunnel", "ambiance_viaduc",
 ]
 ## Couches pré-calculées par lieu : « nom » (tunnel), « nom_station », « nom_air_libre ».
 const COUCHES_LIEU: Array = [
-	"roulement_pneus", "roulement_pneus_grave", "roues_guidage", "moteur_traction",
+	"roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
+	"roulement_pneus_grave", "roues_guidage", "moteur_traction",
 ]
+## Autres noms de zone acceptés.
+const ALIAS_ZONES: Dictionary = {"viaduc": "air_libre", "aerien": "air_libre", "pont": "air_libre"}
 ## Couches qui suivent le fondu lent.
 const COUCHES_LENTES: Array = [
-	"ambiance_quai", "ambiance_tunnel", "compresseur", "ventilation_cabine",
+	"ambiance_quai", "ambiance_tunnel", "ambiance_viaduc", "compresseur", "ventilation_cabine",
 ]
 ## Catégories de volume réglables par le joueur (clé de réglage « volume_<catégorie> »).
 const CATEGORIES: Dictionary = {
 	"moteurs": ["moteur_traction", "moteur_traction_haut", "freinage_electrique", "compresseur"],
-	"roulement": ["roulement_pneus", "roulement_pneus_grave", "roues_guidage", "freinage",
+	"roulement": ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
+			"roulement_pneus_grave", "roues_guidage", "freinage",
 			"crissement_courbe", "joint_rail", "frein_fin_arret"],
-	"ambiance": ["ambiance_quai", "ambiance_tunnel", "ventilation_cabine", "chuintement_air",
+	"ambiance": ["ambiance_quai", "ambiance_tunnel", "ambiance_viaduc", "ventilation_cabine",
+			"chuintement_air", "rame_croisee_viaduc",
 			"portes_ouverture", "portes_fermeture"],
 }
 ## Signaux de sécurité et d'interface (catégorie « reperes ») : jamais atténués.
@@ -75,7 +83,7 @@ func _ready() -> void:
 	var refs: Dictionary = {}
 	for element in COUCHES:
 		var nom: String = element
-		refs[nom] = float(_manifeste.get(nom + ".wav", {}).get("vitesse_ref_kmh", 40.0))
+		refs[nom] = float(_info(nom).get("vitesse_ref_kmh", 40.0))
 		_vol_cible[nom] = 0.0
 		_vol_actuel[nom] = 0.0
 		_hauteur_cible[nom] = 1.0
@@ -96,16 +104,18 @@ func _ready() -> void:
 ## Met à jour le mélange d'après l'état de la simulation (appelé à chaque image).
 func mettre_a_jour(etat: Dictionary, delta: float) -> void:
 	var zone: String = str(etat.get("zone", "tunnel"))
+	zone = str(ALIAS_ZONES.get(zone, zone))
 	_lieu = zone if LIEUX.has(zone) else "tunnel"
 	var visees: Dictionary = _mixage.calculer(etat, delta)
 	for nom in visees:
 		_vol_cible[nom] = clampf(float(visees[nom][0]), 0.0, 1.0)
 		_hauteur_cible[nom] = float(visees[nom][1])
-	# Ambiances : quai en station, grondement en tunnel, presque rien à l'air libre.
+	# Ambiances : quai en station, souffle du tunnel en tunnel, ville et vent sur le viaduc.
 	var f_tunnel: float = float(_vol_cible["ambiance_tunnel"])
 	_vol_cible["ambiance_quai"] = 1.0 if _lieu == "station" else 0.0
-	var part_tunnel: float = float({"tunnel": 1.0, "station": 0.12}.get(_lieu, 0.0))
+	var part_tunnel: float = float({"tunnel": 1.0, "station": 0.15}.get(_lieu, 0.0))
 	_vol_cible["ambiance_tunnel"] = f_tunnel * part_tunnel
+	_vol_cible["ambiance_viaduc"] = 1.0 if _lieu == "air_libre" else 0.0
 	for ev in _mixage.evenements:
 		if float(ev[3]) > 0.0:
 			_differes.append([float(ev[3]), str(ev[0]), float(ev[1]), float(ev[2])])
@@ -252,8 +262,19 @@ func _lecteur_libre() -> AudioStreamPlayer:
 
 
 func _en_db(lineaire: float, fichier: String) -> float:
-	var info: Dictionary = _manifeste.get(fichier + ".wav", {})
-	return linear_to_db(maxf(lineaire, 0.00001)) + float(info.get("gain_db", 0.0))
+	return linear_to_db(maxf(lineaire, 0.00001)) + float(_info(fichier).get("gain_db", 0.0))
+
+
+## Entrée du manifeste d'un son (clé « nom.wav » ou « nom.ogg »).
+func _info(nom: String) -> Dictionary:
+	for ext in [".wav", ".ogg"]:
+		if _manifeste.has(nom + ext):
+			return _manifeste[nom + ext]
+	return {}
+
+
+func _chemin(nom: String) -> String:
+	return DOSSIER + nom + (".ogg" if _manifeste.has(nom + ".ogg") else ".wav")
 
 
 func _charger_manifeste() -> void:
@@ -269,13 +290,15 @@ func _charger_manifeste() -> void:
 func _charger_flux(nom: String) -> AudioStream:
 	if _flux.has(nom):
 		return _flux[nom]
-	var chemin: String = DOSSIER + nom + ".wav"
+	var chemin: String = _chemin(nom)
 	var flux: AudioStream = null
 	if ResourceLoader.exists(chemin):
 		flux = load(chemin) as AudioStream
 	else:
 		push_warning("AudioDirector : son introuvable " + chemin)
-	var info: Dictionary = _manifeste.get(nom + ".wav", {})
+	var info: Dictionary = _info(nom)
+	if flux is AudioStreamOggVorbis:
+		(flux as AudioStreamOggVorbis).loop = bool(info.get("boucle", false))
 	if flux is AudioStreamWAV and bool(info.get("boucle", false)):
 		var wav: AudioStreamWAV = flux as AudioStreamWAV
 		var echantillons: int = int(info.get("echantillons", 0))
