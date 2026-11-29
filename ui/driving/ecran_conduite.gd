@@ -290,6 +290,6 @@ func _disposer() -> void:
 	panneaux.position = Vector2.ZERO
 	panneaux.size = t
 	disposition = DispositionConduite.calculer(t, {"echelle": Reglages.echelle_texte(),
-		"main": str(Reglages.get_val("main")), "mode_commande": str(Reglages.get_val("mode_commande")),
+		"main": str(Reglages.get_val("main")), "mode_commande": str(Reglages.get_val("mode_commande")), "manette_style": str(Reglages.get_val("manette_style")),
 		"sous_titres": bool(Reglages.get_val("sous_titres"))})
 	PoseConduite.appliquer(self, disposition, Reglages.opacite_panneaux())

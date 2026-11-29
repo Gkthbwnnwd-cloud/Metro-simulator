@@ -6,6 +6,7 @@ signal change(valeurs: Dictionary)
 const DEFAUTS := {
 	"main": "droite",
 	"mode_commande": "complet",
+	"manette_style": "simulateur", # "simulateur" (plaque en bas à gauche) ou "grande" (pleine hauteur)
 	"luminosite_tunnel": 1.0,
 	"puissance_phares": 1.0,
 	"contour_trains": false,
