@@ -11,6 +11,7 @@ extends RefCounted
 const DISTANCE_ANNONCE := 150.0 # m (augmentée à grande vitesse : temps de réaction)
 const TEMPS_REACTION := 6.0 # s de marche ajoutées à la distance de freinage pour l'annonce
 const MARGE_ARRET := 5.0 # m avant le signal pour le limiteur du mode simple
+const TEMPS_MISE_EN_ACTION := 0.6 # s : retard du freinage d'urgence (contrôle de franchissement)
 const SAUT_MAX := 30.0 # m : au-delà, la tête a été replacée (repositionner), pas franchie
 
 var session: SessionConduite
@@ -42,13 +43,19 @@ func prochain_signal() -> Dictionary:
 	return signalisation.prochain_signal(sens(), pk_tete())
 
 
+## Les deux étapes d'un coup (tests, ou sans trafic entre les deux).
 func avancer(_dt: float) -> void:
+	verifier()
+	annoncer()
+
+
+## Étape 1 (avant la mise à jour des cantons) : signal fermé franchi ou trop proche.
+func verifier() -> void:
 	var pk := pk_tete()
 	if is_nan(_pk_avant) or absf(pk - _pk_avant) > SAUT_MAX:
 		_pk_avant = pk
 	_controler_franchissement(_pk_avant, pk)
 	_pk_avant = pk
-	_annoncer()
 
 
 func _controler_franchissement(pk0: float, pk1: float) -> void:
@@ -62,7 +69,7 @@ func _controler_franchissement(pk0: float, pk1: float) -> void:
 	if ferme.is_empty() or dyn.urgence or dyn.est_arrete():
 		return
 	var v := dyn.vitesse
-	var arret_possible := v * 1.0 + v * v / (2.0 * dyn.spec.freinage_urgence * 0.9) + 1.0
+	var arret_possible := v * TEMPS_MISE_EN_ACTION + v * v / (2.0 * dyn.spec.freinage_urgence * 0.9) + 0.5
 	if float(ferme["distance"]) <= arret_possible:
 		_urgence("Le train arrivait trop vite sur le signal fermé %s : il n'aurait pas pu s'arrêter avant." % ferme["id"])
 
@@ -77,7 +84,8 @@ func _urgence(cause: String) -> void:
 		cause + " Pour l'éviter : dès que la voix annonce « Signal fermé », freinez et arrêtez-vous avant le signal, puis attendez qu'il passe au vert.")
 
 
-func _annoncer() -> void:
+## Étape 2 (après la mise à jour des cantons) : annonce vocale du prochain signal.
+func annoncer() -> void:
 	var sig := prochain_signal()
 	if sig.is_empty():
 		session.arret_impose_r = INF

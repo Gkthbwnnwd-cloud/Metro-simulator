@@ -137,6 +137,56 @@
       "heading \"Durée (secondes) : 184\" [level=2]",
       "button \"Rejouer\"",
       "button \"Menu principal\""
+    ],
+    "choix_ligne": [
+      "button \"Retour\"",
+      "heading \"Choisissez une ligne\" [level=1]",
+      "button \"Ligne 6 : Nation Place d'Italie Dix stations, et le viaduc au-dessus de la Seine.\"",
+      "button \"Ligne 1 : prototype Château de Vincennes, Bérault et Saint-Mandé.\""
+    ],
+    "depart_sens": [
+      "button \"Retour\"",
+      "heading \"Dans quel sens ?\" [level=1]",
+      "button \"Vers Place d'Italie De Nation à Place d'Italie.\"",
+      "button \"Vers Nation De Place d'Italie à Nation.\""
+    ],
+    "depart_station": [
+      "button \"Retour\"",
+      "heading \"Station de départ\" [level=1]",
+      "button \"Nation Tout le trajet, depuis le terminus. Votre dernier choix.\"",
+      "button \"Picpus 8 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Bel-Air 7 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Daumesnil 6 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Dugommier 5 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Bercy 4 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Quai de la Gare 3 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Chevaleret 2 arrêts jusqu'à Place d'Italie.\"",
+      "button \"Nationale Un seul arrêt jusqu'à Place d'Italie.\""
+    ],
+    "depart_heure": [
+      "button \"Retour\"",
+      "heading \"À quelle heure ?\" [level=1]",
+      "button \"Maintenant L'heure de votre iPhone.\"",
+      "button \"6 h Tôt le matin.\"",
+      "button \"8 h Heure de pointe : beaucoup de voyageurs.\"",
+      "button \"12 h Midi.\"",
+      "button \"18 h Heure de pointe : beaucoup de voyageurs.\"",
+      "button \"22 h Le soir, il fait nuit.\"",
+      "button \"1 h Le dernier métro de la nuit.\""
+    ],
+    "depart_meteo": [
+      "button \"Retour\"",
+      "heading \"Quel temps fait-il ?\" [level=1]",
+      "button \"Selon la saison Le temps habituel en ce moment de l'année.\"",
+      "button \"Soleil\"",
+      "button \"Nuageux\"",
+      "button \"Pluie Les rails glissent : freinez plus tôt.\"",
+      "button \"Neige Les rails glissent beaucoup.\""
+    ],
+    "depart_resume": [
+      "button \"Retour\"",
+      "heading \"Prêt à partir\" [level=1]",
+      "button \"Commencer\""
     ]
   },
   "groupes": {

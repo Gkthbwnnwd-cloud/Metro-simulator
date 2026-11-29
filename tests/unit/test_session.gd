@@ -228,3 +228,40 @@ func test_cran_urgence_declenche_le_freinage() -> void:
 	s.relacher_manipulateur()
 	Fab.avancer(s, 20.0)
 	verifier(not s.dyn.urgence, "réarmé à l'arrêt, manette au neutre")
+
+
+## Menu de départ : le trajet commence à la station choisie (repère à r = 0).
+func test_station_de_depart() -> void:
+	var def := {"nom": "Alpha → Charlie", "sens": 1, "stations": ["a", "b", "c"], "voyageurs": 300, "temps_arret_s": 10}
+	var t := Trajet.creer("test", def, Fab.ligne(), 90.0, "b")
+	verifier_egal(t.arrets.size(), 2, "arrêts à partir de Bravo")
+	verifier_egal(t.arrets[0]["nom"], "Bravo", "départ à Bravo")
+	verifier_proche(t.arrets[0]["r_repere"], 0.0, 0.01, "r = 0 au repère de départ")
+	verifier(t.arrets[1]["dernier"], "Charlie reste le dernier arrêt")
+	verifier_egal(Trajet.creer("test", def, Fab.ligne(), 90.0).arrets.size(), 3, "sans station : trajet entier")
+	verifier_egal(Trajet.creer("test", def, Fab.ligne(), 90.0, "c").arrets.size(), 3, "terminus d'arrivée ignoré")
+	verifier_egal(Trajet.creer("test", def, Fab.ligne(), 90.0, "z").arrets.size(), 3, "station inconnue ignorée")
+	var s := SessionConduite.new(t, Fab.spec())
+	_ecouter(s)
+	s.demarrer()
+	verifier(messages.any(func(m): return "à quai à Bravo" in m), "accueil à la station de départ")
+	verifier_egal(s.arrets.arret_vise()["nom"], "Bravo", "arrêt en cours : la station de départ")
+
+
+## Heure du jeu : avance avec le temps de jeu (pas en pause), passe minuit, est sauvegardée.
+func test_heure_et_meteo() -> void:
+	var s := Fab.session()
+	s.heure_jeu_s = 86400.0 - 2.0
+	s.meteo = "pluie"
+	Fab.avancer(s, 3.0)
+	verifier_proche(s.heure_jeu_s, 1.0, 0.05, "l'heure avance et passe minuit")
+	s.en_pause = true
+	Fab.avancer(s, 2.0)
+	verifier_proche(s.heure_jeu_s, 1.0, 0.05, "l'heure s'arrête en pause")
+	var s2 := SessionConduite.new(Fab.trajet(), Fab.spec())
+	s2.depuis_dict(JSON.parse_string(JSON.stringify(s.vers_dict())))
+	verifier_proche(s2.heure_jeu_s, s.heure_jeu_s, 0.01, "heure reprise")
+	verifier_egal(s2.meteo, "pluie", "météo reprise")
+	var s3 := SessionConduite.new(Fab.trajet(), Fab.spec())
+	s3.depuis_dict({})
+	verifier_egal(s3.meteo, "soleil", "ancienne sauvegarde : météo par défaut")

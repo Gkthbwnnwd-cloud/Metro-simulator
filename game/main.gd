@@ -13,12 +13,15 @@ var spec: TrainSpec
 var trajets: Dictionary = {}
 var session: SessionConduite
 var trajet_id := ""
+## Options du dernier départ (menu de départ) : station_depart, heure_s, meteo (facultatives).
+var options_depart: Dictionary = {}
 var ecran: EcranConduite
 var monde: Monde
 var audio: AudioDirector
 var _minuterie_sauvegarde := 0.0
 var _minuterie_telemetrie := 0.0
 var qualite := QualiteGraphique.new()
+var trafic: BranchementTrafic = null
 
 
 func _ready() -> void:
@@ -43,7 +46,7 @@ func _sur_commande(c: Dictionary) -> void:
 	match str(c.get("type", "")):
 		"demarrer":
 			Reglages.appliquer(c.get("reglages", {}))
-			demarrer(str(c.get("trajet", "vincennes_saint_mande")))
+			demarrer(str(c.get("trajet", "vincennes_saint_mande")), _options_de(c))
 		"reprendre_sauvegarde":
 			Reglages.appliquer(c.get("reglages", {}))
 			if not _reprendre():
@@ -55,7 +58,7 @@ func _sur_commande(c: Dictionary) -> void:
 		"reglages":
 			Reglages.appliquer(c.get("reglages", {}))
 		"recommencer":
-			demarrer(trajet_id if trajet_id != "" else "vincennes_saint_mande")
+			demarrer(trajet_id if trajet_id != "" else "vincennes_saint_mande", options_depart)
 		"quitter_vers_menu":
 			_sauvegarder()
 			_arreter()
@@ -68,12 +71,26 @@ func _sur_commande(c: Dictionary) -> void:
 			CommandesExternes.executer(self, c)
 
 
-func demarrer(id: String) -> void:
+## Champs facultatifs de la commande « demarrer » (docs/contrats/pont_web.md) ;
+## l'ancien format sans ces champs donne {}.
+static func _options_de(c: Dictionary) -> Dictionary:
+	var o := {}
+	if c.get("station_depart") is String and str(c["station_depart"]) != "":
+		o["station_depart"] = str(c["station_depart"])
+	if c.get("heure_s") is float or c.get("heure_s") is int:
+		o["heure_s"] = fposmod(float(c["heure_s"]), 86400.0)
+	if c.get("meteo") is String and str(c["meteo"]) != "":
+		o["meteo"] = str(c["meteo"])
+	return o
+
+
+func demarrer(id: String, options: Dictionary = {}) -> void:
 	if not trajets.has(id):
 		push_error("Trajet inconnu : " + id)
 		return
 	_arreter()
 	WebBridge.effacer_sauvegarde()
+	options_depart = options.duplicate()
 	_creer_session(id)
 	session.demarrer()
 
@@ -84,6 +101,11 @@ func _reprendre() -> bool:
 	if typeof(d) != TYPE_DICTIONARY or not trajets.has(str(d.get("trajet", ""))):
 		return false
 	_arreter()
+	options_depart = {"station_depart": str(d.get("station_depart", ""))}
+	if d.has("heure_jeu_s"):
+		options_depart["heure_s"] = float(d["heure_jeu_s"])
+	if d.has("meteo"):
+		options_depart["meteo"] = str(d["meteo"])
 	_creer_session(str(d["trajet"]))
 	session.depuis_dict(d)
 	var a: Dictionary = session.arrets.arret_vise()
@@ -97,8 +119,10 @@ func _creer_session(id: String) -> void:
 	var def: Dictionary = trajets[id]
 	ligne = LineData.charger(DOSSIER_LIGNES + str(def.get("ligne", "M1")) + ".json")
 	spec = TrainSpec.charger(DOSSIER_RAMES + str(def.get("rame", "MP89CC")) + ".json")
-	var t := Trajet.creer(id, def, ligne, spec.longueur_m)
+	var t := Trajet.creer(id, def, ligne, spec.longueur_m, str(options_depart.get("station_depart", "")))
 	session = SessionConduite.new(t, spec)
+	session.heure_jeu_s = float(options_depart.get("heure_s", session.heure_jeu_s))
+	session.meteo = str(options_depart.get("meteo", session.meteo))
 	session.notation = str(Reglages.get_val("notation"))
 	session.mode_simple = Reglages.mode_simple()
 	session.message.connect(func(texte: String, prio: int, cle: String) -> void: Voix.dire(texte, prio, cle))
@@ -109,6 +133,8 @@ func _creer_session(id: String) -> void:
 	monde = Monde.new()
 	add_child(monde)
 	monde.construire(t)
+	if (options_depart.has("heure_s") or options_depart.has("meteo")) and monde.has_method("regler_meteo"):
+		monde.call("regler_meteo", session.heure_jeu_s, session.meteo)
 	qualite.appliquer(str(Reglages.get_val("qualite_graphique")), get_viewport(), monde)
 	ecran = EcranConduite.new()
 	var calque := CanvasLayer.new()
@@ -122,6 +148,10 @@ func _creer_session(id: String) -> void:
 		ecran.bien_recu_donne.connect(CommandesExternes.accuser_reception.bind(self))
 	_sur_reglages(Reglages.valeurs)
 
+	# Signalisation, cantons et rames du jeu (voir docs/contrats/trafic.md).
+	trafic = BranchementTrafic.new()
+	add_child(trafic)
+	trafic.brancher(session, audio, monde)
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
 
 
@@ -136,6 +166,9 @@ func _arreter() -> void:
 		monde.queue_free()
 	ecran = null
 	monde = null
+	if trafic != null:
+		trafic.queue_free()
+		trafic = null
 	audio.mettre_a_jour({"vitesse_ms": 0.0, "zone": "tunnel", "arret": true}, 0.0)
 	WebBridge.envoyer({"type": "etat", "en_partie": false})
 
@@ -174,7 +207,9 @@ func _physics_process(delta: float) -> void:
 
 func _sauvegarder() -> void:
 	if session != null and not session.termine:
-		WebBridge.ecrire_sauvegarde(JSON.stringify(session.vers_dict()))
+		var d := session.vers_dict()
+		d["station_depart"] = str(options_depart.get("station_depart", "")) # trajet tronqué au départ
+		WebBridge.ecrire_sauvegarde(JSON.stringify(d))
 
 
 func _mettre_en_pause(oui: bool) -> void:

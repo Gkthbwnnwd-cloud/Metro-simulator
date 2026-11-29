@@ -17,7 +17,10 @@ var temps_arret_s := 15.0
 var longueur_train := 90.0
 
 
-static func creer(p_id: String, def: Dictionary, p_ligne: LineData, p_longueur_train: float) -> Trajet:
+## p_station_depart (facultatif) : id d'une station du trajet ; les arrêts commencent alors à
+## cette station (ignoré si elle est inconnue ou si c'est le terminus d'arrivée).
+static func creer(p_id: String, def: Dictionary, p_ligne: LineData, p_longueur_train: float,
+		p_station_depart: String = "") -> Trajet:
 	var t := Trajet.new()
 	t.id = p_id
 	t.nom = def.get("nom", p_id)
@@ -26,7 +29,7 @@ static func creer(p_id: String, def: Dictionary, p_ligne: LineData, p_longueur_t
 	t.voyageurs = int(def.get("voyageurs", 0))
 	t.temps_arret_s = float(def.get("temps_arret_s", 15.0))
 	t.longueur_train = p_longueur_train
-	var ids: Array = def.get("stations", [])
+	var ids: Array = stations_depuis(def.get("stations", []), p_station_depart)
 	for i in ids.size():
 		var s := p_ligne.station(ids[i])
 		if s.is_empty():
@@ -46,6 +49,17 @@ static func creer(p_id: String, def: Dictionary, p_ligne: LineData, p_longueur_t
 			"dernier": i == ids.size() - 1,
 		})
 	return t
+
+
+## Liste des stations tronquée à partir de `depart` (liste entière si `depart` est vide,
+## inconnu ou le dernier arrêt : un trajet garde au moins deux arrêts).
+static func stations_depuis(ids: Array, depart: String) -> Array:
+	var i := ids.find(depart) if depart != "" else -1
+	if i < 0 or i >= ids.size() - 1:
+		if depart != "" and i < 0:
+			push_warning("Station de départ inconnue : %s (trajet entier)" % depart)
+		return ids
+	return ids.slice(i)
 
 
 func pk_de_r(r: float) -> float:

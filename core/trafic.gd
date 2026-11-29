@@ -64,7 +64,8 @@ func peupler(joueur: Dictionary) -> void:
 		reperes.sort_custom(func(x, y): return x * sens > y * sens) # du bout de la ligne vers le début
 		var dernier := INF
 		for pk in reperes:
-			if sens == int(joueur.get("sens", 1)) and pk * sens - float(joueur["pk_tete"]) * sens < DISTANCE_MIN_JOUEUR + spec.longueur_m:
+			var devant_joueur := pk * sens - float(joueur.get("pk_tete", 0.0)) * sens
+			if joueur.has("pk_tete") and sens == int(joueur["sens"]) and devant_joueur < DISTANCE_MIN_JOUEUR + spec.longueur_m:
 				continue
 			if dernier - pk * sens < espacement:
 				continue

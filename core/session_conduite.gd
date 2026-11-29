@@ -28,6 +28,11 @@ var mode_simple := false
 ## s'arrêter (signal fermé devant) ; INF = aucun. Utilisé par le limiteur du mode simple.
 var arret_impose_r := INF
 
+## Heure du jeu (secondes depuis minuit) : avance avec le temps de jeu (lue par l'écran de conduite).
+var heure_jeu_s := 6.5 * 3600.0
+## Météo du trajet : "soleil", "nuageux", "pluie", "neige" (menu de départ).
+var meteo := "soleil"
+
 var en_pause := false
 var termine := false
 var erreur_en_cours: Dictionary = {}
@@ -133,6 +138,7 @@ func avancer(dt: float) -> void:
 	if bloquee():
 		return
 	temps_total += dt
+	heure_jeu_s = fposmod(heure_jeu_s + dt, 86400.0)
 	for cle in _attentes.keys():
 		_attentes[cle] -= dt
 	portes.avancer(dt)
@@ -252,7 +258,7 @@ func vers_dict() -> Dictionary:
 	return {"trajet": trajet.id, "dyn": dyn.vers_dict(), "portes": portes.vers_dict(),
 		"arrets": arrets.vers_dict(), "temps_total": temps_total, "erreurs": erreurs,
 		"erreur_en_cours": erreur_en_cours, "erreur_differee": erreur_differee,
-		"cran": manip.index}
+		"cran": manip.index, "heure_jeu_s": heure_jeu_s, "meteo": meteo}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -263,4 +269,6 @@ func depuis_dict(d: Dictionary) -> void:
 	erreurs.assign(d.get("erreurs", []))
 	erreur_en_cours = d.get("erreur_en_cours", {})
 	erreur_differee = d.get("erreur_differee", {})
+	heure_jeu_s = float(d.get("heure_jeu_s", heure_jeu_s))
+	meteo = str(d.get("meteo", meteo))
 	manip.index = Manipulateur.NEUTRE # le doigt n'est plus sur le manipulateur

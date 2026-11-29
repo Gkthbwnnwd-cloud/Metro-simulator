@@ -26,7 +26,9 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 
 ## Côté jeu : `window.MetroGame.command(json)` (créé par `core/web_bridge.gd`)
 
-- `{"type":"demarrer","trajet":"<id>","reglages":{...}}`
+- `{"type":"demarrer","trajet":"<id>","reglages":{...}}` (ancien format, toujours accepté)
+- `{"type":"demarrer","trajet":"nation_place_italie","station_depart":"bercy","heure_s":28800,"meteo":"pluie","reglages":{...}}`
+  (menu de départ, voir plus bas ; chaque champ ajouté est facultatif)
 - `{"type":"reprendre_sauvegarde","reglages":{...}}`
 - `{"type":"pause"}` / `{"type":"continuer"}`
 - `{"type":"reglages","reglages":{...}}` (application immédiate)
@@ -133,10 +135,36 @@ Réglages → « Crédits » (dernier bouton, jamais pendant la conduite) : text
 `CREDITS.md` par `tools/web/generer_credits.py` → `web/src/credits.json`, inclus dans la page
 par `tools/web/assembler_shell.py` (`window.MetroCreditsDonnees`).
 
+## Menu de départ (`web/src/menus_depart.js`)
+
+« Conduire » → choix de la ligne (`choix_ligne` : Ligne 6 Nation ⇄ Place d'Italie, puis Ligne 1
+prototype, puis « Même départ que la dernière fois » si un départ est mémorisé). Ligne 6 : sens
+(`depart_sens`), station de départ (`depart_station`, dans l'ordre du sens, sans le terminus
+d'arrivée), heure (`depart_heure`), météo (`depart_meteo`), résumé (`depart_resume`,
+« Départ de Bercy vers Place d'Italie, 8 h, pluie ») et « Commencer ». Chaque écran a Retour et
+est lu à voix haute. Le dernier choix est gardé dans `localStorage` (`metro_dernier_depart`).
+Ligne 1 : écran `conduire` (trajets du prototype, ancien format de `demarrer`).
+Les noms des stations viennent de `data/trajets.json` et `data/lines/M6.json`
+(`window.MetroDepartDonnees`, inclus par `tools/web/assembler_shell.py`).
+
+Champs ajoutés à `demarrer` :
+
+| Champ | Valeur |
+|---|---|
+| `station_depart` | id d'une station du trajet (pas le terminus d'arrivée) : les arrêts commencent là (`Trajet.creer(..., station_depart)`) |
+| `heure_s` | heure du jeu au départ, en secondes depuis minuit (0 à 86399) : « Maintenant » = heure de l'iPhone ; 6 h = 21600, 8 h = 28800, 12 h = 43200, 18 h = 64800, 22 h = 79200, 1 h = 3600 |
+| `meteo` | `"soleil"`, `"nuageux"`, `"pluie"` ou `"neige"` ; « Selon la saison » est résolu par la page (temps habituel du mois) |
+
+Côté jeu (`game/main.gd`) : la session reçoit `heure_jeu_s` (avance avec le temps de jeu) et
+`meteo` ; si le monde a `regler_meteo(heure_s, meteo)`, elle est appelée au départ. Sans ces
+champs, rien ne change. `recommencer` et « Rejouer » (bilan) gardent la même station, heure et
+météo. La sauvegarde garde `station_depart`, `heure_jeu_s` et `meteo` pour la reprise.
+
 ## Trajets du prototype 1A
 
 - `vincennes_saint_mande` : Château de Vincennes → Bérault → Saint-Mandé (sens 2).
 - `saint_mande_vincennes` : Saint-Mandé → Bérault → Château de Vincennes (sens 1).
+- Ligne 6 : `nation_place_italie` et `place_italie_nation` (10 stations, menu de départ ci-dessus).
 
 ## Hors navigateur (ordinateur, tests)
 
