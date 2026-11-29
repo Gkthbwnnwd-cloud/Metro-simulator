@@ -44,7 +44,16 @@
     soustitres: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h7M15 15h3M6 11h3M11 11h7"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/>' +
       '<circle cx="15.5" cy="8.5" r="1.5"/>',
-    poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+    poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    // Menu de départ (ligne, sens, station, heure, météo).
+    ligne: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h9"/>',
+    sens: '<path d="M3 12h17M14 6l6 6-6 6"/>',
+    station: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+    horloge: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    nuage: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+    pluie: '<path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+    neige: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
+    saison: '<path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19 13 11"/>'
   };
 
   // Renvoie le code SVG d'une icône (décorative : cachée aux lecteurs d'écran).

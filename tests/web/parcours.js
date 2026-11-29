@@ -3,6 +3,7 @@
 
 const R = require("./parcours_reglages");
 const VO = require("./parcours_voiceover");
+const DEP = require("./parcours_depart");
 
 async function premierLancement(T) {
   const { page, verifier, orientation } = T;
@@ -74,11 +75,14 @@ async function menusSimples(T) {
 async function partie(T) {
   const { page, verifier, orientation } = T;
   await T.toucher("Conduire");
+  await T.attendreEcran("choix_ligne");
+  await T.toucherId("bouton-ligne-1");
   await T.attendreEcran("conduire");
   await T.auditer();
   await T.toucher("Château de Vincennes vers Saint-Mandé");
   const d = await T.derniere("demarrer");
   verifier(d && d.trajet === "vincennes_saint_mande", orientation + " : demarrer envoie le bon trajet");
+  verifier(d && !("station_depart" in d) && !("heure_s" in d), orientation + " : ligne 1 : ancien format de demarrer");
   verifier(await T.enPartie(), orientation + " : l'interface est cachée pendant la partie");
   const sousLeDoigt = await page.evaluate(function () {
     const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
@@ -225,6 +229,7 @@ async function toutParcourir(T) {
   await premierLancement(T);
   await menusSimples(T);
   await R.reglages(T);
+  await DEP.depart(T);
   await partie(T);
   await pont(T);
   await VO.voiceover(T);

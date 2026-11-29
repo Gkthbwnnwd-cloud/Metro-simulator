@@ -127,7 +127,25 @@ const CLES_REGLAGES = {
 const NB_CLES = Object.keys(CLES_REGLAGES).length; // 25
 // Actions de la couche VoiceOver ({"type":"conduite"}, docs/contrats/pont_web.md).
 const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause"];
-const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes"];
+const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes", "nation_place_italie", "place_italie_nation"];
+// Stations de départ possibles (data/trajets.json, sans le terminus d'arrivée) et météos permises.
+const STATIONS_L6 = ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy", "quai_de_la_gare",
+  "chevaleret", "nationale", "place_d_italie"];
+const DEPARTS = {
+  nation_place_italie: STATIONS_L6.slice(0, -1),
+  place_italie_nation: STATIONS_L6.slice().reverse().slice(0, -1)
+};
+const METEOS = ["soleil", "nuageux", "pluie", "neige"];
+
+// Champs facultatifs de « demarrer » (menu de départ de la ligne 6).
+function erreursDepart(c) {
+  const e = [];
+  if (!("station_depart" in c) && !("heure_s" in c) && !("meteo" in c)) return e; // ancien format
+  if (!DEPARTS[c.trajet] || DEPARTS[c.trajet].indexOf(c.station_depart) < 0) e.push("station_depart invalide : " + c.station_depart);
+  if (!Number.isInteger(c.heure_s) || c.heure_s < 0 || c.heure_s >= 86400) e.push("heure_s invalide : " + c.heure_s);
+  if (METEOS.indexOf(c.meteo) < 0) e.push("meteo invalide : " + c.meteo);
+  return e;
+}
 
 function erreursReglages(r) {
   const err = [];
@@ -150,7 +168,8 @@ function erreursReglages(r) {
 function erreursCommande(c) {
   switch (c && c.type) {
     case "demarrer":
-      return (TRAJETS.indexOf(c.trajet) < 0 ? ["trajet inconnu : " + c.trajet] : []).concat(erreursReglages(c.reglages));
+      return (TRAJETS.indexOf(c.trajet) < 0 ? ["trajet inconnu : " + c.trajet] : [])
+        .concat(erreursDepart(c), erreursReglages(c.reglages));
     case "reprendre_sauvegarde":
     case "reglages":
       return erreursReglages(c.reglages);
@@ -171,5 +190,5 @@ function erreursCommande(c) {
   }
 }
 
-module.exports = { auditDansPage, LIMITES, erreursCommande, erreursReglages, CLES_REGLAGES, NB_CLES, TRAJETS,
+module.exports = { auditDansPage, LIMITES, erreursCommande, erreursReglages, erreursDepart, CLES_REGLAGES, NB_CLES, TRAJETS,
   ACTIONS_CONDUITE };

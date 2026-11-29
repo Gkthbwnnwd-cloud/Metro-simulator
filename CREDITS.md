@@ -114,6 +114,12 @@ ni banque d'images — licence **CC0** :
 - `dalles.png` : dalles de quai 30 × 30 cm (512 px = 1,2 m)
 - `piste.png` : piste de roulement des pneus (512 px = 1 m)
 
+Air libre de la ligne 6 (viaduc, pont de Bercy, immeubles, Seine, ciel) : **aucune texture de
+plus** ; façades, fenêtres, toits, eau, verrières, ciel, nuages, pluie et neige sont dessinés
+par des shaders originaux du projet (`world/exterieur/`, `world/viaduc/`, `world/environment/`),
+licence **CC0**. Emprises et hauteurs des immeubles, rues, arbres, Seine : © les contributeurs
+d'OpenStreetMap (ODbL) ; altitudes du sol : IGN RGE ALTI (Licence Ouverte Etalab 2.0).
+
 - Aucun logo, police, pictogramme ni charte graphique RATP / IDFM : les cartouches de nom
   de station (bleu foncé, filet jaune, texte blanc) et le repère d'arrêt « STOP » sont des
   créations originales du projet. Les textes 3D utilisent Atkinson Hyperlegible (voir « Polices »).

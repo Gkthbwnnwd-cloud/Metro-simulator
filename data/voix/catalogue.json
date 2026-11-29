@@ -45,8 +45,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.1,
-   "empreinte": "9c28966bd3db1f9f"
+   "duree_s": 0.83,
+   "empreinte": "7bde08c87f54e600"
   },
   "corresp_bastille": {
    "texte": "Correspondances : ligne 5 et ligne 8.",
@@ -54,8 +54,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.432,
-   "empreinte": "31b749c973a8ea7e"
+   "duree_s": 4.202,
+   "empreinte": "d95a17999d9a8578"
   },
   "corresp_bercy": {
    "texte": "Correspondance avec la ligne 14.",
@@ -63,8 +63,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.457,
-   "empreinte": "8b8ed752991444e3"
+   "duree_s": 3.082,
+   "empreinte": "c3793301829f386f"
   },
   "corresp_champs_elysees_clemenceau": {
    "texte": "Correspondance avec la ligne 13.",
@@ -72,8 +72,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.445,
-   "empreinte": "83c09412b44a9a37"
+   "duree_s": 3.042,
+   "empreinte": "915b65cbb92c435f"
   },
   "corresp_charles_de_gaulle_etoile": {
    "texte": "Correspondances : ligne 2, ligne 6 et RER A.",
@@ -81,8 +81,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.361,
-   "empreinte": "a858eeee20c31518"
+   "duree_s": 4.982,
+   "empreinte": "0964e3e509857c6c"
   },
   "corresp_chatelet": {
    "texte": "Correspondances : ligne 4, ligne 7, ligne 11, ligne 14, RER A, RER B et RER D.",
@@ -90,8 +90,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 9.715,
-   "empreinte": "94d42894d6270c88"
+   "duree_s": 9.332,
+   "empreinte": "58d0b246f39918c6"
   },
   "corresp_concorde": {
    "texte": "Correspondances : ligne 8 et ligne 12.",
@@ -99,8 +99,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.711,
-   "empreinte": "0c6d8961cc715a23"
+   "duree_s": 4.312,
+   "empreinte": "77d0e2176ca97348"
   },
   "corresp_daumesnil": {
    "texte": "Correspondance avec la ligne 8.",
@@ -108,8 +108,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.958,
-   "empreinte": "bf5b2e013ac7ad8b"
+   "duree_s": 2.758,
+   "empreinte": "a7a92ae6de8ab1ec"
   },
   "corresp_franklin_d_roosevelt": {
    "texte": "Correspondance avec la ligne 9.",
@@ -117,8 +117,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.039,
-   "empreinte": "0d3008571f4bc467"
+   "duree_s": 2.839,
+   "empreinte": "c8b698690a15188d"
   },
   "corresp_gare_de_lyon": {
    "texte": "Correspondances : ligne 14, RER A et RER D.",
@@ -126,8 +126,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.071,
-   "empreinte": "153e80d297f0a608"
+   "duree_s": 4.682,
+   "empreinte": "2f448dfad6faa2e9"
   },
   "corresp_hotel_de_ville": {
    "texte": "Correspondance avec la ligne 11.",
@@ -135,8 +135,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.888,
-   "empreinte": "6ff82176c5a75ce7"
+   "duree_s": 2.512,
+   "empreinte": "9ca2f1d5cd9fa22e"
   },
   "corresp_la_defense": {
    "texte": "Correspondances : RER A et tramway T2.",
@@ -144,8 +144,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.084,
-   "empreinte": "add4e5fd568d60d1"
+   "duree_s": 3.692,
+   "empreinte": "210b42e11a1b242d"
   },
   "corresp_m1_nation": {
    "texte": "Correspondances : ligne 2, ligne 6, ligne 9 et RER A.",
@@ -153,8 +153,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.197,
-   "empreinte": "b7dfb41f8ca58aa7"
+   "duree_s": 5.792,
+   "empreinte": "336c0a0e1d68658d"
   },
   "corresp_nation": {
    "texte": "Correspondances : ligne 1, ligne 2, ligne 9 et RER A.",
@@ -162,8 +162,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.965,
-   "empreinte": "6d5c8bbb91753f82"
+   "duree_s": 5.602,
+   "empreinte": "2ad0598674d51950"
   },
   "corresp_palais_royal_musee_du_louvre": {
    "texte": "Correspondance avec la ligne 7.",
@@ -171,8 +171,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.167,
-   "empreinte": "c9ed43c248c05554"
+   "duree_s": 2.967,
+   "empreinte": "269db66813f69e31"
   },
   "corresp_place_d_italie": {
    "texte": "Correspondances : ligne 5 et ligne 7.",
@@ -180,8 +180,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.247,
-   "empreinte": "6ed03a121049de3a"
+   "duree_s": 4.027,
+   "empreinte": "fa7a2d384c1e557f"
   },
   "corresp_porte_maillot": {
    "texte": "Correspondance avec le RER C.",
@@ -189,8 +189,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.318,
-   "empreinte": "973e9a587c28a9aa"
+   "duree_s": 2.962,
+   "empreinte": "fc4805177a6d9c29"
   },
   "corresp_reuilly_diderot": {
    "texte": "Correspondance avec la ligne 8.",
@@ -198,8 +198,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.958,
-   "empreinte": "bf5b2e013ac7ad8b"
+   "duree_s": 2.758,
+   "empreinte": "a7a92ae6de8ab1ec"
   },
   "descente_droite": {
    "texte": "Descente à droite.",
@@ -207,8 +207,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.716,
-   "empreinte": "7874f3410e80880a"
+   "duree_s": 1.536,
+   "empreinte": "bfecc036836acc7b"
   },
   "descente_gauche": {
    "texte": "Descente à gauche.",
@@ -216,8 +216,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.913,
-   "empreinte": "4548b56e4f6d3959"
+   "duree_s": 1.622,
+   "empreinte": "af87fe22bf48d281"
   },
   "destination_chateau_de_vincennes": {
    "texte": "Ce train est à destination de Château de Vincennes.",
@@ -225,8 +225,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.863,
-   "empreinte": "842f315a98c9c406"
+   "duree_s": 3.482,
+   "empreinte": "2277e4563ee32e90"
   },
   "destination_la_defense": {
    "texte": "Ce train est à destination de La Défense (Grande Arche).",
@@ -234,8 +234,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.305,
-   "empreinte": "6accce03555c1757"
+   "duree_s": 3.952,
+   "empreinte": "6f619556c284ed3b"
   },
   "destination_nation": {
    "texte": "Ce train est à destination de Nation.",
@@ -243,8 +243,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.411,
-   "empreinte": "195e03fc21b5bcea"
+   "duree_s": 3.042,
+   "empreinte": "3d1e3cc6ef444070"
   },
   "destination_place_d_italie": {
    "texte": "Ce train est à destination de Place d'Italie.",
@@ -252,8 +252,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.48,
-   "empreinte": "8568e7341ce14850"
+   "duree_s": 3.132,
+   "empreinte": "c2f257bf243df32b"
   },
   "g_10_metres": {
    "texte": "10 mètres",
@@ -261,8 +261,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "distance",
-   "duree_s": 1.03,
-   "empreinte": "0660ba2601e23abf"
+   "duree_s": 0.83,
+   "empreinte": "29d722d5fd7c7dee"
   },
   "g_20_metres": {
    "texte": "20 mètres",
@@ -270,8 +270,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "distance",
-   "duree_s": 1.216,
-   "empreinte": "4172d0bbf8b01248"
+   "duree_s": 0.88,
+   "empreinte": "ecbc07886d1d55ad"
   },
   "g_50_metres": {
    "texte": "50 mètres",
@@ -279,8 +279,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "distance",
-   "duree_s": 1.425,
-   "empreinte": "b2a7305389c7f658"
+   "duree_s": 1.09,
+   "empreinte": "3d5343d13bf7761f"
   },
   "g_5_metres": {
    "texte": "5 mètres",
@@ -288,8 +288,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "distance",
-   "duree_s": 1.216,
-   "empreinte": "835690d6393829c4"
+   "duree_s": 0.94,
+   "empreinte": "67695873a2c20403"
   },
   "g_arretez_completement_le_train_avant_d_ouvrir_les": {
    "texte": "Arrêtez complètement le train avant d'ouvrir les portes.",
@@ -297,8 +297,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.271,
-   "empreinte": "13f45be5d0318b21"
+   "duree_s": 2.95,
+   "empreinte": "3d0a45cdaf7ddff2"
   },
   "g_c_est_la_fin_du_trajet": {
    "texte": "C'est la fin du trajet.",
@@ -306,8 +306,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.53,
-   "empreinte": "1590621ecd7dab52"
+   "duree_s": 1.21,
+   "empreinte": "ad7fb7ddf4016b07"
   },
   "g_c_est_la_fin_du_trajet_les_voyageurs_descendent": {
    "texte": "C'est la fin du trajet. Les voyageurs descendent.",
@@ -315,8 +315,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.335,
-   "empreinte": "e187572c02ac3f4a"
+   "duree_s": 3.01,
+   "empreinte": "ca36a0df255ae903"
   },
   "g_commandes_affichees": {
    "texte": "Commandes affichées",
@@ -324,8 +324,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.344,
-   "empreinte": "51c2efebc32fb43d"
+   "duree_s": 1.03,
+   "empreinte": "4b5bd220c53d155b"
   },
   "g_fermeture_des_portes": {
    "texte": "Fermeture des portes.",
@@ -333,8 +333,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.646,
-   "empreinte": "40df0fe8eae14418"
+   "duree_s": 1.37,
+   "empreinte": "2c4992640e35cbf2"
   },
   "g_fin_de_limitation_limite_15": {
    "texte": "Fin de limitation. Limite 15.",
@@ -342,8 +342,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.056,
-   "empreinte": "6809789e1eca257a"
+   "duree_s": 2.76,
+   "empreinte": "72b3062a12bd8eb9"
   },
   "g_fin_de_limitation_limite_20": {
    "texte": "Fin de limitation. Limite 20.",
@@ -351,8 +351,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 2.801,
-   "empreinte": "3574a5ca1acd0f29"
+   "duree_s": 2.51,
+   "empreinte": "b0352f9a5e56eb20"
   },
   "g_fin_de_limitation_limite_25": {
    "texte": "Fin de limitation. Limite 25.",
@@ -360,8 +360,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.138,
-   "empreinte": "c92efd15ed0ffe99"
+   "duree_s": 2.998,
+   "empreinte": "acb0f46d5462c183"
   },
   "g_fin_de_limitation_limite_30": {
    "texte": "Fin de limitation. Limite 30.",
@@ -369,8 +369,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.161,
-   "empreinte": "922716aa7da5448f"
+   "duree_s": 2.89,
+   "empreinte": "7bd84de2378ecd8d"
   },
   "g_fin_de_limitation_limite_35": {
    "texte": "Fin de limitation. Limite 35.",
@@ -378,8 +378,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.277,
-   "empreinte": "8965c41a409ca024"
+   "duree_s": 3.137,
+   "empreinte": "9d971dc78be7d766"
   },
   "g_fin_de_limitation_limite_40": {
    "texte": "Fin de limitation. Limite 40.",
@@ -387,8 +387,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.231,
-   "empreinte": "ab798ddce2f45f58"
+   "duree_s": 2.94,
+   "empreinte": "9136a28e17595212"
   },
   "g_fin_de_limitation_limite_45": {
    "texte": "Fin de limitation. Limite 45.",
@@ -396,8 +396,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.381,
-   "empreinte": "cda47306932f5f07"
+   "duree_s": 3.11,
+   "empreinte": "168e8bbdf03c6f3a"
   },
   "g_fin_de_limitation_limite_50": {
    "texte": "Fin de limitation. Limite 50.",
@@ -405,8 +405,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.3,
-   "empreinte": "0e55817394de7174"
+   "duree_s": 3.04,
+   "empreinte": "6622806e06684439"
   },
   "g_fin_de_limitation_limite_55": {
    "texte": "Fin de limitation. Limite 55.",
@@ -414,8 +414,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.44,
-   "empreinte": "b6704e8a4535dad7"
+   "duree_s": 3.15,
+   "empreinte": "f74b2710ade13757"
   },
   "g_fin_de_limitation_limite_60": {
    "texte": "Fin de limitation. Limite 60.",
@@ -423,8 +423,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.3,
-   "empreinte": "400fd5f8507d5c6a"
+   "duree_s": 3.02,
+   "empreinte": "738e45dc4bbfce18"
   },
   "g_fin_de_limitation_limite_65": {
    "texte": "Fin de limitation. Limite 65.",
@@ -432,8 +432,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.405,
-   "empreinte": "2d0433a3e999bd4b"
+   "duree_s": 3.13,
+   "empreinte": "1b598f3425dc0014"
   },
   "g_fin_de_limitation_limite_70": {
    "texte": "Fin de limitation. Limite 70.",
@@ -441,8 +441,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.44,
-   "empreinte": "90b85639ee787793"
+   "duree_s": 3.16,
+   "empreinte": "2fb86b3c35f63b39"
   },
   "g_fin_de_limitation_limite_80": {
    "texte": "Fin de limitation. Limite 80.",
@@ -450,8 +450,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "limitation",
-   "duree_s": 3.161,
-   "empreinte": "199b0f1ff802e846"
+   "duree_s": 2.89,
+   "empreinte": "eac8c9332ccf2ab7"
   },
   "g_freinage_1": {
    "texte": "Freinage 1",
@@ -459,8 +459,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.216,
-   "empreinte": "4a2e498fc5f56a26"
+   "duree_s": 0.93,
+   "empreinte": "1f3ffa219bcf0b04"
   },
   "g_freinage_2": {
    "texte": "Freinage 2",
@@ -468,8 +468,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.228,
-   "empreinte": "140207bfaf612cb1"
+   "duree_s": 0.94,
+   "empreinte": "31eb989db89fdf78"
   },
   "g_freinage_3": {
    "texte": "Freinage 3",
@@ -477,8 +477,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.274,
-   "empreinte": "5de01f9c05984b06"
+   "duree_s": 0.97,
+   "empreinte": "89b4c1121479dc8d"
   },
   "g_freinage_4": {
    "texte": "Freinage 4",
@@ -486,8 +486,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.704,
-   "empreinte": "fbec13d6f626cdea"
+   "duree_s": 1.4,
+   "empreinte": "1657a76355e6e1e8"
   },
   "g_freinage_d_urgence": {
    "texte": "Freinage d'urgence.",
@@ -495,8 +495,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "cran",
-   "duree_s": 1.681,
-   "empreinte": "42aac2af9468fe66"
+   "duree_s": 1.38,
+   "empreinte": "c4fdd1f6d50ddb57"
   },
   "g_freinage_d_urgence_automatique_vitesse_trop_elev": {
    "texte": "Freinage d'urgence automatique : vitesse trop élevée.",
@@ -504,8 +504,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "cran",
-   "duree_s": 3.898,
-   "empreinte": "0651aff42e5fa862"
+   "duree_s": 3.58,
+   "empreinte": "70588c7af3bd37c8"
   },
   "g_freinage_d_urgence_en_cours_attendez_l_arret_com": {
    "texte": "Freinage d'urgence en cours. Attendez l'arrêt complet du train.",
@@ -513,8 +513,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "cran",
-   "duree_s": 4.02,
-   "empreinte": "c16a110562d04081"
+   "duree_s": 3.71,
+   "empreinte": "02bb2759bc1ffc1e"
   },
   "g_freinage_d_urgence_rearme_vous_pouvez_repartir": {
    "texte": "Freinage d'urgence réarmé. Vous pouvez repartir.",
@@ -522,8 +522,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "cran",
-   "duree_s": 3.73,
-   "empreinte": "c4cc0f18524f69d6"
+   "duree_s": 3.46,
+   "empreinte": "4f7431ffbe5f207c"
   },
   "g_lachez_le_manipulateur_pour_rearmer_le_freinage_": {
    "texte": "Lâchez le manipulateur pour réarmer le freinage d'urgence, puis repartez.",
@@ -531,8 +531,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "",
-   "duree_s": 4.571,
-   "empreinte": "cff48d184483a174"
+   "duree_s": 4.28,
+   "empreinte": "c8d9bcb29a6d47b0"
   },
   "g_le_trajet_est_termine": {
    "texte": "Le trajet est terminé.",
@@ -540,8 +540,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.924,
-   "empreinte": "724287fa26999010"
+   "duree_s": 1.59,
+   "empreinte": "48ee952cc1d785a1"
   },
   "g_le_trajet_est_termine_bravo": {
    "texte": "Le trajet est terminé. Bravo !",
@@ -549,8 +549,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 2.998,
-   "empreinte": "c58ebe0c7ab35169"
+   "duree_s": 2.67,
+   "empreinte": "907613b135ef2357"
   },
   "g_les_portes_ne_sont_pas_fermees_la_traction_est_b": {
    "texte": "Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.",
@@ -558,8 +558,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 5.088,
-   "empreinte": "032f5c088a66e403"
+   "duree_s": 4.87,
+   "empreinte": "c2e82d3c8574ddac"
   },
   "g_les_portes_restent_fermees_le_train_n_est_pas_au": {
    "texte": "Les portes restent fermées : le train n'est pas au repère d'arrêt.",
@@ -567,8 +567,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.724,
-   "empreinte": "4bca3fc0dd2c07dd"
+   "duree_s": 3.4,
+   "empreinte": "6c3bb004fd4292f6"
   },
   "g_les_portes_s_ouvrent_patientez": {
    "texte": "Les portes s'ouvrent. Patientez.",
@@ -576,8 +576,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 2.801,
-   "empreinte": "8b3d09fad8abe1f4"
+   "duree_s": 2.5,
+   "empreinte": "431167d6b8a8d3e9"
   },
   "g_les_portes_se_ferment_patientez_puis_accelerez": {
    "texte": "Les portes se ferment. Patientez, puis accélérez.",
@@ -585,8 +585,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 4.113,
-   "empreinte": "9b615f5b4733d6f0"
+   "duree_s": 3.81,
+   "empreinte": "391f290006b5becf"
   },
   "g_les_portes_sont_en_mouvement_patientez": {
    "texte": "Les portes sont en mouvement, patientez.",
@@ -594,8 +594,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 2.714,
-   "empreinte": "f8cea768d9b86e8d"
+   "duree_s": 2.4,
+   "empreinte": "9a7a58df92de7f6d"
   },
   "g_lisez_le_message_puis_touchez_compris_pour_repre": {
    "texte": "Lisez le message, puis touchez Compris pour reprendre.",
@@ -603,8 +603,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.527,
-   "empreinte": "a4b134131c9451a4"
+   "duree_s": 3.24,
+   "empreinte": "33ddea593032f53e"
   },
   "g_manipulateur_relache": {
    "texte": "Manipulateur relâché",
@@ -612,8 +612,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.739,
-   "empreinte": "a89e29c3765e4a9d"
+   "duree_s": 1.4,
+   "empreinte": "d2fa7858b0eb9851"
   },
   "g_menu_ferme": {
    "texte": "Menu fermé.",
@@ -621,8 +621,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.158,
-   "empreinte": "74b94b4741a85074"
+   "duree_s": 0.86,
+   "empreinte": "834a301fa9fa407e"
   },
   "g_menu_phares_forts_klaxon_fermer": {
    "texte": "Menu : phares forts, klaxon, fermer.",
@@ -630,8 +630,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.457,
-   "empreinte": "1e427a04058d068a"
+   "duree_s": 3.14,
+   "empreinte": "d94ff1815566404f"
   },
   "g_menu_phares_forts_klaxon_vue_degagee_loupe_ferme": {
    "texte": "Menu : phares forts, klaxon, vue dégagée, loupe, fermer.",
@@ -639,8 +639,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 4.92,
-   "empreinte": "c3afd3a6a6d1e991"
+   "duree_s": 4.59,
+   "empreinte": "26cf243cb6246779"
   },
   "g_neutre": {
    "texte": "Neutre",
@@ -648,8 +648,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 0.949,
-   "empreinte": "5ffcbc15e325955b"
+   "duree_s": 0.65,
+   "empreinte": "94f2a46a8c05a87c"
   },
   "g_ouverture_a_droite": {
    "texte": "Ouverture à droite.",
@@ -657,8 +657,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.576,
-   "empreinte": "435d7633098a6cb4"
+   "duree_s": 1.25,
+   "empreinte": "f6b31c86aec4a3f5"
   },
   "g_ouverture_a_gauche": {
    "texte": "Ouverture à gauche.",
@@ -666,8 +666,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.646,
-   "empreinte": "9adbf7f074b6d7a6"
+   "duree_s": 1.33,
+   "empreinte": "625815218adb0815"
   },
   "g_pause_appuyez_sur_echap_pour_reprendre": {
    "texte": "Pause. Appuyez sur Échap pour reprendre.",
@@ -675,8 +675,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.277,
-   "empreinte": "14900d383791f64e"
+   "duree_s": 2.98,
+   "empreinte": "89278ec0d472bb81"
   },
   "g_phares_forts": {
    "texte": "Phares forts",
@@ -684,8 +684,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.205,
-   "empreinte": "9c2605b3688e053e"
+   "duree_s": 0.91,
+   "empreinte": "66f278253fd88dc2"
   },
   "g_phares_normaux": {
    "texte": "Phares normaux",
@@ -693,8 +693,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.332,
-   "empreinte": "c8e9e6fae0c0251c"
+   "duree_s": 1.01,
+   "empreinte": "ba31340ecb9d1ef0"
   },
   "g_repere_dans_100_metres": {
    "texte": "Repère dans 100 mètres",
@@ -702,8 +702,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "distance",
-   "duree_s": 1.727,
-   "empreinte": "cf2162598950382e"
+   "duree_s": 1.39,
+   "empreinte": "918aa803d2d1c386"
   },
   "g_touchez_portes_pour_fermer_les_portes_puis_accel": {
    "texte": "Touchez Portes pour fermer les portes, puis accélérez.",
@@ -711,8 +711,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 3.608,
-   "empreinte": "5b8216cfd5709a15"
+   "duree_s": 3.31,
+   "empreinte": "93eb874f63592519"
   },
   "g_traction_1": {
    "texte": "Traction 1",
@@ -720,8 +720,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.332,
-   "empreinte": "fad1d6ccab787d09"
+   "duree_s": 1.02,
+   "empreinte": "498de5e797419edf"
   },
   "g_traction_2": {
    "texte": "Traction 2",
@@ -729,8 +729,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.239,
-   "empreinte": "b89904be8b04e180"
+   "duree_s": 0.93,
+   "empreinte": "333df4756f98c39e"
   },
   "g_traction_3": {
    "texte": "Traction 3",
@@ -738,8 +738,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.263,
-   "empreinte": "80425362fbcdcea9"
+   "duree_s": 0.98,
+   "empreinte": "450a9dbab767f3bd"
   },
   "g_traction_4": {
    "texte": "Traction 4",
@@ -747,8 +747,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.39,
-   "empreinte": "ce0510bd10cb267b"
+   "duree_s": 1.09,
+   "empreinte": "2e30081d9c2ff844"
   },
   "g_trop_vite_limite_15_freinez": {
    "texte": "Trop vite ! Limite 15. Freinez.",
@@ -756,8 +756,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.643,
-   "empreinte": "b5a8e0ee0e35353a"
+   "duree_s": 3.36,
+   "empreinte": "d7cd3fa575d78a29"
   },
   "g_trop_vite_limite_20_freinez": {
    "texte": "Trop vite ! Limite 20. Freinez.",
@@ -765,8 +765,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.353,
-   "empreinte": "f5fddf96681c78fb"
+   "duree_s": 3.07,
+   "empreinte": "5a54f4604ae7caa9"
   },
   "g_trop_vite_limite_25_freinez": {
    "texte": "Trop vite ! Limite 25. Freinez.",
@@ -774,8 +774,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.805,
-   "empreinte": "b46b6a842d209709"
+   "duree_s": 3.53,
+   "empreinte": "bec36013ec5aa9d7"
   },
   "g_trop_vite_limite_30_freinez": {
    "texte": "Trop vite ! Limite 30. Freinez.",
@@ -783,8 +783,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.736,
-   "empreinte": "a5a517bf74c18f4e"
+   "duree_s": 3.44,
+   "empreinte": "9c6ee4a2de252e67"
   },
   "g_trop_vite_limite_35_freinez": {
    "texte": "Trop vite ! Limite 35. Freinez.",
@@ -792,8 +792,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 4.049,
-   "empreinte": "07f7bd8634fc6766"
+   "duree_s": 3.79,
+   "empreinte": "6abf092c36526bc6"
   },
   "g_trop_vite_limite_40_freinez": {
    "texte": "Trop vite ! Limite 40. Freinez.",
@@ -801,8 +801,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.736,
-   "empreinte": "8b0620f305ede5fc"
+   "duree_s": 3.45,
+   "empreinte": "c5446ca2b6ed11b4"
   },
   "g_trop_vite_limite_45_freinez": {
    "texte": "Trop vite ! Limite 45. Freinez.",
@@ -810,8 +810,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.782,
-   "empreinte": "d9d86c0da8a8d60e"
+   "duree_s": 3.48,
+   "empreinte": "0dd2011661213252"
   },
   "g_trop_vite_limite_50_freinez": {
    "texte": "Trop vite ! Limite 50. Freinez.",
@@ -819,8 +819,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.817,
-   "empreinte": "496e13cab3c84911"
+   "duree_s": 3.52,
+   "empreinte": "16c0685be71fc830"
   },
   "g_trop_vite_limite_55_freinez": {
    "texte": "Trop vite ! Limite 55. Freinez.",
@@ -828,8 +828,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 4.049,
-   "empreinte": "631302102a96e41f"
+   "duree_s": 3.77,
+   "empreinte": "c2e9b29a1475f4b5"
   },
   "g_trop_vite_limite_60_freinez": {
    "texte": "Trop vite ! Limite 60. Freinez.",
@@ -837,8 +837,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.887,
-   "empreinte": "fa77317f2115cbfb"
+   "duree_s": 3.58,
+   "empreinte": "47f6cb13460ea998"
   },
   "g_trop_vite_limite_65_freinez": {
    "texte": "Trop vite ! Limite 65. Freinez.",
@@ -846,8 +846,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 4.014,
-   "empreinte": "dfc8ec4980a66f94"
+   "duree_s": 3.73,
+   "empreinte": "7357126d449b4353"
   },
   "g_trop_vite_limite_70_freinez": {
    "texte": "Trop vite ! Limite 70. Freinez.",
@@ -855,8 +855,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.945,
-   "empreinte": "6d9b8e3d8e3563d2"
+   "duree_s": 3.64,
+   "empreinte": "adbf3ff68f783832"
   },
   "g_trop_vite_limite_80_freinez": {
    "texte": "Trop vite ! Limite 80. Freinez.",
@@ -864,8 +864,8 @@
    "effet": "aucun",
    "priorite": 0,
    "cle": "survitesse",
-   "duree_s": 3.759,
-   "empreinte": "7536fe1d7b30adac"
+   "duree_s": 3.47,
+   "empreinte": "257ea4b96e995c4e"
   },
   "g_une_seule_vue_pour_l_instant_la_cabine": {
    "texte": "Une seule vue pour l'instant : la cabine.",
@@ -873,8 +873,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 2.76,
-   "empreinte": "cd838e31a0a80eb3"
+   "duree_s": 2.45,
+   "empreinte": "b49445d67e96214d"
   },
   "g_urgence": {
    "texte": "Urgence",
@@ -882,8 +882,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "cran",
-   "duree_s": 1.17,
-   "empreinte": "c4da02c6f7ff0589"
+   "duree_s": 0.85,
+   "empreinte": "4572a91f025a4c65"
   },
   "g_vous_pouvez_fermer_les_portes": {
    "texte": "Vous pouvez fermer les portes.",
@@ -891,8 +891,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 1.843,
-   "empreinte": "9e3c56e5f77d3578"
+   "duree_s": 1.53,
+   "empreinte": "4a6377744f222c06"
   },
   "g_vue_degagee_activee_touchez_l_ecran_pour_revoir_": {
    "texte": "Vue dégagée activée. Touchez l'écran pour revoir les commandes.",
@@ -900,8 +900,8 @@
    "effet": "aucun",
    "priorite": 1,
    "cle": "",
-   "duree_s": 4.078,
-   "empreinte": "513cc079b3181772"
+   "duree_s": 3.75,
+   "empreinte": "e48ca2f33cb088d0"
   },
   "pcc2_appel": {
    "texte": "Train 6 12, ici le poste énergie.",
@@ -909,8 +909,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.414,
-   "empreinte": "b8e805e5c02135be"
+   "duree_s": 3.08,
+   "empreinte": "480496ce08bf6fe7"
   },
   "pcc2_coupure_confirmee": {
    "texte": "Train 6 12, coupure du courant de traction confirmée sur la voie 1. Vous pouvez descendre sur les voies.",
@@ -918,8 +918,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.089,
-   "empreinte": "18e3320c50b3d874"
+   "duree_s": 6.76,
+   "empreinte": "6f9a0b4987c77552"
   },
   "pcc2_coupure_demandee": {
    "texte": "Train 6 12, coupure du courant de traction demandée. Attendez la confirmation.",
@@ -927,8 +927,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.218,
-   "empreinte": "c9152cbcabc1b94a"
+   "duree_s": 5.9,
+   "empreinte": "1a9a977e973d7136"
   },
   "pcc2_coupure_incident": {
    "texte": "Attention, coupure du courant de traction sur toute la ligne. Restez à l'arrêt.",
@@ -936,8 +936,8 @@
    "effet": "radio",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 5.649,
-   "empreinte": "685543dda36744e3"
+   "duree_s": 5.33,
+   "empreinte": "01d6637a954fc173"
   },
   "pcc2_courant_retabli": {
    "texte": "Le courant de traction est rétabli. Reprise de la circulation.",
@@ -945,8 +945,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.929,
-   "empreinte": "ef5f6cae304e9a6a"
+   "duree_s": 4.58,
+   "empreinte": "d93ba08a4213e88a"
   },
   "pcc2_fin_service": {
    "texte": "Train 6 12, fin de service à Place d'Italie. Merci et bonne soirée.",
@@ -954,8 +954,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.986,
-   "empreinte": "5191f3741384f09d"
+   "duree_s": 5.66,
+   "empreinte": "84f341f48be27bbf"
   },
   "pcc2_releve": {
    "texte": "Train 6 12, ici la régulatrice de relève. Je prends la suite. Bien reçu ?",
@@ -963,8 +963,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.259,
-   "empreinte": "52362f689d80fe1b"
+   "duree_s": 5.94,
+   "empreinte": "23e74f007511649e"
   },
   "pcc2_remise_courant": {
    "texte": "Train 6 12, remise sous tension de la voie 1. Plus personne sur les voies.",
@@ -972,8 +972,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.684,
-   "empreinte": "ca24f848f9c89e34"
+   "duree_s": 5.35,
+   "empreinte": "56409129519db827"
   },
   "pcc_affluence": {
    "texte": "Train 6 12, forte affluence à Nation. Prolongez l'arrêt.",
@@ -982,7 +982,7 @@
    "priorite": 2,
    "cle": "pcc",
    "duree_s": 4.198,
-   "empreinte": "36a38f443fb310bb"
+   "empreinte": "4ab988c13cf95c5a"
   },
   "pcc_aiguille": {
    "texte": "Train 6 12, aiguille en position. Vous pouvez avancer.",
@@ -990,8 +990,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.523,
-   "empreinte": "87b82112a00c1897"
+   "duree_s": 4.48,
+   "empreinte": "06acecb57fa9e671"
   },
   "pcc_appel": {
    "texte": "Train 6 12, ici le PCC. Répondez.",
@@ -1000,7 +1000,7 @@
    "priorite": 2,
    "cle": "pcc",
    "duree_s": 3.687,
-   "empreinte": "3534ee5ba4ba725e"
+   "empreinte": "5abb46c1b8b0f0ec"
   },
   "pcc_arret_prochaine": {
    "texte": "Train 6 12, arrêtez-vous à la prochaine station et attendez mes instructions.",
@@ -1008,8 +1008,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.761,
-   "empreinte": "2faafe44e7469ede"
+   "duree_s": 4.7,
+   "empreinte": "b7c2ef5931325148"
   },
   "pcc_arretez_vous": {
    "texte": "Train 6 12, arrêtez-vous. Je répète : arrêtez-vous.",
@@ -1017,8 +1017,8 @@
    "effet": "radio",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.209,
-   "empreinte": "a5a0e712992f828c"
+   "duree_s": 4.17,
+   "empreinte": "5d95b1826c2b231e"
   },
   "pcc_autorise_repartir": {
    "texte": "Train 6 12, vous êtes autorisé à repartir.",
@@ -1026,8 +1026,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.484,
-   "empreinte": "0030a9075b6e7559"
+   "duree_s": 3.47,
+   "empreinte": "a8b2efc5612b51db"
   },
   "pcc_avance": {
    "texte": "Train 6 12, vous êtes en avance. Prolongez l'arrêt de trente secondes.",
@@ -1035,8 +1035,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.86,
-   "empreinte": "eb7a3d304a184058"
+   "duree_s": 4.8,
+   "empreinte": "4ece8f32be8845da"
   },
   "pcc_bien_recu": {
    "texte": "Bien reçu, train 6 12.",
@@ -1044,8 +1044,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 2.543,
-   "empreinte": "9160365fbd4fb83e"
+   "duree_s": 2.49,
+   "empreinte": "db839511df843faa"
   },
   "pcc_canton_libre": {
    "texte": "Train 6 12, le canton est libre. Vous pouvez avancer.",
@@ -1053,8 +1053,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.453,
-   "empreinte": "8b6ddf97b4897bb2"
+   "duree_s": 4.33,
+   "empreinte": "3ff8fc83898bec74"
   },
   "pcc_canton_occupe": {
    "texte": "Train 6 12, le canton suivant est occupé. Attendez au signal.",
@@ -1062,8 +1062,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.918,
-   "empreinte": "6afd73deb8d9264b"
+   "duree_s": 4.86,
+   "empreinte": "adbebe0d65634a8b"
   },
   "pcc_changement_cabine": {
    "texte": "Train 6 12, prenez la cabine opposée et annoncez-vous.",
@@ -1072,7 +1072,7 @@
    "priorite": 2,
    "cle": "pcc",
    "duree_s": 3.832,
-   "empreinte": "65ae13a01f9f453b"
+   "empreinte": "5ed3ef904ac3addb"
   },
   "pcc_cri_cabine": {
    "texte": "Train 6 12 ! Ne quittez pas la cabine sans autorisation !",
@@ -1080,8 +1080,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 3.861,
-   "empreinte": "94bdf94816806f30"
+   "duree_s": 3.8,
+   "empreinte": "c281ef9311228245"
   },
   "pcc_cri_courant": {
    "texte": "Le courant n'est pas coupé ! Danger de mort ! Remontez immédiatement !",
@@ -1089,8 +1089,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.749,
-   "empreinte": "e2dd857b1f292851"
+   "duree_s": 4.729,
+   "empreinte": "c7c26dbae2ff7118"
   },
   "pcc_cri_inacceptable": {
    "texte": "C'est inacceptable ! Vous attendez mes ordres, c'est compris ?",
@@ -1098,8 +1098,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.36,
-   "empreinte": "5a007a2a7ba77481"
+   "duree_s": 4.31,
+   "empreinte": "a456c8daf044a11e"
   },
   "pcc_cri_portes": {
    "texte": "Train 6 12 ! Portes ouvertes en marche ! Arrêtez le train !",
@@ -1107,8 +1107,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.134,
-   "empreinte": "1ffa96966f559aad"
+   "duree_s": 4.03,
+   "empreinte": "4608bdf6b3a57d26"
   },
   "pcc_cri_signal": {
    "texte": "Train 6 12 ! Vous avez franchi un signal fermé ! Arrêt immédiat !",
@@ -1116,8 +1116,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.645,
-   "empreinte": "f678b69dd9cb4c34"
+   "duree_s": 4.61,
+   "empreinte": "360176a5142077fc"
   },
   "pcc_cri_stop": {
    "texte": "Train 6 12 ! Arrêtez-vous immédiatement !",
@@ -1126,7 +1126,7 @@
    "priorite": 0,
    "cle": "pcc",
    "duree_s": 2.909,
-   "empreinte": "3c44648d4bea57fa"
+   "empreinte": "7dbaec1313ae647b"
   },
   "pcc_cri_voies": {
    "texte": "Train 6 12 ! Vous n'avez pas l'autorisation de descendre sur les voies ! Remontez tout de suite !",
@@ -1134,8 +1134,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 5.69,
-   "empreinte": "81239d71f2f71ede"
+   "duree_s": 5.53,
+   "empreinte": "df5ba75197af60e8"
   },
   "pcc_depart_difficulte": {
    "texte": "Train 6 12, vous êtes parti alors qu'une personne était en difficulté. Soyez attentif.",
@@ -1143,8 +1143,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.055,
-   "empreinte": "7553d308c3a9fb56"
+   "duree_s": 5.96,
+   "empreinte": "5056352b2d29ab5f"
   },
   "pcc_fauteuil": {
    "texte": "Train 6 12, voyageur en fauteuil roulant à la prochaine station. Laissez-lui le temps, sortez la palette si besoin.",
@@ -1152,8 +1152,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.785,
-   "empreinte": "a358dffa18bbd4a1"
+   "duree_s": 7.7,
+   "empreinte": "fd652700c30c59c3"
   },
   "pcc_feuilles": {
    "texte": "Train 6 12, feuilles mortes sur le viaduc. Adhérence réduite, prudence.",
@@ -1161,8 +1161,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.428,
-   "empreinte": "a4e197d14177e73c"
+   "duree_s": 5.22,
+   "empreinte": "7604bb72e653a2f8"
   },
   "pcc_fin_message": {
    "texte": "Terminé pour le PCC.",
@@ -1170,8 +1170,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 2.218,
-   "empreinte": "7e73e6de66be6b9f"
+   "duree_s": 2.08,
+   "empreinte": "2dccdd21c8d13b7e"
   },
   "pcc_fin_retenue": {
    "texte": "Train 6 12, fin de retenue. Vous pouvez fermer les portes et repartir.",
@@ -1179,8 +1179,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.127,
-   "empreinte": "ff3b7b0ba38faf7d"
+   "duree_s": 5.03,
+   "empreinte": "b7967fcdb4c0ad8d"
   },
   "pcc_franchissement": {
    "texte": "Train 6 12, je vous autorise à franchir le signal fermé, en marche à vue.",
@@ -1188,8 +1188,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.923,
-   "empreinte": "5ccf650cec7ecbb4"
+   "duree_s": 4.84,
+   "empreinte": "ace7ee6acef46f25"
   },
   "pcc_intervalle": {
    "texte": "Train 6 12, intervalle réduit. Gardez vos distances.",
@@ -1197,8 +1197,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.442,
-   "empreinte": "b508c33e3dc41145"
+   "duree_s": 4.19,
+   "empreinte": "88434e0a7fa2742c"
   },
   "pcc_malaise": {
    "texte": "Train 6 12, malaise voyageur à bord. Restez à quai, les secours arrivent.",
@@ -1206,8 +1206,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.951,
-   "empreinte": "45cbbf7392c8d368"
+   "duree_s": 5.92,
+   "empreinte": "9c22fab86f02722e"
   },
   "pcc_malaise_fin": {
    "texte": "Train 6 12, les secours ont pris en charge le voyageur. Vous êtes autorisé à repartir.",
@@ -1215,8 +1215,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.288,
-   "empreinte": "a8d614a805c4ff31"
+   "duree_s": 6.25,
+   "empreinte": "a71bdd46010b3d78"
   },
   "pcc_marche_vue": {
    "texte": "Train 6 12, marche à vue jusqu'au prochain signal. Prudence.",
@@ -1224,8 +1224,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.535,
-   "empreinte": "144efd654ad6281f"
+   "duree_s": 4.31,
+   "empreinte": "ddf75728ff1213cc"
   },
   "pcc_marche_vue_fin": {
    "texte": "Train 6 12, fin de marche à vue. Reprenez la marche normale.",
@@ -1233,8 +1233,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.697,
-   "empreinte": "9ee448807e60ad5a"
+   "duree_s": 4.59,
+   "empreinte": "e6ca21ad25d642e1"
   },
   "pcc_obstacle": {
    "texte": "Train 6 12, obstacle signalé sur la voie 1, dans l'interstation Bercy, Quai de la Gare. Marche à vue.",
@@ -1242,8 +1242,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.507,
-   "empreinte": "e484207651ea6a62"
+   "duree_s": 7.35,
+   "empreinte": "d2aee9d76c928ede"
   },
   "pcc_obstacle_leve": {
    "texte": "Train 6 12, l'obstacle est retiré. Reprenez la marche normale.",
@@ -1251,8 +1251,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.929,
-   "empreinte": "faff72cabec8aaca"
+   "duree_s": 4.8,
+   "empreinte": "f9f18dd068eed6b5"
   },
   "pcc_panne_signal": {
    "texte": "Train 6 12, panne de signalisation entre Daumesnil et Bercy. Marche à vue sur la voie 1.",
@@ -1260,8 +1260,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.299,
-   "empreinte": "933951ebc51aa8bf"
+   "duree_s": 6.22,
+   "empreinte": "8f9bf3d01a7ebd3e"
   },
   "pcc_personne_voie": {
    "texte": "Train 6 12, personne signalée sur les voies. Arrêtez-vous immédiatement.",
@@ -1269,8 +1269,8 @@
    "effet": "radio",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 5.022,
-   "empreinte": "8e8a4714b35db16e"
+   "duree_s": 4.99,
+   "empreinte": "cc7a1575a8163547"
   },
   "pcc_pluie": {
    "texte": "Train 6 12, voie glissante sur le viaduc. Freinez plus tôt.",
@@ -1278,8 +1278,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.453,
-   "empreinte": "c2d68387c736cbc1"
+   "duree_s": 4.32,
+   "empreinte": "62519f7336b3c3c4"
   },
   "pcc_portes_vite": {
    "texte": "Train 6 12, vous fermez les portes trop vite. Laissez le temps aux voyageurs.",
@@ -1287,8 +1287,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.161,
-   "empreinte": "82e8bc53a501daca"
+   "duree_s": 5.15,
+   "empreinte": "a63f5238be172c91"
   },
   "pcc_prise_service": {
    "texte": "Train 6 12, ici le PCC. Bonne prise de service. Départ de Nation, voie 1, à l'heure.",
@@ -1297,7 +1297,7 @@
    "priorite": 2,
    "cle": "pcc",
    "duree_s": 7.211,
-   "empreinte": "849ec9dd2e00c8f4"
+   "empreinte": "a47abb9575bfc080"
   },
   "pcc_ralentissement_30": {
    "texte": "Train 6 12, ralentissement à 30 kilomètres heure jusqu'à la prochaine station.",
@@ -1305,8 +1305,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.051,
-   "empreinte": "bbfef0ae13f967f1"
+   "duree_s": 5.02,
+   "empreinte": "bd43b326e2fd29f3"
   },
   "pcc_ralentissez": {
    "texte": "Train 6 12, ralentissez. Respectez la limitation de vitesse.",
@@ -1314,8 +1314,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.802,
-   "empreinte": "ad0a9067ee6a86e8"
+   "duree_s": 4.67,
+   "empreinte": "0f164c7ed317bb43"
   },
   "pcc_rappel_klaxon": {
    "texte": "Train 6 12, klaxon à l'approche des travaux, c'est obligatoire.",
@@ -1323,8 +1323,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.877,
-   "empreinte": "5eab2b2f07d6423f"
+   "duree_s": 4.84,
+   "empreinte": "19cb15ff12397fa0"
   },
   "pcc_rappel_portes": {
    "texte": "Train 6 12, vous avez roulé portes mal fermées. C'est interdit.",
@@ -1332,8 +1332,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.755,
-   "empreinte": "150b89eaacae6148"
+   "duree_s": 4.62,
+   "empreinte": "88dce7c6a308dbfd"
   },
   "pcc_rappel_radio": {
    "texte": "Train 6 12, répondez quand le PCC vous appelle.",
@@ -1341,8 +1341,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.797,
-   "empreinte": "784aa5a4d54cc0a7"
+   "duree_s": 3.72,
+   "empreinte": "3fc48bae962415b7"
   },
   "pcc_rappel_station": {
    "texte": "Train 6 12, vous avez brûlé la station. Ce sera noté dans le rapport.",
@@ -1350,8 +1350,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.231,
-   "empreinte": "d3360a297a6eef32"
+   "duree_s": 5.17,
+   "empreinte": "2dfd6f38a89b3153"
   },
   "pcc_rappel_vitesse": {
    "texte": "Train 6 12, rappel à l'ordre : vous avez dépassé la vitesse autorisée.",
@@ -1359,8 +1359,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.109,
-   "empreinte": "c96722d91a57d1f7"
+   "duree_s": 5.04,
+   "empreinte": "dbd357c2803dc318"
   },
   "pcc_repetez": {
    "texte": "Train 6 12, je ne vous reçois pas bien. Répétez.",
@@ -1368,8 +1368,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.977,
-   "empreinte": "b912323094ab8319"
+   "duree_s": 3.95,
+   "empreinte": "dccbdcc42c62829e"
   },
   "pcc_restez_quai": {
    "texte": "Train 6 12, restez à quai. Retenue pour régulation.",
@@ -1377,8 +1377,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.894,
-   "empreinte": "6e2065a533ba5474"
+   "duree_s": 4.83,
+   "empreinte": "6f2a62d172b5884b"
   },
   "pcc_retard": {
    "texte": "Train 6 12, vous êtes en retard de deux minutes. Arrêts courts, s'il vous plaît.",
@@ -1386,8 +1386,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.846,
-   "empreinte": "dfbb34994d565d03"
+   "duree_s": 5.78,
+   "empreinte": "873d8eba6c578fa0"
   },
   "pcc_retenue_1min": {
    "texte": "Train 6 12, retenue d'une minute à quai pour régulation.",
@@ -1395,8 +1395,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.099,
-   "empreinte": "0c06af44d46cb932"
+   "duree_s": 4.04,
+   "empreinte": "9e5d22e5eda5d778"
   },
   "pcc_retenue_2min": {
    "texte": "Train 6 12, retenue de deux minutes à quai. Je vous rappelle.",
@@ -1404,8 +1404,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.651,
-   "empreinte": "0fcc9ef40cbf15da"
+   "duree_s": 4.62,
+   "empreinte": "2c1c420f61020a79"
   },
   "pcc_signal_alarme": {
    "texte": "Train 6 12, signal d'alarme tiré dans votre train. Arrêtez-vous à la prochaine station et allez voir.",
@@ -1413,8 +1413,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.241,
-   "empreinte": "a1a46a33c33923e1"
+   "duree_s": 6.16,
+   "empreinte": "e889b87da9d57d43"
   },
   "pcc_signal_ferme": {
    "texte": "Train 6 12, vous êtes arrêté au signal fermé. C'est normal, attendez l'ouverture.",
@@ -1422,8 +1422,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.38,
-   "empreinte": "a5cb949d4434fdca"
+   "duree_s": 6.35,
+   "empreinte": "186d74c311cc89e7"
   },
   "pcc_terminus": {
    "texte": "Train 6 12, terminus Place d'Italie. Changez de cabine, départ voie 2.",
@@ -1431,8 +1431,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.777,
-   "empreinte": "6cdfba22381ecf24"
+   "duree_s": 5.7,
+   "empreinte": "e38ae8a8e646b6d5"
   },
   "pcc_terminus_nation": {
    "texte": "Train 6 12, terminus Nation. Changez de cabine, départ voie 1.",
@@ -1440,8 +1440,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.336,
-   "empreinte": "9b7f2afd6a10f91e"
+   "duree_s": 5.24,
+   "empreinte": "e277b7df6ff6177a"
   },
   "pcc_train_devant": {
    "texte": "Train 6 12, le train qui vous précède est retenu à Bercy. Réduisez votre vitesse.",
@@ -1449,8 +1449,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.055,
-   "empreinte": "e1f7f2a17cae52c7"
+   "duree_s": 5.9,
+   "empreinte": "c3f8f4aff1b6fba5"
   },
   "pcc_travaux": {
    "texte": "Train 6 12, travaux sur la voie 2 entre Chevaleret et Nationale. Klaxonnez et roulez au pas.",
@@ -1458,8 +1458,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.659,
-   "empreinte": "440c19cd2c23c1a7"
+   "duree_s": 6.6,
+   "empreinte": "0a078624ea8582e2"
   },
   "pcc_travaux_fin": {
    "texte": "Train 6 12, fin de la zone de travaux. Vitesse normale.",
@@ -1467,8 +1467,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.651,
-   "empreinte": "b93173041451ff6b"
+   "duree_s": 4.52,
+   "empreinte": "db8ecbf5a1875eb0"
   },
   "pcc_vent_fin": {
    "texte": "Train 6 12, fin de l'alerte vent. Vitesse normale sur le viaduc.",
@@ -1476,8 +1476,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.034,
-   "empreinte": "c4f2dbbc319e6dd0"
+   "duree_s": 4.87,
+   "empreinte": "37725e8f7a2039dd"
   },
   "pcc_vent_viaduc": {
    "texte": "Train 6 12, vent fort sur le viaduc. Vitesse limitée à 40 kilomètres heure entre Bercy et Quai de la Gare.",
@@ -1485,8 +1485,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.936,
-   "empreinte": "236f420d7f9fac2b"
+   "duree_s": 7.85,
+   "empreinte": "7a4e94fac110e0ac"
   },
   "prochaine_argentine": {
    "texte": "Prochaine station : Argentine.",
@@ -1494,8 +1494,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.946,
-   "empreinte": "8742652bdee3d530"
+   "duree_s": 2.612,
+   "empreinte": "a7a16161c9ee8664"
   },
   "prochaine_bastille": {
    "texte": "Prochaine station : Bastille.",
@@ -1503,8 +1503,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.853,
-   "empreinte": "bec8e3eef6de9aaa"
+   "duree_s": 2.482,
+   "empreinte": "b1f0320285022cd1"
   },
   "prochaine_bel_air": {
    "texte": "Prochaine station : Bel-Air.",
@@ -1512,8 +1512,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.923,
-   "empreinte": "80d10abab16fc109"
+   "duree_s": 2.602,
+   "empreinte": "85c35f507e259aee"
   },
   "prochaine_berault": {
    "texte": "Prochaine station : Bérault.",
@@ -1521,8 +1521,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.784,
-   "empreinte": "16ea59c9f75afb90"
+   "duree_s": 2.402,
+   "empreinte": "357af9bf652d53e2"
   },
   "prochaine_bercy": {
    "texte": "Prochaine station : Bercy.",
@@ -1530,8 +1530,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.795,
-   "empreinte": "f55939bd1af2163d"
+   "duree_s": 2.452,
+   "empreinte": "3103f6d3f894aaea"
   },
   "prochaine_champs_elysees_clemenceau": {
    "texte": "Prochaine station : Champs-Élysées - Clemenceau.",
@@ -1539,8 +1539,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.805,
-   "empreinte": "ed801244c9461a6f"
+   "duree_s": 3.432,
+   "empreinte": "4174df1097aa2fe6"
   },
   "prochaine_charles_de_gaulle_etoile": {
    "texte": "Prochaine station : Charles de Gaulle - Étoile.",
@@ -1548,8 +1548,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.84,
-   "empreinte": "61858627020f81cf"
+   "duree_s": 3.472,
+   "empreinte": "53faf15db2e66c1a"
   },
   "prochaine_chateau_de_vincennes": {
    "texte": "Prochaine station : Château de Vincennes.",
@@ -1557,8 +1557,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.538,
-   "empreinte": "8951fa93b9c36847"
+   "duree_s": 3.212,
+   "empreinte": "ffee736dbd822567"
   },
   "prochaine_chatelet": {
    "texte": "Prochaine station : Châtelet.",
@@ -1566,8 +1566,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.865,
-   "empreinte": "8d56e5de9462e401"
+   "duree_s": 2.502,
+   "empreinte": "440ca413829ff63d"
   },
   "prochaine_chevaleret": {
    "texte": "Prochaine station : Chevaleret.",
@@ -1575,8 +1575,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.935,
-   "empreinte": "75aa26adea9f7d67"
+   "duree_s": 2.572,
+   "empreinte": "1eac43d25a4e5259"
   },
   "prochaine_concorde": {
    "texte": "Prochaine station : Concorde.",
@@ -1584,8 +1584,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.097,
-   "empreinte": "51a62a884e683cdc"
+   "duree_s": 2.732,
+   "empreinte": "7121a1f2618d7395"
   },
   "prochaine_daumesnil": {
    "texte": "Prochaine station : Daumesnil.",
@@ -1593,8 +1593,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.051,
-   "empreinte": "684b6e9c4a2a3748"
+   "duree_s": 2.692,
+   "empreinte": "5dc448508c092df3"
   },
   "prochaine_dugommier": {
    "texte": "Prochaine station : Dugommier.",
@@ -1602,8 +1602,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.051,
-   "empreinte": "5828421ea3381b07"
+   "duree_s": 2.662,
+   "empreinte": "f02587cc11017fbe"
   },
   "prochaine_esplanade_de_la_defense": {
    "texte": "Prochaine station : Esplanade de la Défense.",
@@ -1611,8 +1611,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.921,
-   "empreinte": "88ed80ab4032c368"
+   "duree_s": 3.562,
+   "empreinte": "bc6de37efdd6838f"
   },
   "prochaine_franklin_d_roosevelt": {
    "texte": "Prochaine station : Franklin D. Roosevelt.",
@@ -1620,8 +1620,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.612,
-   "empreinte": "3cf14e772eff6458"
+   "duree_s": 4.262,
+   "empreinte": "0fab1ba33abfdc9d"
   },
   "prochaine_gare_de_lyon": {
    "texte": "Prochaine station : Gare de Lyon.",
@@ -1629,8 +1629,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.144,
-   "empreinte": "e3b289e2520cf316"
+   "duree_s": 2.782,
+   "empreinte": "9284025a5af172b2"
   },
   "prochaine_george_v": {
    "texte": "Prochaine station : George V.",
@@ -1638,8 +1638,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.283,
-   "empreinte": "9591a6cded1e289d"
+   "duree_s": 3.012,
+   "empreinte": "c31d70b81bb17858"
   },
   "prochaine_hotel_de_ville": {
    "texte": "Prochaine station : Hôtel de Ville.",
@@ -1647,8 +1647,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.271,
-   "empreinte": "d8d36cfdab0f8276"
+   "duree_s": 2.932,
+   "empreinte": "b30027d7084674f4"
   },
   "prochaine_la_defense": {
    "texte": "Prochaine station : La Défense (Grande Arche).",
@@ -1656,8 +1656,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.898,
-   "empreinte": "54a1b3b8d2eaf145"
+   "duree_s": 3.542,
+   "empreinte": "f342dec109a63923"
   },
   "prochaine_les_sablons": {
    "texte": "Prochaine station : Les Sablons.",
@@ -1665,8 +1665,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.911,
-   "empreinte": "e5d30cfd0e4cbe38"
+   "duree_s": 2.572,
+   "empreinte": "482a841c0c14ade3"
   },
   "prochaine_louvre_rivoli": {
    "texte": "Prochaine station : Louvre - Rivoli.",
@@ -1674,8 +1674,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.364,
-   "empreinte": "f20c60afe989c188"
+   "duree_s": 3.022,
+   "empreinte": "2e02b87e06f58c47"
   },
   "prochaine_nation": {
    "texte": "Prochaine station : Nation.",
@@ -1683,8 +1683,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.737,
-   "empreinte": "a9e9cfb5069aafd8"
+   "duree_s": 2.352,
+   "empreinte": "a1c1d9e4762a7157"
   },
   "prochaine_nationale": {
    "texte": "Prochaine station : Nationale.",
@@ -1692,8 +1692,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.993,
-   "empreinte": "3fb8af5fc837639b"
+   "duree_s": 2.672,
+   "empreinte": "73b86b1ec8751437"
   },
   "prochaine_palais_royal_musee_du_louvre": {
    "texte": "Prochaine station : Palais Royal - Musée du Louvre.",
@@ -1701,8 +1701,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.339,
-   "empreinte": "fc1389b53c4a4c15"
+   "duree_s": 3.942,
+   "empreinte": "81f2582e639bf4cd"
   },
   "prochaine_picpus": {
    "texte": "Prochaine station : Picpus.",
@@ -1710,8 +1710,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.737,
-   "empreinte": "f336428576e208f5"
+   "duree_s": 2.362,
+   "empreinte": "d6a8671f3498f2e6"
   },
   "prochaine_place_d_italie": {
    "texte": "Prochaine station : Place d'Italie.",
@@ -1719,8 +1719,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.26,
-   "empreinte": "8d36ba57ca2c2769"
+   "duree_s": 2.892,
+   "empreinte": "9d6800a6d630ae9a"
   },
   "prochaine_pont_de_neuilly": {
    "texte": "Prochaine station : Pont de Neuilly.",
@@ -1728,8 +1728,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.155,
-   "empreinte": "361da60ab6d3a9d1"
+   "duree_s": 2.822,
+   "empreinte": "b2d1c179258f89dd"
   },
   "prochaine_porte_de_vincennes": {
    "texte": "Prochaine station : Porte de Vincennes.",
@@ -1737,8 +1737,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.527,
-   "empreinte": "03fe336ee636d38f"
+   "duree_s": 3.172,
+   "empreinte": "5d265e49ab8fbdd0"
   },
   "prochaine_porte_maillot": {
    "texte": "Prochaine station : Porte Maillot.",
@@ -1746,8 +1746,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.109,
-   "empreinte": "19bcd832421c1671"
+   "duree_s": 2.752,
+   "empreinte": "3c1199be80075f00"
   },
   "prochaine_quai_de_la_gare": {
    "texte": "Prochaine station : Quai de la Gare.",
@@ -1755,8 +1755,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.051,
-   "empreinte": "9d62bfd62ac322ae"
+   "duree_s": 2.722,
+   "empreinte": "315b2d6f3e6c8bb9"
   },
   "prochaine_reuilly_diderot": {
    "texte": "Prochaine station : Reuilly - Diderot.",
@@ -1764,8 +1764,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.318,
-   "empreinte": "a6ebe32a25ab2d19"
+   "duree_s": 2.942,
+   "empreinte": "9b8c46a61740df30"
   },
   "prochaine_saint_mande": {
    "texte": "Prochaine station : Saint-Mandé.",
@@ -1773,8 +1773,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.051,
-   "empreinte": "ee8f65c2793e507c"
+   "duree_s": 2.662,
+   "empreinte": "b2c12cd50e8c9d33"
   },
   "prochaine_saint_paul": {
    "texte": "Prochaine station : Saint-Paul (Le Marais).",
@@ -1782,8 +1782,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.306,
-   "empreinte": "87b098cb5210c0f0"
+   "duree_s": 2.952,
+   "empreinte": "3d66282f16e0fa5e"
   },
   "prochaine_station": {
    "texte": "Prochaine station.",
@@ -1791,8 +1791,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.925,
-   "empreinte": "ecb6d3332d382892"
+   "duree_s": 1.572,
+   "empreinte": "6df42eb4b83acbef"
   },
   "prochaine_tuileries": {
    "texte": "Prochaine station : Tuileries.",
@@ -1800,8 +1800,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.784,
-   "empreinte": "598699d4a467cb60"
+   "duree_s": 2.432,
+   "empreinte": "1475e58642684067"
   },
   "quai_bordure": {
    "texte": "Éloignez-vous de la bordure du quai, s'il vous plaît.",
@@ -1809,8 +1809,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.101,
-   "empreinte": "014a4b88ab42c6f6"
+   "duree_s": 3.708,
+   "empreinte": "5f575be0f89f1c04"
   },
   "quai_direction_argentine": {
    "texte": "Le train à destination de Argentine entre en station.",
@@ -1818,8 +1818,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.82,
-   "empreinte": "f27b736f545c0591"
+   "duree_s": 4.458,
+   "empreinte": "b1f94063538837b4"
   },
   "quai_direction_bastille": {
    "texte": "Le train à destination de Bastille entre en station.",
@@ -1827,8 +1827,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.588,
-   "empreinte": "d6703a678be1c4d7"
+   "duree_s": 4.218,
+   "empreinte": "4e1f304304405857"
   },
   "quai_direction_bel_air": {
    "texte": "Le train à destination de Bel-Air entre en station.",
@@ -1836,8 +1836,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.646,
-   "empreinte": "6433804fd2e13a1d"
+   "duree_s": 4.278,
+   "empreinte": "07b2bd002b3852cc"
   },
   "quai_direction_berault": {
    "texte": "Le train à destination de Bérault entre en station.",
@@ -1845,8 +1845,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.53,
-   "empreinte": "9f586f13876c2d09"
+   "duree_s": 4.148,
+   "empreinte": "22088a379a617b9c"
   },
   "quai_direction_bercy": {
    "texte": "Le train à destination de Bercy entre en station.",
@@ -1854,8 +1854,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.553,
-   "empreinte": "de875c84687dc4c4"
+   "duree_s": 4.168,
+   "empreinte": "2a7925540b84a7e3"
   },
   "quai_direction_champs_elysees_clemenceau": {
    "texte": "Le train à destination de Champs-Élysées - Clemenceau entre en station.",
@@ -1863,8 +1863,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.958,
-   "empreinte": "fd04f59b6ae6049f"
+   "duree_s": 5.598,
+   "empreinte": "7c7378d1d1d704af"
   },
   "quai_direction_charles_de_gaulle_etoile": {
    "texte": "Le train à destination de Charles de Gaulle - Étoile entre en station.",
@@ -1872,8 +1872,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.273,
-   "empreinte": "2170aa897f97d0bc"
+   "duree_s": 4.898,
+   "empreinte": "82af35c48823d61e"
   },
   "quai_direction_chateau_de_vincennes": {
    "texte": "Le train à destination de Château de Vincennes entre en station.",
@@ -1881,8 +1881,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.739,
-   "empreinte": "48d2eecfadbd91b8"
+   "duree_s": 4.378,
+   "empreinte": "4d367f3c058cd9e8"
   },
   "quai_direction_chatelet": {
    "texte": "Le train à destination de Châtelet entre en station.",
@@ -1890,8 +1890,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.635,
-   "empreinte": "30ba741de22be280"
+   "duree_s": 4.278,
+   "empreinte": "9356ecd5b5dd2049"
   },
   "quai_direction_chevaleret": {
    "texte": "Le train à destination de Chevaleret entre en station.",
@@ -1899,8 +1899,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.321,
-   "empreinte": "5b1995e1e1e6fbf6"
+   "duree_s": 3.948,
+   "empreinte": "809e11532dbe69a9"
   },
   "quai_direction_concorde": {
    "texte": "Le train à destination de Concorde entre en station.",
@@ -1908,8 +1908,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.542,
-   "empreinte": "1a9307625e7dc12e"
+   "duree_s": 4.208,
+   "empreinte": "d0153071b7b153f5"
   },
   "quai_direction_daumesnil": {
    "texte": "Le train à destination de Daumesnil entre en station.",
@@ -1917,8 +1917,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.553,
-   "empreinte": "18783367321b0ab8"
+   "duree_s": 4.198,
+   "empreinte": "c2dbe1a49bb84027"
   },
   "quai_direction_dugommier": {
    "texte": "Le train à destination de Dugommier entre en station.",
@@ -1926,8 +1926,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.658,
-   "empreinte": "57ad46956ae5d4ba"
+   "duree_s": 4.278,
+   "empreinte": "703c3dd853a1e8b0"
   },
   "quai_direction_esplanade_de_la_defense": {
    "texte": "Le train à destination de Esplanade de la Défense entre en station.",
@@ -1935,8 +1935,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.308,
-   "empreinte": "dfba150d0af0edf7"
+   "duree_s": 4.938,
+   "empreinte": "6adc2811c7f6b1bf"
   },
   "quai_direction_franklin_d_roosevelt": {
    "texte": "Le train à destination de Franklin D. Roosevelt entre en station.",
@@ -1944,8 +1944,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.883,
-   "empreinte": "641b75b3a8268c32"
+   "duree_s": 5.508,
+   "empreinte": "5cf04b327e0e2628"
   },
   "quai_direction_gare_de_lyon": {
    "texte": "Le train à destination de Gare de Lyon entre en station.",
@@ -1953,8 +1953,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.029,
-   "empreinte": "2c14d3e303cffb2c"
+   "duree_s": 4.678,
+   "empreinte": "926b0c85b9c18a3d"
   },
   "quai_direction_george_v": {
    "texte": "Le train à destination de George V entre en station.",
@@ -1962,8 +1962,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.948,
-   "empreinte": "b26446b7d70285ce"
+   "duree_s": 4.588,
+   "empreinte": "e666ec81e7cfe645"
   },
   "quai_direction_hotel_de_ville": {
    "texte": "Le train à destination de Hôtel de Ville entre en station.",
@@ -1971,8 +1971,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.053,
-   "empreinte": "f0a06baceb7f06ef"
+   "duree_s": 4.708,
+   "empreinte": "65e4ed0d19a0776f"
   },
   "quai_direction_la_defense": {
    "texte": "Le train à destination de La Défense (Grande Arche) entre en station.",
@@ -1980,8 +1980,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.215,
-   "empreinte": "894f53d1c4a4bff7"
+   "duree_s": 4.848,
+   "empreinte": "07ff521b66026cfa"
   },
   "quai_direction_les_sablons": {
    "texte": "Le train à destination de Les Sablons entre en station.",
@@ -1989,8 +1989,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.577,
-   "empreinte": "5ae4158e628761ef"
+   "duree_s": 4.208,
+   "empreinte": "f0da7818cbbe7e39"
   },
   "quai_direction_louvre_rivoli": {
    "texte": "Le train à destination de Louvre - Rivoli entre en station.",
@@ -1998,8 +1998,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.041,
-   "empreinte": "4b4a1cb6e36e356e"
+   "duree_s": 4.668,
+   "empreinte": "3c07bf93ba0ca372"
   },
   "quai_direction_nation": {
    "texte": "Le train à destination de Nation entre en station.",
@@ -2007,8 +2007,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.46,
-   "empreinte": "0899350b09909ac6"
+   "duree_s": 4.098,
+   "empreinte": "18a9166e1a590ddd"
   },
   "quai_direction_nationale": {
    "texte": "Le train à destination de Nationale entre en station.",
@@ -2016,8 +2016,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.646,
-   "empreinte": "71de1886546106a8"
+   "duree_s": 4.278,
+   "empreinte": "3fae2acb290af6ec"
   },
   "quai_direction_palais_royal_musee_du_louvre": {
    "texte": "Le train à destination de Palais Royal - Musée du Louvre entre en station.",
@@ -2025,8 +2025,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.598,
-   "empreinte": "a77c5495f6809898"
+   "duree_s": 5.228,
+   "empreinte": "1beeb360a5c930e2"
   },
   "quai_direction_picpus": {
    "texte": "Le train à destination de Picpus entre en station.",
@@ -2034,8 +2034,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.193,
-   "empreinte": "6a55eab72f236280"
+   "duree_s": 3.818,
+   "empreinte": "cc526551f18c5afc"
   },
   "quai_direction_place_d_italie": {
    "texte": "Le train à destination de Place d'Italie entre en station.",
@@ -2043,8 +2043,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.064,
-   "empreinte": "ef7ad03bb477c2df"
+   "duree_s": 4.708,
+   "empreinte": "6809dd3f3efd36d9"
   },
   "quai_direction_pont_de_neuilly": {
    "texte": "Le train à destination de Pont de Neuilly entre en station.",
@@ -2052,8 +2052,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.203,
-   "empreinte": "1e1aaab2d9285f71"
+   "duree_s": 4.838,
+   "empreinte": "5a0b6d32a8424cbe"
   },
   "quai_direction_porte_de_vincennes": {
    "texte": "Le train à destination de Porte de Vincennes entre en station.",
@@ -2061,8 +2061,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.96,
-   "empreinte": "cd3a4761eb329d59"
+   "duree_s": 4.608,
+   "empreinte": "4be17f72aed9da38"
   },
   "quai_direction_porte_maillot": {
    "texte": "Le train à destination de Porte Maillot entre en station.",
@@ -2070,8 +2070,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.693,
-   "empreinte": "a76b258119033661"
+   "duree_s": 4.338,
+   "empreinte": "f256e632d90042b3"
   },
   "quai_direction_quai_de_la_gare": {
    "texte": "Le train à destination de Quai de la Gare entre en station.",
@@ -2079,8 +2079,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.878,
-   "empreinte": "b890e04b2243172a"
+   "duree_s": 4.498,
+   "empreinte": "e5548974ef273f19"
   },
   "quai_direction_reuilly_diderot": {
    "texte": "Le train à destination de Reuilly - Diderot entre en station.",
@@ -2088,8 +2088,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.041,
-   "empreinte": "c44f8765c2dea538"
+   "duree_s": 4.658,
+   "empreinte": "d13fb319c2d0ef1a"
   },
   "quai_direction_saint_mande": {
    "texte": "Le train à destination de Saint-Mandé entre en station.",
@@ -2097,8 +2097,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.994,
-   "empreinte": "a4e3c9a542cb28bf"
+   "duree_s": 4.608,
+   "empreinte": "7e4ba19cb7a06724"
   },
   "quai_direction_saint_paul": {
    "texte": "Le train à destination de Saint-Paul (Le Marais) entre en station.",
@@ -2106,8 +2106,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.447,
-   "empreinte": "42f51b489ab6eb9f"
+   "duree_s": 5.078,
+   "empreinte": "21f880d5799ed867"
   },
   "quai_direction_tuileries": {
    "texte": "Le train à destination de Tuileries entre en station.",
@@ -2115,8 +2115,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.832,
-   "empreinte": "71550af0d9623a27"
+   "duree_s": 4.458,
+   "empreinte": "3b1d96ff4a077bb6"
   },
   "quai_fermeture_portes": {
    "texte": "Attention à la fermeture des portes.",
@@ -2124,8 +2124,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.613,
-   "empreinte": "0716cd899f3e6410"
+   "duree_s": 3.228,
+   "empreinte": "5e76092d0297a9f3"
   },
   "quai_laissez_descendre": {
    "texte": "Laissez descendre les voyageurs avant de monter, s'il vous plaît.",
@@ -2133,8 +2133,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.971,
-   "empreinte": "4794690e1f62f2fe"
+   "duree_s": 4.588,
+   "empreinte": "127eeba9c3890cde"
   },
   "quai_ne_montez_plus": {
    "texte": "Le train va partir. Ne tentez plus de monter.",
@@ -2142,8 +2142,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.965,
-   "empreinte": "475e113f76645a00"
+   "duree_s": 4.608,
+   "empreinte": "cb5a53788f51203d"
   },
   "quai_objet": {
    "texte": "Pour votre sécurité, ne laissez pas vos bagages sans surveillance.",
@@ -2151,8 +2151,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.656,
-   "empreinte": "5eec7d47fb7e7d04"
+   "duree_s": 5.298,
+   "empreinte": "663025b32f53f3c1"
   },
   "quai_repartissez": {
    "texte": "Pour faciliter la montée, répartissez-vous sur toute la longueur du quai.",
@@ -2160,8 +2160,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.621,
-   "empreinte": "f3a4a92c767fdb07"
+   "duree_s": 5.278,
+   "empreinte": "1e044cb122112ce3"
   },
   "quai_sans_voyageurs": {
    "texte": "Ce train ne prend pas de voyageurs. Éloignez-vous de la bordure du quai.",
@@ -2169,8 +2169,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.825,
-   "empreinte": "2ecfb5d4567a1a46"
+   "duree_s": 5.438,
+   "empreinte": "84f6ec19c5bb53f3"
   },
   "quai_securite": {
    "texte": "Pour votre sécurité, ne vous approchez pas de la bordure du quai.",
@@ -2178,8 +2178,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.343,
-   "empreinte": "981cad4ed0273046"
+   "duree_s": 4.948,
+   "empreinte": "f4bf34162e860fd3"
   },
   "quai_trafic_perturbe": {
    "texte": "Votre attention, s'il vous plaît. Le trafic est perturbé sur la ligne 6. Merci de votre patience.",
@@ -2187,8 +2187,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 9.07,
-   "empreinte": "d37b8b22568db576"
+   "duree_s": 8.688,
+   "empreinte": "7cf805ed9583f58e"
   },
   "quai_trafic_ralenti": {
    "texte": "Votre attention, s'il vous plaît. En raison d'un incident technique, le trafic est ralenti sur la ligne 6.",
@@ -2196,8 +2196,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 8.75,
-   "empreinte": "4f9d7c1e8f19c8b4"
+   "duree_s": 8.358,
+   "empreinte": "c4d65d4ad191c9c0"
   },
   "quai_trafic_reprise": {
    "texte": "Le trafic reprend progressivement sur la ligne 6.",
@@ -2205,8 +2205,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.53,
-   "empreinte": "862a78977d6df834"
+   "duree_s": 4.158,
+   "empreinte": "de88869f195b852e"
   },
   "quai_train_entre": {
    "texte": "Le train entre en station.",
@@ -2214,8 +2214,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.951,
-   "empreinte": "1f4b4495589bbed8"
+   "duree_s": 2.568,
+   "empreinte": "369ba984890e8aee"
   },
   "quai_travaux": {
    "texte": "En raison de travaux, les trains circulent à vitesse réduite entre Bercy et Quai de la Gare.",
@@ -2223,8 +2223,8 @@
    "effet": "quai",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.945,
-   "empreinte": "f4588aaf4b7488d0"
+   "duree_s": 6.638,
+   "empreinte": "8950a52bd4304cee"
   },
   "rame_arret_quelques_instants": {
    "texte": "Mesdames et messieurs, votre train va rester quelques instants à l'arrêt. Merci de votre patience.",
@@ -2232,8 +2232,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.876,
-   "empreinte": "d15463d228b58252"
+   "duree_s": 6.502,
+   "empreinte": "75d587dc963492cc"
   },
   "rame_fermeture_portes": {
    "texte": "Attention à la fermeture des portes.",
@@ -2241,8 +2241,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.807,
-   "empreinte": "76f34f12da0034a8"
+   "duree_s": 2.422,
+   "empreinte": "34268a841bb9dcfc"
   },
   "rame_incident": {
    "texte": "Mesdames et messieurs, en raison d'un incident technique, le trafic est ralenti sur la ligne. Merci de votre compréhension.",
@@ -2250,8 +2250,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 9.245,
-   "empreinte": "69f5f897900e0780"
+   "duree_s": 8.882,
+   "empreinte": "4688c936ab4ce6dc"
   },
   "rame_malaise": {
    "texte": "Mesdames et messieurs, suite à un malaise voyageur, votre train est retenu quelques instants.",
@@ -2259,8 +2259,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.383,
-   "empreinte": "9384f496c6b1a67a"
+   "duree_s": 5.992,
+   "empreinte": "40a80cc68fb055e6"
   },
   "rame_marche": {
    "texte": "Attention à la marche en descendant du train.",
@@ -2268,8 +2268,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.26,
-   "empreinte": "daca67c6b7ee5b79"
+   "duree_s": 2.862,
+   "empreinte": "884bf93da3b286aa"
   },
   "rame_regulation": {
    "texte": "Mesdames et messieurs, pour régulariser l'intervalle entre les trains, votre train va rester quelques instants à quai.",
@@ -2277,8 +2277,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.928,
-   "empreinte": "cf97712b957e9bf8"
+   "duree_s": 6.552,
+   "empreinte": "909b6072a709da33"
   },
   "rame_repart": {
    "texte": "Votre train va repartir dans quelques instants.",
@@ -2286,8 +2286,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.271,
-   "empreinte": "55e10c6dc3beb7d8"
+   "duree_s": 2.902,
+   "empreinte": "f0efaf1bdc64a464"
   },
   "rame_signal_alarme": {
    "texte": "Mesdames et messieurs, le signal d'alarme a été actionné. Le conducteur intervient.",
@@ -2295,8 +2295,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 6.923,
-   "empreinte": "ca7257a8e0e89777"
+   "duree_s": 6.532,
+   "empreinte": "cc1db0244ac7816a"
   },
   "rame_sortie_terminus": {
    "texte": "Ce train ne prend plus de voyageurs. Merci de descendre.",
@@ -2304,8 +2304,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.682,
-   "empreinte": "d954b1f411162dd1"
+   "duree_s": 4.332,
+   "empreinte": "a90d29fa84d18ec5"
   },
   "st_argentine": {
    "texte": "Argentine.",
@@ -2313,8 +2313,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.692,
-   "empreinte": "f4681d21c27453f7"
+   "duree_s": 1.292,
+   "empreinte": "8eaa2b5889cbdc12"
   },
   "st_bastille": {
    "texte": "Bastille.",
@@ -2322,8 +2322,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.495,
-   "empreinte": "4bd48bc63dcf27ce"
+   "duree_s": 1.172,
+   "empreinte": "933150dabdecb0a5"
   },
   "st_bel_air": {
    "texte": "Bel-Air.",
@@ -2331,8 +2331,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.414,
-   "empreinte": "0ad328589774395d"
+   "duree_s": 1.112,
+   "empreinte": "8942a936caa4f081"
   },
   "st_berault": {
    "texte": "Bérault.",
@@ -2340,8 +2340,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.193,
-   "empreinte": "8c55c6e37b990858"
+   "duree_s": 0.892,
+   "empreinte": "dfdb8c81fd7390ae"
   },
   "st_bercy": {
    "texte": "Bercy.",
@@ -2349,8 +2349,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.402,
-   "empreinte": "28616dbd68addbb1"
+   "duree_s": 1.032,
+   "empreinte": "868a0e5815c57bdb"
   },
   "st_champs_elysees_clemenceau": {
    "texte": "Champs-Élysées - Clemenceau.",
@@ -2358,8 +2358,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.157,
-   "empreinte": "f94ed213f22968e5"
+   "duree_s": 1.842,
+   "empreinte": "7f550392d2341be4"
   },
   "st_charles_de_gaulle_etoile": {
    "texte": "Charles de Gaulle - Étoile.",
@@ -2367,8 +2367,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.215,
-   "empreinte": "b9bba2fb0b825895"
+   "duree_s": 1.892,
+   "empreinte": "8c6a13bbc86d1b16"
   },
   "st_chateau_de_vincennes": {
    "texte": "Château de Vincennes.",
@@ -2376,8 +2376,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.087,
-   "empreinte": "1e62460c53e0e6d5"
+   "duree_s": 1.732,
+   "empreinte": "75d409bf70ce3c15"
   },
   "st_chatelet": {
    "texte": "Châtelet.",
@@ -2385,8 +2385,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.46,
-   "empreinte": "e60fa7812cc8cfdd"
+   "duree_s": 1.102,
+   "empreinte": "c0b2587e8e557a93"
   },
   "st_chevaleret": {
    "texte": "Chevaleret.",
@@ -2394,8 +2394,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.518,
-   "empreinte": "43a9e40d209569e3"
+   "duree_s": 1.192,
+   "empreinte": "962b33032f256501"
   },
   "st_concorde": {
    "texte": "Concorde.",
@@ -2403,8 +2403,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.599,
-   "empreinte": "6137fb6d6108651b"
+   "duree_s": 1.242,
+   "empreinte": "bf4dc7bfdcd1b930"
   },
   "st_daumesnil": {
    "texte": "Daumesnil.",
@@ -2412,8 +2412,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.599,
-   "empreinte": "e9ff1a848aaa1c40"
+   "duree_s": 1.252,
+   "empreinte": "f66dde15eba3ac2a"
   },
   "st_dugommier": {
    "texte": "Dugommier.",
@@ -2421,8 +2421,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.53,
-   "empreinte": "62dbe8ec5744e7fb"
+   "duree_s": 1.162,
+   "empreinte": "d061c13db135ab1d"
   },
   "st_esplanade_de_la_defense": {
    "texte": "Esplanade de la Défense.",
@@ -2430,8 +2430,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.401,
-   "empreinte": "02940384e6a84252"
+   "duree_s": 2.042,
+   "empreinte": "72ee48f2c1512142"
   },
   "st_franklin_d_roosevelt": {
    "texte": "Franklin D. Roosevelt.",
@@ -2439,8 +2439,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.138,
-   "empreinte": "61e48dff2b3a57fd"
+   "duree_s": 2.802,
+   "empreinte": "0943460ba33451ed"
   },
   "st_gare_de_lyon": {
    "texte": "Gare de Lyon.",
@@ -2448,8 +2448,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.657,
-   "empreinte": "040cabdd35da441a"
+   "duree_s": 1.302,
+   "empreinte": "e745797311d12c37"
   },
   "st_george_v": {
    "texte": "George V.",
@@ -2457,8 +2457,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.657,
-   "empreinte": "d43c809178017340"
+   "duree_s": 1.448,
+   "empreinte": "35dc14b2a0f7ceb9"
   },
   "st_hotel_de_ville": {
    "texte": "Hôtel de Ville.",
@@ -2466,8 +2466,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.89,
-   "empreinte": "eab5b0746dfe2ec8"
+   "duree_s": 1.522,
+   "empreinte": "234e990c17aafee2"
   },
   "st_la_defense": {
    "texte": "La Défense (Grande Arche).",
@@ -2475,8 +2475,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.459,
-   "empreinte": "cef57ed4e59dee51"
+   "duree_s": 2.112,
+   "empreinte": "42cf356c21325836"
   },
   "st_les_sablons": {
    "texte": "Les Sablons.",
@@ -2484,8 +2484,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.541,
-   "empreinte": "9533d6f983e8ee10"
+   "duree_s": 1.182,
+   "empreinte": "e0cfd5c11a025ad5"
   },
   "st_louvre_rivoli": {
    "texte": "Louvre - Rivoli.",
@@ -2493,8 +2493,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.866,
-   "empreinte": "38cd59252a0c886d"
+   "duree_s": 1.492,
+   "empreinte": "ee2d942063561d84"
   },
   "st_nation": {
    "texte": "Nation.",
@@ -2502,8 +2502,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.356,
-   "empreinte": "7f6bbac726eb5338"
+   "duree_s": 0.972,
+   "empreinte": "8341680a235f09fe"
   },
   "st_nationale": {
    "texte": "Nationale.",
@@ -2511,8 +2511,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.669,
-   "empreinte": "2862bea0447cde46"
+   "duree_s": 1.292,
+   "empreinte": "083a7327eff1fae2"
   },
   "st_palais_royal_musee_du_louvre": {
    "texte": "Palais Royal - Musée du Louvre.",
@@ -2520,8 +2520,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 2.528,
-   "empreinte": "84b0581ede896460"
+   "duree_s": 2.152,
+   "empreinte": "b6210de4d867b3c1"
   },
   "st_picpus": {
    "texte": "Picpus.",
@@ -2529,8 +2529,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.263,
-   "empreinte": "ed6983ac10330e89"
+   "duree_s": 0.902,
+   "empreinte": "d6a0f94d9ecce766"
   },
   "st_place_d_italie": {
    "texte": "Place d'Italie.",
@@ -2538,8 +2538,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.727,
-   "empreinte": "607fe187936c868a"
+   "duree_s": 1.352,
+   "empreinte": "2f8e37c2b684171b"
   },
   "st_pont_de_neuilly": {
    "texte": "Pont de Neuilly.",
@@ -2547,8 +2547,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.553,
-   "empreinte": "ff2f25002c459042"
+   "duree_s": 1.242,
+   "empreinte": "4dc2e2207132d8f1"
   },
   "st_porte_de_vincennes": {
    "texte": "Porte de Vincennes.",
@@ -2556,8 +2556,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.948,
-   "empreinte": "bc79e4fa44e7b3d9"
+   "duree_s": 1.582,
+   "empreinte": "c220f6959d7f14d9"
   },
   "st_porte_maillot": {
    "texte": "Porte Maillot.",
@@ -2565,8 +2565,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.611,
-   "empreinte": "e306aa54eea9b10f"
+   "duree_s": 1.252,
+   "empreinte": "a45ae6cf82b59903"
   },
   "st_quai_de_la_gare": {
    "texte": "Quai de la Gare.",
@@ -2574,8 +2574,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.669,
-   "empreinte": "5b2eabc2d49736e4"
+   "duree_s": 1.362,
+   "empreinte": "dd7ee50159a3bcd3"
   },
   "st_reuilly_diderot": {
    "texte": "Reuilly - Diderot.",
@@ -2583,8 +2583,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.832,
-   "empreinte": "f1bdb543fd8003a5"
+   "duree_s": 1.442,
+   "empreinte": "9d6ddce0e238e20b"
   },
   "st_saint_mande": {
    "texte": "Saint-Mandé.",
@@ -2592,8 +2592,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.565,
-   "empreinte": "498221a5ff179ebf"
+   "duree_s": 1.202,
+   "empreinte": "a5554750049f089b"
   },
   "st_saint_paul": {
    "texte": "Saint-Paul (Le Marais).",
@@ -2601,8 +2601,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.901,
-   "empreinte": "82f89a93dd899325"
+   "duree_s": 1.562,
+   "empreinte": "c63e993f8849c475"
   },
   "st_tuileries": {
    "texte": "Tuileries.",
@@ -2610,8 +2610,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 1.344,
-   "empreinte": "79bcd569114ec96f"
+   "duree_s": 1.032,
+   "empreinte": "097093870339ae71"
   },
   "terminus": {
    "texte": "Terminus. Tout le monde descend, s'il vous plaît.",
@@ -2619,8 +2619,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 3.823,
-   "empreinte": "ea4b14afc64cb455"
+   "duree_s": 3.482,
+   "empreinte": "dd798b53ca0f349b"
   },
   "terminus_chateau_de_vincennes": {
    "texte": "Château de Vincennes. Terminus. Tout le monde descend, s'il vous plaît.",
@@ -2628,8 +2628,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.651,
-   "empreinte": "e889e2c8a49d0ad7"
+   "duree_s": 5.282,
+   "empreinte": "5a2fab64d202a445"
   },
   "terminus_la_defense": {
    "texte": "La Défense (Grande Arche). Terminus. Tout le monde descend, s'il vous plaît.",
@@ -2637,8 +2637,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.965,
-   "empreinte": "0eb3a97e30d263ce"
+   "duree_s": 5.612,
+   "empreinte": "1a26c8ee3c658c9e"
   },
   "terminus_nation": {
    "texte": "Nation. Terminus. Tout le monde descend, s'il vous plaît.",
@@ -2646,8 +2646,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 4.966,
-   "empreinte": "64c41637928cec74"
+   "duree_s": 4.582,
+   "empreinte": "89762a0f9d2e38a2"
   },
   "terminus_place_d_italie": {
    "texte": "Place d'Italie. Terminus. Tout le monde descend, s'il vous plaît.",
@@ -2655,8 +2655,8 @@
    "effet": "rame",
    "priorite": 3,
    "cle": "annonce",
-   "duree_s": 5.326,
-   "empreinte": "ea23763a17b734fb"
+   "duree_s": 4.962,
+   "empreinte": "64387a9b46540c9d"
   }
  }
 }

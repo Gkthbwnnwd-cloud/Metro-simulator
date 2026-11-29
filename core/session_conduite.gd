@@ -24,6 +24,9 @@ var controle := ControleVitesse.new()
 var arrets: GestionArrets
 var notation := "indulgente"
 var mode_simple := false
+## Point d'extension (signalisation, signaling/controle_signaux.gd) : r où la tête doit
+## s'arrêter (signal fermé devant) ; INF = aucun. Utilisé par le limiteur du mode simple.
+var arret_impose_r := INF
 
 var en_pause := false
 var termine := false
@@ -167,6 +170,11 @@ func _aide_mode_simple() -> void:
 		dyn.consigne_traction = 0.0
 	if vitesse_kmh() > cible - 1.0 and manip.frein() == 0.0:
 		dyn.consigne_frein = 0.35
+	# Signal fermé devant : freinage doux jusqu'à l'arrêt avant le signal.
+	var d_arret := arret_impose_r - dyn.position
+	if d_arret < dyn.distance_freinage(0.6) + 10.0 and manip.frein() == 0.0:
+		dyn.consigne_traction = 0.0
+		dyn.consigne_frein = maxf(dyn.consigne_frein, 0.6 if d_arret > 2.0 or not dyn.est_arrete() else 1.0)
 
 
 func _gerer_urgence() -> void:

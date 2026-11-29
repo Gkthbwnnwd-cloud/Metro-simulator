@@ -3,8 +3,8 @@ extends RefCounted
 ## Une tuile de 200 m de l'extérieur, construite par étapes (quelques ms par image) :
 ## sol (grille IGN au pas de 12,5 m, creusé au droit des tranchées, enfoncé sous l'eau),
 ## rues (chaussée, trottoirs), espaces verts, voies ferrées, berges, réverbères, bâtiments
-## (un seul maillage, shader des façades), arbres (MultiMesh). Un nœud « Proche » (arbres,
-## réverbères, détails) n'est affiché qu'à moins de DISTANCE_DETAILS m (niveau de détail).
+## (un seul maillage, shader des façades), arbres (MultiMesh). Les détails (arbres,
+## réverbères, trottoirs) ne sont affichés qu'à moins de DISTANCE_DETAILS m (niveau de détail).
 
 const PAS_SOL := 12.5
 const DISTANCE_DETAILS := 450.0
@@ -90,10 +90,7 @@ func etape(budget_us: int) -> bool:
 
 func _finir() -> void:
 	_instance(noeud, "Sol", _sol, _materiau, DISTANCE_BATIMENTS)
-	var proche := Node3D.new()
-	proche.name = "Proche"
-	noeud.add_child(proche)
-	_instance(proche, "Details", _proche, _materiau, DISTANCE_DETAILS)
+	_instance(noeud, "Details", _proche, _materiau, DISTANCE_DETAILS)
 	_instance(noeud, "Batiments", _facades, materiau_facade(), DISTANCE_BATIMENTS)
 	sommets = _sol.nombre_sommets() + _proche.nombre_sommets() + _facades.nombre_sommets()
 	noeud.set_meta("sommets", sommets)
@@ -194,10 +191,10 @@ static func _bande(m: MaillageMonde, a: Vector2, b: Vector2, ya: float, yb: floa
 	var nrm := Vector2(-d.y, d.x)
 	var pa0 := a + nrm * o0
 	var pa1 := a + nrm * o1
-	var pb0 := b - d * 0.0 + nrm * o0
+	var pb0 := b + nrm * o0
 	var pb1 := b + nrm * o1
 	m.quad(Vector3(pa0.x, ya, pa0.y), Vector3(pa1.x, ya, pa1.y), Vector3(pb1.x, yb, pb1.y), Vector3(pb0.x, yb, pb0.y),
-			Vector3.UP, c, AMB, 0.0, Vector2(a.x, a.y) * 0.0, Vector2(absf(o1 - o0), lg))
+			Vector3.UP, c, AMB, 0.0, Vector2.ZERO, Vector2(absf(o1 - o0), lg))
 
 
 func _verts_rails_berges(t: Dictionary) -> void:
@@ -245,7 +242,6 @@ func _arbres(liste: PackedInt32Array) -> void:
 		var y := _h(a.x, a.z)
 		var basis := Basis(Vector3.UP, float(ia) * 2.4).scaled(Vector3.ONE * (h / 12.0))
 		(par_modele[ia % 2] as Array).append(Transform3D(basis, Vector3(a.x, y, a.z)))
-	var proche := noeud.get_node_or_null("Proche") as Node3D
 	for k in 2:
 		var l: Array = par_modele[k]
 		if l.is_empty():
@@ -262,10 +258,7 @@ func _arbres(liste: PackedInt32Array) -> void:
 		mmi.material_override = _materiau
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = DISTANCE_DETAILS + 150.0
-		if proche != null:
-			proche.add_child(mmi)
-		else:
-			noeud.add_child(mmi)
+		noeud.add_child(mmi)
 	noeud.set_meta("arbres", liste.size())
 
 

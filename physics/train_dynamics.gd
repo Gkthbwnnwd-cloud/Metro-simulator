@@ -24,6 +24,8 @@ var frein_maintien := true # frein d'immobilisation à l'arrêt
 var consigne_traction := 0.0
 var consigne_frein := 0.0
 var traction_autorisee := true # faux si portes non fermées, urgence, etc.
+## Facteur d'adhérence donné par le monde (1 sec ; 0,7 pluie ; 0,5 neige, à l'air libre).
+var facteur_adherence := 1.0
 
 
 func _init(p_spec: TrainSpec, voyageurs: int = 0) -> void:
@@ -62,7 +64,7 @@ func avancer(dt: float, pente_pour_mille: float) -> void:
 		effort_frein = move_toward(effort_frein, cible_f, pas_effort)
 
 	var masse_eff := masse_kg * spec.coef_masses_tournantes
-	var f_adherence := spec.adherence_sec * masse_kg * G
+	var f_adherence := spec.adherence_sec * facteur_adherence * masse_kg * G
 	# Traction : effort constant au démarrage, puis puissance constante.
 	var f_max_traction := minf(spec.acceleration_max * masse_eff, f_adherence)
 	var f_puissance := spec.puissance_max_w / maxf(vitesse, 1.0)

@@ -8,6 +8,7 @@
   const CLE_REGLAGES = "metro_reglages";
   const CLE_SAUVEGARDE = "metro_sauvegarde";
   const CLE_PREMIER = "metro_premier_lancement_fait";
+  const CLE_DEPART = "metro_dernier_depart"; // dernier départ choisi (menu Conduire)
 
   // Valeurs par défaut : docs/contrats/pont_web.md
   const DEFAUTS = Object.freeze({
@@ -149,6 +150,14 @@
       return ecrire(CLE_SAUVEGARDE, typeof json === "string" ? json : JSON.stringify(json));
     },
     effacerSauvegarde: function () { effacer(CLE_SAUVEGARDE); },
+    // Dernier départ choisi : { ligne, trajet, station, heure, meteo } (objet, ou {} si aucun).
+    lireDernierDepart: function () {
+      try {
+        const o = JSON.parse(lire(CLE_DEPART) || "{}");
+        return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+      } catch (e) { return {}; }
+    },
+    ecrireDernierDepart: function (o) { return ecrire(CLE_DEPART, JSON.stringify(o || {})); },
     premierLancementFait: function () { return lire(CLE_PREMIER) === "oui"; },
     marquerPremierLancement: function () { ecrire(CLE_PREMIER, "oui"); },
     // Drapeaux valables pour la session (onglet) seulement.

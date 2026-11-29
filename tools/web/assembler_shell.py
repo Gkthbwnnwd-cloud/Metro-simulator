@@ -14,6 +14,7 @@ les fichiers générés ne sont pas à jour).
 from __future__ import annotations
 
 import base64
+import json
 import sys
 from pathlib import Path
 
@@ -27,7 +28,7 @@ POLICES = RACINE / "assets" / "fonts"
 # Ordre de concaténation des scripts (les dépendances d'abord).
 SCRIPTS = [
     "stockage.js", "voix.js", "son.js", "icones.js", "ecrans.js",
-    "menus_accueil.js", "menus_jeu.js", "menus_reglages.js", "menus_credits.js", "conduite_vo.js",
+    "menus_accueil.js", "menus_jeu.js", "menus_depart.js", "menus_reglages.js", "menus_credits.js", "conduite_vo.js",
     "maquette.js", "shell.js",
 ]
 
@@ -63,6 +64,23 @@ def css_polices() -> str:
     return "\n".join(regles)
 
 
+def donnees_depart() -> str:
+    """Trajets de la ligne 6 avec le nom des stations, pour le menu de départ (menus_depart.js)."""
+    trajets = json.loads((RACINE / "data" / "trajets.json").read_text(encoding="utf-8"))
+    lignes: dict[str, dict] = {}
+    sortie = {}
+    for ident, t in trajets.items():
+        if t.get("ligne") != "M6":
+            continue
+        code = t["ligne"]
+        if code not in lignes:
+            ligne = json.loads((RACINE / "data" / "lines" / f"{code}.json").read_text(encoding="utf-8"))
+            lignes[code] = {s["id"]: s["nom"] for s in ligne["stations"]}
+        sortie[ident] = {"nom": t["nom"], "ligne": code,
+                         "stations": [{"id": s, "nom": lignes[code][s]} for s in t["stations"]]}
+    return json.dumps(sortie, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+
+
 def verifier_source(nom: str, texte: str) -> None:
     if "$GODOT_" in texte:
         raise SystemExit(f"Erreur : {nom} contient « $GODOT_ » (réservé aux marqueurs de Godot).")
@@ -84,6 +102,8 @@ def assembler() -> tuple[str, str]:
         morceaux.append(f"// ===== {nom} =====\n{texte}")
     credits = generer_credits.texte_json().strip().replace("</", "<\\/")
     morceaux.insert(0, f"// ===== credits.json (CREDITS.md) =====\nwindow.MetroCreditsDonnees = {credits};")
+    morceaux.insert(1, "// ===== data/trajets.json + data/lines/M6.json (ligne 6) =====\n"
+                    f"window.MetroDepartDonnees = {donnees_depart()};")
     js = "\n".join(morceaux)
     page = (base.replace("/*@@POLICES@@*/", css_polices())
                 .replace("/*@@CSS@@*/", css)

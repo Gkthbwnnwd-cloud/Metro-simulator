@@ -65,6 +65,7 @@ async function coucheVoiceOver(T) {
   const { page, verifier, orientation } = T;
   await reglerVoiceOver(T, true);
   await T.toucher("Conduire");
+  await T.toucherId("bouton-ligne-1");
   await T.toucher("Château de Vincennes vers Saint-Mandé");
   await page.waitForTimeout(150);
   const vu = await page.evaluate(function () {
@@ -148,6 +149,7 @@ async function coucheDesactivee(T) {
   const { page, verifier, orientation } = T;
   await reglerVoiceOver(T, false);
   await T.toucher("Conduire");
+  await T.toucherId("bouton-ligne-1");
   await T.toucher("Château de Vincennes vers Saint-Mandé");
   const vu = await page.evaluate(function () {
     const c = document.getElementById("conduite-vo");

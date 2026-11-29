@@ -1,4 +1,4 @@
-// Menus du jeu : menu principal, choix du trajet, mode de commande,
+// Menus du jeu : menu principal, trajets de la ligne 1, mode de commande,
 // « Comment jouer », pause, bilan de trajet, confirmation Oui / Non.
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
     const mode = S.reglages().mode_commande;
     boutons.push(
       E.bouton({ icone: "train", mot: "Conduire", desc: "Choisir un trajet.", classe: boutons.length ? "" : "principal",
-        action: M.conduire }),
+        action: function () { M.conduire(); } }),
       E.bouton({ icone: "commande", mot: "Mode de commande : " + (mode === "simple" ? "simple" : "complet"),
         action: M.modeCommande }),
       E.bouton({ icone: "reglages", mot: "Réglages", action: function () { M.reglages(M.principal); } }),
@@ -35,8 +35,9 @@
       contenu: [E.grille(boutons), M.groupeMain()] });
   };
 
-  M.conduire = function () {
-    E.afficher({ id: "conduire", titre: "Choisissez un trajet", retour: M.principal,
+  // Trajets de la ligne 1 (prototype). Le choix de la ligne est dans menus_depart.js (M.conduire).
+  M.trajetsLigne1 = function () {
+    E.afficher({ id: "conduire", titre: "Choisissez un trajet", retour: function () { M.conduire(); },
       contenu: [E.grille(M.TRAJETS.map(function (t) {
         return E.bouton({ icone: "train", mot: t.mot, desc: t.desc, action: function () { P().demarrer(t.id); } });
       }), "une-colonne")] });
@@ -134,6 +135,7 @@
     if (k === "trajet") {
       const t = M.TRAJETS.filter(function (x) { return x.id === v; })[0];
       if (t) return t.mot;
+      if (M.nomTrajet && M.nomTrajet(v)) return M.nomTrajet(v);
     }
     if (typeof v === "boolean") return v ? "oui" : "non";
     if (typeof v === "number") return String(Math.round(v * 10) / 10).replace(".", ",");
@@ -177,7 +179,7 @@
       texteLu: "Trajet terminé. " + texte + ". Choix : Rejouer, ou Menu principal.",
       contenu: blocs.concat([E.grille([
         E.bouton({ icone: "recommencer", mot: "Rejouer", classe: "principal",
-          action: function () { P().demarrer(rejouer); } }),
+          action: function () { P().demarrer(rejouer, P().etat.dernierOptions); } }),
         E.bouton({ icone: "maison", mot: "Menu principal", action: versMenu })
       ])]) });
   };

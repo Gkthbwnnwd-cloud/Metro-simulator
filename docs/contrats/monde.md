@@ -26,7 +26,7 @@ func mettre_a_jour(r_tete: float, delta: float, etat: Dictionary) -> void
 # etat : vitesse_ms, portes_etat (Portes.Etat), portes_cote ("droite"/"gauche"), phares_forts (bool)
 func regler(reglages: Dictionary) -> void        # luminosite_tunnel, puissance_phares, economie_batterie, secousses_camera
 func camera_cabine() -> Camera3D
-func zone(r_tete: float) -> String               # "tunnel" ou "station"
+func zone(r_tete: float) -> String               # "tunnel", "station" ou "air_libre"
 func definir_distance(m: float) -> void          # distance de chargement (qualité graphique)
 func positions_lampes() -> PackedVector3Array    # lampes de tunnel (éclairage)
 func signaux() -> Array                          # signaux posés (logique : étape 2)
@@ -113,3 +113,69 @@ vers un palier sombre, débouchés en plein cintre (rouges à Daumesnil), trémi
 carrelés au milieu du quai central de Nation, distributeurs verts, écrans « prochains passages »
 (deux temps, textes originaux) avec horloge, extincteurs, poubelles, papiers, une bouteille sur la
 voie et 2-3 rats par station (nœud `Rats`, `RatsVoie`, animés dans `_process`).
+
+## Ligne 6 : air libre (viaduc, pont de Bercy, extérieur, ciel, météo) — vague 2
+
+Agent Air libre. Dossiers : `world/viaduc/`, `world/exterieur/`, `world/environment/`
+(ciel, météo, précipitations), `world/morceaux/`, `world/track/line_data.gd`.
+
+### Données et découpage
+
+- `LineData` lit `sections`, `franchissements`, `stations_aeriennes`, `axe.sol` :
+  `section(pk) -> String` ("tunnel", "tranchee", "rampe", "viaduc", "pont" ; "tunnel" sans
+  données, ligne 1), `section_a(pk) -> Dictionary`, `air_libre(pk) -> bool`, `sol(pk) -> float`.
+- `PlanLigne.decouper` coupe aussi aux limites de sections. Types de pièces : `tunnel`,
+  `station`, `quai` (souterrain, agent Stations), `station_aerienne` (`StationAerienne`),
+  `viaduc` (`SectionViaduc`), `pont` (`PontBercy` + `PontBercyRoutier`), `tranchee` / `rampe`
+  (`SectionTranchee`). Têtes de tunnel : `plan.portails` ({pk, vers_ext}), `Portail`.
+  Les zones portent `air_libre` et `situation` ; pas de tympan de voûte à l'air libre.
+- `StyleStation.ajuster_plan(self)` est appelé à la fin de `PlanLigne._init`.
+
+### Éclairage (shader commun, ajouts)
+
+`#include "res://world/environment/air_libre.gdshaderinc"` + un bloc avant le tramage :
+- `UV2.x` ∈ ]1, 2] : part de lumière du jour (2 = plein air ; 1 → 2 sur 60 m dans le tunnel
+  derrière une tête) ; ]2, 3] : sous un abri (2,75 verrière, 2,4 marquises de Bel-Air).
+  Constantes `PlanLigne.AMB_AIR`, `AMB_ABRI`, `AMB_MARQUISE`.
+- Matériau EMISSIF avec `UV2.y < 0` : lampe allumée seulement la nuit (lanternes, réverbères,
+  phares des voitures, fenêtres des péniches) ; `OutilsAirLibre.LAMPE_NUIT`.
+- Uniformes de matériau (pas de globaux) réglés par `MeteoMonde` sur tous les matériaux
+  inscrits (`MeteoMonde.inscrire(mat)`) : soleil_dir, soleil_couleur, ciel_couleur,
+  sol_couleur, brume_couleur, brume_densite, nuit, mouille, neige_sol.
+- Ne pas employer `k_amb ≠ 1` dans `Balayage.ruban` à l'air libre (2,75 × 0,4 ≈ 1,1 = presque noir).
+
+### API `Monde` ajoutée
+
+```gdscript
+func zone(r_tete) -> String            # "station" le long d'un quai, "air_libre" sur tranchée/rampe/viaduc/pont, sinon "tunnel"
+func regler_meteo(heure_s: float, meteo: String) -> void  # "soleil","nuageux","pluie","neige","nuit" (nuit auto selon l'heure)
+func adherence() -> float              # tête à l'air libre : 1,0 sec / 0,7 pluie / 0,5 neige ; tunnel : 1,0
+func meteo() -> MeteoMonde             # nuit(), pluie(), neige(), heure_s, parametres
+func exterieur() -> Exterieur
+# mettre_a_jour : etat peut porter heure_jeu_s (s) et meteo (le soleil suit l'heure du jeu)
+```
+
+Défaut : 14 h, soleil. Le ciel (`ciel.gdshader`, fond `BG_SKY`) s'allume en plein air et
+quand une tête de tunnel est droit devant ; fond noir sinon. Portée de la caméra 1 900 m
+quand le ciel est visible. Pluie et neige : particules CPU sous la caméra et gouttes sur le
+pare-brise (`Precipitations`), seulement en plein air.
+
+### Extérieur (`world/exterieur/`)
+
+`Exterieur` : tuiles de 200 m (`TuileExterieur`) construites par étapes (4 ms par image) à
+moins de 600 m de la caméra dès que l'air libre est à moins de 900 m, libérées à 850 m ;
+cachées au fond des tunnels. Contenu : sol IGN (creusé au droit des tranchées), rues et
+trottoirs, espaces verts, voies ferrées, berges, réverbères, arbres (MultiMesh, 2 modèles),
+immeubles (`BatimentsExterieur` → `facade.gdshader` : fenêtres, rez-de-chaussée, balcons,
+toits en zinc / mansardes, fenêtres allumées la nuit). Détails visibles à 450 m, immeubles à
+1 600 m. `LointainExterieur` : Seine (`eau.gdshader`) prolongée à 1,7 km, quais hauts,
+rangées d'immeubles des rives, ponts voisins (silhouettes, positions approximatives),
+péniches, anneau d'horizon. `CirculationExterieur` : 64 voitures, 36 piétons.
+
+### À brancher par le chef de projet
+
+- Physique : `monde.adherence()`.
+- Heure : passer `heure_jeu_s` dans `etat` de `mettre_a_jour` (ou `regler_meteo`).
+- La cabine (`trains/cabine.gd`) garde son ambiance de tunnel : à l'air libre elle reste
+  sombre (à régler côté rame : `AMB` ≥ 2 quand `zone() == "air_libre"`).
+

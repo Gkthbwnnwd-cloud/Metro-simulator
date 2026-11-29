@@ -147,8 +147,15 @@ func _physics_process(delta: float) -> void:
 	qualite.surveiller(delta)
 	var s := session
 	var zone: String = monde.zone(s.dyn.position)
-	monde.mettre_a_jour(s.dyn.position, delta, {"vitesse_ms": s.dyn.vitesse, "portes_etat": s.portes.etat,
-		"portes_cote": s.portes.cote, "phares_forts": ecran.phares_forts})
+	var etat_monde := {"vitesse_ms": s.dyn.vitesse, "portes_etat": s.portes.etat,
+		"portes_cote": s.portes.cote, "phares_forts": ecran.phares_forts}
+	if "heure_jeu_s" in s:
+		etat_monde["heure_jeu_s"] = s.get("heure_jeu_s")
+	if "meteo" in s:
+		etat_monde["meteo"] = s.get("meteo")
+	monde.mettre_a_jour(s.dyn.position, delta, etat_monde)
+	if monde.has_method("adherence"):
+		s.dyn.facteur_adherence = float(monde.call("adherence"))
 	audio.mettre_a_jour({"vitesse_ms": s.dyn.vitesse, "effort_traction": s.dyn.effort_traction,
 		"effort_frein": s.dyn.effort_frein, "urgence": s.dyn.urgence, "zone": zone,
 		"rayon_courbe_m": s.trajet.rayon(s.dyn.position), "arret": s.dyn.est_arrete()}, delta)

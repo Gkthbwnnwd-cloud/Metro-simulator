@@ -12,6 +12,7 @@
     enPartie: false,      // l'interface HTML est cachée, le canvas reçoit les touchers
     jeuEnPartie: false,   // dernier « etat » reçu du jeu
     dernierTrajet: null,
+    dernierOptions: null, // station_depart, heure_s, meteo du dernier départ
     maquette: false,
     charge: false
   };
@@ -65,10 +66,12 @@
     etat: etat,
     envoyer: envoyer,
     envoyerReglages: function () { envoyer({ type: "reglages", reglages: S.reglages() }); },
-    demarrer: function (trajet) {
+    // options (facultatif) : { station_depart, heure_s, meteo } (menu de départ de la ligne 6).
+    demarrer: function (trajet, options) {
       etat.dernierTrajet = trajet;
+      etat.dernierOptions = options || null;
       V.couper();
-      envoyer({ type: "demarrer", trajet: trajet, reglages: S.reglages() });
+      envoyer(Object.assign({ type: "demarrer", trajet: trajet }, options || {}, { reglages: S.reglages() }));
       entrerEnPartie();
     },
     reprendreSauvegarde: function () {
