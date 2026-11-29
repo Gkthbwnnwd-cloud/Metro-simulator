@@ -119,3 +119,63 @@ Estimé (champ `estime: true` et `methode` dans le JSON) :
   des couloirs jusqu'au quai n'est pas cartographié (`estime.sorties_position_quai`) ;
 - **façades de quai** de Bérault : présentes dans OSM aujourd'hui, présence en
   2010 non vérifiée.
+
+## Ligne 6, tronçon Nation ⇄ Place d'Italie — `data/lines/M6.json` et `M6_environnement.json`
+
+Script : `python3 tools/data_pipeline/construire_ligne6.py [--hors-ligne]`
+(ou `construire_ligne.py --ligne M6`). Tests sans réseau : `test_ligne6.py`.
+Date de récupération : 28-29 novembre 2026.
+
+### Sources
+
+- **OpenStreetMap** (API 0.6 ; Overpass injoignable) — **ODbL 1.0**,
+  « © les contributeurs d'OpenStreetMap », https://www.openstreetmap.org/copyright.
+  Relations `route=subway` `ref=6` n° 3328764 (Nation → Charles de Gaulle - Étoile,
+  = sens 1 du jeu) et 123912 (sens inverse), `route_master` 3328765 ; relation
+  10837211 (Seine, `natural=water`) ; 18 tuiles `carte_m6_couloir_*.json` (±330 m,
+  tous les 300 m le long du sens 1), `carte_m6_nation_*.json` (boucle) et
+  `carte_m6_station_*.json` (±150 m). Utilisé : voies (tags `tunnel`, `bridge`,
+  `layer`), quais, aiguillages, bouches, ponts (`man_made=bridge`), bâtiments
+  (`height`, `building:levels`), rues, arbres, espaces verts, berges, voies ferrées.
+  `M6.json` et `M6_environnement.json` sont des bases dérivées : elles restent sous ODbL.
+- **IDFM GTFS** (Licence Mobilités, cache `desserte_ferree.json` déjà présent) :
+  noms officiels et correspondances (M1, M2, M9, RER A à Nation ; M8 à Daumesnil ;
+  M14 à Bercy ; M5, M7 à Place d'Italie).
+- **IGN RGE ALTI** via le service d'altimétrie de la Géoplateforme
+  (`data.geopf.fr/altimetrie`, ressource `ign_rge_alti_wld`) — **Licence Ouverte
+  Etalab 2.0** : altitude du sol (NGF-IGN69) sous l'axe tous les 5 m et grilles de
+  25 m autour des parties aériennes ; cache `data/raw/ign/`.
+
+### Mesuré (OSM / IGN)
+
+- Tracé : voie 1 OSM (quai de départ de Nation prolongé de 100 m en arrière sur la
+  boucle, puis itinéraire 3328764), même traitement que la ligne 1. **PK propres au
+  tronçon** : PK 0 = 100 m avant le centre du quai de Nation, Place d'Italie ≈ PK 4 819.
+- Stations, côtés et longueur des quais OSM (Nation 77,8 m, Bel-Air 76,8 m,
+  Place d'Italie 75,7 m ; Dugommier 66 m et Nationale 73 m mesurés mais non retenus
+  car plus courts que la rame ; ailleurs pas de quai OSM exploitable → 76 m estimé).
+- `sections` d'après les tags des ways : tunnel, tranchée (Bel-Air, `layer=-1` sans
+  tunnel), rampes (ni tunnel ni pont ni layer), viaduc (`bridge=viaduct`), pont
+  (partie du viaduc dans la surface `man_made=bridge` « Pont de Bercy » au-dessus de
+  la Seine, PK 3 185–3 345, cap ≈ 231°). Stations aériennes : Quai de la Gare,
+  Chevaleret, Nationale ; Bel-Air à l'air libre en tranchée (ses quais OSM portent
+  `level=1`, contradictoire avec la voie `layer=-1` : à vérifier sur photo).
+- Boucle de Nation (`boucle_nation`) : voies OSM 616555536 (668 m) et 371959798
+  (569 m, rayon mini ≈ 36 m au raccord), quais d'arrivée et de départ côte à côte.
+  La topologie OSM ne permet pas de reconstituer l'itinéraire arrivée → départ
+  (le quai de départ n'y est accessible que depuis la voie 1) : décrite telle quelle.
+- Appareils : raccord M14 à Bercy, bretelle et raccord M7 à Place d'Italie,
+  aiguilles de la boucle, voies vers la ligne 5 au-delà. **Aucun signal** OSM sur
+  le tronçon (`signaux` vide).
+
+### ESTIMÉ (`estime: true` et `methode`)
+
+- Profil en long : profondeurs des stations souterraines 5,5–8 m sous le sol IGN,
+  tranchée de Bel-Air 5,5 m, viaduc 7,5 m au-dessus du sol lissé, rail du pont de
+  Bercy 8,5 m au-dessus du tablier routier (≈ 13,5 m au-dessus de l'eau), portails
+  4,5 m sous le sol ; pentes ramenées à ≤ 40 ‰ (le viaduc est donc plus bas près
+  des rampes : dégagement ≈ 3 m seulement au-dessus du quai de Bercy).
+- Vitesses (70 km/h maxi, formule des courbes, 30 km/h à Nation), types des
+  rampes et de la tranchée, longueur de quai par défaut (76 m), hauteurs des
+  bâtiments sans `height` (3,1 m × étages + 1 m, ou valeur type), largeurs de rue
+  sans `width` (lanes × 3,25 m ou valeur type).

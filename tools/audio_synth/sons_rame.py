@@ -168,5 +168,5 @@ for _v in VITESSES:
     SONS.update(_avec_variantes(f"roulement_pneus_{_v}",
                                 lambda v=_v: _couche(v, (40, 7000), niveau=-15.0)))
 SONS.update(_avec_variantes("roulement_pneus_grave", lambda: _couche("moyen", (30, 260), 9.0, -16.0)))
-SONS.update(_avec_variantes("roues_guidage", lambda: _couche("moyen", (700, 5000), 9.0, -19.0)))
+SONS.update(_avec_variantes("roues_guidage", lambda: _couche("moyen", (700, 5000), 9.0, -17.0)))
 SONS.update(_avec_variantes("moteur_traction", _moteur))

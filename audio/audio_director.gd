@@ -2,15 +2,11 @@ class_name AudioDirector
 extends Node
 ## Directeur du son de la cabine (rame MP89CC sur pneus, ligne 6).
 ##
-## Contrat : docs/contrats/audio.md. Les lecteurs de la cabine sont des AudioStreamPlayer
-## NON positionnels : on ne règle que volume_db et pitch_scale (pas d'effet de bus,
-## impossible sur Safari). MixageRame calcule volumes et hauteurs visés ; _process() les
-## rejoint en douceur (pas de saut, pas de clic). Certaines couches existent en trois
-## versions pré-calculées (tunnel, station, air libre) : on passe de l'une à l'autre par
-## un fondu lent selon la zone. Les signaux et la voix ne sont jamais couverts : les
-## autres couches baissent pendant une voix et pendant un son-repère.
-## Zones : "tunnel", "station", "air_libre" (alias "viaduc") ; chaque zone a son ambiance
-## stéréo propre (ambiance_tunnel, ambiance_quai, ambiance_viaduc) et ses variantes.
+## Contrat : docs/contrats/audio.md. Lecteurs NON positionnels : seuls volume_db et pitch_scale
+## changent (pas d'effet de bus sur Safari) ; MixageRame calcule les cibles, _process() les
+## rejoint en douceur. Variantes pré-calculées par zone ("tunnel", "station", "air_libre",
+## alias "viaduc") en fondu lent, chaque zone a son ambiance stéréo. Signaux et voix jamais
+## couverts : les autres couches baissent pendant une voix et pendant un son-repère.
 
 const DOSSIER: String = "res://audio/sons/"
 const CHEMIN_MANIFESTE: String = "res://audio/sons/manifest.json"
@@ -128,9 +124,8 @@ func jouer(evenement: String) -> void:
 	_jouer_ponctuel(evenement, 1.0, 1.0)
 
 
-## Joue un son placé dans le monde (rames croisées, étape C). Le lecteur est renvoyé :
-## l'appelant peut le déplacer ; il se libère seul à la fin (un son en boucle doit être
-## arrêté par l'appelant avec queue_free()).
+## Son placé dans le monde (rames croisées) : lecteur renvoyé, libéré seul à la fin
+## (un son en boucle doit être arrêté par l'appelant avec queue_free()).
 func jouer_spatial(nom: String, position_monde: Vector3,
 		volume: float = 1.0) -> AudioStreamPlayer3D:
 	var flux: AudioStream = _charger_flux(nom)
@@ -160,9 +155,8 @@ func regler_volume_general(lineaire: float) -> void:
 	_volume_general = clampf(lineaire, 0.0, 2.0)
 
 
-## Volumes par couche venant des réglages : volume_moteurs, volume_roulement,
-## volume_ambiance, volume_reperes (0.0 .. 1.5, défaut 1.0). Les autres clés sont ignorées
-## (volume_voix est appliqué par la voix elle-même).
+## Réglages volume_moteurs, volume_roulement, volume_ambiance, volume_reperes (0.0 .. 1.5,
+## défaut 1.0) ; les autres clés (volume_voix…) sont ignorées ici.
 func regler_volumes(v: Dictionary) -> void:
 	for categorie in _volumes:
 		var cle: String = "volume_" + str(categorie)
@@ -198,13 +192,11 @@ func _process(delta: float) -> void:
 			_jouer_ponctuel(d[1], d[2], d[3])
 
 
-# ------------------------------------------------------------------ interne
-
 func _regler_lecteur(lecteur: AudioStreamPlayer, fichier: String, nom: String, vol: float,
 		k: float) -> void:
 	if lecteur.stream == null:
 		return
-	lecteur.pitch_scale = maxf(0.05, lerpf(lecteur.pitch_scale, float(_hauteur_cible[nom]), k))
+	lecteur.pitch_scale = clampf(lerpf(lecteur.pitch_scale, float(_hauteur_cible[nom]), k), 0.6, 1.6)
 	if vol < VOLUME_MIN:
 		if lecteur.playing:
 			lecteur.stop()
@@ -273,10 +265,6 @@ func _info(nom: String) -> Dictionary:
 	return {}
 
 
-func _chemin(nom: String) -> String:
-	return DOSSIER + nom + (".ogg" if _manifeste.has(nom + ".ogg") else ".wav")
-
-
 func _charger_manifeste() -> void:
 	var texte: String = FileAccess.get_file_as_string(CHEMIN_MANIFESTE)
 	var donnees: Variant = JSON.parse_string(texte) if texte != "" else null
@@ -290,7 +278,7 @@ func _charger_manifeste() -> void:
 func _charger_flux(nom: String) -> AudioStream:
 	if _flux.has(nom):
 		return _flux[nom]
-	var chemin: String = _chemin(nom)
+	var chemin: String = DOSSIER + nom + (".ogg" if _manifeste.has(nom + ".ogg") else ".wav")
 	var flux: AudioStream = null
 	if ResourceLoader.exists(chemin):
 		flux = load(chemin) as AudioStream
@@ -301,9 +289,7 @@ func _charger_flux(nom: String) -> AudioStream:
 		(flux as AudioStreamOggVorbis).loop = bool(info.get("boucle", false))
 	if flux is AudioStreamWAV and bool(info.get("boucle", false)):
 		var wav: AudioStreamWAV = flux as AudioStreamWAV
-		var echantillons: int = int(info.get("echantillons", 0))
-		if echantillons <= 0:
-			echantillons = int(round(wav.get_length() * wav.mix_rate))
+		var echantillons: int = int(info.get("echantillons", round(wav.get_length() * wav.mix_rate)))
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
 		wav.loop_end = echantillons

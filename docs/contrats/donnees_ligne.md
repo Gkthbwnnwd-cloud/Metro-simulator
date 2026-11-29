@@ -154,6 +154,42 @@ Présent pour `saint_mande`, `berault`, `chateau_de_vincennes`.
   projection de la bouche sur l'axe, pas le point d'arrivée sur le quai.
 - `voies_a_quai` : voies coupant le profil en travers au centre de la station.
 
+## Ligne 6 (`M6.json`, tronçon Nation ⇄ Place d'Italie) : champs ajoutés
+
+Même schéma version 2, avec ces différences et ajouts (additifs) :
+
+- PK propres au tronçon : PK 0 = 100 m avant le centre du quai de Nation ; sens 1 =
+  Nation → Place d'Italie. `troncon` décrit ce choix et les relations OSM.
+- `altitude_reference_ngf_m` : `alt` (axe) et `axe.sol` (sol IGN au droit de chaque
+  point, même longueur que `axe.points`) sont en m au-dessus de cette altitude NGF.
+- `stations[]` : `situation` ∈ {"souterraine", "tranchee", "aerienne"},
+  `profondeur_m` négative si le rail est au-dessus du sol, `altitude_rail_ngf_m`,
+  `altitude_sol_ngf_m`, `terminus_ligne` (Nation seulement ; `terminus` vaut true
+  aux deux bouts du tronçon), `configuration` pour les 10 stations.
+- `stations_aeriennes` (sur viaduc) et `stations_air_libre` (+ tranchée).
+- `sections` : liste triée couvrant tout l'axe sans trou
+  `{pk_debut, pk_fin, type, longueur_m, osm_ways, layer_osm, rail_sur_sol_m:{min,max,moyen},
+  estime, methode}` avec `type` ∈ {"tunnel", "tranchee", "rampe", "viaduc", "pont"} ;
+  un `pont` ajoute `nom`, `franchit`, `pk_eau`, `largeur_eau_m`,
+  `orientation_sens1_deg` (cap depuis le nord, sens horaire), `altitude_rail_ngf_m`,
+  `altitude_eau_ngf_m`, `rail_sur_eau_m`, `osm_ouvrage`, `wikidata`.
+- `boucle_nation` : quais (PK, décalage), voies de la boucle (`points` en
+  coordonnées locales tous les 5 m, longueur, rayon mini, extrémités et ce qu'elles
+  relient), aiguilles OSM, `remarque` sur les limites d'OSM.
+- `franchissements` : rues, voies ferrées et cours d'eau croisés par l'axe hors
+  tunnel `{pk, nature, nom, section}`.
+- `voies_extremites` : `boucle` (Nation), `ligne_continue` et `raccord` (Place d'Italie).
+
+### `M6_environnement.json` (compact, < 3 Mo)
+
+Même repère que `M6.json`. `zones` (parties hors tunnel, emprise ±`rayon_m` = 250 m),
+`terrain` (grilles IGN de 25 m), `batiments` (`p` emprise, `h` hauteur, `et`
+étages, `he` estimée, `sol`), `rues` (`l` largeur de chaussée, `le` estimée),
+`eau` (Seine découpée sur les emprises), `berges`, `espaces_verts`, `arbres`
+(triplets est, nord, hauteur|null), `alignements_arbres`, `ponts`, `voies_ferrees`.
+Polylignes et polygones en listes plates `[est0, nord0, est1, nord1, …]` ; le champ
+`format` du fichier rappelle ces conventions.
+
 ## Règles de validation (tests `tools/data_pipeline/test_*.py`)
 
 - 25 stations pour la ligne 1, dans l'ordre des PK croissants.
@@ -168,3 +204,7 @@ Présent pour `saint_mande`, `berault`, `chateau_de_vincennes`.
 - `signaux` : `voie` ∈ {1, 2}, `sens` ∈ {1, 2}.
 - `configuration` présente pour les 3 stations du prototype ; sorties à moins de
   250 m du centre ; `voies_a_quai` ≥ 2.
+- Ligne 6 (`test_ligne6.py`) : 10 stations dans l'ordre, 4,4–5,1 km entre Nation et
+  Place d'Italie, interstations 350–900 m, sections contiguës de types admis, un
+  `pont` (Pont de Bercy, Seine) entre Bercy et Quai de la Gare, Quai de la Gare /
+  Chevaleret / Nationale aériennes, environnement non vide et < 3 Mo, trajets M6.

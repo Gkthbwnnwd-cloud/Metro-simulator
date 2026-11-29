@@ -3,8 +3,8 @@ extends Node
 ## fait tourner la simulation à pas fixe, relie monde 3D, son, voix et écran de conduite,
 ## et sauvegarde automatiquement.
 
-const LIGNE := "res://data/lines/M1.json"
-const RAME := "res://data/rolling_stock/MP89CC.json"
+const DOSSIER_LIGNES := "res://data/lines/"
+const DOSSIER_RAMES := "res://data/rolling_stock/"
 const TRAJETS := "res://data/trajets.json"
 const PERIODE_SAUVEGARDE := 5.0
 
@@ -22,8 +22,6 @@ var qualite := QualiteGraphique.new()
 
 
 func _ready() -> void:
-	ligne = LineData.charger(LIGNE)
-	spec = TrainSpec.charger(RAME)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(TRAJETS))
 	trajets = d if typeof(d) == TYPE_DICTIONARY else {}
 	audio = AudioDirector.new()
@@ -95,7 +93,11 @@ func _reprendre() -> bool:
 
 func _creer_session(id: String) -> void:
 	trajet_id = id
-	var t := Trajet.creer(id, trajets[id], ligne, spec.longueur_m)
+	# Chaque trajet indique sa ligne (M1, M6…) et sa rame (MP89CC, MP89CC_5…).
+	var def: Dictionary = trajets[id]
+	ligne = LineData.charger(DOSSIER_LIGNES + str(def.get("ligne", "M1")) + ".json")
+	spec = TrainSpec.charger(DOSSIER_RAMES + str(def.get("rame", "MP89CC")) + ".json")
+	var t := Trajet.creer(id, def, ligne, spec.longueur_m)
 	session = SessionConduite.new(t, spec)
 	session.notation = str(Reglages.get_val("notation"))
 	session.mode_simple = Reglages.mode_simple()

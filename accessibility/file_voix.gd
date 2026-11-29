@@ -4,6 +4,8 @@ extends RefCounted
 ## 0 sécurité > 1 guidage > 2 PCC > 3 annonces. Un message plus important coupe
 ## le message en cours. Un message de même « clé » remplace l'ancien (ex. les crans).
 ## Les messages trop vieux sont abandonnés (« 50 mètres » ne sert plus à rien après 3 s).
+## Un message peut porter des clips pré-enregistrés (« clips » : ids du catalogue) et leur
+## durée réelle (« duree ») : le chien de garde attend alors la vraie fin du clip.
 
 signal parler(id: int, texte: String, interrompre: bool)
 signal couper
@@ -14,13 +16,16 @@ const DUREE_VIE := {"cran": 1.5, "distance": 2.5, "survitesse": 3.0, "limitation
 var en_cours: Dictionary = {}
 var attente: Array[Dictionary] = []
 var dernier_texte := ""
+var dernier_clips: Array = []
+var derniere_duree := 0.0
 var temps := 0.0
 var _prochain_id := 1
 
 
-func demander(texte: String, priorite: int, cle: String) -> void:
+func demander(texte: String, priorite: int, cle: String,
+		clips: Array = [], duree: float = 0.0) -> void:
 	var m := {"id": _prochain_id, "texte": texte, "priorite": priorite, "cle": cle,
-		"expire": temps + DUREE_VIE.get(cle, 20.0), "debut": 0.0}
+		"expire": temps + DUREE_VIE.get(cle, 20.0), "debut": 0.0, "clips": clips, "duree": duree}
 	_prochain_id += 1
 	attente = attente.filter(func(x): return x["cle"] != cle or cle == "")
 	if en_cours.is_empty():
@@ -43,14 +48,14 @@ func fin(id: int) -> void:
 ## Chien de garde : si la fin n'est jamais signalée (bug connu d'iOS), on passe au suivant.
 func avancer(dt: float) -> void:
 	temps += dt
-	if not en_cours.is_empty() and temps - en_cours["debut"] > duree_estimee(en_cours["texte"]) + 2.0:
+	if not en_cours.is_empty() and temps - en_cours["debut"] > duree_message(en_cours) + 2.0:
 		en_cours = {}
 		_suivant()
 
 
 func repeter() -> void:
 	if dernier_texte != "":
-		demander(dernier_texte, 1, "repeter")
+		demander(dernier_texte, 1, "repeter", dernier_clips, derniere_duree)
 
 
 func vider() -> void:
@@ -62,6 +67,12 @@ func vider() -> void:
 
 static func duree_estimee(texte: String) -> float:
 	return 0.6 + texte.length() / 13.0
+
+
+## Durée réelle du clip si elle est connue, sinon estimation d'après le texte.
+static func duree_message(m: Dictionary) -> float:
+	var d := float(m.get("duree", 0.0))
+	return d if d > 0.0 else duree_estimee(str(m.get("texte", "")))
 
 
 func _suivant() -> void:
@@ -77,4 +88,6 @@ func _dire(m: Dictionary, interrompre: bool) -> void:
 	en_cours = m
 	if m["cle"] != "cran" and m["cle"] != "distance":
 		dernier_texte = m["texte"]
+		dernier_clips = m.get("clips", [])
+		derniere_duree = float(m.get("duree", 0.0))
 	parler.emit(m["id"], m["texte"], interrompre)

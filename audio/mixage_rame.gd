@@ -21,7 +21,9 @@ const DELAI_AIR_ARRET_S: float = 1.2      # détente d'air après l'immobilisati
 const HAUTEUR_MIN: float = 0.6            # étirement maximal d'un enregistrement (pitch_scale)
 const HAUTEUR_MAX: float = 1.6
 ## Enregistrements du roulement, du plus lent au plus rapide (vitesse_ref_kmh croissante).
-const ROULEMENTS: Array = ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide"]
+const ROULEMENTS: Array = [
+	"roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
+]
 
 ## Sons ponctuels à jouer après calculer() : [nom, volume, hauteur, délai (s)].
 var evenements: Array = []

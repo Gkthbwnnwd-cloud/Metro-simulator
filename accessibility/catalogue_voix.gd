@@ -38,7 +38,7 @@ static func normaliser(texte: String) -> String:
 	return t
 
 
-func a(id: String) -> bool:
+func contient(id: String) -> bool:
 	return messages.has(id)
 
 
