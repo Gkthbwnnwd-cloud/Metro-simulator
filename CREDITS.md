@@ -87,12 +87,13 @@ Licences vérifiées dans le MODEL_CARD de chaque modèle le 2026-11-28
   version 2025 entraînée avec Piper 1.5), entraîné sur la *SIWIS French Speech Synthesis
   Database* (P.-E. Honnet, A. Lazaridis, P. N. Garner, J. Yamagishi ; Idiap / University of
   Edinburgh, https://datashare.is.ed.ac.uk/handle/10283/2353) — licence **CC BY 4.0**.
-  Fichiers concernés : `audio/voix/*.ogg` dont la voix est « annonce » ou « guidage ».
-- Régulateur du PCC (voix « pcc », « pcc_cri ») et seconde voix PCC (« pcc2 ») : modèle
-  `fr_FR-upmc-medium`, locuteurs « pierre » et « jessica », entraîné sur les données
-  *UPMC Pierre* de MaryTTS (https://github.com/marytts/upmc-pierre-data) — licence
-  **CC BY-SA 4.0**. Les fichiers `audio/voix/pcc*.ogg` sont donc eux aussi diffusés sous
-  licence CC BY-SA 4.0 (partage dans les mêmes conditions).
+  Fichiers concernés : `audio/voix/*.ogg` dont la voix est « annonce », « guidage » ou
+  « pcc2 » (seconde voix radio : poste énergie, régulatrice de relève).
+- Régulateur du PCC (voix « pcc » et « pcc_cri ») : modèle `fr_FR-upmc-medium`, locuteur
+  « pierre », entraîné sur les données *UPMC Pierre* de MaryTTS
+  (https://github.com/marytts/upmc-pierre-data) — licence **CC BY-SA 4.0**. Les fichiers
+  `audio/voix/pcc_*.ogg` (hors `pcc2_*`) sont donc eux aussi diffusés sous licence
+  CC BY-SA 4.0 (partage dans les mêmes conditions).
 - Modifications : diction ralentie (réglages Piper dans `tools/voix/moteur.py`), filtrage,
   compression, réverbération et bips radio pré-calculés (`tools/voix/effets.py`).
 
