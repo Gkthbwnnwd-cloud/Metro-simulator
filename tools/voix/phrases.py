@@ -124,7 +124,7 @@ ANNONCES = {
 GUIDAGE = [
     "Neutre", "Manipulateur relâché",
     "Traction 1", "Traction 2", "Traction 3", "Traction 4",
-    "Freinage 1", "Freinage 2", "Freinage 3", "Freinage 4",
+    "Freinage 1", "Freinage 2", "Freinage 3", "Freinage 4", "Urgence",
     "Repère dans 100 mètres", "50 mètres", "20 mètres", "10 mètres", "5 mètres",
     "Fermeture des portes.", "Vous pouvez fermer les portes.", "Ouverture à gauche.", "Ouverture à droite.",
     "Freinage d'urgence.", "Freinage d'urgence réarmé. Vous pouvez repartir.",
@@ -142,10 +142,11 @@ GUIDAGE = [
     "Les portes s'ouvrent. Patientez.", "Les portes se ferment. Patientez, puis accélérez.",
     "Touchez Portes pour fermer les portes, puis accélérez.",
     "Phares forts", "Phares normaux", "Menu : phares forts, klaxon, fermer.", "Menu fermé.",
+    "Menu : phares forts, klaxon, vue dégagée, loupe, fermer.", "Une seule vue pour l'instant : la cabine.",
     "Commandes affichées", "Vue dégagée activée. Touchez l'écran pour revoir les commandes.",
     "Pause. Appuyez sur Échap pour reprendre.",
 ]
-CLES_GUIDAGE = {"Traction": "cran", "Freinage ": "cran", "Neutre": "cran", "Manipulateur": "cran",
+CLES_GUIDAGE = {"Traction": "cran", "Freinage ": "cran", "Neutre": "cran", "Manipulateur": "cran", "Urgence": "cran",
                 "mètres": "distance", "Trop vite": "survitesse", "limitation": "limitation"}
 
 

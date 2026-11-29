@@ -43,8 +43,8 @@ la **BnF** (quatre tours en L, vitrées) visibles à droite en direction de l'es
 ## Images de référence (téléchargées)
 
 `data/raw/references/quai_de_la_gare/` : 02 quais sous la verrière (Chabe01, CC BY-SA 4.0, 2022),
-04 viaduc treillis au-dessus du carrefour (Greenski, CC BY-SA 3.0, 2014). 01 et 03 non téléchargés
-(limite de débit) — voir `sources.json` pour les pages.
+01 et 03 autres vues des quais (Chabe01, 2022 ; Idris2000, 2020, CC BY-SA 4.0), 04 viaduc treillis
+au-dessus du carrefour (Greenski, CC BY-SA 3.0, 2014).
 
 ## Incertitudes
 

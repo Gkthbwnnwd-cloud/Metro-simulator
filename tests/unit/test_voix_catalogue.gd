@@ -15,19 +15,21 @@ func test_catalogue_charge() -> void:
 func test_chaque_id_a_son_fichier() -> void:
 	for id in cat.messages:
 		var chemin := cat.chemin_clip(id)
-		verifier(FileAccess.file_exists(chemin) or ResourceLoader.exists(chemin), "clip manquant : " + chemin)
+		var present := FileAccess.file_exists(chemin) or ResourceLoader.exists(chemin)
+		verifier(present, "clip manquant : " + chemin)
 		verifier(cat.duree(id) > 0.2, "durée absente : " + id)
 
 
 func test_crans_du_manipulateur_couverts() -> void:
-	for c in Manipulateur.CRANS:
+	for c in Manipulateur.CRANS: # y compris « Urgence »
 		verifier(cat.id_pour(c["libelle"]) != "", "cran sans clip : " + c["libelle"])
 	verifier(cat.id_pour("Manipulateur relâché") != "", "« Manipulateur relâché »")
 
 
 func test_paliers_de_distance_couverts() -> void:
 	for p in GestionArrets.PALIERS:
-		var t := ("Repère dans %d mètres" % int(p)) if p == GestionArrets.PALIERS[0] else ("%d mètres" % int(p))
+		var premier: bool = p == GestionArrets.PALIERS[0]
+		var t := ("Repère dans %d mètres" % int(p)) if premier else ("%d mètres" % int(p))
 		verifier(cat.id_pour(t) != "", "palier sans clip : " + t)
 
 
@@ -43,7 +45,8 @@ func test_phrases_frequentes_de_la_session() -> void:
 
 func test_texte_normalise() -> void:
 	verifier_egal(cat.id_pour("  traction 2 "), cat.id_pour("Traction 2"), "casse et espaces ignorés")
-	verifier_egal(cat.id_pour("Fermeture des portes"), cat.id_pour("Fermeture des portes."), "point final ignoré")
+	var sans_point := cat.id_pour("Fermeture des portes")
+	verifier_egal(sans_point, cat.id_pour("Fermeture des portes."), "point final ignoré")
 	verifier_egal(cat.id_pour("Phrase qui n'existe pas"), "", "texte inconnu : synthèse")
 
 

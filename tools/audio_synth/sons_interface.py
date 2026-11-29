@@ -10,7 +10,7 @@ Le joueur se repère à l'oreille, chaque signal a donc une « signature » prop
 """
 import numpy as np
 
-from commun import (DEUX_PI, bruit, env_ad, env_trapeze, filtrer, modes, nb, norm_rms,
+from commun import (DEUX_PI, bruit, env_ad, env_trapeze, filtrer, nb, norm_rms,
                     passe_bande, phase_libre, rng_pour, temps)
 
 

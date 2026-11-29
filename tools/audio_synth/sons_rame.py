@@ -14,7 +14,7 @@ v (km/h) ≈ 0,144 × f (Hz), à ±20 %.
 """
 import numpy as np
 
-from commun import fondu, norm_rms, passe_bande, filtrer, resonance
+from commun import filtrer, fondu, passe_bande, resonance
 from lieux import NIVEAU_DB, VARIANTES, lieu
 from sources_reelles import charger, reference
 from traitement import (adoucir, anti_voix, aplatir, boucler, debruiter, extrait,
