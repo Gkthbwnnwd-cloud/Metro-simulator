@@ -49,8 +49,8 @@ def urgence():
     ph = phase_libre(np.full(n, 233.0))
     bourdon = _dents_de_scie(ph, 233.0) + 0.6 * _dents_de_scie(phase_libre(np.full(n, 246.0)), 246.0)
     bourdon *= sum(env_trapeze(n, d, 0.01, d + 0.4, 0.03) for d in (0.0, 0.55, 1.1))
-    air = norm_rms(filtrer(bruit(n, rng), passe_bande(400, 4000, 2))) * env_ad(n, 0.01, 0.9)
-    x = filtrer(np.tanh(0.8 * norm_rms(bourdon)), passe_bande(None, 6000, 2)) + 0.3 * air
+    air = norm_rms(filtrer(bruit(n, rng), passe_bande(400, 3500, 4))) * env_ad(n, 0.01, 0.9)
+    x = filtrer(np.tanh(0.8 * norm_rms(bourdon)), passe_bande(None, 5000, 4)) + 0.3 * air
     return x, {"boucle": False, "gain_db": -1.0}
 
 

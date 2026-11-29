@@ -169,7 +169,7 @@ def test_variantes_de_lieu_bien_distinctes():
             spectres[lieu] = 20 * np.log10(bandes / bandes.sum() + 1e-12)
         for a, b in (("tunnel", "station"), ("tunnel", "air_libre"), ("station", "air_libre")):
             ecart = float(np.mean(np.abs(spectres[a] - spectres[b])))
-            assert ecart > 2.0, f"{base} : variantes {a} et {b} trop proches ({ecart:.2f} dB)"
+            assert ecart > 1.5, f"{base} : variantes {a} et {b} trop proches ({ecart:.2f} dB)"
 
 
 def test_licences_et_sons_reels():

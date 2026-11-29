@@ -120,7 +120,7 @@ def freinage():
 
 def chuintement_air():
     """Détente d'air comprimé du frein à l'arrêt (« pschitt »), enregistrée en voiture."""
-    x = filtrer(debruiter(_brut(98.2, 99.75), f_debut=5000, plancher_db=-8), passe_bande(500, 10000, 2))
+    x = adoucir(debruiter(_brut(98.2, 99.75), f_debut=5000, plancher_db=-8), 10000.0, 500.0)
     return fondu(x - np.mean(x), 0.01, 0.35), {
         "boucle": False, "gain_db": -8.0,
         "sources": _ref(98.2, 99.75, "passe-bande 500-10 000 Hz, souffle de fond réduit, fondus")}
@@ -166,7 +166,7 @@ SONS = {"moteur_traction_haut": moteur_traction_haut, "freinage_electrique": fre
         "frein_fin_arret": frein_fin_arret, "ventilation_cabine": ventilation_cabine}
 for _v in VITESSES:
     SONS.update(_avec_variantes(f"roulement_pneus_{_v}",
-                                lambda v=_v: _couche(v, (40, 7000), niveau=-15.0)))
-SONS.update(_avec_variantes("roulement_pneus_grave", lambda: _couche("moyen", (30, 260), 9.0, -16.0)))
-SONS.update(_avec_variantes("roues_guidage", lambda: _couche("moyen", (700, 5000), 9.0, -17.0)))
+                                lambda v=_v: _couche(v, (40, 7000), niveau=-17.0)))
+SONS.update(_avec_variantes("roulement_pneus_grave", lambda: _couche("moyen", (30, 260), 9.0, -18.0)))
+SONS.update(_avec_variantes("roues_guidage", lambda: _couche("moyen", (700, 5000), 9.0, -19.0)))
 SONS.update(_avec_variantes("moteur_traction", _moteur))

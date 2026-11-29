@@ -66,7 +66,7 @@ def sonnerie_fermeture():
     for repetition in range(5):
         for i, f in enumerate((1174.66, 1479.98, 1760.0)):
             x += _clochette(n, repetition * 0.4 + i * 0.1, f)
-    x = filtrer(x, passe_bande(None, 8000, 2))          # partiels FM aigus adoucis
+    x = filtrer(x, passe_bande(None, 7000, 4))          # partiels FM aigus (et repliés) coupés
     return _salle("sonnerie_fermeture", x, 0.25), {"boucle": False, "gain_db": -3.0}
 
 

@@ -142,7 +142,7 @@
     "duree_s": 3.024,
     "echantillons": 133357,
     "frequence": 44100,
-    "gain_db": -13.07,
+    "gain_db": -12.17,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 23.4
   },
@@ -152,7 +152,7 @@
     "duree_s": 3.024,
     "echantillons": 133357,
     "frequence": 44100,
-    "gain_db": -19.51,
+    "gain_db": -20.51,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 23.4
   },
@@ -212,7 +212,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -4.37,
+    "gain_db": -5.65,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 46.3
   },
@@ -222,7 +222,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -7.75,
+    "gain_db": -10.61,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 46.3
   },
@@ -232,7 +232,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -6.4,
+    "gain_db": -8.4,
     "lieu": "station",
     "vitesse_ref_kmh": 46.3
   },
@@ -242,7 +242,7 @@
     "duree_s": 9.0032,
     "echantillons": 397043,
     "frequence": 44100,
-    "gain_db": -4.57,
+    "gain_db": -5.56,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 46.3
   },
@@ -252,7 +252,7 @@
     "duree_s": 9.0032,
     "echantillons": 397043,
     "frequence": 44100,
-    "gain_db": -9.1,
+    "gain_db": -12.23,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 46.3
   },
@@ -262,7 +262,7 @@
     "duree_s": 9.0032,
     "echantillons": 397043,
     "frequence": 44100,
-    "gain_db": -6.67,
+    "gain_db": -8.67,
     "lieu": "station",
     "vitesse_ref_kmh": 46.3
   },
@@ -272,7 +272,7 @@
     "duree_s": 2.9983,
     "echantillons": 132226,
     "frequence": 44100,
-    "gain_db": -4.2,
+    "gain_db": -5.31,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 23.4
   },
@@ -282,7 +282,7 @@
     "duree_s": 2.9983,
     "echantillons": 132226,
     "frequence": 44100,
-    "gain_db": -6.35,
+    "gain_db": -8.57,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 23.4
   },
@@ -292,7 +292,7 @@
     "duree_s": 2.9983,
     "echantillons": 132226,
     "frequence": 44100,
-    "gain_db": -4.47,
+    "gain_db": -6.47,
     "lieu": "station",
     "vitesse_ref_kmh": 23.4
   },
@@ -302,7 +302,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -3.3,
+    "gain_db": -4.19,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 46.3
   },
@@ -312,7 +312,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -8.55,
+    "gain_db": -11.52,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 46.3
   },
@@ -322,7 +322,7 @@
     "duree_s": 9.003,
     "echantillons": 397031,
     "frequence": 44100,
-    "gain_db": -4.87,
+    "gain_db": -6.87,
     "lieu": "station",
     "vitesse_ref_kmh": 46.3
   },
@@ -332,7 +332,7 @@
     "duree_s": 11.9802,
     "echantillons": 528329,
     "frequence": 44100,
-    "gain_db": -0.95,
+    "gain_db": -1.85,
     "lieu": "tunnel",
     "vitesse_ref_kmh": 57.8
   },
@@ -342,7 +342,7 @@
     "duree_s": 11.9802,
     "echantillons": 528329,
     "frequence": 44100,
-    "gain_db": -5.07,
+    "gain_db": -8.26,
     "lieu": "air_libre",
     "vitesse_ref_kmh": 57.8
   },
@@ -352,7 +352,7 @@
     "duree_s": 11.9802,
     "echantillons": 528329,
     "frequence": 44100,
-    "gain_db": -2.39,
+    "gain_db": -4.39,
     "lieu": "station",
     "vitesse_ref_kmh": 57.8
   },
