@@ -29,7 +29,7 @@ import phrases  # noqa: E402
 RACINE = ICI.parents[1]
 DOSSIER_OGG = RACINE / "audio" / "voix"
 CATALOGUE = RACINE / "data" / "voix" / "catalogue.json"
-VERSION_EFFETS = 4  # à augmenter quand effets.py change
+VERSION_EFFETS = 5  # à augmenter quand effets.py change
 
 
 def empreinte(entree: dict) -> str:

@@ -5946,9 +5946,9 @@
    "id": "nation",
    "nom": "Nation",
    "pk": 100.0,
-   "type_quai": "lateral",
+   "type_quai": "central",
    "cote_quai_sens1": "gauche",
-   "cote_quai_sens2": "droite",
+   "cote_quai_sens2": "gauche",
    "longueur_quai_m": 77.8,
    "profondeur_m": 6.8,
    "terminus": true,
@@ -6164,7 +6164,8 @@
    },
    "situation": "souterraine",
    "altitude_rail_ngf_m": 44.0,
-   "altitude_sol_ngf_m": 50.8
+   "altitude_sol_ngf_m": 50.8,
+   "methode_quai": "fiche docs/ligne6/stations/nation.md (photos) : quai central"
   },
   {
    "id": "picpus",

@@ -157,9 +157,22 @@ def _radio(x, graine, cri):
     return np.concatenate([_silence(0.03), bip_ouv, _silence(0.03), corps, bip_fin, _silence(0.05)])
 
 
+def rogner(x, seuil_db=-45.0, marge_s=0.02):
+    """Retire le silence de tête et de queue laissé par Piper (voix plus réactive)."""
+    n = int(0.01 * TAUX)
+    k = max(len(x) // n, 1)
+    r = np.sqrt(np.mean(x[: k * n].reshape(k, n) ** 2, axis=1)) + 1e-12
+    actives = np.nonzero(20 * np.log10(r / r.max()) > seuil_db)[0]
+    if len(actives) == 0:
+        return x
+    a = max(actives[0] * n - int(marge_s * TAUX), 0)
+    b = min((actives[-1] + 1) * n + int(marge_s * TAUX), len(x))
+    return x[a:b]
+
+
 def appliquer(x, effet, graine=0):
     """x : voix brute au taux TAUX (float). Renvoie le signal final normalisé."""
-    x = _passe_haut(np.asarray(x, dtype=np.float64), 60.0)
+    x = rogner(_passe_haut(np.asarray(x, dtype=np.float64), 60.0))
     x = x / (np.abs(x).max() + 1e-9)
     if effet == "aucun":
         y = compresser(x, -18.0, 2.0, 0.005, 0.12)

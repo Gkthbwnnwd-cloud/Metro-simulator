@@ -423,6 +423,19 @@ def franchissements(idx, axe, s_axe, sections, origine) -> list[dict]:
 # Construction
 # --------------------------------------------------------------------------
 
+def corriger_d_apres_references(ligne: dict) -> None:
+    """Corrections tirées des fiches de référence (docs/ligne6/stations/), quand les
+    photos contredisent OSM. Nation (ligne 6) : un quai central entre les deux voies,
+    donc portes à gauche dans les deux sens (circulation à droite)."""
+    for s in ligne["stations"]:
+        if s["id"] == "nation":
+            s["type_quai"] = "central"
+            s["cote_quai_sens1"] = "gauche"
+            s["cote_quai_sens2"] = "gauche"
+            s.setdefault("estime", {})["type_quai"] = True
+            s["methode_quai"] = "fiche docs/ligne6/stations/nation.md (photos) : quai central"
+
+
 def construire() -> tuple[dict, dict]:
     s1 = osm.lire_itineraire(sources.RELATION_M6_SENS1)
     s2 = osm.lire_itineraire(sources.RELATION_M6_SENS2)
@@ -617,6 +630,7 @@ def construire() -> tuple[dict, dict]:
     }
     env = environnement.construire(idx, axe, s, sections, origine, ref_ngf, eau, ponts)
     env["date_extraction"] = ligne_json["date_extraction"]
+    corriger_d_apres_references(ligne_json)
     return ligne_json, env
 
 

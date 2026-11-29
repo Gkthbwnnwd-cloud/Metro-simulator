@@ -41,9 +41,14 @@ def stations():
     """(id, nom, correspondances) des lignes 6 puis 1 (ligne 1 lue dans data/lines/M1.json).
     Une station commune (Nation) garde un seul nom ; ses correspondances vues de la
     ligne 1 ont un id à part (corresp_m1_<id>)."""
-    liste = [(sid, nom, corr, "") for sid, nom, corr in LIGNE6]
+    l6_json = RACINE / "data/lines/M6.json"
+    ligne6 = LIGNE6
+    if l6_json.exists():  # données de la ligne 6 quand elles existent (mêmes ids)
+        m6 = json.loads(l6_json.read_text(encoding="utf-8"))
+        ligne6 = [(st["id"], st["nom"], list(st.get("correspondances", []))) for st in m6["stations"]]
+    liste = [(sid, nom, corr, "") for sid, nom, corr in ligne6]
     m1 = json.loads((RACINE / "data/lines/M1.json").read_text(encoding="utf-8"))
-    l6 = {x[0] for x in LIGNE6}
+    l6 = {x[0] for x in ligne6}
     for st in m1["stations"]:
         pref = "m1_" if st["id"] in l6 else ""
         liste.append((st["id"], st["nom"], list(st["correspondances"]), pref))
