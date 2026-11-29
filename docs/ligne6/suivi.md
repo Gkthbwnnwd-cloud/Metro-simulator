@@ -1,0 +1,44 @@
+# Suivi des demandes du joueur (ligne 6, Nation ⇄ Place d'Italie)
+
+Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou simplification à signaler
+
+## Vague 1 : fondations
+- ✅ Données OSM / IDFM du tronçon (`data/lines/M6.json`, sections tunnel/tranchée/viaduc/pont, environnement)
+- ✅ Fiches de référence des 10 stations, du viaduc et du pont de Bercy (`docs/ligne6/stations/`)
+- ✅ Son propre (cause des grésillements corrigée, sons réels CC0, tunnel / station / viaduc distincts)
+- 🔧 Voix d'annonce et de radio pré-enregistrées (voix libres, effets haut-parleur et radio)
+- ✅ Option VoiceOver pendant la conduite · ✅ option « baisser le son quand une voix parle » · ✅ page Crédits
+- ✅ Grande manette à gauche façon simulateur (réglage « grande manette » en secours), boutons de base, tableau de bord MP89CC
+- ✅ Choix de la ligne et de la rame selon le trajet (MP89CC 5 voitures)
+
+## Vague 2 : le monde de la ligne 6
+- 🔧 Stations souterraines fidèles (Nation quai central, Picpus, Daumesnil, Dugommier, Bercy, Place d'Italie)
+- 🔧 Air libre : Bel-Air (tranchée), viaduc Vincent-Auriol, **pont de Bercy**, stations aériennes (Quai de la Gare, Chevaleret, Nationale), Seine, immeubles, rues, voitures, arbres
+- 🔧 Ciel, jour / nuit, pluie, neige, adhérence
+- 🔧 Détails de vie : rats, affiches originales, objets, travaux
+- ⏳ Menu : ligne 6, sens, station de départ, heure, météo
+- ⏳ Rame MP89CC 5 voitures (extérieur, intérieur), cabine et pupitre fidèles en 3D
+
+## Vague 3 : ligne vivante et exploitation
+- ⏳ Signaux et cantons, panneaux de vitesse (TIV), aiguilles visibles et fonctionnelles
+- ⏳ Rames de la ligne 6 en sens inverse (bruit, Doppler, phares), rames devant, perturbations, travaux, ralentissements
+- ⏳ Radio PCC fréquente (consignes, incidents, obstacles, vent, travaux, rappels à l'ordre, cris en cas de faute), bouton « Bien reçu »
+- ⏳ Séquence d'arrêt complète, horloge, ponctualité, note de fin de trajet
+- ⏳ Aller Nation → Place d'Italie puis retour ; terminus : sortir et changer de cabine (⚠️ Place d'Italie n'est pas un vrai terminus de la ligne 6 ; à Nation, la vraie ligne fait demi-tour par une boucle)
+
+## Vague 4 : hors de la cabine et voyageurs
+- ⏳ Sortir de la cabine à l'arrêt, joystick + regard, entrer dans les voitures, marcher dans la station
+- ⏳ Voies interdites et dangereuses : coupure du courant demandée à la radio, sinon cris et sanction
+- ⏳ Voyageurs qui montent et descendent, PMR, fauteuils, poussettes, valises, personnes âgées ; palette ; reproches radio si fermeture trop rapide
+- ⏳ Pauses avec les collègues (boire, discuter)
+
+## Vague 5 : jeu complet
+- ⏳ Incidents aléatoires (malaise, signal d'alarme, panne de signalisation)
+- ⏳ Tutoriel court, niveaux de difficulté
+- ⏳ Caméras (cabine, extérieure, quai, intérieure, libre)
+- ⏳ Performances iPhone, mode qualité réduite, sauvegarde automatique (existante, à étendre)
+- ⏳ Accessibilité complète vérifiée (VoiceOver, contraste, voix) sur toutes les nouveautés
+
+## Demandes au joueur (photos / sons qu'il peut faire)
+- Vidéo de la traversée du pont de Bercy (deux sens), sièges de Daumesnil / Bel-Air / Place d'Italie, sorties sur les quais, carreaux de Nation
+- Sons MP89CC sur la ligne 6 : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements
