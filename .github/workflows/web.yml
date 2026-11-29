@@ -24,7 +24,8 @@ jobs:
 
       - name: Tests Python (sons, données, page web)
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
           pip install --quiet numpy scipy soxr soundfile pytest
           python3 tools/web/assembler_shell.py --verifier
           python3 -m pytest -q tools
