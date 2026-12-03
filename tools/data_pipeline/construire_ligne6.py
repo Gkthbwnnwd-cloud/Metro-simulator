@@ -631,6 +631,8 @@ def construire() -> tuple[dict, dict]:
     env = environnement.construire(idx, axe, s, sections, origine, ref_ngf, eau, ponts)
     env["date_extraction"] = ligne_json["date_extraction"]
     corriger_d_apres_references(ligne_json)
+    import corridor  # noqa: E402 (même dossier)
+    corridor.filtrer(env, ligne_json)
     return ligne_json, env
 
 
