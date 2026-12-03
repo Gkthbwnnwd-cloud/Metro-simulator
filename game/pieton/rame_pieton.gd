@@ -6,7 +6,6 @@ extends Node3D
 ## sièges bleus, barres jaunes, voyageurs immobiles, cloisons des cabines avec leur porte.
 ## Géométrie pour le shader commun (MaillageMonde) ; maillages partagés par variante.
 
-const E := EmpriseRame
 const LZ := RameExterieure.LONG_CAISSE * 0.5
 const Y_BAS := RameExterieure.Y_BAS
 const Y_TOIT := RameExterieure.Y_TOIT
@@ -38,8 +37,8 @@ var _types: Array[String] = []
 
 func _init() -> void:
 	name = "RamePieton"
-	for i in E.NB_VOITURES:
-		_types.append("tete" if i == 0 else ("queue" if i == E.NB_VOITURES - 1 else "milieu"))
+	for i in EmpriseRame.NB_VOITURES:
+		_types.append("tete" if i == 0 else ("queue" if i == EmpriseRame.NB_VOITURES - 1 else "milieu"))
 		var v := MeshInstance3D.new()
 		v.material_override = EclairageMonde.materiau()
 		add_child(v)
@@ -49,8 +48,8 @@ func _init() -> void:
 ## Place les voitures d'après l'emprise (tête, sens, portes ouvertes).
 func placer(r: EmpriseRame) -> void:
 	var ouvert_local := r.cote_ouvert * r.sens # côté ouvert dans le repère de la caisse
-	for i in E.NB_VOITURES:
-		var pk := r.pk_tete - float(r.sens) * (i * E.PAS_VOITURE + LZ)
+	for i in EmpriseRame.NB_VOITURES:
+		var pk := r.pk_tete - float(r.sens) * (i * EmpriseRame.PAS_VOITURE + LZ)
 		_voitures[i].transform = r.plan.ligne.transform_voie(pk, r.sens, r.plan.ecart(pk))
 		var amb := roundf(clampf(r.plan.ambiance(pk), 0.0, 2.0))
 		_voitures[i].mesh = maillage(_types[i], ouvert_local, amb, i)
@@ -72,9 +71,9 @@ static func maillage(type: String, ouvert: int, amb: float, graine: int) -> Arra
 ## aux portes ; porte ouverte = baie libre entre le plancher et le haut de porte.
 static func _flanc(m: MaillageMonde, s: float, ouvert: bool, amb: float) -> void:
 	var coupes: Array[float] = [-LZ]
-	for z in E.PORTES_Z:
-		coupes.append(z - E.DEMI_PORTE)
-		coupes.append(z + E.DEMI_PORTE)
+	for z in EmpriseRame.PORTES_Z:
+		coupes.append(z - EmpriseRame.DEMI_PORTE)
+		coupes.append(z + EmpriseRame.DEMI_PORTE)
 	coupes.append(LZ)
 	for k in coupes.size() - 1:
 		var z0 := coupes[k]
@@ -87,18 +86,18 @@ static func _flanc(m: MaillageMonde, s: float, ouvert: bool, amb: float) -> void
 		elif ouvert:
 			bandes = [[Y_BAS, Y_SOL, C_BAS], [Y_HAUT_PORTE, Y_TOIT, C_CAISSE]]
 			for zb in [z0, z1]:
-				_plaque(m, s * (E.DEMI_CAISSE + 0.01), float(zb), float(zb), Y_SOL, Y_HAUT_PORTE, C_JAUNE, amb, 0.06)
+				_plaque(m, s * (EmpriseRame.DEMI_CAISSE + 0.01), float(zb), float(zb), Y_SOL, Y_HAUT_PORTE, C_JAUNE, amb, 0.06)
 		else:
 			bandes = [[Y_BAS, Y_SOL, C_BAS], [Y_SOL, 1.85, C_PORTE], [1.85, 2.45, C_VITRE],
 				[2.45, Y_HAUT_PORTE, C_PORTE], [Y_HAUT_PORTE, Y_TOIT, C_CAISSE]]
 		for b in bandes:
 			var ba: Array = b
-			_plaque(m, s * E.DEMI_CAISSE, z0, z1, ba[0], ba[1], ba[2], amb)
+			_plaque(m, s * EmpriseRame.DEMI_CAISSE, z0, z1, ba[0], ba[1], ba[2], amb)
 			var c_int: Color = ba[2]
 			if c_int != C_VITRE and c_int != C_PORTE:
 				c_int = C_INT
 			if float(ba[1]) > Y_SOL and float(ba[0]) < Y_PLAFOND:
-				_plaque(m, s * (E.DEMI_CAISSE - 0.05), z0, z1, maxf(ba[0], Y_SOL), minf(ba[1], Y_PLAFOND), c_int, 1.0)
+				_plaque(m, s * (EmpriseRame.DEMI_CAISSE - 0.05), z0, z1, maxf(ba[0], Y_SOL), minf(ba[1], Y_PLAFOND), c_int, 1.0)
 
 
 ## Plaque verticale à x constant, de z0 à z1 et de y0 à y1 (bande mince si z0 == z1).
@@ -114,13 +113,13 @@ static func _plaque(m: MaillageMonde, x: float, z0: float, z1: float, y0: float,
 
 ## Plancher, plafond lumineux, toit, bouts, cloisons de cabine, sièges, barres.
 static func _salle(m: MaillageMonde, type: String, amb: float) -> void:
-	var di := E.DEMI_CAISSE - 0.05
+	var di := EmpriseRame.DEMI_CAISSE - 0.05
 	m.quad(Vector3(-di, Y_SOL, -LZ), Vector3(di, Y_SOL, -LZ), Vector3(di, Y_SOL, LZ), Vector3(-di, Y_SOL, LZ),
 			Vector3.UP, C_PLANCHER, 1.0, 0.0)
 	m.quad(Vector3(-di, Y_PLAFOND, -LZ), Vector3(di, Y_PLAFOND, -LZ), Vector3(di, Y_PLAFOND, LZ),
 			Vector3(-di, Y_PLAFOND, LZ), Vector3.DOWN, C_PLAFOND, 1.0, 0.0)
 	m.boite(Transform3D(Basis(), Vector3(0.0, Y_PLAFOND - 0.01, 0.0)), Vector3(0.12, 0.01, LZ - 0.3), C_LUMIERE, 1.0, 1.0)
-	m.boite(Transform3D(Basis(), Vector3(0.0, Y_TOIT + 0.02, 0.0)), Vector3(E.DEMI_CAISSE, 0.03, LZ),
+	m.boite(Transform3D(Basis(), Vector3(0.0, Y_TOIT + 0.02, 0.0)), Vector3(EmpriseRame.DEMI_CAISSE, 0.03, LZ),
 			RameExterieure.C_TOIT, amb, 0.0)
 	for bout in [-1.0, 1.0]:
 		var b: float = bout
@@ -128,10 +127,10 @@ static func _salle(m: MaillageMonde, type: String, amb: float) -> void:
 		if cabine:
 			# Face de bout (pare-brise sombre, feux) et cloison de cabine avec sa porte.
 			m.boite(Transform3D(Basis(), Vector3(0.0, (Y_BAS + Y_TOIT) * 0.5, b * LZ)),
-					Vector3(E.DEMI_CAISSE, (Y_TOIT - Y_BAS) * 0.5, 0.02), C_CAISSE, amb, 0.0)
+					Vector3(EmpriseRame.DEMI_CAISSE, (Y_TOIT - Y_BAS) * 0.5, 0.02), C_CAISSE, amb, 0.0)
 			m.panneau(Transform3D(Basis(), Vector3(0.0, 2.15, b * (LZ + 0.03))),
 					Vector2(0.95, 0.45), C_VITRE, amb, 0.0)
-			var zc := b * (LZ - E.LONG_CABINE)
+			var zc := b * (LZ - EmpriseRame.LONG_CABINE)
 			for s in [-1.0, 1.0]:
 				m.boite(Transform3D(Basis(), Vector3(float(s) * 0.75, (Y_SOL + Y_PLAFOND) * 0.5, zc)),
 						Vector3(0.38, (Y_PLAFOND - Y_SOL) * 0.5, 0.03), C_CLOISON, 1.0, 0.0)
@@ -153,7 +152,7 @@ static func _sieges_et_barres(m: MaillageMonde, type: String) -> void:
 				var z := c + float(f) * 0.62
 				m.boite(Transform3D(Basis(), Vector3(x, 1.43, z)), Vector3(0.42, 0.05, 0.24), C_SIEGE, 1.0, 0.0)
 				m.boite(Transform3D(Basis(), Vector3(x, 1.75, z + float(f) * 0.24)), Vector3(0.42, 0.32, 0.04), C_SIEGE, 1.0, 0.0)
-	for z in E.PORTES_Z:
+	for z in EmpriseRame.PORTES_Z:
 		for s in [-1.0, 1.0]:
 			var p := Vector3(float(s) * 0.42, (Y_SOL + Y_PLAFOND) * 0.5, z)
 			m.boite(Transform3D(Basis(), p), Vector3(0.025, (Y_PLAFOND - Y_SOL) * 0.5, 0.025), C_JAUNE, 1.0, 0.6)

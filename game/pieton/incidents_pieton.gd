@@ -34,6 +34,7 @@ func sur_reponse(oui: bool) -> void:
 		b.dangers.confirme = true
 		Voix.dire("Vous insistez. Avancez vers la voie pour descendre.", 0, "confirmation")
 	else:
+		b.dangers.question_posee = false
 		Voix.dire("Vous restez sur le quai. Bonne décision.", 1, "confirmation")
 
 

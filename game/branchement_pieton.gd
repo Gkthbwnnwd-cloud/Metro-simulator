@@ -74,7 +74,11 @@ func brancher(p_principal: Node) -> void:
 	boutons.sortir.active.connect(sortir)
 	boutons.courant.active.connect(bouton_courant)
 	get_viewport().size_changed.connect(boutons.disposer)
-	Reglages.change.connect(func(_v: Dictionary) -> void: boutons.disposer())
+	Reglages.change.connect(_sur_reglages)
+
+
+func _sur_reglages(_v: Dictionary) -> void:
+	boutons.disposer()
 
 
 func _exit_tree() -> void:

@@ -31,8 +31,7 @@ var _regard_cumule := Vector2.ZERO
 
 
 ## Zone invisible : un doigt qui glisse fait tourner la vue.
-class ZoneRegard:
-	extends Control
+class ZoneRegard extends Control:
 	var cumul := Vector2.ZERO
 	var _dernier := Vector2.ZERO
 
@@ -48,8 +47,7 @@ class ZoneRegard:
 
 
 ## Bandeau d'aide : une ligne en haut, blanc sur noir.
-class BandeauAide:
-	extends Control
+class BandeauAide extends Control:
 	var texte := ""
 	var opacite := 0.8
 
@@ -78,9 +76,7 @@ func _ready() -> void:
 	b_courant.active.connect(func() -> void: courant_demande.emit())
 	b_aide.active.connect(func() -> void: aide_demandee.emit())
 	b_repeter.active.connect(Voix.repeter)
-	b_pause.active.connect(func() -> void:
-		routeur.tout_relacher()
-		pause_demandee.emit())
+	b_pause.active.connect(_pause)
 	for b: BoutonCompact in [b_cabine, b_courant, b_aide, b_repeter, b_pause]:
 		b.explique.connect(_expliquer)
 	joystick.explique.connect(_expliquer)
@@ -134,6 +130,11 @@ func _touche(touches: Array) -> float:
 		if Input.is_physical_key_pressed(k):
 			return 1.0
 	return 0.0
+
+
+func _pause() -> void:
+	routeur.tout_relacher()
+	pause_demandee.emit()
 
 
 func _expliquer(libelle: String) -> void:
