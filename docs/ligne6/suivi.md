@@ -22,7 +22,11 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 ## Vague 3 : ligne vivante et exploitation
 - ✅ Signaux et cantons, panneaux de vitesse (TIV) · ⏳ aiguilles commandées
 - ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ⏳ perturbations, travaux, ralentissements
-- ⏳ Radio PCC fréquente (consignes, incidents, obstacles, vent, travaux, rappels à l'ordre, cris en cas de faute), bouton « Bien reçu »
+- ✅ Conduite libre sans aide : pas de freinage automatique ni de limiteur ni de veille ; limite affichée pour information ; conséquences réelles (fautes au bilan, collision, déraillement en courbe ou sur aiguille, heurtoir, écran « Accident »)
+- ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
+- ✅ Son vérifié : limiteur + plafond doux, volumes lissés, polyphonie bornée, alerte si son bloqué, souffle du tunnel et joints forts à grande vitesse ; test automatique `tests/web/test_son.js`
+- ✅ Stations Nation → Place d'Italie vérifiées une par une (`docs/ligne6/verification_stations.md`)
+- ⏳ Radio PCC encore plus fréquente (incidents, obstacles, vent, travaux)
 - ⏳ Séquence d'arrêt complète, horloge, ponctualité, note de fin de trajet
 - ⏳ Aller Nation → Place d'Italie puis retour ; terminus : sortir et changer de cabine (⚠️ Place d'Italie n'est pas un vrai terminus de la ligne 6 ; à Nation, la vraie ligne fait demi-tour par une boucle)
 
