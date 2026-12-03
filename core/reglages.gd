@@ -29,6 +29,8 @@ const DEFAUTS := {
 	"volume_reperes": 1.0,
 	"voiceover_conduite": false,
 	"baisser_sons_voix": true,
+	"radio_frequence": "normale", # radio PCC : "rare", "normale", "frequente" (à documenter dans pont_web.md)
+	"retournement_nation": "changement_cabine", # terminus Nation : "changement_cabine" ou "boucle" (core/terminus.gd)
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()

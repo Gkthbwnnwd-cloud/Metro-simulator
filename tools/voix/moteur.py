@@ -24,7 +24,7 @@ MODELES = {
     "siwis": {"chemin": "siwis/medium/fr_FR-siwis-medium",
               "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef"},
     "upmc": {"chemin": "upmc/medium/fr_FR-upmc-medium",
-             "sha256": "9abb3800c199148897a9ed64e100d224f3de83579f100044174ad19418f1786f"},
+             "sha256": "5fb1f33170653efe62f5d209d7c89743c5402e24e6010cb0b66cd39ec836e315"},
 }
 
 # Voix du jeu : modèle, locuteur, réglages Piper (diction lente et posée).

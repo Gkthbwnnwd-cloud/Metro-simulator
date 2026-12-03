@@ -89,6 +89,21 @@ CRIS = {
     "pcc_cri_inacceptable": "C'est inacceptable ! Vous attendez mes ordres, c'est compris ?",
 }
 
+# Messages demandés par l'exploitation (core/radio_pcc.gd, core/exploitation.gd).
+PCC.update({
+    "pcc_rame_arretee": "Train 6 12, rame arrêtée devant vous. Ralentissez.",
+    "pcc_depart_portes": "Train 6 12, ne partez pas portes ouvertes. Attendez la fermeture des portes.",
+    "pcc_prise_service_italie": "Train 6 12, ici le PCC. Bonne prise de service. Départ de Place d'Italie, voie 2, à l'heure.",
+    "pcc_prise_service_depart": "Train 6 12, ici le PCC. Bonne prise de service. Départ autorisé.",
+})
+_INTERSTATIONS_L6 = [("nation", "Nation"), ("picpus", "Picpus"), ("bel_air", "Bel-Air"),
+                     ("daumesnil", "Daumesnil"), ("dugommier", "Dugommier"), ("bercy", "Bercy"),
+                     ("quai_de_la_gare", "Quai de la Gare"), ("chevaleret", "Chevaleret"),
+                     ("nationale", "Nationale"), ("place_d_italie", "Place d'Italie")]
+for (ia, na), (ib, nb) in zip(_INTERSTATIONS_L6, _INTERSTATIONS_L6[1:]):
+    PCC[f"pcc_travaux_{ia}_{ib}"] = f"Train 6 12, travaux entre {na} et {nb}. Limitation à 15 kilomètres heure."
+
+
 PRIORITES_SECURITE = {"pcc_arretez_vous", "pcc_personne_voie", "pcc2_coupure_incident"}
 
 

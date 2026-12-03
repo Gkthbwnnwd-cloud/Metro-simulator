@@ -1,0 +1,73 @@
+class_name BoutonsCabine
+extends RefCounted
+## Deux petits boutons ajoutés à l'écran de conduite (sans modifier ui/driving/ecran_conduite.gd) :
+## « Sortir de la cabine » (visible à l'arrêt) et « Courant » (Rétablir / Couper le courant,
+## visible quand il sert). Au bord opposé à la manette, à mi-hauteur : hors du centre libre,
+## loin du bandeau et de la rangée du bas. Zones de toucher ≥ 44 × 44 pt.
+
+const LARGEUR := 64.0
+const HAUTEUR := 52.0
+const MARGE := 8.0
+
+var ecran: Control
+var sortir := BoutonCompact.new("Sortir de la cabine", "retour", false, "Sortir")
+var courant := BoutonCompact.new("Couper le courant", "urgence", false, "Courant")
+
+
+func _init(p_ecran: Control) -> void:
+	ecran = p_ecran
+	courant.couleur_contour = StyleConduite.ROUGE
+	sortir.visible = false
+	courant.visible = false
+	if ecran == null:
+		return
+	var parent: Node = ecran.get("panneaux") if "panneaux" in ecran else ecran
+	for b in [sortir, courant]:
+		parent.add_child(b)
+		b.explique.connect(_expliquer)
+	var routeur: Variant = ecran.get("routeur")
+	if routeur is RouteurTactile:
+		(routeur as RouteurTactile).widgets.append(sortir)
+		(routeur as RouteurTactile).widgets.append(courant)
+	disposer()
+
+
+func disposer() -> void:
+	if ecran == null or not ecran.is_inside_tree():
+		return
+	var t := ecran.get_viewport_rect().size
+	var k := Reglages.echelle_texte()
+	var w := maxf(LARGEUR, roundf(LARGEUR * k))
+	var h := maxf(HAUTEUR, roundf(HAUTEUR * k))
+	var x := t.x - MARGE - w if not Reglages.gaucher() else MARGE
+	var y := roundf(t.y * 0.36)
+	sortir.position = Vector2(x, y)
+	sortir.size = Vector2(w, h)
+	courant.position = Vector2(x, y + h + MARGE)
+	courant.size = Vector2(w, h)
+	for b in [sortir, courant]:
+		b.taille_mot = maxi(12, roundi(6.0 + 6.0 * k))
+		b.opacite = Reglages.opacite_panneaux()
+
+
+func regler(montrer_sortir: bool, mot_courant: String) -> void:
+	sortir.visible = montrer_sortir
+	courant.visible = mot_courant != ""
+	if mot_courant != "" and courant.libelle != mot_courant:
+		courant.libelle = mot_courant
+		StyleConduite.nommer(courant, mot_courant)
+		courant.queue_redraw()
+
+
+func liberer() -> void:
+	var routeur: Variant = ecran.get("routeur") if is_instance_valid(ecran) else null
+	if routeur is RouteurTactile:
+		(routeur as RouteurTactile).widgets.erase(sortir)
+		(routeur as RouteurTactile).widgets.erase(courant)
+	for b in [sortir, courant]:
+		if is_instance_valid(b):
+			b.queue_free()
+
+
+func _expliquer(libelle: String) -> void:
+	Voix.dire(libelle, 1, "explique")

@@ -22,6 +22,7 @@ var _minuterie_sauvegarde := 0.0
 var _minuterie_telemetrie := 0.0
 var qualite := QualiteGraphique.new()
 var trafic: BranchementTrafic = null
+var exploitation: BranchementExploitation = null
 
 
 func _ready() -> void:
@@ -152,6 +153,10 @@ func _creer_session(id: String) -> void:
 	trafic = BranchementTrafic.new()
 	add_child(trafic)
 	trafic.brancher(session, audio, monde)
+	# Horaires, radio du PCC, travaux, note d'exploitation (docs/contrats/trafic.md).
+	exploitation = BranchementExploitation.new()
+	add_child(exploitation)
+	exploitation.brancher(session, ecran, trafic)
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
 
 
@@ -169,6 +174,9 @@ func _arreter() -> void:
 	if trafic != null:
 		trafic.queue_free()
 		trafic = null
+	if exploitation != null:
+		exploitation.queue_free()
+		exploitation = null
 	audio.mettre_a_jour({"vitesse_ms": 0.0, "zone": "tunnel", "arret": true}, 0.0)
 	WebBridge.envoyer({"type": "etat", "en_partie": false})
 

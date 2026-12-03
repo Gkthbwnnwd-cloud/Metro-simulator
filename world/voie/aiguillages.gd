@@ -87,3 +87,57 @@ static func _moteur(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk: flo
 
 static func _point(ligne: LineData, origine: Vector3, pk: float, x: float) -> Vector3:
 	return ligne.position_axe(pk) - origine + ligne.droite(pk) * x
+
+
+# ---------- Lames mobiles (aiguilles commandées, signaling/aiguilles.gd) ----------
+
+const ANGLE_LAMES := 0.011 # rad : la pointe s'écarte d'environ 11 cm sur 10 m de lames
+const LONGUEUR_LAMES := 10.0
+
+
+## Deux lames qui pivotent autour de leur talon (côté cœur). Placées dans le repère du
+## monde (le monde est à l'origine). regler(0) : position normale ; regler(1) : déviée.
+class LamesAiguille:
+	extends Node3D
+
+	var pivots: Array[Node3D] = []
+	var sens_ecart := 1.0
+	var deviation := 0.0
+
+	func regler(p_deviation: float) -> void:
+		deviation = clampf(p_deviation, 0.0, 1.0)
+		var ang := lerpf(Aiguillages.ANGLE_LAMES, -Aiguillages.ANGLE_LAMES, deviation) * sens_ecart
+		for p in pivots:
+			p.rotation.y = ang
+
+
+## point : {voie (1|2), pk (pointe), pk_coeur, cote} (voir Aiguilles). Lames en acier poli,
+## éclairées par le shader commun avec l'ambiance du lieu.
+static func creer_lames(plan: PlanLigne, point: Dictionary, materiau: Material) -> LamesAiguille:
+	var ligne := plan.ligne
+	var pk := float(point["pk"])
+	var dir := signf(float(point["pk_coeur"]) - pk)
+	var x0 := (1.0 if int(point["voie"]) == 1 else -1.0) * ligne.entraxe * 0.5
+	var z := (ligne.tangente(pk) * dir).normalized()
+	var x := Vector3.UP.cross(z).normalized()
+	var n := LamesAiguille.new()
+	n.name = "Lames_%d_%d" % [int(point["voie"]), int(pk)]
+	n.sens_ecart = 1.0 if str(point.get("cote", "droite")) == "droite" else -1.0
+	n.transform = Transform3D(Basis(x, Vector3.UP, z), ligne.position_axe(pk) + ligne.droite(pk) * x0)
+	var amb := plan.ambiance(pk)
+	var m := MaillageMonde.new()
+	m.boite(Transform3D(Basis(), Vector3(0.0, SectionVoie.Y_TRAVERSE + 0.07, -LONGUEUR_LAMES * 0.5)),
+			Vector3(0.03, 0.06, LONGUEUR_LAMES * 0.5), SectionVoie.C_RAIL, amb, 0.0)
+	var mesh := m.vers_mesh()
+	for c in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(float(c) * (SectionVoie.X_RAIL - 0.08), 0.0, LONGUEUR_LAMES)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = materiau
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(mi)
+		n.add_child(pivot)
+		n.pivots.append(pivot)
+	n.regler(0.0)
+	return n

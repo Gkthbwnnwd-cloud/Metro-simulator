@@ -7,6 +7,8 @@ const NOMS_ERREURS := {
 	"survitesse": "Freinage d'urgence pour excès de vitesse",
 	"station_brulee": "Station dépassée sans arrêt",
 	"depassement_repere": "Arrêt après le repère",
+	"signal_ferme": "Signal fermé franchi ou abordé trop vite",
+	"rapprochement": "Trop près de la rame de devant",
 }
 
 
@@ -23,9 +25,13 @@ static func lignes(s: SessionConduite) -> Array:
 		erreurs.append(NOMS_ERREURS.get(e, e))
 	var minutes := int(s.temps_total) / 60
 	var secondes := int(s.temps_total) % 60
-	return [
+	var l: Array = [
 		{"titre": "Note des arrêts : %d sur 100" % s.arrets.note_moyenne(), "elements": []},
 		{"titre": "Arrêts :", "elements": arrets},
 		{"titre": "Erreurs : aucune, bravo !" if erreurs.is_empty() else "Erreurs :", "elements": erreurs},
 		{"titre": "Durée : %d min %02d s" % [minutes, secondes], "elements": []},
 	]
+	# Exploitation (core/exploitation.gd) : ponctualité, précision, confort, consignes radio.
+	if s.exploitation != null and s.exploitation.has_method("lignes_bilan"):
+		l.append_array(s.exploitation.call("lignes_bilan"))
+	return l

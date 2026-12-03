@@ -7,6 +7,9 @@ extends Camera3D
 ## défile légèrement de côté comme en vrai). Champ horizontal naturel de 65° (sans
 ## déformation) en paysage. Secousses (désactivables : secousses_camera) : petites
 ## vibrations selon la vitesse, léger roulis en courbe, tangage vers l'avant au freinage.
+## Deux cabines (tête et queue de la rame), chacune allumée ou éteinte ; seule la cabine
+## occupée est montrée. Terminus : commencer_marche() fait longer la rame à la vue, à
+## hauteur d'yeux sur le quai, puis finir_marche() installe le conducteur dans l'autre cabine.
 
 const HAUTEUR := 2.05
 const RECUL := 1.4
@@ -19,8 +22,15 @@ const PLONGEE := -0.035 # rad : regard un peu baissé vers la voie
 const TANGAGE_PAR_MS2 := 0.006 # rad par m/s² (1,3 m/s² de freinage ≈ 0,45°)
 const ROULIS_PAR_MS2 := 0.012
 
+const HAUTEUR_QUAI_YEUX := 2.65 # m au-dessus des pistes : quai ≈ 1 m + yeux debout 1,65 m
+const ECART_QUAI := 2.3 # m de l'axe de la voie : à un pas de la rame
+
 var secousses := true
-var cabine: Cabine
+var cabine: Cabine # cabine occupée (montrée)
+var cabine_opposee: Cabine # autre bout de la rame (cachée)
+var _marche := -1.0 # temps écoulé de la marche le long du quai (< 0 : pas de marche)
+var _marche_duree := 6.0
+var _marche_cote := 1.0
 var _t := 0.0
 var _v_prec := 0.0
 var _acc := 0.0
@@ -38,10 +48,55 @@ func _init() -> void:
 	cabine = Cabine.new()
 	cabine.name = "Cabine"
 	add_child(cabine)
+	cabine_opposee = Cabine.new()
+	cabine_opposee.name = "CabineOpposee"
+	cabine_opposee.role = "queue"
+	cabine_opposee.allumee = false
+	cabine_opposee.visible = false
+	add_child(cabine_opposee)
 
 
 func equiper(materiau: Material) -> void:
 	cabine.construire(materiau)
+	cabine_opposee.construire(materiau)
+
+
+## Clé mise ou retirée dans la cabine occupée.
+func allumer_cabine(oui: bool) -> void:
+	cabine.regler_allumee(oui)
+
+
+## État des deux cabines : {"tete": allumée ?, "queue": allumée ?}.
+func etat_cabines() -> Dictionary:
+	var e := {}
+	e[cabine.role] = cabine.allumee
+	e[cabine_opposee.role] = cabine_opposee.allumee
+	return e
+
+
+## Terminus : la vue longe la rame sur le quai (côté `cote` : +1 droite, -1 gauche du sens
+## de marche), de la cabine occupée vers l'autre, en `duree` s ; l'intérieur est caché.
+func commencer_marche(duree: float, cote: float = 1.0) -> void:
+	_marche = 0.0
+	_marche_duree = maxf(duree, 0.1)
+	_marche_cote = signf(cote) if cote != 0.0 else 1.0
+	cabine.visible = false
+
+
+func en_marche() -> bool:
+	return _marche >= 0.0
+
+
+## Fin de la marche : le conducteur est dans l'autre cabine (les rôles s'échangent).
+func finir_marche() -> void:
+	_marche = -1.0
+	var c := cabine
+	cabine = cabine_opposee
+	cabine_opposee = c
+	cabine.role = "tete"
+	cabine_opposee.role = "queue"
+	cabine.visible = true
+	cabine_opposee.visible = false
 
 
 ## Portée de la vue (m), réglée par Monde selon la distance de chargement.
@@ -57,6 +112,11 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 		_acc = lerpf(_acc, a, 1.0 - exp(-delta / 0.4))
 	_v_prec = vitesse
 	_pret = true
+	cabine.afficher_vitesse(vitesse * 3.6)
+	cabine.regler_jour(plan.ligne.air_libre(trajet.pk_de_r(r_tete - RECUL)))
+	if _marche >= 0.0:
+		_placer_marche(trajet, plan, r_tete, delta)
+		return
 	var p_av := _point(trajet, plan, r_tete - BOGIE_AV)
 	var p_ar := _point(trajet, plan, r_tete - BOGIE_AR)
 	var avant := p_av - p_ar
@@ -87,6 +147,19 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 	var base := Basis.looking_at(avant, Vector3.UP)
 	base = base * Basis(Vector3.UP, lacet) * Basis(Vector3.RIGHT, PLONGEE + tangage) * Basis(Vector3.BACK, _roulis)
 	transform = Transform3D(base, pos)
+
+
+## Vue d'une personne qui marche sur le quai le long de la rame, regard vers l'autre bout.
+func _placer_marche(trajet: Trajet, plan: PlanLigne, r_tete: float, delta: float) -> void:
+	_marche += delta
+	var k := smoothstep(0.0, 1.0, clampf(_marche / _marche_duree, 0.0, 1.0))
+	var r := r_tete - RECUL - k * (trajet.longueur_train - 2.0 * RECUL)
+	var pk := trajet.pk_de_r(r)
+	var tf := trajet.transform(r, plan.ecart(pk) + _marche_cote * ECART_QUAI)
+	var arriere := tf.basis.z.normalized() # -Z = sens de marche : on regarde vers la queue
+	var pas := sin(_marche * 9.0) * 0.02 if secousses else 0.0
+	var vise := arriere - tf.basis.x * _marche_cote * 0.25
+	transform = Transform3D(Basis.looking_at(vise.normalized(), Vector3.UP), tf.origin + Vector3.UP * (HAUTEUR_QUAI_YEUX + pas))
 
 
 func _point(trajet: Trajet, plan: PlanLigne, r: float) -> Vector3:

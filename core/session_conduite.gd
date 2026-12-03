@@ -10,6 +10,8 @@ signal son(nom: String)
 signal station_approche(arret: Dictionary)
 signal erreur(details: Dictionary)
 signal trajet_termine(resume: Dictionary)
+## Pour la radio PCC : portes_trop_tot, traction_portes, survitesse, klaxon, erreur (docs/contrats/trafic.md).
+signal evenement(nom: String, details: Dictionary)
 
 const PRIO_SECURITE := 0
 const PRIO_GUIDAGE := 1
@@ -27,11 +29,23 @@ var mode_simple := false
 ## Point d'extension (signalisation, signaling/controle_signaux.gd) : r où la tête doit
 ## s'arrêter (signal fermé devant) ; INF = aucun. Utilisé par le limiteur du mode simple.
 var arret_impose_r := INF
+## Terminus (core/terminus.gd) : cabine_active faux = clé retirée (pas de traction) ;
+## intercepteur_fin vrai = la session continue à l'arrivée (terminer(true) force la fin).
+var cabine_active := true
+var intercepteur_fin: Callable
+var terminus: RefCounted = null
+var trajets_faits: Array[String] = []
 
 ## Heure du jeu (secondes depuis minuit) : avance avec le temps de jeu (lue par l'écran de conduite).
 var heure_jeu_s := 6.5 * 3600.0
 ## Météo du trajet : "soleil", "nuageux", "pluie", "neige" (menu de départ).
 var meteo := "soleil"
+## Exploitation (docs/contrats/trafic.md) : RadioPcc, Exploitation (note du Bilan), retard en s
+## (> 0 retard, null inconnu) et limitations temporaires {r_debut, r_fin, kmh} (travaux, vent).
+var radio: RefCounted = null
+var exploitation: RefCounted = null
+var ecart_horaire_s: Variant = null
+var limites_temporaires: Array[Dictionary] = []
 
 var en_pause := false
 var termine := false
@@ -66,8 +80,12 @@ func vitesse_kmh() -> float:
 	return dyn.vitesse * 3.6
 
 
-func limite_kmh() -> float:
-	return trajet.limite_kmh(dyn.position)
+func limite_kmh() -> float: # limitations temporaires comprises
+	return TravauxLigne.limite(self)
+
+
+func prochaine_baisse(horizon: float) -> Dictionary:
+	return TravauxLigne.prochaine_baisse(self, horizon)
 
 
 func bloquee() -> bool:
@@ -94,11 +112,14 @@ func relacher_manipulateur() -> void:
 func commande_portes() -> void:
 	if bloquee():
 		return
+	if portes.ouvertes() and arrets.temps_arret_restant > 0.5 and not arrets.arret_vise().get("dernier", false):
+		evenement.emit("portes_trop_tot", {"restant_s": arrets.temps_arret_restant})
 	arrets.commande_portes()
 
 
 func klaxon() -> void:
 	son.emit("klaxon")
+	evenement.emit("klaxon", {})
 
 
 func urgence_manuelle() -> void:
@@ -143,13 +164,14 @@ func avancer(dt: float) -> void:
 		_attentes[cle] -= dt
 	portes.avancer(dt)
 	arrets.avancer_temps(dt)
-	dyn.traction_autorisee = portes.fermees()
+	dyn.traction_autorisee = portes.fermees() and cabine_active
 	dyn.consigne_traction = manip.traction()
 	if mode_simple:
 		_aide_mode_simple()
 	dyn.consigne_frein = manip.frein()
 	if manip.traction() > 0.0 and not portes.fermees():
-		dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0)
+		if dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0):
+			evenement.emit("traction_portes", {})
 	_gerer_urgence()
 	var etait_en_marche := not dyn.est_arrete()
 	dyn.avancer(dt, trajet.pente(dyn.position))
@@ -169,7 +191,7 @@ func avancer(dt: float) -> void:
 func _aide_mode_simple() -> void:
 	var cible := limite_kmh()
 	var horizon := dyn.distance_freinage(0.4) + 30.0
-	var b := trajet.prochaine_baisse(dyn.position, horizon)
+	var b := prochaine_baisse(horizon)
 	if not b.is_empty():
 		cible = minf(cible, float(b["kmh"]))
 	if vitesse_kmh() > cible - LIMITEUR_MARGE_KMH:
@@ -210,7 +232,8 @@ func _controler_vitesse() -> void:
 	elif niveau == ControleVitesse.Niveau.ALERTE:
 		if dire_une_fois("Trop vite ! Limite %d. Freinez." % int(limite), PRIO_SECURITE, "survitesse", 4.0):
 			son.emit("alerte")
-	var baisse := trajet.prochaine_baisse(dyn.position, 200.0)
+			evenement.emit("survitesse", {"kmh": vitesse_kmh(), "limite": limite})
+	var baisse := prochaine_baisse(200.0)
 	# Annoncée une seule fois par limitation (remise à zéro quand la limite change).
 	if not baisse.is_empty() and float(baisse["kmh"]) != _baisse_annoncee and not dyn.est_arrete():
 		_baisse_annoncee = float(baisse["kmh"])
@@ -238,19 +261,44 @@ func signaler_erreur(code: String, titre: String, texte: String, options: Array 
 	if not erreur_differee.is_empty():
 		return
 	erreur_differee = {"code": code, "titre": titre, "texte": texte, "options": options}
+	evenement.emit("erreur", erreur_differee)
+
+
+func radio_bien_recu() -> void: # bouton « Bien reçu » (game/commandes_externes.gd)
+	if radio != null:
+		radio.call("bien_recu")
 
 
 func _sur_portes(etat: int, cote: String) -> void:
 	arrets.sur_portes(etat, cote)
 
 
-func terminer() -> void:
+func terminer(force: bool = false) -> void:
+	if not force and intercepteur_fin.is_valid() and bool(intercepteur_fin.call()):
+		return
 	termine = true
 	trajet_termine.emit(resume())
 
 
+## Terminus : même session sur le trajet inverse `t` (horloge, notes, erreurs cumulées).
+func changer_trajet(t: Trajet) -> void:
+	var notes := arrets.notes
+	trajets_faits.append(trajet.nom)
+	trajet = t
+	arrets = GestionArrets.new(self)
+	arrets.notes = notes
+	dyn.position = 0.0
+	dyn.vitesse = 0.0
+	termine = false
+	erreur_differee = {}
+	arret_impose_r = INF
+	_baisse_annoncee = -1.0
+	_derniere_limite = -1.0
+	manip.placer(Manipulateur.NEUTRE)
+
+
 func resume() -> Dictionary:
-	return {"trajet": trajet.nom, "arrets": arrets.notes, "erreurs": erreurs,
+	return {"trajet": " puis ".join(PackedStringArray(trajets_faits + [trajet.nom])), "arrets": arrets.notes, "erreurs": erreurs,
 		"duree_s": int(temps_total), "note_moyenne": arrets.note_moyenne(), "bilan": Bilan.lignes(self)}
 
 
@@ -258,7 +306,7 @@ func vers_dict() -> Dictionary:
 	return {"trajet": trajet.id, "dyn": dyn.vers_dict(), "portes": portes.vers_dict(),
 		"arrets": arrets.vers_dict(), "temps_total": temps_total, "erreurs": erreurs,
 		"erreur_en_cours": erreur_en_cours, "erreur_differee": erreur_differee,
-		"cran": manip.index, "heure_jeu_s": heure_jeu_s, "meteo": meteo}
+		"cran": manip.index, "heure_jeu_s": heure_jeu_s, "meteo": meteo, "trajets_faits": trajets_faits}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -271,4 +319,5 @@ func depuis_dict(d: Dictionary) -> void:
 	erreur_differee = d.get("erreur_differee", {})
 	heure_jeu_s = float(d.get("heure_jeu_s", heure_jeu_s))
 	meteo = str(d.get("meteo", meteo))
+	trajets_faits.assign(d.get("trajets_faits", []))
 	manip.index = Manipulateur.NEUTRE # le doigt n'est plus sur le manipulateur

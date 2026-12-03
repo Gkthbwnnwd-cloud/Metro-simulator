@@ -990,8 +990,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.198,
-   "empreinte": "4ab988c13cf95c5a"
+   "duree_s": 4.97,
+   "empreinte": "2aa41843bf4f9eeb"
   },
   "pcc_aiguille": {
    "texte": "Train 6 12, aiguille en position. Vous pouvez avancer.",
@@ -999,8 +999,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.48,
-   "empreinte": "06acecb57fa9e671"
+   "duree_s": 4.94,
+   "empreinte": "465e2d5b14b5300d"
   },
   "pcc_appel": {
    "texte": "Train 6 12, ici le PCC. Répondez.",
@@ -1008,8 +1008,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.687,
-   "empreinte": "5abb46c1b8b0f0ec"
+   "duree_s": 4.52,
+   "empreinte": "2f57e88f7e6633ae"
   },
   "pcc_arret_prochaine": {
    "texte": "Train 6 12, arrêtez-vous à la prochaine station et attendez mes instructions.",
@@ -1017,8 +1017,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.7,
-   "empreinte": "b7c2ef5931325148"
+   "duree_s": 5.1,
+   "empreinte": "7dfded5e8da2b197"
   },
   "pcc_arretez_vous": {
    "texte": "Train 6 12, arrêtez-vous. Je répète : arrêtez-vous.",
@@ -1026,8 +1026,8 @@
    "effet": "radio",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.17,
-   "empreinte": "5d95b1826c2b231e"
+   "duree_s": 4.99,
+   "empreinte": "b8d335c6138fb71e"
   },
   "pcc_autorise_repartir": {
    "texte": "Train 6 12, vous êtes autorisé à repartir.",
@@ -1035,8 +1035,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.47,
-   "empreinte": "a8b2efc5612b51db"
+   "duree_s": 3.79,
+   "empreinte": "5b5533d914121954"
   },
   "pcc_avance": {
    "texte": "Train 6 12, vous êtes en avance. Prolongez l'arrêt de trente secondes.",
@@ -1044,8 +1044,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.8,
-   "empreinte": "4ece8f32be8845da"
+   "duree_s": 5.57,
+   "empreinte": "66b5de6eae9bfb1a"
   },
   "pcc_bien_recu": {
    "texte": "Bien reçu, train 6 12.",
@@ -1053,8 +1053,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 2.49,
-   "empreinte": "db839511df843faa"
+   "duree_s": 2.79,
+   "empreinte": "136f2a0ea4993f4e"
   },
   "pcc_canton_libre": {
    "texte": "Train 6 12, le canton est libre. Vous pouvez avancer.",
@@ -1062,8 +1062,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.33,
-   "empreinte": "3ff8fc83898bec74"
+   "duree_s": 4.79,
+   "empreinte": "13483c2dad6eaa2a"
   },
   "pcc_canton_occupe": {
    "texte": "Train 6 12, le canton suivant est occupé. Attendez au signal.",
@@ -1071,8 +1071,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.86,
-   "empreinte": "adbebe0d65634a8b"
+   "duree_s": 5.25,
+   "empreinte": "74ce7db01a215f6b"
   },
   "pcc_changement_cabine": {
    "texte": "Train 6 12, prenez la cabine opposée et annoncez-vous.",
@@ -1080,8 +1080,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.832,
-   "empreinte": "5ed3ef904ac3addb"
+   "duree_s": 4.48,
+   "empreinte": "0e06d4f52bb5f0da"
   },
   "pcc_cri_cabine": {
    "texte": "Train 6 12 ! Ne quittez pas la cabine sans autorisation !",
@@ -1089,8 +1089,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 3.8,
-   "empreinte": "c281ef9311228245"
+   "duree_s": 4.33,
+   "empreinte": "29035d0deb2a88ce"
   },
   "pcc_cri_courant": {
    "texte": "Le courant n'est pas coupé ! Danger de mort ! Remontez immédiatement !",
@@ -1098,8 +1098,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.729,
-   "empreinte": "c7c26dbae2ff7118"
+   "duree_s": 5.27,
+   "empreinte": "fe721d408b462fe1"
   },
   "pcc_cri_inacceptable": {
    "texte": "C'est inacceptable ! Vous attendez mes ordres, c'est compris ?",
@@ -1107,8 +1107,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.31,
-   "empreinte": "a456c8daf044a11e"
+   "duree_s": 4.46,
+   "empreinte": "880830fd88c0654b"
   },
   "pcc_cri_portes": {
    "texte": "Train 6 12 ! Portes ouvertes en marche ! Arrêtez le train !",
@@ -1116,8 +1116,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.03,
-   "empreinte": "4608bdf6b3a57d26"
+   "duree_s": 4.67,
+   "empreinte": "2d4ed1f482e25528"
   },
   "pcc_cri_signal": {
    "texte": "Train 6 12 ! Vous avez franchi un signal fermé ! Arrêt immédiat !",
@@ -1125,8 +1125,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.61,
-   "empreinte": "360176a5142077fc"
+   "duree_s": 5.43,
+   "empreinte": "da8befe88c8c06cd"
   },
   "pcc_cri_stop": {
    "texte": "Train 6 12 ! Arrêtez-vous immédiatement !",
@@ -1134,8 +1134,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 2.909,
-   "empreinte": "7dbaec1313ae647b"
+   "duree_s": 3.31,
+   "empreinte": "569bab05d97ea170"
   },
   "pcc_cri_voies": {
    "texte": "Train 6 12 ! Vous n'avez pas l'autorisation de descendre sur les voies ! Remontez tout de suite !",
@@ -1143,8 +1143,8 @@
    "effet": "radio_cri",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 5.53,
-   "empreinte": "df5ba75197af60e8"
+   "duree_s": 6.9,
+   "empreinte": "d03e1707092b6d1b"
   },
   "pcc_depart_difficulte": {
    "texte": "Train 6 12, vous êtes parti alors qu'une personne était en difficulté. Soyez attentif.",
@@ -1152,8 +1152,17 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.96,
-   "empreinte": "5056352b2d29ab5f"
+   "duree_s": 6.48,
+   "empreinte": "aa8701f947b5ae91"
+  },
+  "pcc_depart_portes": {
+   "texte": "Train 6 12, ne partez pas portes ouvertes. Attendez la fermeture des portes.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.81,
+   "empreinte": "ca9af67860ac714f"
   },
   "pcc_fauteuil": {
    "texte": "Train 6 12, voyageur en fauteuil roulant à la prochaine station. Laissez-lui le temps, sortez la palette si besoin.",
@@ -1161,8 +1170,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.7,
-   "empreinte": "fd652700c30c59c3"
+   "duree_s": 8.19,
+   "empreinte": "675d242d81b24549"
   },
   "pcc_feuilles": {
    "texte": "Train 6 12, feuilles mortes sur le viaduc. Adhérence réduite, prudence.",
@@ -1170,8 +1179,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.22,
-   "empreinte": "7604bb72e653a2f8"
+   "duree_s": 5.88,
+   "empreinte": "0c0cf0d225baed3e"
   },
   "pcc_fin_message": {
    "texte": "Terminé pour le PCC.",
@@ -1179,8 +1188,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 2.08,
-   "empreinte": "2dccdd21c8d13b7e"
+   "duree_s": 1.93,
+   "empreinte": "0016973f8d786d10"
   },
   "pcc_fin_retenue": {
    "texte": "Train 6 12, fin de retenue. Vous pouvez fermer les portes et repartir.",
@@ -1188,8 +1197,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.03,
-   "empreinte": "b7967fcdb4c0ad8d"
+   "duree_s": 5.89,
+   "empreinte": "a88e1d20c04ea2a9"
   },
   "pcc_franchissement": {
    "texte": "Train 6 12, je vous autorise à franchir le signal fermé, en marche à vue.",
@@ -1197,8 +1206,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.84,
-   "empreinte": "ace7ee6acef46f25"
+   "duree_s": 5.56,
+   "empreinte": "80d350b2e4b108bd"
   },
   "pcc_intervalle": {
    "texte": "Train 6 12, intervalle réduit. Gardez vos distances.",
@@ -1206,8 +1215,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.19,
-   "empreinte": "88434e0a7fa2742c"
+   "duree_s": 4.77,
+   "empreinte": "1e280a71731921ed"
   },
   "pcc_malaise": {
    "texte": "Train 6 12, malaise voyageur à bord. Restez à quai, les secours arrivent.",
@@ -1215,8 +1224,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.92,
-   "empreinte": "9c22fab86f02722e"
+   "duree_s": 6.46,
+   "empreinte": "bffd3df71e68fa32"
   },
   "pcc_malaise_fin": {
    "texte": "Train 6 12, les secours ont pris en charge le voyageur. Vous êtes autorisé à repartir.",
@@ -1224,8 +1233,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.25,
-   "empreinte": "a71bdd46010b3d78"
+   "duree_s": 7.09,
+   "empreinte": "8a35a9392f55151b"
   },
   "pcc_marche_vue": {
    "texte": "Train 6 12, marche à vue jusqu'au prochain signal. Prudence.",
@@ -1233,8 +1242,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.31,
-   "empreinte": "ddf75728ff1213cc"
+   "duree_s": 5.29,
+   "empreinte": "30b3bdaa74021ec4"
   },
   "pcc_marche_vue_fin": {
    "texte": "Train 6 12, fin de marche à vue. Reprenez la marche normale.",
@@ -1242,8 +1251,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.59,
-   "empreinte": "e6ca21ad25d642e1"
+   "duree_s": 5.15,
+   "empreinte": "f933267f6255575c"
   },
   "pcc_obstacle": {
    "texte": "Train 6 12, obstacle signalé sur la voie 1, dans l'interstation Bercy, Quai de la Gare. Marche à vue.",
@@ -1251,8 +1260,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.35,
-   "empreinte": "d2aee9d76c928ede"
+   "duree_s": 8.26,
+   "empreinte": "ff4df32062191ee5"
   },
   "pcc_obstacle_leve": {
    "texte": "Train 6 12, l'obstacle est retiré. Reprenez la marche normale.",
@@ -1260,8 +1269,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.8,
-   "empreinte": "f9f18dd068eed6b5"
+   "duree_s": 5.48,
+   "empreinte": "65868f73bc116377"
   },
   "pcc_panne_signal": {
    "texte": "Train 6 12, panne de signalisation entre Daumesnil et Bercy. Marche à vue sur la voie 1.",
@@ -1269,8 +1278,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.22,
-   "empreinte": "8f9bf3d01a7ebd3e"
+   "duree_s": 6.89,
+   "empreinte": "2ad4fd88056d249a"
   },
   "pcc_personne_voie": {
    "texte": "Train 6 12, personne signalée sur les voies. Arrêtez-vous immédiatement.",
@@ -1278,8 +1287,8 @@
    "effet": "radio",
    "priorite": 0,
    "cle": "pcc",
-   "duree_s": 4.99,
-   "empreinte": "cc7a1575a8163547"
+   "duree_s": 5.63,
+   "empreinte": "3f5d22d6592aa965"
   },
   "pcc_pluie": {
    "texte": "Train 6 12, voie glissante sur le viaduc. Freinez plus tôt.",
@@ -1287,8 +1296,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.32,
-   "empreinte": "62519f7336b3c3c4"
+   "duree_s": 5.24,
+   "empreinte": "f862084eb63fe6e3"
   },
   "pcc_portes_vite": {
    "texte": "Train 6 12, vous fermez les portes trop vite. Laissez le temps aux voyageurs.",
@@ -1296,8 +1305,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.15,
-   "empreinte": "a63f5238be172c91"
+   "duree_s": 5.92,
+   "empreinte": "6c71c31df71f123c"
   },
   "pcc_prise_service": {
    "texte": "Train 6 12, ici le PCC. Bonne prise de service. Départ de Nation, voie 1, à l'heure.",
@@ -1305,8 +1314,26 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.211,
-   "empreinte": "a47abb9575bfc080"
+   "duree_s": 8.76,
+   "empreinte": "fcae6ce47cecad91"
+  },
+  "pcc_prise_service_depart": {
+   "texte": "Train 6 12, ici le PCC. Bonne prise de service. Départ autorisé.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.1,
+   "empreinte": "bd81b2a09ac130b3"
+  },
+  "pcc_prise_service_italie": {
+   "texte": "Train 6 12, ici le PCC. Bonne prise de service. Départ de Place d'Italie, voie 2, à l'heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 9.07,
+   "empreinte": "ae5c71813d2bfb38"
   },
   "pcc_ralentissement_30": {
    "texte": "Train 6 12, ralentissement à 30 kilomètres heure jusqu'à la prochaine station.",
@@ -1314,8 +1341,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.02,
-   "empreinte": "bd43b326e2fd29f3"
+   "duree_s": 5.16,
+   "empreinte": "b5d09b930a876e07"
   },
   "pcc_ralentissez": {
    "texte": "Train 6 12, ralentissez. Respectez la limitation de vitesse.",
@@ -1323,8 +1350,17 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.67,
-   "empreinte": "0f164c7ed317bb43"
+   "duree_s": 5.28,
+   "empreinte": "c2fd176545a1da97"
+  },
+  "pcc_rame_arretee": {
+   "texte": "Train 6 12, rame arrêtée devant vous. Ralentissez.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 4.66,
+   "empreinte": "20c62669f4c58663"
   },
   "pcc_rappel_klaxon": {
    "texte": "Train 6 12, klaxon à l'approche des travaux, c'est obligatoire.",
@@ -1332,8 +1368,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.84,
-   "empreinte": "19cb15ff12397fa0"
+   "duree_s": 4.85,
+   "empreinte": "c42b796b1d632fdc"
   },
   "pcc_rappel_portes": {
    "texte": "Train 6 12, vous avez roulé portes mal fermées. C'est interdit.",
@@ -1341,8 +1377,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.62,
-   "empreinte": "88dce7c6a308dbfd"
+   "duree_s": 5.27,
+   "empreinte": "54ddb3b35cdfe7a1"
   },
   "pcc_rappel_radio": {
    "texte": "Train 6 12, répondez quand le PCC vous appelle.",
@@ -1350,8 +1386,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.72,
-   "empreinte": "3fc48bae962415b7"
+   "duree_s": 3.71,
+   "empreinte": "de73b53c658f829a"
   },
   "pcc_rappel_station": {
    "texte": "Train 6 12, vous avez brûlé la station. Ce sera noté dans le rapport.",
@@ -1359,8 +1395,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.17,
-   "empreinte": "2dfd6f38a89b3153"
+   "duree_s": 5.71,
+   "empreinte": "d78d0f00c28d5aa3"
   },
   "pcc_rappel_vitesse": {
    "texte": "Train 6 12, rappel à l'ordre : vous avez dépassé la vitesse autorisée.",
@@ -1368,8 +1404,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.04,
-   "empreinte": "dbd357c2803dc318"
+   "duree_s": 5.19,
+   "empreinte": "b874b5d6385e3899"
   },
   "pcc_repetez": {
    "texte": "Train 6 12, je ne vous reçois pas bien. Répétez.",
@@ -1377,8 +1413,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 3.95,
-   "empreinte": "dccbdcc42c62829e"
+   "duree_s": 4.46,
+   "empreinte": "8935d196475212e7"
   },
   "pcc_restez_quai": {
    "texte": "Train 6 12, restez à quai. Retenue pour régulation.",
@@ -1386,8 +1422,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.83,
-   "empreinte": "6f2a62d172b5884b"
+   "duree_s": 4.87,
+   "empreinte": "3993636f07f8c771"
   },
   "pcc_retard": {
    "texte": "Train 6 12, vous êtes en retard de deux minutes. Arrêts courts, s'il vous plaît.",
@@ -1395,8 +1431,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.78,
-   "empreinte": "873d8eba6c578fa0"
+   "duree_s": 6.28,
+   "empreinte": "3e59219ce83502de"
   },
   "pcc_retenue_1min": {
    "texte": "Train 6 12, retenue d'une minute à quai pour régulation.",
@@ -1404,8 +1440,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.04,
-   "empreinte": "9e5d22e5eda5d778"
+   "duree_s": 4.12,
+   "empreinte": "0d6992d1f41cdbeb"
   },
   "pcc_retenue_2min": {
    "texte": "Train 6 12, retenue de deux minutes à quai. Je vous rappelle.",
@@ -1413,8 +1449,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.62,
-   "empreinte": "2c1c420f61020a79"
+   "duree_s": 5.15,
+   "empreinte": "97992ead347b015f"
   },
   "pcc_signal_alarme": {
    "texte": "Train 6 12, signal d'alarme tiré dans votre train. Arrêtez-vous à la prochaine station et allez voir.",
@@ -1422,8 +1458,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.16,
-   "empreinte": "e889b87da9d57d43"
+   "duree_s": 7.1,
+   "empreinte": "c20eceeeb3cc2f70"
   },
   "pcc_signal_ferme": {
    "texte": "Train 6 12, vous êtes arrêté au signal fermé. C'est normal, attendez l'ouverture.",
@@ -1431,8 +1467,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.35,
-   "empreinte": "186d74c311cc89e7"
+   "duree_s": 6.88,
+   "empreinte": "4d98731079be4ab0"
   },
   "pcc_terminus": {
    "texte": "Train 6 12, terminus Place d'Italie. Changez de cabine, départ voie 2.",
@@ -1440,8 +1476,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.7,
-   "empreinte": "e38ae8a8e646b6d5"
+   "duree_s": 6.38,
+   "empreinte": "78386b473f40a804"
   },
   "pcc_terminus_nation": {
    "texte": "Train 6 12, terminus Nation. Changez de cabine, départ voie 1.",
@@ -1449,8 +1485,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.24,
-   "empreinte": "e277b7df6ff6177a"
+   "duree_s": 6.11,
+   "empreinte": "049098604df07bb8"
   },
   "pcc_train_devant": {
    "texte": "Train 6 12, le train qui vous précède est retenu à Bercy. Réduisez votre vitesse.",
@@ -1458,8 +1494,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.9,
-   "empreinte": "c3f8f4aff1b6fba5"
+   "duree_s": 6.3,
+   "empreinte": "378d6b1ac6e17b0a"
   },
   "pcc_travaux": {
    "texte": "Train 6 12, travaux sur la voie 2 entre Chevaleret et Nationale. Klaxonnez et roulez au pas.",
@@ -1467,8 +1503,53 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 6.6,
-   "empreinte": "0a078624ea8582e2"
+   "duree_s": 7.01,
+   "empreinte": "7ecdfe2fc1f3b00b"
+  },
+  "pcc_travaux_bel_air_daumesnil": {
+   "texte": "Train 6 12, travaux entre Bel-Air et Daumesnil. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.7,
+   "empreinte": "c1504bed0d338c0d"
+  },
+  "pcc_travaux_bercy_quai_de_la_gare": {
+   "texte": "Train 6 12, travaux entre Bercy et Quai de la Gare. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.84,
+   "empreinte": "f5b9404bcc9779d3"
+  },
+  "pcc_travaux_chevaleret_nationale": {
+   "texte": "Train 6 12, travaux entre Chevaleret et Nationale. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.73,
+   "empreinte": "3b16fd4708c67a38"
+  },
+  "pcc_travaux_daumesnil_dugommier": {
+   "texte": "Train 6 12, travaux entre Daumesnil et Dugommier. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.71,
+   "empreinte": "60ea085e5a9e0598"
+  },
+  "pcc_travaux_dugommier_bercy": {
+   "texte": "Train 6 12, travaux entre Dugommier et Bercy. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.62,
+   "empreinte": "91ffc0501265af2a"
   },
   "pcc_travaux_fin": {
    "texte": "Train 6 12, fin de la zone de travaux. Vitesse normale.",
@@ -1476,8 +1557,44 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.52,
-   "empreinte": "db8ecbf5a1875eb0"
+   "duree_s": 4.91,
+   "empreinte": "5ed5b1c39178f607"
+  },
+  "pcc_travaux_nation_picpus": {
+   "texte": "Train 6 12, travaux entre Nation et Picpus. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.41,
+   "empreinte": "062db76d30698a90"
+  },
+  "pcc_travaux_nationale_place_d_italie": {
+   "texte": "Train 6 12, travaux entre Nationale et Place d'Italie. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.39,
+   "empreinte": "5241f3210d5da6e2"
+  },
+  "pcc_travaux_picpus_bel_air": {
+   "texte": "Train 6 12, travaux entre Picpus et Bel-Air. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.37,
+   "empreinte": "e33e338e41738f22"
+  },
+  "pcc_travaux_quai_de_la_gare_chevaleret": {
+   "texte": "Train 6 12, travaux entre Quai de la Gare et Chevaleret. Limitation à 15 kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.99,
+   "empreinte": "f8b492f4912755c3"
   },
   "pcc_vent_fin": {
    "texte": "Train 6 12, fin de l'alerte vent. Vitesse normale sur le viaduc.",
@@ -1485,8 +1602,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 4.87,
-   "empreinte": "37725e8f7a2039dd"
+   "duree_s": 5.52,
+   "empreinte": "fa3eb15b61f735ab"
   },
   "pcc_vent_viaduc": {
    "texte": "Train 6 12, vent fort sur le viaduc. Vitesse limitée à 40 kilomètres heure entre Bercy et Quai de la Gare.",
@@ -1494,8 +1611,8 @@
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 7.85,
-   "empreinte": "7a4e94fac110e0ac"
+   "duree_s": 8.96,
+   "empreinte": "df9bc8e08ba03925"
   },
   "prochaine_argentine": {
    "texte": "Prochaine station : Argentine.",
