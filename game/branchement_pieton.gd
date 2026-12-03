@@ -124,13 +124,7 @@ func entrer(avant: bool = true) -> void:
 
 func _regler_dehors(oui: bool) -> void:
 	dehors = oui
-	var e: Control = principal.get("ecran")
-	if e != null:
-		if e.get("routeur") is RouteurTactile:
-			(e.get("routeur") as RouteurTactile).tout_relacher()
-		e.visible = not oui
-		e.set_process_input(not oui)
-		e.set_process_unhandled_key_input(not oui)
+	LiaisonsPieton.ecran_conduite_actif(principal.get("ecran"), not oui)
 	ecran.routeur.tout_relacher()
 	ecran.visible = oui
 	rame.visible = oui

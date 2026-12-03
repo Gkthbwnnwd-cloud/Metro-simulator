@@ -68,3 +68,14 @@ static func changer_de_cabine(session: Object, principal: Object) -> bool:
 				cible.call(nom)
 				return true
 	return false
+
+
+## Écran de conduite montré et actif (en cabine) ou caché et sourd (à pied).
+static func ecran_conduite_actif(e: Control, actif: bool) -> void:
+	if e == null:
+		return
+	if e.get("routeur") is RouteurTactile:
+		(e.get("routeur") as RouteurTactile).tout_relacher()
+	e.visible = actif
+	e.set_process_input(actif)
+	e.set_process_unhandled_key_input(actif)

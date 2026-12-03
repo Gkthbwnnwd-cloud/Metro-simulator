@@ -102,7 +102,8 @@ func test_sequence_complete_changement_de_cabine() -> void:
 	verifier(s.heure_jeu_s > heure + 20.0, "même horloge, qui a avancé")
 	verifier_egal(s.arrets.notes.size(), 1, "notes de l'aller gardées")
 	verifier(str(s.resume()["trajet"]).contains("puis"), "bilan cumulé des deux trajets")
-	verifier_egal(s.vers_dict()["trajets_faits"], ["Alpha → Charlie"], "trajets faits sauvegardés")
+	var faits: Array = s.vers_dict()["trajets_faits"]
+	verifier(faits.size() == 1 and str(faits[0]) == "Alpha → Charlie", "trajets faits sauvegardés")
 
 
 func test_terminer_pendant_la_sequence() -> void:
