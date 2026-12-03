@@ -525,7 +525,7 @@
    "duree_s": 3.46,
    "empreinte": "4f7431ffbe5f207c"
   },
-  "g_lachez_le_manipulateur_pour_rearmer_le_freinage_": {
+  "g_lachez_le_manipulateur_pour_rearmer_le__8f50bb": {
    "texte": "Lâchez le manipulateur pour réarmer le freinage d'urgence, puis repartez.",
    "voix": "guidage",
    "effet": "aucun",
@@ -533,6 +533,15 @@
    "cle": "",
    "duree_s": 4.28,
    "empreinte": "c8d9bcb29a6d47b0"
+  },
+  "g_lachez_le_manipulateur_pour_rearmer_le_freinage_": {
+   "texte": "Lâchez le manipulateur pour réarmer le freinage d'urgence.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 0,
+   "cle": "",
+   "duree_s": 3.28,
+   "empreinte": "dd66e2cc670ee804"
   },
   "g_le_trajet_est_termine": {
    "texte": "Le trajet est terminé.",

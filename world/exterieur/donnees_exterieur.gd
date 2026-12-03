@@ -81,7 +81,7 @@ func _lire(d: Dictionary, p_ligne: LineData) -> void:
 	for s in p_ligne.sections:
 		if str(s.get("type", "")) == "pont":
 			var ref := p_ligne.altitude_reference_ngf
-			y_eau = float(s.get("altitude_eau_ngf_m", ref - 16.1)) - ref
+			y_eau = _f(s.get("altitude_eau_ngf_m"), ref - 16.1) - ref
 			var pk_m := (float(s["pk_debut"]) + float(s["pk_fin"])) * 0.5
 			y_pont = p_ligne.position_axe(pk_m).y - PontBercy.RAIL_SUR_ROUTE
 	for b in d.get("batiments", []):
@@ -89,9 +89,9 @@ func _lire(d: Dictionary, p_ligne: LineData) -> void:
 		var p := _poly(bd.get("p", []))
 		if p.size() < 3:
 			continue
-		batiments.append({"p": p, "h": float(bd.get("h", 12.0)), "sol": float(bd.get("sol", 0.0)),
+		batiments.append({"p": p, "h": _f(bd.get("h"), 12.0), "sol": _f(bd.get("sol"), 0.0),
 				"type": str(bd.get("type", "yes")), "toit": str(bd.get("toit", "")), "nom": str(bd.get("nom", "")),
-				"id": str(bd.get("id", "")), "h_min": float(bd.get("h_min", 0.0))})
+				"id": str(bd.get("id", "")), "h_min": _f(bd.get("h_min"), 0.0)})
 		var c := Vector2.ZERO
 		for v in p:
 			c += v
@@ -136,7 +136,7 @@ func _lire_rue(r: Dictionary) -> void:
 		return
 	var pont := str(r.get("pont", "")) == "yes"
 	var nom := str(r.get("nom", ""))
-	var rue := {"p": p, "l": float(r.get("l", 6.0)), "type": str(r.get("type", "")), "nom": nom, "pont": pont,
+	var rue := {"p": p, "l": _f(r.get("l"), 6.0), "type": str(r.get("type", "")), "nom": nom, "pont": pont,
 			"sens_unique": str(r.get("sens_unique", "")) == "yes"}
 	# Altitude de chaque point : sol IGN ; sur un pont, interpolée entre les deux bouts
 	# (le pont de Bercy, construit avec la ligne, a sa chaussée à y_pont).
@@ -231,3 +231,12 @@ func axe_proche(x: float, z: float, rayon: float) -> Dictionary:
 					dmin = d
 					meilleur = {"i": i, "d": d, "pk": ligne.pk_points[i], "rail": v.y}
 	return meilleur
+
+
+## Nombre lu dans les données OSM : la valeur peut être absente (null) ou mal formée.
+static func _f(v: Variant, defaut: float) -> float:
+	if v is float or v is int:
+		return float(v)
+	if v is String and (v as String).is_valid_float():
+		return (v as String).to_float()
+	return defaut

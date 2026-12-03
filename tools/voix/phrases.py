@@ -170,7 +170,11 @@ def messages_guidage():
     for t in textes:
         cle = next((v for k, v in CLES_GUIDAGE.items() if k in t), "")
         prio = 0 if ("urgence" in t or "Trop vite" in t) else 1
-        c[_id_guidage(t)] = _e(t, "guidage", "aucun", prio, cle)
+        id_ = _id_guidage(t)
+        if id_ in c:  # deux phrases au même début : identifiant rendu unique
+            import hashlib
+            id_ = id_[:41] + "_" + hashlib.md5(t.encode()).hexdigest()[:6]
+        c[id_] = _e(t, "guidage", "aucun", prio, cle)
     return c
 
 
