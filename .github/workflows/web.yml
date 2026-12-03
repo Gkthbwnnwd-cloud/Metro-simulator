@@ -64,6 +64,14 @@ jobs:
           echo "${GITHUB_SHA}" > build/web/version.txt
           ls -la build/web
 
+      - name: Conserver la version d'essai (non publiée)
+        if: ${{ contains(github.event.head_commit.message, '[essai]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-essai
+          path: build/web
+          retention-days: 3
+
       - name: Publier sur GitHub Pages
         # Un commit marqué [essai] est testé et exporté, mais pas publié.
         if: ${{ !contains(github.event.head_commit.message, '[essai]') }}
