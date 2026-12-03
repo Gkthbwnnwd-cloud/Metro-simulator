@@ -80,7 +80,7 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	if rayon > 0.0:
 		exces_courbe = clampf((v * v / rayon - 0.65) / 1.5, 0.0, 1.0)
 	c["roues_guidage"] = [roule * smoothstep(4.0, 22.0, kmh)
-			* (0.7 + 0.15 * courbe + 0.3 * f_haut), _hauteur(kmh, "roues_guidage")]
+			* minf(1.0, 0.7 + 0.15 * courbe + 0.3 * f_haut), _hauteur(kmh, "roues_guidage")]
 	c["crissement_courbe"] = [maxf(courbe * smoothstep(8.0, 30.0, kmh) * (0.7 + 0.3 * f_haut),
 			exces_courbe), 0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0) + 0.12 * exces_courbe]
 	c["vent_tunnel"] = [roule * smoothstep(25.0, 80.0, kmh), 0.85 + 0.35 * f_haut]
@@ -99,7 +99,7 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	c["freinage_electrique"] = [elec * (0.5 + 0.5 * frein) * smoothstep(18.0, 28.0, kmh),
 			_hauteur(kmh, "freinage_electrique")]
 	var friction: float = 1.0 if urgence else frein * (1.0 - 0.7 * smoothstep(18.0, 28.0, kmh))
-	c["freinage"] = [friction * smoothstep(0.3, 4.0, kmh), 0.8 + 0.4 * clampf(kmh / 40.0, 0.0, 1.0)]
+	c["freinage"] = [friction * smoothstep(0.2, 7.0, kmh), 0.8 + 0.4 * clampf(kmh / 40.0, 0.0, 1.0)]
 
 	# Ambiances (le directeur choisit tunnel / station / air libre) et auxiliaires de la cabine.
 	c["ambiance_quai"] = [1.0, 1.0]

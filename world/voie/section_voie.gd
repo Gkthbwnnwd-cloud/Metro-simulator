@@ -14,13 +14,13 @@ const X_PISTE := 0.99 # demi-écartement des pistes (axe de piste)
 const DEMI_PISTE := 0.125
 const X_RAIL := 0.7175 # demi-écartement normal 1,435 m
 const X_GUIDE := 1.29 # barres de guidage
-const Y_GUIDE := Vector2(0.06, 0.2)
+const Y_GUIDE := Vector2(0.08, 0.18) # barre de guidage : profilé de 10 cm de haut
 const ESPACE_TRAVERSES := 1.0
 const ESPACE_ISOLATEURS := 4.0
 
-const C_PISTE := Color(0.72, 0.71, 0.68, 0.875) # PISTE
-const C_RAIL := Color(0.62, 0.6, 0.58, 0.5) # ACIER (fer un peu rouillé)
-const C_BARRE := Color(0.7, 0.71, 0.74, 0.5) # ACIER
+const C_PISTE := Color(0.5, 0.49, 0.47, 0.875) # PISTE (acier patiné, pas de blanc au soleil)
+const C_RAIL := Color(0.4, 0.34, 0.3, 0.5) # ACIER (fer rouillé, brun sombre)
+const C_BARRE := Color(0.46, 0.46, 0.47, 0.5) # ACIER (barre de guidage et de courant)
 const C_TRAVERSE := Color(0.55, 0.45, 0.36, 0.625) # BOIS
 const C_ISOLATEUR := Color(0.32, 0.3, 0.27, 0.0) # UNI (résine sombre)
 
@@ -35,9 +35,9 @@ static func voies(b: Balayage) -> void:
 			var xp := xc + c * X_PISTE
 			b.caisson(xp - DEMI_PISTE, xp + DEMI_PISTE, Y_TRAVERSE, 0.0, C_PISTE, 1.0, 0.0, sg)
 			var xr := xc + c * X_RAIL
-			b.caisson(xr - 0.035, xr + 0.035, Y_TRAVERSE, -0.03, C_RAIL, 1.0, 0.0, sg)
+			b.caisson(xr - 0.03, xr + 0.03, Y_TRAVERSE, -0.04, C_RAIL, 1.0, 0.0, sg)
 			var xg := xc + c * X_GUIDE
-			b.caisson(xg - 0.04, xg + 0.04, Y_GUIDE.x, Y_GUIDE.y, C_BARRE, 1.0, 0.0, sg)
+			b.caisson(xg - 0.03, xg + 0.03, Y_GUIDE.x, Y_GUIDE.y, C_BARRE, 1.0, 0.0, sg)
 	_traverses(b)
 	_isolateurs(b)
 

@@ -125,6 +125,12 @@ void fragment() {
 	vec3 vers_oeil = oeil - v_monde;
 	float dist = length(vers_oeil);
 	vec3 vue = vers_oeil / max(dist, 1e-4);
+	// Faces vues de dos (rien n'est éliminé, cull_disabled) : la normale est retournée vers
+	// l'œil, sinon la face est éclairée comme si elle tournait le dos à la lumière (traverses
+	// sombres d'un côté et claires de l'autre, bandes noires).
+	if (dot(n, vue) < 0.0) {
+		n = -n;
+	}
 	// Matériau : multiples de 1/8 (id 0 à 8) ; valeurs impaires de 1/16 = matériaux ajoutés.
 	int id16 = int(COLOR.a * 16.0 + 0.5);
 	int id = id16 / 2;
