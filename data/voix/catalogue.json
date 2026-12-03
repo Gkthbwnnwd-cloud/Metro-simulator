@@ -39,6 +39,15 @@
   }
  },
  "messages": {
+  "conducteur_appel": {
+   "texte": "PCC, ici train 6 12, à vous.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 1,
+   "cle": "",
+   "duree_s": 2.24,
+   "empreinte": "cdf07a3ccf9377b8"
+  },
   "conducteur_bien_recu": {
    "texte": "Bien reçu.",
    "voix": "guidage",
@@ -47,6 +56,15 @@
    "cle": "",
    "duree_s": 0.83,
    "empreinte": "7bde08c87f54e600"
+  },
+  "conducteur_recul": {
+   "texte": "PCC, ici train 6 12. J'ai dépassé le repère, je demande à revenir en arrière.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 1,
+   "cle": "",
+   "duree_s": 5.4,
+   "empreinte": "e88d1d74c13dfc48"
   },
   "corresp_bastille": {
    "texte": "Correspondances : ligne 5 et ligne 8.",
@@ -1415,6 +1433,78 @@
    "cle": "pcc",
    "duree_s": 4.46,
    "empreinte": "8935d196475212e7"
+  },
+  "pcc_reponse_avance": {
+   "texte": "Ici PCC, je vous écoute. Vous êtes en avance, ne partez pas avant l'heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.54,
+   "empreinte": "78473e638234cb7a"
+  },
+  "pcc_reponse_heure": {
+   "texte": "Ici PCC, je vous écoute. Vous êtes à l'heure, continuez comme ça.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.18,
+   "empreinte": "e55c2dde38faed80"
+  },
+  "pcc_reponse_quai": {
+   "texte": "Vous êtes à quai. Terminez l'échange des voyageurs, puis fermez les portes.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.42,
+   "empreinte": "a856aa45041dcc04"
+  },
+  "pcc_reponse_rame_devant": {
+   "texte": "Attention, la rame qui vous précède est proche. Respectez les signaux.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.57,
+   "empreinte": "95d3c2db1307bdb5"
+  },
+  "pcc_reponse_recul": {
+   "texte": "Bien reçu. Je vous autorise à revenir au repère de la station. Doucement.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.47,
+   "empreinte": "217cd0851719020b"
+  },
+  "pcc_reponse_retard": {
+   "texte": "Ici PCC, je vous écoute. Vous avez du retard. Rattrapez-le sans dépasser les limites.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.82,
+   "empreinte": "0b4e45476812bd46"
+  },
+  "pcc_reponse_signal": {
+   "texte": "Vous êtes au signal fermé. Attendez son ouverture, la rame de devant dégage.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.06,
+   "empreinte": "070b5a75cb8f342a"
+  },
+  "pcc_reponse_voie_libre": {
+   "texte": "La voie est libre devant vous jusqu'à la prochaine station.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 3.58,
+   "empreinte": "9ab9ce15b7111b9d"
   },
   "pcc_restez_quai": {
    "texte": "Train 6 12, restez à quai. Retenue pour régulation.",

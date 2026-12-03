@@ -25,7 +25,7 @@ var b_urgence := BoutonCompact.new("Urgence", "urgence")
 var b_aide := BoutonCompact.new("Aide", "aide")
 var b_repeter := BoutonCompact.new("Répéter", "repeter")
 var b_camera := BoutonCompact.new("Caméra", "camera")
-var b_bien_recu := BoutonCompact.new("Bien reçu", "ok")
+var b_bien_recu := BoutonCompact.new("Radio", "radio") # « Bien reçu » quand le PCC attend une réponse
 var tableau := TableauBord.new()
 var b_menu := BoutonCompact.new("Menu", "menu")
 var commandes := PanneauCommandes.new()
@@ -42,8 +42,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneaux.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b_urgence.couleur_contour = StyleConduite.ROUGE
-	b_bien_recu.couleur_contour = StyleConduite.JAUNE
-	b_bien_recu.visible = false
+	b_urgence.couleur_fond = StyleConduite.ROUGE_FONCE
 	add_child(panneaux)
 	for n: Control in [bandeau, sous_titres, tableau, manip, b_avancer, b_freiner, b_pause]:
 		panneaux.add_child(n)
@@ -72,7 +71,7 @@ func _ready() -> void:
 
 ## Rangée du bas, dans l'ordre de DispositionConduite.BOUTONS.
 func rangee() -> Array[BoutonCompact]:
-	return [b_bien_recu, b_portes, b_urgence, b_aide, b_repeter, b_camera, b_menu]
+	return [b_portes, b_bien_recu, b_urgence, b_aide, b_repeter, b_camera, b_menu]
 
 
 func brancher(s: SessionConduite) -> void:
@@ -203,11 +202,15 @@ func basculer_menu() -> void:
 	commandes.basculer()
 
 
-## La radio attend une réponse : le bouton « Bien reçu » apparaît (emplacement fixe dans la
-## rangée du bas) et le voyant Radio s'allume. Appelé par game/main.gd.
+## La radio attend une réponse : le bouton Radio devient « Bien reçu », cerné de jaune, et
+## le voyant Radio s'allume. Sinon, le bouton Radio appelle le PCC. Appelé par game/main.gd.
 func montrer_bien_recu(actif: bool) -> void:
 	radio_attend = actif
-	b_bien_recu.visible = actif
+	b_bien_recu.mot = "Bien reçu" if actif else "Radio"
+	b_bien_recu.libelle = "Bien reçu (répondre au PCC)" if actif else "Radio : appeler le PCC"
+	b_bien_recu.icone = "ok" if actif else "radio"
+	b_bien_recu.couleur_contour = StyleConduite.JAUNE if actif else StyleConduite.BLANC
+	b_bien_recu.queue_redraw()
 
 
 func _sur_bien_recu() -> void:

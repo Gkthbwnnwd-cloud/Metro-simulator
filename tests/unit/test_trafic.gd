@@ -91,7 +91,9 @@ func test_peuplement_devant_le_joueur() -> void:
 
 
 ## Une rame bloquée devant (perturbation) : le joueur doit attendre au signal.
-func test_joueur_attend_la_rame_devant() -> void:
+## Conduite libre : rien n'arrête le joueur à sa place devant le canton occupé ; s'il
+## continue en traction, il franchit le signal fermé (faute au bilan).
+func test_joueur_non_freine_devant_rame_arretee() -> void:
 	var s := Fab.session()
 	s.message.connect(func(m, _p, _c): messages.append(m))
 	var t := _trafic(s.trajet.ligne)
@@ -110,7 +112,9 @@ func test_joueur_attend_la_rame_devant() -> void:
 		ctrl.verifier()
 		t.avancer(1.0 / 60.0, _joueur(ctrl.pk_tete()))
 		ctrl.annoncer()
-	verifier(ctrl.pk_tete() < 1025.7, "le joueur n'entre pas dans le canton occupé")
+	verifier(not s.dyn.urgence, "aucun freinage automatique")
+	verifier(ctrl.pk_tete() > 1025.7, "le joueur peut entrer dans le canton occupé")
+	verifier(s.erreurs.has("signal_ferme"), "signal fermé franchi : faute au bilan")
 
 
 func test_alerte_300_200_100_une_seule_fois() -> void:

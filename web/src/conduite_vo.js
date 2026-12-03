@@ -15,7 +15,7 @@
   const BOUTONS = [
     ["portes", "Portes", "ok"], ["urgence", "Urgence", "non"], ["aide", "Aide", "aide"],
     ["repeter", "Répéter", "recommencer"], ["etat", "État du train", "lecture"], ["klaxon", "Klaxon", "son"],
-    ["phares", "Phares", "phare"], ["camera", "Caméra", "camera"], ["bien_recu", "Bien reçu (radio)", "telephone"],
+    ["phares", "Phares", "phare"], ["camera", "Caméra", "camera"], ["bien_recu", "Radio : appeler le PCC, ou répondre Bien reçu", "telephone"],
     ["pause", "Pause", "pause"]
   ];
   // Codes d'erreur du jeu → phrase courte (les autres sont lus tels quels, sans « _ »).

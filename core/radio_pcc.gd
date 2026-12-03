@@ -47,6 +47,7 @@ var _info := 0.0 # s avant la prochaine information possible
 var _rames := {} # id de rame déjà signalée arrêtée
 var _klaxon := 999.0
 var _au_signal := 0.0
+var _d_rame_devant := INF # distance de la rame de devant (surveiller_trafic)
 
 
 func _init(p_session: SessionConduite, p_catalogue: CatalogueVoix = null) -> void:
@@ -117,6 +118,47 @@ func bien_recu() -> void:
 	attente_reponse.emit(false)
 	if not suite.is_empty():
 		dire(suite)
+
+
+## Bouton Radio de l'écran de conduite : « Bien reçu » si le PCC attend une réponse,
+## sinon le conducteur appelle le PCC, qui répond selon la situation.
+func bouton_radio() -> void:
+	if not attente.is_empty():
+		bien_recu()
+	else:
+		appel()
+
+
+func appel() -> void:
+	var s := session
+	var code := str(s.erreur_en_cours.get("code", s.erreur_differee.get("code", "")))
+	if code in ["station_brulee", "depassement_repere"] and s.dyn.est_arrete():
+		dire(["conducteur_recul"], "PCC, ici train 6 12. Je demande à revenir au repère.", 1)
+		dire(["pcc_reponse_recul"], "Bien reçu, revenez au repère.")
+		s.repositionner()
+		return
+	dire(["conducteur_appel"], "PCC, ici train 6 12, à vous.", 1)
+	var ids: Array = [_reponse_horaire()]
+	if s.portes.ouvertes():
+		ids.append("pcc_reponse_quai")
+	elif s.dyn.est_arrete() and s.arret_impose_r - s.dyn.position < 80.0:
+		ids.append("pcc_reponse_signal")
+	elif _d_rame_devant < 400.0:
+		ids.append("pcc_reponse_rame_devant")
+	else:
+		ids.append("pcc_reponse_voie_libre")
+	dire(ids, "Ici PCC, je vous écoute.", PRIO_PCC, true)
+
+
+func _reponse_horaire() -> String:
+	if session.ecart_horaire_s == null:
+		return "pcc_reponse_heure"
+	var e := float(session.ecart_horaire_s)
+	if e > 60.0:
+		return "pcc_reponse_retard"
+	if e < -30.0:
+		return "pcc_reponse_avance"
+	return "pcc_reponse_heure"
 
 
 # ---------- Boucle ----------
@@ -254,6 +296,7 @@ func depart_personne_difficulte() -> void:
 ## Rame arrêtée (bloquée, ou à l'arrêt hors quai) à moins de 500 m devant un joueur qui roule.
 func surveiller_trafic(trafic: Trafic, joueur: Dictionary) -> void:
 	var info := trafic.rame_devant(joueur)
+	_d_rame_devant = INF if info.is_empty() else float(info["distance"])
 	if info.is_empty():
 		return
 	var r: RameTrafic = info["rame"]

@@ -7,8 +7,10 @@ extends Control
 ## le doigt et on le fait glisser ; la poignée suit le doigt, le cran actif est jaune et son
 ## petit libellé (« T3 », « N », « F2 ») s'affiche à côté de la poignée. Doigt levé : la
 ## poignée revient au neutre avec une petite animation.
-## Chaque cran garde le doigt tant qu'il reste dans sa zone de maintien (≥ 44 pt).
-## Urgence protégée : il faut descendre au moins jusqu'au milieu de son cran.
+## Commande RELATIVE (facile sans voir) : poser le doigt n'importe où = Neutre ; chaque
+## glissement d'un pas (60 % de la hauteur d'un cran) vers le haut ajoute un cran de traction,
+## vers le bas un cran de freinage, avec une petite hystérésis (pas de va-et-vient).
+## Urgence protégée : il faut descendre d'au moins un pas et demi après Freinage 4.
 ## Doigt levé = neutre (signal « relache »). Le son et la vibration de cran viennent de la session.
 
 signal cran_demande(index: int)
@@ -31,6 +33,10 @@ var _doigt := false
 var _y_doigt := 0.0
 var _cran_doigt := -1
 var _y_poignee := -1.0 # hauteur dessinée de la poignée (animée au retour au neutre)
+var _y_depart := 0.0 # hauteur où le doigt s'est posé (= Neutre)
+const PAS_RELATIF := 0.6 # pas de glissement par cran, en hauteur de cran
+const HYSTERESIS := 0.35 # en pas : marge avant de quitter le cran en cours
+const PAS_URGENCE := 1.5 # pas supplémentaires sous Freinage 4 pour l'urgence
 
 
 func _init() -> void:
@@ -38,21 +44,23 @@ func _init() -> void:
 	StyleConduite.nommer(self, "Manette : vers le haut traction, vers le bas freinage")
 
 
-## Cran choisi pour un doigt à la hauteur y (coordonnées locales).
+## Cran choisi pour un doigt à la hauteur y (coordonnées locales), relativement à l'endroit
+## où il s'est posé (Neutre).
 func cran_a(y: float) -> int:
 	if bandes.size() < Manipulateur.CRANS.size():
 		return Manipulateur.NEUTRE
-	if _cran_doigt >= 0 and _cran_doigt < captures.size():
-		var c := captures[_cran_doigt]
-		if y >= c.position.y and y <= c.end.y:
-			return _cran_doigt
-	var i := 0
-	for j in bandes.size():
-		if y >= bandes[j].position.y:
-			i = j
-	if i == Manipulateur.URGENCE and y < seuil_urgence:
-		i = Manipulateur.DERNIER_FREIN
-	return i
+	var pas := maxf(18.0, bandes[Manipulateur.NEUTRE].size.y * PAS_RELATIF)
+	var n := (_y_depart - y) / pas # > 0 : traction, < 0 : freinage (en crans)
+	var nb_frein := Manipulateur.DERNIER_FREIN - Manipulateur.NEUTRE
+	if n <= -(nb_frein + PAS_URGENCE):
+		return Manipulateur.URGENCE
+	var actuel := Manipulateur.NEUTRE - _cran_doigt if _cran_doigt >= 0 else 0
+	if _cran_doigt == Manipulateur.URGENCE:
+		actuel = -nb_frein - 1
+	if absf(n - actuel) < 0.5 + HYSTERESIS:
+		return _cran_doigt if _cran_doigt >= 0 else Manipulateur.NEUTRE
+	var k := clampi(roundi(n), -nb_frein, Manipulateur.NEUTRE)
+	return Manipulateur.NEUTRE - k
 
 
 func _aller(i: int) -> void:
@@ -64,9 +72,10 @@ func _aller(i: int) -> void:
 
 func toucher_debut(pos: Vector2) -> void:
 	_doigt = true
+	_y_depart = pos.y
 	_y_doigt = pos.y
 	_cran_doigt = -1
-	_aller(cran_a(pos.y))
+	_aller(Manipulateur.NEUTRE)
 
 
 func toucher_glisse(pos: Vector2) -> void:
@@ -85,7 +94,8 @@ func toucher_fin(_pos: Vector2, _dedans: bool) -> void:
 func _process(delta: float) -> void:
 	if bandes.size() < Manipulateur.CRANS.size():
 		return
-	var cible := _y_doigt if _doigt else bandes[index].get_center().y
+	var i := _cran_doigt if _doigt and _cran_doigt >= 0 else index
+	var cible := bandes[i].get_center().y # la poignée se pose sur le cran choisi
 	if _y_poignee < 0.0 or _doigt:
 		_y_poignee = cible
 	elif absf(_y_poignee - cible) > 0.5:

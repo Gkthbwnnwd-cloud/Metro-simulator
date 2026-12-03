@@ -58,6 +58,15 @@ static func dessiner(ci: CanvasItem, nom: String, zone: Rect2, c: Color) -> void
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, centre.y), Vector2(r.position.x + cote * 0.35, r.position.y + cote * 0.2), Vector2(r.position.x + cote * 0.35, r.end.y - cote * 0.2)]), c)
 		"ok":
 			ci.draw_polyline(PackedVector2Array([r.position + Vector2(0, r.size.y * 0.55), r.position + Vector2(r.size.x * 0.38, r.size.y * 0.9), r.position + Vector2(r.size.x, r.size.y * 0.1)]), c, e * 1.3)
+		"radio":
+			# Poste radio : boîtier, antenne et ondes.
+			var b := Rect2(r.position + Vector2(r.size.x * 0.3, r.size.y * 0.3), Vector2(r.size.x * 0.4, r.size.y * 0.7))
+			ci.draw_rect(b, c, false, e)
+			ci.draw_line(Vector2(b.position.x + b.size.x * 0.25, b.position.y), Vector2(b.position.x + b.size.x * 0.25, r.position.y), c, e)
+			ci.draw_rect(Rect2(b.position + b.size * Vector2(0.2, 0.15), b.size * Vector2(0.6, 0.25)), c)
+			for i in 2:
+				var rr := cote * (0.18 + 0.14 * i)
+				ci.draw_arc(Vector2(b.end.x, b.position.y + b.size.y * 0.1), rr, -PI * 0.45, -PI * 0.05, 8, c, e)
 		"replacer":
 			ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.3), Vector2(r.size.x, r.size.y * 0.4)), c, false, e)
 			ci.draw_line(Vector2(centre.x, r.position.y), Vector2(centre.x, r.end.y), c, e)

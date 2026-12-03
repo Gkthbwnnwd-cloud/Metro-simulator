@@ -199,21 +199,23 @@ func test_boutons_de_base() -> void:
 	var ids: Array = []
 	for b in DispositionConduite.BOUTONS:
 		ids.append(str(b["id"]))
-	verifier_egal(ids, ["bien_recu", "portes", "urgence", "aide", "repeter", "camera", "menu"], "boutons de base")
+	verifier_egal(ids, ["portes", "bien_recu", "urgence", "aide", "repeter", "camera", "menu"], "boutons de base (Portes au bord, puis Radio)")
 	var d := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
 	var boutons: Array[Rect2] = d["boutons"]
 	verifier_egal(boutons.size(), DispositionConduite.BOUTONS.size(), "une zone par bouton")
 
 
-## « Bien reçu » (temporaire, quand la radio attend) : la vue reste ≥ 85 % aux deux plus
-## petites tailles, et son emplacement est fixe (les autres boutons ne bougent pas).
-func test_bien_recu() -> void:
+## Bouton Radio toujours affiché (il devient « Bien reçu » quand le PCC attend) : la vue
+## reste ≥ 85 % aux deux plus petites tailles et rien ne bouge quand il change de mot.
+func test_bouton_radio() -> void:
 	for taille in ["tres_petite", "petite"]:
 		for main in ["droite", "gauche"]:
 			var avec := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false, true))
 			var sans := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false))
-			verifier(DispositionConduite.part_libre(avec, PAYSAGE) >= 0.85, "%s/%s : vue libre ≥ 85 %% avec Bien reçu" % [taille, main])
-			verifier(DispositionConduite.part_libre(avec, PAYSAGE) < DispositionConduite.part_libre(sans, PAYSAGE), "Bien reçu compté quand il est affiché")
+			verifier(DispositionConduite.part_libre(avec, PAYSAGE) >= 0.85, "%s/%s : vue libre ≥ 85 %% avec Radio" % [taille, main])
 			var ba: Array[Rect2] = avec["boutons"]
 			var bs: Array[Rect2] = sans["boutons"]
 			verifier(ba == bs, "%s/%s : les boutons ne bougent pas" % [taille, main])
+	var d := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
+	var b: Array[Rect2] = d["boutons"]
+	verifier(b[0].position.x > b[1].position.x, "manette à gauche : Portes tout à droite")

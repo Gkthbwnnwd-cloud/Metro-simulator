@@ -15,10 +15,10 @@ const MARGE := 4.0
 const NB_CRANS := DispositionManette.NB_CRANS
 const ESPACE_URGENCE := DispositionManette.ESPACE_URGENCE
 ## Rangée du bas (ordre de « manette à droite » : le premier est au bord opposé à la manette).
-## « Bien reçu » n'est visible que quand la radio attend une réponse (emplacement fixe).
+## Manette à gauche : Portes tout à droite, puis Radio (appel du PCC, ou « Bien reçu »).
 const BOUTONS: Array[Dictionary] = [
-	{"id": "bien_recu", "mot": "Bien reçu", "em": 4.9},
 	{"id": "portes", "mot": "Portes", "em": 3.05},
+	{"id": "bien_recu", "mot": "Bien reçu", "em": 4.9},
 	{"id": "urgence", "mot": "Urgence", "em": 3.86},
 	{"id": "aide", "mot": "Aide", "em": 2.17},
 	{"id": "repeter", "mot": "Répéter", "em": 3.70},
@@ -170,7 +170,7 @@ static func _rangee(d: Dictionary, H: float, xr: float, h_bandeau: float) -> voi
 
 
 ## Rectangles dessinés en permanence (ce qui cache la vue de cabine).
-static func _dessins(d: Dictionary, simple: bool, sous: bool, bien_recu: bool) -> Array[Rect2]:
+static func _dessins(d: Dictionary, simple: bool, sous: bool, _bien_recu: bool) -> Array[Rect2]:
 	var r: Array[Rect2] = []
 	var cles: Array = ["bandeau_vitesse", "bandeau_station", "pause_dessin", "tableau"]
 	cles.append_array(["avancer_dessin", "freiner_dessin"] if simple else d["dessins_manette"])
@@ -181,8 +181,7 @@ static func _dessins(d: Dictionary, simple: bool, sous: bool, bien_recu: bool) -
 		r.append(rc)
 	var b: Array[Rect2] = d["boutons_dessin"]
 	for i in b.size():
-		if i > 0 or bien_recu:
-			r.append(b[i])
+		r.append(b[i]) # Radio toujours visible (« bien_recu » ne change que son mot)
 	return r
 
 

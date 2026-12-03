@@ -107,6 +107,19 @@ for (ia, na), (ib, nb) in zip(_INTERSTATIONS_L6, _INTERSTATIONS_L6[1:]):
 PRIORITES_SECURITE = {"pcc_arretez_vous", "pcc_personne_voie", "pcc2_coupure_incident"}
 
 
+# Bouton Radio : le conducteur appelle le PCC, qui répond selon la situation.
+PCC.update({
+    "pcc_reponse_heure": "Ici PCC, je vous écoute. Vous êtes à l'heure, continuez comme ça.",
+    "pcc_reponse_retard": "Ici PCC, je vous écoute. Vous avez du retard. Rattrapez-le sans dépasser les limites.",
+    "pcc_reponse_avance": "Ici PCC, je vous écoute. Vous êtes en avance, ne partez pas avant l'heure.",
+    "pcc_reponse_rame_devant": "Attention, la rame qui vous précède est proche. Respectez les signaux.",
+    "pcc_reponse_voie_libre": "La voie est libre devant vous jusqu'à la prochaine station.",
+    "pcc_reponse_signal": "Vous êtes au signal fermé. Attendez son ouverture, la rame de devant dégage.",
+    "pcc_reponse_quai": "Vous êtes à quai. Terminez l'échange des voyageurs, puis fermez les portes.",
+    "pcc_reponse_recul": "Bien reçu. Je vous autorise à revenir au repère de la station. Doucement.",
+})
+
+
 def messages_pcc():
     c = {}
     for i, t in PCC.items():
@@ -118,4 +131,8 @@ def messages_pcc():
     # Réponse du conducteur (le joueur) : voix claire, sans effet.
     c["conducteur_bien_recu"] = {"texte": "Bien reçu.", "voix": "guidage", "effet": "aucun",
                                  "priorite": 1, "cle": ""}
+    c["conducteur_appel"] = {"texte": "PCC, ici train 6 12, à vous.",
+                             "voix": "guidage", "effet": "aucun", "priorite": 1, "cle": ""}
+    c["conducteur_recul"] = {"texte": "PCC, ici train 6 12. J'ai dépassé le repère, je demande à revenir en arrière.",
+                             "voix": "guidage", "effet": "aucun", "priorite": 1, "cle": ""}
     return c

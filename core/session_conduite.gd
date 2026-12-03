@@ -243,9 +243,9 @@ func signaler_erreur(code: String, titre: String, texte: String, options: Array 
 	evenement.emit("erreur", erreur_differee)
 
 
-func radio_bien_recu() -> void: # bouton « Bien reçu » (game/commandes_externes.gd)
+func radio_bien_recu() -> void: # bouton Radio : « Bien reçu » ou appel du PCC
 	if radio != null:
-		radio.call("bien_recu")
+		radio.call("bouton_radio")
 
 
 func _sur_portes(etat: int, cote: String) -> void:

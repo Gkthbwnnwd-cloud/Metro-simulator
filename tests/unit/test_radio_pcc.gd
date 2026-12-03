@@ -145,3 +145,17 @@ func test_frequence_reglable() -> void:
 	_avancer(r, 60.0)
 	verifier(r.dire_info(["pcc_intervalle"]), "information possible après un silence")
 	verifier(not r.dire_info(["pcc_intervalle"]), "pas deux informations à la suite")
+
+
+## Bouton Radio sans message en attente : le conducteur appelle, le PCC répond et attend
+## « Bien reçu » ; un second appui répond.
+func test_appel_pcc() -> void:
+	var s := Fab.session()
+	var r := _radio(s)
+	s.radio_bien_recu()
+	verifier(r.journal.has("conducteur_appel"), "le conducteur appelle le PCC")
+	verifier(r.journal.has("pcc_reponse_heure"), "le PCC répond (horaire)")
+	verifier(not r.attente.is_empty(), "le PCC attend « Bien reçu »")
+	s.radio_bien_recu()
+	verifier(r.journal.has("conducteur_bien_recu"), "second appui : « Bien reçu »")
+	verifier(r.attente.is_empty(), "plus d'attente")
