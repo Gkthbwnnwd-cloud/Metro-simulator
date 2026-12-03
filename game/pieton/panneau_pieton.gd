@@ -27,9 +27,9 @@ func _ready() -> void:
 	bouton_oui.couleur_contour = StyleConduite.ROUGE
 	bouton_non = GrosBouton.new("Non, rester sur le quai", "retour")
 	bouton_reprendre = GrosBouton.new("Reprendre", "ok")
-	bouton_oui.active.connect(func() -> void: _repondre(true))
-	bouton_non.active.connect(func() -> void: _repondre(false))
-	bouton_reprendre.active.connect(_reprendre)
+	bouton_oui.active.connect(func() -> void: repondre(true))
+	bouton_non.active.connect(func() -> void: repondre(false))
+	bouton_reprendre.active.connect(valider_reprise)
 	for b in [bouton_oui, bouton_non, bouton_reprendre]:
 		add_child(b)
 
@@ -76,12 +76,12 @@ func _montrer(titre: String, texte: String) -> void:
 	queue_redraw()
 
 
-func _repondre(oui: bool) -> void:
+func repondre(oui: bool) -> void:
 	cacher()
 	reponse.emit(oui)
 
 
-func _reprendre() -> void:
+func valider_reprise() -> void:
 	cacher()
 	reprendre.emit()
 

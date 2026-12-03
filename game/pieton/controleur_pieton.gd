@@ -34,6 +34,7 @@ var juge_descente: Callable = func() -> bool: return true
 var _distance_pas := 0.0
 var _pousse := 0.0
 var _dt := 0.0
+var _pousse_comptee := false # une seule fois par pas de temps
 
 
 func _init(p_geo: GeometriePieton) -> void:
@@ -82,6 +83,7 @@ func tourner(d_cap: float, d_tangage: float) -> void:
 ## Marche : avant / cote dans [-1, 1] (joystick), dt en s. Renvoie la distance parcourue.
 func marcher(p_avant: float, p_cote: float, dt: float) -> float:
 	_dt = dt
+	_pousse_comptee = false
 	var v := Vector2(p_cote, p_avant)
 	if v.length() > 1.0:
 		v = v.normalized()
@@ -168,7 +170,9 @@ func _essayer_dedans(npk: float, nx: float) -> bool:
 
 ## Sur la voie, pousser contre le quai pendant DUREE_REMONTEE s fait remonter.
 func _remonter(npk: float, nx: float, ny: float) -> bool:
-	_pousse += _dt
+	if not _pousse_comptee:
+		_pousse_comptee = true
+		_pousse += _dt
 	if _pousse < DUREE_REMONTEE:
 		return false
 	_pousse = 0.0

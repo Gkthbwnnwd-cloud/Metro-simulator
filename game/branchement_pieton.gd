@@ -11,8 +11,6 @@ extends Node
 signal courant_change(coupe: bool)
 signal dehors_change(dehors: bool)
 
-const ALERTE_FAUTE := 20.0 # s entre deux rappels radio de la même faute
-
 var principal: Node
 var session: SessionConduite
 var monde: Monde
@@ -29,10 +27,11 @@ var dehors := false
 var point_sauvegarde: Dictionary = {} # session au moment de la sortie (reprise après accident)
 var _calque := CanvasLayer.new()
 var _porte_annoncee := false
-var _fautes: Dictionary = {}
-var _auto_restant := 0.0 # m à parcourir (commande « marcher » de la couche VoiceOver)
-var _auto_sens := 1.0
-var _question := "" # confirmation en cours : "retour" ou "descente"
+## Marche automatique (commande « marcher » de la couche VoiceOver, CommandesExternes) :
+## mètres restant à parcourir et sens (+1 avant, -1 arrière).
+var auto_restant := 0.0
+var auto_sens := 1.0
+var incidents: IncidentsPieton # confirmations, accident, fautes (radio)
 
 
 func _init() -> void:
@@ -61,15 +60,16 @@ func brancher(p_principal: Node) -> void:
 	ecran.courant_demande.connect(bouton_courant)
 	ecran.aide_demandee.connect(aide)
 	ecran.pause_demandee.connect(_pause)
-	ecran.panneau.reponse.connect(_sur_reponse)
-	ecran.panneau.reprendre.connect(reprendre)
-	courant.message.connect(_dire_radio)
+	incidents = IncidentsPieton.new(self)
+	ecran.panneau.reponse.connect(incidents.sur_reponse)
+	ecran.panneau.reprendre.connect(incidents.reprendre)
+	courant.message.connect(dire_radio)
 	courant.change.connect(_sur_courant)
 	dangers.message.connect(func(t: String, p: int, c: String) -> void: Voix.dire(t, p, c))
 	dangers.son.connect(func(n: String) -> void: LiaisonsPieton.jouer(principal, n))
-	dangers.confirmation.connect(_sur_confirmation)
-	dangers.accident.connect(_sur_accident)
-	dangers.faute.connect(_faute)
+	dangers.confirmation.connect(incidents.sur_confirmation)
+	dangers.accident.connect(incidents.sur_accident)
+	dangers.faute.connect(incidents.faute)
 	boutons = BoutonsCabine.new(principal.get("ecran"))
 	boutons.sortir.active.connect(sortir)
 	boutons.courant.active.connect(bouton_courant)
@@ -78,8 +78,7 @@ func brancher(p_principal: Node) -> void:
 
 
 func _exit_tree() -> void:
-	if boutons != null:
-		boutons.liberer()
+	boutons.liberer()
 
 
 # ---------- Sortir / entrer ----------
@@ -114,6 +113,12 @@ func entrer(avant: bool = true) -> void:
 		_regler_dehors(false)
 		return
 	_regler_dehors(false)
+	var t := LiaisonsPieton.terminus(principal)
+	if LiaisonsPieton.terminus_attend_marche(principal):
+		t.set("marche_automatique", true)
+		t.set("attente", Terminus.DUREE_MARCHE)
+		Voix.dire("Retour au poste avant : la marche jusqu'à l'autre cabine se fait automatiquement.", 1, "terminus")
+		return
 	var texte := "Vous êtes de retour au poste de conduite."
 	if not avant:
 		texte = "Cabine arrière : le changement de sens se fait au terminus. Vous revenez au poste de conduite avant."
@@ -138,7 +143,7 @@ func _regler_dehors(oui: bool) -> void:
 		_porte_annoncee = false
 	elif cab != null:
 		cab.make_current()
-	_auto_restant = 0.0
+	auto_restant = 0.0
 	dehors_change.emit(oui)
 
 
@@ -149,7 +154,7 @@ func bouton_cabine() -> void:
 		entrer(bool(p["avant"]))
 		return
 	ecran.routeur.tout_relacher()
-	_question = "retour"
+	incidents.question = "retour"
 	ecran.panneau.confirmer("Retour en cabine", ReglesPieton.phrase_cabine(pieton) + " Revenir directement au poste de conduite ?", "Oui, revenir", "Non, rester")
 	Voix.dire("Revenir directement au poste de conduite ? Oui à droite, Non à gauche.", 1, "pieton")
 
@@ -171,7 +176,7 @@ func _sur_courant(coupe: bool) -> void:
 	courant_change.emit(coupe)
 
 
-func _dire_radio(texte: String, prio: int, cle: String) -> void:
+func dire_radio(texte: String, prio: int, cle: String) -> void:
 	if prio >= CourantTraction.PRIO_PCC:
 		LiaisonsPieton.jouer(principal, "radio_bip")
 	Voix.dire(texte, prio, cle)
@@ -187,34 +192,50 @@ func _physics_process(delta: float) -> void:
 	if courant.coupe:
 		session.dyn.effort_traction = 0.0 # pas de traction sans courant
 	_maj_rame()
+	_terminus()
 	if not dehors:
-		var arret := session.dyn.est_arrete() and not session.bloquee()
-		var mot := "Rétablir le courant" if courant.coupe or courant.en_attente() else ""
-		if arret and mot == "" and ReglesPieton.point_sortie(geo, false).is_empty():
-			mot = "Couper le courant"
-		boutons.regler(arret, mot)
+		boutons.mettre_a_jour(session, geo, courant)
 		session.set_meta("pieton_etat", {"pieton": false, "courant_coupe": courant.coupe})
 		return
 	if session.en_pause or ecran.panneau.visible:
 		return
 	var v := ecran.marche_voulue()
-	if _auto_restant > 0.0:
-		v = Vector2(0.0, _auto_sens)
+	if auto_restant > 0.0:
+		v = Vector2(0.0, auto_sens)
 	var r := ecran.prendre_regard(delta)
 	pieton.tourner(r.x, r.y)
 	var fait := pieton.marcher(v.y, v.x, delta)
-	if _auto_restant > 0.0:
-		_auto_restant = _auto_restant - fait if fait > 0.0001 else 0.0
+	if auto_restant > 0.0:
+		auto_restant = auto_restant - fait if fait > 0.0001 else 0.0
 	camera.suivre(pieton, fait, delta)
 	dangers.surveiller(pieton, delta, LiaisonsPieton.rames(principal))
 	_proximite_cabine()
 
 
 func _maj_rame() -> void:
+	if monde.plan != geo.plan: # trajet inverse (terminus) : nouveau plan
+		geo = GeometriePieton.new(monde.plan)
+		pieton.geo = geo
 	var t := session.trajet
 	geo.rame.regler(t.pk_de_r(session.dyn.position), t.sens, t.longueur_train, ReglesPieton.cote_ouvert(session))
 	if dehors:
 		rame.placer(geo.rame)
+
+
+## Terminus (core/terminus.gd) : le joueur marche lui-même jusqu'à l'autre cabine. Si la
+## sortie est impossible, ou s'il revient au poste avant, la marche automatique reprend.
+func _terminus() -> void:
+	var t := LiaisonsPieton.terminus(principal)
+	if t == null or not ("marche_automatique" in t):
+		return
+	t.set("marche_automatique", false)
+	if dehors or not LiaisonsPieton.terminus_attend_marche(principal):
+		return
+	if sortir():
+		Voix.dire("Marchez le long de la rame jusqu'à la cabine arrière, à %d mètres, puis touchez Entrer en cabine." % int(session.trajet.longueur_train), 1, "terminus")
+	else:
+		t.set("marche_automatique", true)
+		t.set("attente", Terminus.DUREE_MARCHE)
 
 
 func _proximite_cabine() -> void:
@@ -249,69 +270,6 @@ func aide() -> void:
 	Voix.dire(ReglesPieton.phrase_aide(pieton, courant.coupe), 1, "conseil")
 
 
-func _sur_confirmation(question: String) -> void:
-	ecran.routeur.tout_relacher()
-	_auto_restant = 0.0
-	_question = "descente"
-	ecran.panneau.confirmer("Danger : voie sous tension", question, "Oui, descendre", "Non, rester sur le quai")
-	Voix.dire(question + " Non à gauche, Oui à droite.", 0, "confirmation")
-
-
-func _sur_reponse(oui: bool) -> void:
-	if _question == "retour":
-		if oui:
-			entrer(true)
-		return
-	if oui:
-		dangers.confirme = true
-		Voix.dire("Vous insistez. Avancez vers la voie pour descendre.", 0, "confirmation")
-	else:
-		Voix.dire("Vous restez sur le quai. Bonne décision.", 1, "confirmation")
-
-
-func _sur_accident(cause: String, titre: String, texte: String) -> void:
-	ecran.routeur.tout_relacher()
-	session.en_pause = true
-	LiaisonsPieton.jouer(principal, "urgence")
-	_faute("accident_" + cause, "Ici le PCC ! Accident de personne en station ! Tout le trafic est arrêté !")
-	ecran.panneau.accident(titre, texte + "\n\nVous reprendrez au poste de conduite, au moment où vous en êtes sorti.")
-	Voix.dire(titre + ". " + texte, 0, "accident")
-
-
-## Reprise après un accident : retour au dernier point de sauvegarde (la sortie de cabine).
-func reprendre() -> void:
-	if not point_sauvegarde.is_empty():
-		session.depuis_dict(point_sauvegarde)
-	session.en_pause = false
-	dangers.reinitialiser()
-	entrer(true)
-
-
-func _faute(code: String, texte: String) -> void:
-	var maintenant := Time.get_ticks_msec() * 0.001
-	if maintenant - float(_fautes.get(code, -INF)) < ALERTE_FAUTE:
-		return
-	_fautes[code] = maintenant
-	if LiaisonsPieton.appeler_souple(LiaisonsPieton.radio(principal, session), "faute_grave", [code, texte]):
-		return
-	_dire_radio("Radio du PCC : " + texte, CourantTraction.PRIO_PCC, "radio_faute")
-
-
 func _pause() -> void:
 	if principal.has_method("_sur_pause_demandee"):
 		principal.call("_sur_pause_demandee")
-
-
-# ---------- Couche VoiceOver (commandes externes) ----------
-
-## Marche automatique de `metres` m vers l'avant (sens > 0) ou l'arrière.
-func marcher_auto(sens: float, metres: float) -> void:
-	if dehors:
-		_auto_sens = signf(sens) if sens != 0.0 else 1.0
-		_auto_restant = clampf(metres, 0.1, 20.0)
-
-
-func tourner_degres(degres: float) -> void:
-	if dehors:
-		pieton.tourner(-deg_to_rad(degres), 0.0)
-		Voix.dire(ReglesPieton.phrase_cabine(pieton), 1, "pieton")

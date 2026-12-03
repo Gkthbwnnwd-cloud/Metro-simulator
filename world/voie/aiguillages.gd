@@ -14,6 +14,9 @@ const ECART_DEVIEE := 0.9
 
 const C_MOTEUR := Color(0.2, 0.22, 0.2, 0.0) # UNI
 const C_PLAQUE := Color(0.9, 0.9, 0.86, 0.0) # UNI
+## Lames mobiles (creer_lames) : la pointe s'écarte d'environ 11 cm sur 10 m de lames.
+const ANGLE_LAMES := 0.011
+const LONGUEUR_LAMES := 10.0
 
 
 static func construire(m: MaillageMonde, plan: PlanLigne, origine: Vector3, a: float, b: float) -> void:
@@ -90,9 +93,6 @@ static func _point(ligne: LineData, origine: Vector3, pk: float, x: float) -> Ve
 
 
 # ---------- Lames mobiles (aiguilles commandées, signaling/aiguilles.gd) ----------
-
-const ANGLE_LAMES := 0.011 # rad : la pointe s'écarte d'environ 11 cm sur 10 m de lames
-const LONGUEUR_LAMES := 10.0
 
 
 ## Deux lames qui pivotent autour de leur talon (côté cœur). Placées dans le repère du

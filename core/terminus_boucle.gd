@@ -48,7 +48,7 @@ func configurer(bn: Dictionary) -> void:
 			tour = minf(tour, l)
 	if entree > 0.0 and sortie > 0.0 and tour < INF:
 		longueur = entree + tour + sortie
-		aiguilles_m = [entree, entree + tour]
+		aiguilles_m.assign([entree, entree + tour])
 
 
 func vitesse_kmh() -> float:

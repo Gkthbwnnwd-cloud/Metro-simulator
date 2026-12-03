@@ -7,6 +7,9 @@ extends RefCounted
 ## 0 = neutre, 1..4 = traction (4 = le plus fort), -1..-4 = freinage (-4 = le plus fort).
 ## L'urgence n'est pas un cran logique : action « urgence ».
 ## Une valeur au-delà des crans de la rame est ramenée au cran le plus proche.
+## À pied (game/branchement_pieton.gd, section « Piéton » de pont_web.md) : "sortir",
+## "entrer", "marcher" (valeur ±1, metres), "tourner" (degres, > 0 à droite),
+## "couper_courant", "retablir_courant", "repondre" (valeur vrai/faux), "reprendre", "ou_suis_je".
 
 const CRAN_MIN := -4
 const CRAN_MAX := 4
@@ -67,7 +70,7 @@ static func telemetrie(s: SessionConduite) -> Dictionary:
 	var b := bornes()
 	return {"cran": valeur_pour(s.manip.index), "cran_libelle": str(s.manip.cran()["libelle"]),
 		"cran_min": b.x, "cran_max": b.y, "limite_kmh": s.limite_kmh(), "station": str(a.get("nom", "")),
-		"urgence": s.dyn.urgence, "en_pause": s.en_pause}
+		"urgence": s.dyn.urgence, "en_pause": s.en_pause}.merged(s.get_meta("pieton_etat", {}) as Dictionary)
 
 
 ## Exécute une commande « conduite ». principal = la scène principale (game/main.gd).
@@ -76,6 +79,8 @@ static func executer(principal: Node, c: Dictionary) -> void:
 	if s == null:
 		return
 	var ecran: Node = principal.get("ecran")
+	if CommandesPieton.executer(pieton_de(principal), c):
+		return
 	match str(c.get("action", "")):
 		"cran":
 			if not s.bloquee():
@@ -140,3 +145,11 @@ static func changer_camera(principal: Node) -> void:
 		monde.call("changer_camera")
 	else:
 		Voix.dire("Une seule vue pour l'instant : la cabine.", 1, "camera")
+
+
+## Branchement piéton de la scène principale (variable « pieton » ou nœud « BranchementPieton »).
+static func pieton_de(principal: Node) -> BranchementPieton:
+	var p: Variant = principal.get("pieton") if "pieton" in principal else null
+	if p == null:
+		p = principal.get_node_or_null("BranchementPieton")
+	return p as BranchementPieton if p is BranchementPieton else null

@@ -48,7 +48,7 @@ func brancher(p_session: SessionConduite, p_audio: AudioDirector = null, p_monde
 	var sig: Signalisation = p_trafic.get("signalisation") if p_trafic != null else null
 	aiguilles = Aiguilles.depuis_ligne(ligne, sig)
 	aiguilles.position_changee.connect(_sur_aiguille)
-	var reg := get_node_or_null("/root/Reglages")
+	var reg: Node = get_node_or_null("/root/Reglages") if is_inside_tree() else null
 	if reg != null:
 		terminus.mode = str(reg.call("get_val", "retournement_nation"))
 		reg.connect("change", _sur_reglages)
@@ -56,7 +56,7 @@ func brancher(p_session: SessionConduite, p_audio: AudioDirector = null, p_monde
 		boutons = BoutonsContextuels.new()
 		boutons.attacher(ecran)
 		boutons.action.connect(executer)
-	var wb := get_node_or_null("/root/WebBridge")
+	var wb: Node = get_node_or_null("/root/WebBridge") if is_inside_tree() else null
 	if wb != null and wb.has_signal("commande"):
 		wb.connect("commande", _sur_commande)
 	_creer_lames()

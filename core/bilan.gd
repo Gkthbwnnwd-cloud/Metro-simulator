@@ -7,6 +7,7 @@ const NOMS_ERREURS := {
 	"survitesse": "Freinage d'urgence pour excès de vitesse",
 	"station_brulee": "Station dépassée sans arrêt",
 	"depassement_repere": "Arrêt après le repère",
+	"aiguille_mal_placee": "Passage sur une aiguille mal placée",
 	"signal_ferme": "Signal fermé franchi ou abordé trop vite",
 	"rapprochement": "Trop près de la rame de devant",
 }

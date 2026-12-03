@@ -25,15 +25,13 @@ const DUREE_PUPITRE := 2.0
 const DUREE_ESSAI := 2.5
 const PRIO_PCC := 2
 
-## Étape → libellé du bouton principal (« » : pas de bouton, on attend).
 const BOUTONS := {
 	"proposition": "Changer de cabine", "vidage": "Vérifier la rame",
 	"fermeture": "Fermer les portes", "coupure": "Retirer la clé",
 	"marche": "Marcher vers l'autre cabine", "prise": "Mettre la clé",
 	"essai_portes": "Essai des portes", "essai_frein": "Essai de frein",
 	"essai_radio": "Essai radio", "essai_vigilance": "Essai vigilance",
-	"depart": "Changer de sens", "boucle": "Partir dans la boucle",
-}
+	"depart": "Changer de sens", "boucle": "Partir dans la boucle"} # étape → bouton principal
 const ORDRE_CABINE := ["proposition", "vidage", "fermeture", "coupure", "marche", "prise",
 	"essai_portes", "essai_frein", "essai_radio", "essai_vigilance", "depart"]
 const ORDRE_BOUCLE := ["proposition", "vidage", "fermeture", "boucle", "depart"]
@@ -197,6 +195,8 @@ func arrivee_autre_cabine() -> void:
 func installer_inverse() -> void:
 	var t := Trajet.creer(_inverse_id, trajets[_inverse_id], s.trajet.ligne, s.trajet.longueur_train)
 	s.changer_trajet(t)
+	s.arrets.approche_annoncee = true # déjà à quai : ni annonce d'approche ni notation
+	s.arrets.arret_evalue = true
 	trajet_inverse_pret.emit(t)
 
 
@@ -232,14 +232,14 @@ func _fin_action() -> void:
 			s.dire("Pupitre allumé. Faites les essais : touchez Essai des portes.", SessionConduite.PRIO_GUIDAGE, "terminus")
 			_suivante()
 		"essai_portes":
-			_essai_bon("Essai des portes bon : voyant portes fermées allumé.")
+			_dire_suivante("Essai des portes bon : voyant portes fermées allumé.")
 		"essai_frein":
-			_essai_bon("Essai de frein bon : serrage et desserrage corrects.")
+			_dire_suivante("Essai de frein bon : serrage et desserrage corrects.")
 		"essai_radio":
 			s.dire("PCC : je vous reçois cinq sur cinq. Bon service.", PRIO_PCC, "radio")
 			_suivante()
 		"essai_vigilance":
-			_essai_bon("Essai vigilance bon. Vous pouvez changer de sens.")
+			_dire_suivante("Essai vigilance bon. Vous pouvez changer de sens.")
 
 
 func _commencer_essai() -> void:
@@ -258,11 +258,6 @@ func _commencer_essai() -> void:
 			s.son.emit("bip_repere")
 			s.dire("Appui sur la vigilance.", SessionConduite.PRIO_GUIDAGE, "terminus")
 	attente = DUREE_ESSAI
-
-
-func _essai_bon(texte: String) -> void:
-	s.dire(texte, SessionConduite.PRIO_GUIDAGE, "terminus")
-	_suivante()
 
 
 func _fin_boucle() -> void:
@@ -285,6 +280,11 @@ func terminer() -> void:
 	_aller("")
 	s.cabine_active = true
 	s.terminer(true)
+
+
+func _dire_suivante(texte: String) -> void:
+	s.dire(texte, SessionConduite.PRIO_GUIDAGE, "terminus")
+	_suivante()
 
 
 func _suivante(pas: int = 1) -> void:

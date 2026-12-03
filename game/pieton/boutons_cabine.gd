@@ -59,6 +59,16 @@ func regler(montrer_sortir: bool, mot_courant: String) -> void:
 		courant.queue_redraw()
 
 
+## En cabine, à chaque image : Sortir à l'arrêt ; Courant s'il est coupé (Rétablir) ou si
+## l'arrêt n'est pas le long d'un quai (Couper : seule façon de descendre).
+func mettre_a_jour(s: SessionConduite, geo: GeometriePieton, ct: CourantTraction) -> void:
+	var arret := s.dyn.est_arrete() and not s.bloquee()
+	var mot := "Rétablir le courant" if ct.coupe or ct.en_attente() else ""
+	if arret and mot == "" and ReglesPieton.point_sortie(geo, false).is_empty():
+		mot = "Couper le courant"
+	regler(arret, mot)
+
+
 func liberer() -> void:
 	var routeur: Variant = ecran.get("routeur") if is_instance_valid(ecran) else null
 	if routeur is RouteurTactile:

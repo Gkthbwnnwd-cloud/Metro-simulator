@@ -25,6 +25,7 @@ var courant: CourantTraction
 var confirme := false # le joueur a répondu Oui à la confirmation
 var actif := true # faux après un accident (jusqu'à la reprise)
 var au_bord := false
+var question_posee := false # confirmation déjà demandée (pas de répétition à chaque pas)
 var _bip := 0.0
 var _rame_annoncee := 0.0
 
@@ -36,6 +37,7 @@ func _init(p_courant: CourantTraction) -> void:
 func reinitialiser() -> void:
 	actif = true
 	confirme = false
+	question_posee = false
 	au_bord = false
 	_rame_annoncee = 0.0
 
@@ -51,7 +53,11 @@ func juger_descente() -> bool:
 		return true
 	if confirme:
 		confirme = false
+		question_posee = false
 		return true
+	if question_posee:
+		return false
+	question_posee = true
 	confirmation.emit("Danger ! Le courant n'est pas coupé : les barres de guidage sont sous 750 volts. Descendre quand même sur la voie ?")
 	return false
 
@@ -91,6 +97,7 @@ func _surveiller_bord(c: ControleurPieton, dt: float) -> void:
 			message.emit("Attention : bord du quai, sur la bande podotactile. Reculez.", 0, "bord_quai")
 	elif d > DISTANCE_BANDE + 0.3:
 		au_bord = false
+		question_posee = false
 		_bip = 0.0
 
 

@@ -67,9 +67,10 @@ func test_arrivee_propose_changement() -> void:
 
 func test_sans_inverse_fin_normale() -> void:
 	var s := _session_au_terminus(Fab.ligne(), TRAJETS, "aller")
-	var _tm := Terminus.new(s, {"aller": TRAJETS["aller"]})
+	var tm := Terminus.new(s, {"aller": TRAJETS["aller"]})
 	s.terminer()
 	verifier(s.termine, "pas de trajet retour : le trajet se termine")
+	verifier(not tm.actif(), "pas de proposition")
 
 
 func test_sequence_complete_changement_de_cabine() -> void:

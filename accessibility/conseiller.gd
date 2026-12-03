@@ -5,11 +5,15 @@ extends RefCounted
 
 
 static func conseil(s: SessionConduite) -> String:
+	# Au terminus (changement de cabine, boucle), l'étape en cours donne le conseil.
+	var tm: Variant = s.terminus.get_ref() if s.terminus != null else null
+	if tm != null and tm.actif():
+		return tm.conseil()
 	var a: Dictionary = s.arrets.arret_vise()
 	var g := s.arrets
 	var simple := s.mode_simple
-	var accelerer := "Touchez Avancer et gardez le doigt dessus." if simple else "Poussez le manipulateur vers le haut, sur Traction 1 ou 2."
-	var freiner := "Touchez Freiner et gardez le doigt dessus." if simple else "Tirez le manipulateur vers le bas, sur Freinage 1 ou 2."
+	var accelerer := "Touchez Avancer et gardez le doigt dessus." if simple else "Poussez la manette vers le haut, sur Traction 1 ou 2."
+	var freiner := "Touchez Freiner et gardez le doigt dessus." if simple else "Tirez la manette vers le bas, sur Freinage 1 ou 2."
 	if s.termine:
 		return "Le trajet est terminé. Bravo !"
 	if not s.erreur_en_cours.is_empty():

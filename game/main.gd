@@ -23,6 +23,7 @@ var _minuterie_telemetrie := 0.0
 var qualite := QualiteGraphique.new()
 var trafic: BranchementTrafic = null
 var exploitation: BranchementExploitation = null
+var terminus: BranchementTerminus = null
 
 
 func _ready() -> void:
@@ -157,6 +158,10 @@ func _creer_session(id: String) -> void:
 	exploitation = BranchementExploitation.new()
 	add_child(exploitation)
 	exploitation.brancher(session, ecran, trafic)
+	# Terminus : changement de cabine, boucle de Nation, aiguilles commandées.
+	terminus = BranchementTerminus.new()
+	add_child(terminus)
+	terminus.brancher(session, audio, monde, ecran, trajets, trafic, self)
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
 
 
@@ -177,6 +182,9 @@ func _arreter() -> void:
 	if exploitation != null:
 		exploitation.queue_free()
 		exploitation = null
+	if terminus != null:
+		terminus.queue_free()
+		terminus = null
 	audio.mettre_a_jour({"vitesse_ms": 0.0, "zone": "tunnel", "arret": true}, 0.0)
 	WebBridge.envoyer({"type": "etat", "en_partie": false})
 

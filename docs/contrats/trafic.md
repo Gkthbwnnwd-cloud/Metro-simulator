@@ -200,3 +200,107 @@ pour le monde 3D (barrières, panneaux) :
   `aspect_change` / `liste_affichage()` par l'agent Environnement 3D.
 - Les zones de travaux ne sont pas encore dessinées (panneaux, barrières) : à brancher sur
   `zones_travaux()` par l'agent Environnement 3D. Radio et horaires ne sont pas sauvegardés.
+
+## Terminus, cabines et aiguilles (agent Terminus)
+
+Fichiers : `core/terminus.gd`, `core/terminus_boucle.gd`, `signaling/aiguilles.gd`,
+`world/voie/aiguillages.gd` (lames animées ajoutées, dessin existant gardé),
+`trains/cabine.gd`, `trains/camera_cabine.gd`, `ui/driving/boutons_contextuels.gd`,
+`game/branchement_terminus.gd`. Tests : `tests/unit/test_terminus.gd`, `tests/unit/test_aiguilles.gd`.
+Points d'extension ajoutés à `SessionConduite` : `cabine_active` (clé retirée : pas de traction),
+`intercepteur_fin` (appelé par `terminer()` ; vrai = la session continue), `terminer(force)`,
+`terminus` (WeakRef vers le Terminus), `trajets_faits`, `changer_trajet(t)`.
+
+### Branchement dans `game/main.gd` (à faire par le chef de projet)
+
+```gdscript
+var terminus: BranchementTerminus = null   # avec les autres variables (nom lu par game/pieton/liaisons_pieton.gd)
+
+# à la fin de _creer_session(), APRÈS le bloc du trafic :
+	terminus = BranchementTerminus.new()
+	add_child(terminus)
+	terminus.brancher(session, audio, monde, ecran, trajets, trafic, self)
+
+# dans _arreter(), à côté de trafic.queue_free() :
+	if terminus != null:
+		terminus.queue_free()
+		terminus = null
+```
+
+`brancher` met à jour `main.trajet_id` et vide `options_depart["station_depart"]` au changement
+de sens (sinon la sauvegarde tronquerait le trajet retour). Aide (à ajouter en tête de
+`Conseiller.conseil`, `accessibility/conseiller.gd`) :
+
+```gdscript
+	var tm: Variant = s.terminus.get_ref() if s.terminus != null else null
+	if tm != null and tm.actif():
+		return tm.conseil()
+```
+
+Couche VoiceOver (page web, facultatif) : `{"type":"conduite","action":"terminus"}` (étape
+suivante, = bouton principal), `"terminer_service"`, `"demander_aiguille"` ; lues directement
+par `BranchementTerminus` (CommandesExternes les ignore). La télémétrie peut ajouter
+`terminus.libelle()` pour un bouton VoiceOver.
+
+### Terminus (`Terminus`, RefCounted)
+
+À l'arrivée au dernier arrêt (portes ouvertes, « Terminus … »), si `data/trajets.json` a un
+trajet inverse (même ligne, sens opposé, qui part de cette station), la voix propose :
+« Changer de cabine pour repartir vers … » ou « Terminer ». Un seul bouton contextuel, toujours
+au même endroit, fait l'étape suivante ; « Terminer » reste affiché jusqu'au départ :
+1. Vérifier la rame : annonce « Cette rame ne prend plus de voyageurs », 8 s ;
+2. Fermer les portes ; 3. Retirer la clé (pupitre éteint, traction impossible) ;
+4. Marcher vers l'autre cabine : la vue longe le quai le long de la rame (6 s,
+   `CameraCabine.commencer_marche`) ; point d'entrée **`commencer_marche_vers_autre_cabine()`**
+   (agent Piéton : `marche_automatique = false`, puis `arrivee_autre_cabine()`) ;
+   à l'arrivée, la session passe sur le trajet inverse (`changer_trajet`), portes fermées ;
+5. Mettre la clé (pupitre qui s'allume, 2 s) ; 6. Essais : portes, frein, radio (PCC
+   « cinq sur cinq » ; `session.radio.essai_radio()` si la radio PCC l'a), vigilance ;
+7. **Changer de sens** : portes ouvertes au quai de départ, les voyageurs montent ; même
+   horloge, notes et erreurs cumulées, bilan « Aller puis Retour ».
+Pendant une action, le bouton dit « Patientez ». Notes dites à l'arrivée : Place d'Italie
+n'est pas un vrai terminus (la ligne continue : terminus partiel pour le jeu) ; à Nation, la
+vraie ligne fait demi-tour par une boucle.
+
+**Réglage `retournement_nation`** (`core/reglages.gd`, à lister dans `pont_web.md`) :
+`"changement_cabine"` (défaut) ou `"boucle"`. Boucle (`TerminusBoucle`, à Nation seulement) :
+vérifier la rame, fermer les portes, « Partir dans la boucle » : marche à vue 15 km/h,
+automatique, rame vide ; longueur d'après `boucle_nation` (40 + 569 + 41 ≈ 650 m) ; sons de
+joints et des deux aiguilles ; temps ×4 à l'écran mais horloge du jeu au temps réel
+(≈ 2 min 36 s) ; puis « Ouvrir les portes » au quai de départ (même cabine, sens 1).
+⚠️ Simplifiée : l'itinéraire exact n'est pas reconstituable depuis OSM, la boucle n'est
+pas dessinée en 3D (la vue reste au quai).
+
+### Aiguilles commandées (`Aiguilles`, RefCounted)
+
+D'après `aiguillages` de M6.json (hors `hors_axe` et croisements) : 6 aiguilles, A1…A6
+(A6 = bretelle avant Place d'Italie, une pointe par voie). Position `normale` (itinéraire de
+toutes les rames) ou `deviee` ; manœuvre de 4 s. Tant qu'une aiguille bouge ou n'est pas
+normale, le canton qui la contient est **fermé** (`Signalisation.fermer_canton`) : son signal
+reste rouge ; rouvert quand elle est contrôlée normale (⚠️ un canton fermé aussi par un
+scénario est rouvert en même temps). Bouton **« Demander l'aiguille »** quand une aiguille
+mal placée est à moins de 150 m devant : le PCC répond (refus si le train roule). Franchir
+une aiguille mal placée : freinage d'urgence, erreur `aiguille_mal_placee` expliquée.
+Pointe et cœur : `audio.jouer("joint_rail")`. Scénarios (exploitation) :
+`branchement_terminus.aiguilles.forcer(id, "deviee")`. Au changement de sens à Place d'Italie,
+la bretelle est laissée déviée « par la manœuvre précédente » : il faut la demander.
+Lames : `Aiguillages.creer_lames()` (deux lames qui pivotent au talon, animées selon
+`liste_affichage()[i].deviation`).
+
+### Cabines (`Cabine`, `CameraCabine`)
+
+Pupitre MP89CC dans la bande basse (≈ 6 % de l'écran) : manipulateur à gauche, clé (visible
+seulement cabine allumée), tachymètre à aiguille (0–80 km/h), 6 voyants (couleur + place
+fixe), écran d'aide, boutons-poussoirs, radio et combiné. Deux maillages : tunnel/station et
+air libre (`UV2.x = 3`, jour à l'abri : la cabine n'est plus noire sur le viaduc), choisis
+chaque image selon la position de la caméra. Deux cabines (tête et queue), chacune allumée
+ou éteinte (`etat_cabines()`, `allumer_cabine()`), échangées par `finir_marche()`.
+
+### Limites connues
+
+- `Monde` n'a pas de `changer_trajet(t)` : `BranchementTerminus` remplace `monde.trajet`,
+  `monde.plan` et reconfigure les morceaux (lampes de tunnel du premier trajet gardées).
+  L'agent Environnement peut ajouter `Monde.changer_trajet(t)`, appelé en priorité.
+- Le passage d'une voie à l'autre au terminus est instantané (pas de manœuvre par la bretelle) ;
+  les rames du jeu qui chevaucheraient la place du joueur sur sa nouvelle voie sont retirées.
+- L'état du terminus n'est pas sauvegardé (une reprise en pleine séquence repart à quai).
