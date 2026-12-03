@@ -7,6 +7,11 @@ extends RefCounted
 ## réverbères, trottoirs) ne sont affichés qu'à moins de DISTANCE_DETAILS m (niveau de détail).
 
 const PAS_SOL := 12.5
+## Toute maille de sol qui touche la tranchée (±4,75 m) a ses sommets à moins de
+## 4,75 + 12,5·√2 ≈ 22,4 m de l'axe : ils sont tous abaissés (murs et abords les cachent).
+const RAYON_TRANCHEE := 22.5
+const RAYON_TUNNEL := 13.0 # m de part et d'autre de l'axe d'un tunnel : sol au-dessus de la voûte
+const COUVERTURE_MIN := 0.8 # m de terre au moins au-dessus de la clé de voûte
 const DISTANCE_DETAILS := 450.0
 const DISTANCE_BATIMENTS := 1600.0
 const PAR_ETAPE := 30 # bâtiments ou rues par étape
@@ -133,15 +138,31 @@ func _construire_sol() -> void:
 			elif _d.sur_eau(x, z):
 				y = minf(y, _d.y_eau - 2.0)
 			else:
-				var ax := _d.axe_proche(x, z, 16.0)
-				if not ax.is_empty() and _d.ligne.air_libre(float(ax["pk"])) and float(ax["rail"]) < y + 1.0:
-					y = minf(y, float(ax["rail"]) - 0.6)
+				y = _sol_pres_de_la_ligne(x, z, y)
 			_sol.sommet(Vector3(x, y, z), Vector3.UP, C_SOL, Vector2(x, z), AMB, 0.0)
 	for j in n - 1:
 		for i in n - 1:
 			var a := j * n + i
 			if dedans[a] and dedans[a + 1] and dedans[a + n] and dedans[a + n + 1]:
 				_sol.quad_idx(base + a, base + a + 1, base + a + n + 1, base + a + n)
+
+
+## Sol au droit de la ligne :
+## - tranchée ou rampe (air libre, rail sous le sol) : TOUS les sommets à moins de
+##   RAYON_TRANCHEE de l'axe passent sous le rail, pour qu'aucune maille ne recouvre la
+##   tranchée (sinon : « couvercle » d'herbe au-dessus des voies, caméra qui le traverse) ;
+## - tunnel peu profond (Bel-Air → Daumesnil, rampe de Bercy) : le sol remonte au-dessus de
+##   la voûte, sinon il la traverse (herbe dans le tunnel, écran gris dans la cabine).
+func _sol_pres_de_la_ligne(x: float, z: float, y: float) -> float:
+	var ax := _d.axe_proche(x, z, RAYON_TRANCHEE)
+	if ax.is_empty():
+		return y
+	var rail := float(ax["rail"])
+	if _d.ligne.air_libre(float(ax["pk"])):
+		return minf(y, rail - 0.6) if rail < y + 1.0 else y
+	if float(ax["d"]) < RAYON_TUNNEL:
+		return maxf(y, rail + SectionTunnel.H_CLE + COUVERTURE_MIN)
+	return y
 
 
 ## Un segment de rue : chaussée (ou allée), trottoirs des rues à voitures, réverbères.

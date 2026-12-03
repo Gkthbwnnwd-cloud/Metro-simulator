@@ -53,10 +53,12 @@ static func ajouter(m: MaillageMonde, b: Dictionary) -> int:
 	var h: float = maxf(float(b["h"]), 3.0)
 	var bas := sol - 3.0 + float(b["h_min"])
 	var arena := str(b["nom"]) == "Accor Arena"
+	if arena:
+		h = 30.0 # ~30 m : grandes pentes gazonnées presque depuis le sol, sommet vitré et métal
 	var mansarde := (st == HAUSSMANN and n <= 40) or arena
-	var h_brisis := 9.0 if arena else 3.0
+	var h_brisis := 21.0 if arena else 3.0
 	var h_mur := h - (h_brisis if mansarde else 0.0)
-	var retrait := 12.0 if arena else 1.3
+	var retrait := 17.0 if arena else 1.3
 	var haut := PackedVector2Array()
 	for v in p:
 		haut.append(v + (centre - v).limit_length(retrait) if mansarde else v)

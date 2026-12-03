@@ -22,6 +22,7 @@ const C_SOL := Color(0.4, 0.39, 0.38, 0.375) # BETON (fond de voie)
 const C_QUAI := Color(0.62, 0.6, 0.58, 0.75) # DALLES
 const C_QUAI_L6 := Color(0.36, 0.355, 0.35, 0.75) # DALLES gris foncé (fiches ligne 6)
 const C_EVEIL := Color(0.78, 0.77, 0.72, 0.75) # DALLES plus claires (bande d'éveil)
+const C_EVEIL_JAUNE := Color(0.93, 0.74, 0.1, 0.75) # bande d'éveil jaune (stations aériennes, photos du joueur)
 const C_NEZ := Color(0.3, 0.3, 0.3, 0.375) # BETON
 const C_BANDE := Color(0.96, 0.95, 0.9, 1.0) # EMISSIF faible : bande claire
 const C_LUMIERE := Color(1.0, 0.97, 0.9, 1.0) # EMISSIF : tubes du bandeau lumineux
@@ -141,6 +142,7 @@ static func _quais(b: Balayage, z: Dictionary, entraxe: float, st: Dictionary) -
 		var bq: Color = st["bande_quai"]
 		c_bande = Color(bq.r, bq.g, bq.b, MaillageMonde.EMISSIF)
 	var tremies := AccesStation.a_des_tremies(z, st)
+	var c_eveil := C_EVEIL_JAUNE if str(z.get("situation", "")) == "aerienne" else C_EVEIL
 	for q in quais(z, entraxe):
 		var pq: Array = q
 		if tremies:
@@ -156,7 +158,7 @@ static func _quais(b: Balayage, z: Dictionary, entraxe: float, st: Dictionary) -
 			b.ruban(Vector2(xb, Y_QUAI - 0.06), Vector2(xb, Y_QUAI + 0.005), Vector2(vv, 0), c_bande, 0.4, 0.5)
 			var xi := xb - vv * LARGEUR_BANDE
 			b.ruban(Vector2(xb, Y_QUAI + 0.005), Vector2(xi, Y_QUAI + 0.005), Vector2(0, 1), c_bande, 0.4, 0.7)
-			b.ruban(Vector2(xi, Y_QUAI + 0.004), Vector2(xi - vv * LARGEUR_EVEIL, Y_QUAI + 0.004), Vector2(0, 1), C_EVEIL)
+			b.ruban(Vector2(xi, Y_QUAI + 0.004), Vector2(xi - vv * LARGEUR_EVEIL, Y_QUAI + 0.004), Vector2(0, 1), c_eveil)
 
 
 ## Faces verticales aux extrémités des quais.

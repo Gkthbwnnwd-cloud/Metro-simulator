@@ -15,6 +15,8 @@ const Y_QUAI := SectionStation.Y_QUAI
 const H_MUR := 3.0 # haut des murs de brique au-dessus du rail
 const EPAIS_MUR := 0.35
 const C_CARREAU := Color(0.95, 0.95, 0.92, 0.25) # CARRELAGE
+const C_ARMOIRE := Color(0.9, 0.9, 0.88, 0.5) # ACIER laqué blanc
+const C_POIGNEE := Color(0.15, 0.15, 0.15, 0.0) # UNI
 
 
 static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
@@ -42,6 +44,8 @@ static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
 				OutilsAirLibre.C_BRIQUE)
 		_piliers_angle(b, z, a + EPAIS_MUR)
 	if quai:
+		if not tranchee:
+			_armoires(b, z, a)
 		SectionStation.noms_sans_voute(b, z, a - 0.04, 2.3, st)
 		MobilierStation.construire_sans_voute(b, z, a, st)
 		Voyageurs.construire(b, z, entraxe)
@@ -66,6 +70,26 @@ static func _murs(b: Balayage, a: float) -> void:
 		b.ruban(Vector2(sg * (a - 0.03), H_MUR + 0.2), Vector2(sg * (ae + 0.05), H_MUR + 0.2), Vector2(0, 1),
 				OutilsAirLibre.C_PIERRE)
 		b.ruban(Vector2(sg * (a + 0.05), bas), Vector2(sg * ae, bas), Vector2(0, -1), OutilsAirLibre.C_FONTE)
+
+
+## Armoires électriques blanches contre les murs, près des bouts de quai (photos de
+## Quai de la Gare) : caisson, porte en léger retrait, poignée sombre.
+static func _armoires(b: Balayage, z: Dictionary, a: float) -> void:
+	var pk0: float = float(z["pk"])
+	var demi: float = float(z["demi_quai"])
+	for f in [-1.0, 1.0]:
+		var pk: float = pk0 + float(f) * (demi - 7.0)
+		if pk < b.pk_a or pk >= b.pk_b:
+			continue
+		var tf := b.repere(pk)
+		for s in [-1.0, 1.0]:
+			var sg: float = s
+			var vers_quai := -tf.basis.x * sg
+			var base := Basis(tf.basis.z, Vector3.UP, vers_quai).orthonormalized()
+			var c := tf.origin + tf.basis.x * (sg * (a - 0.25)) + Vector3.UP * (Y_QUAI + 0.95)
+			b.m.boite(Transform3D(base, c), Vector3(0.45, 0.95, 0.22), C_ARMOIRE, PlanLigne.AMB_STATION, 0.0)
+			b.m.boite(Transform3D(base, c + vers_quai * 0.225 + Vector3.UP * 0.1), Vector3(0.02, 0.12, 0.01),
+					C_POIGNEE, PlanLigne.AMB_STATION, 0.0)
 
 
 static func _cst(b: Balayage, v: float) -> PackedFloat32Array:
