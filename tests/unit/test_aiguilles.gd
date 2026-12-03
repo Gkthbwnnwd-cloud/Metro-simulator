@@ -93,19 +93,29 @@ func test_franchissement_pointe_et_coeur() -> void:
 	verifier(not bool(a.franchies(1, 360.0, 390.0)[0]["bien_placee"]), "aiguille déviée : mal positionnée")
 
 
-func test_passage_mal_positionne_urgence() -> void:
+func _passer_aiguille_deviee(vitesse_ms: float) -> SessionConduite:
 	var s := Fab.session()
 	var bt := BranchementTerminus.new()
 	bt.brancher(s, null, null, null, {}, null, null)
 	bt.aiguilles = Aiguilles.creer([{"pk": 560.0, "type": "simple", "voie": 1, "cote": "droite", "pointe": "sens1"}])
 	bt.aiguilles.forcer("A1", "deviee")
-	s.dyn.vitesse = 10.0
+	s.dyn.vitesse = vitesse_ms
 	bt.pas(1.0 / 60.0)
 	s.dyn.position += 30.0
 	bt.pas(1.0 / 60.0)
-	verifier(s.dyn.urgence, "freinage d'urgence sur une aiguille mal positionnée")
-	verifier_egal(str(s.erreur_differee.get("code", "")), "aiguille_mal_placee", "erreur expliquée à l'arrêt")
 	bt.free()
+	return s
+
+
+## Conduite libre : aucun freinage automatique ; vite = déraillement, au pas = talonnage.
+func test_passage_mal_positionne() -> void:
+	var s := _passer_aiguille_deviee(10.0)
+	verifier(not s.dyn.urgence, "pas de freinage d'urgence automatique")
+	verifier_egal(str(s.accident.get("code", "")), "deraillement_aiguille", "déraillement à 36 km/h")
+	verifier(s.termine, "accident : fin du trajet")
+	var lent := _passer_aiguille_deviee(1.5)
+	verifier(lent.accident.is_empty(), "au pas : pas d'accident")
+	verifier(lent.erreurs.has("aiguille_mal_placee"), "talonnage compté dans le bilan")
 
 
 func test_lames_animees() -> void:

@@ -55,6 +55,14 @@
     "frequence": 44100,
     "gain_db": -4.0
   },
+  "choc.wav": {
+    "boucle": false,
+    "canaux": 1,
+    "duree_s": 2.5,
+    "echantillons": 110250,
+    "frequence": 44100,
+    "gain_db": -1.0
+  },
   "chuintement_air.wav": {
     "boucle": false,
     "canaux": 1,
@@ -379,6 +387,14 @@
     "echantillons": 97020,
     "frequence": 44100,
     "gain_db": -1.0
+  },
+  "vent_tunnel.wav": {
+    "boucle": true,
+    "canaux": 1,
+    "duree_s": 8.0,
+    "echantillons": 352800,
+    "frequence": 44100,
+    "gain_db": -8.83
   },
   "ventilation_cabine.wav": {
     "boucle": true,

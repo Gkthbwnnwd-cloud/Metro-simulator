@@ -93,6 +93,11 @@
     "licence": "CC0 1.0",
     "type": "synthese"
   },
+  "choc.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
   "chuintement_air.wav": {
     "licence": "CC0 1.0",
     "sources": [
@@ -704,6 +709,11 @@
     "type": "synthese"
   },
   "urgence.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "vent_tunnel.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
     "type": "synthese"

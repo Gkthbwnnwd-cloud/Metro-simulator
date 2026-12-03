@@ -27,6 +27,7 @@ const COUCHES: Array = [
 	"roulement_pneus_grave", "roues_guidage", "moteur_traction",
 	"moteur_traction_haut", "freinage_electrique", "freinage", "crissement_courbe",
 	"compresseur", "ventilation_cabine", "ambiance_quai", "ambiance_tunnel", "ambiance_viaduc",
+	"vent_tunnel",
 ]
 ## Couches pré-calculées par lieu : « nom » (tunnel), « nom_station », « nom_air_libre ».
 const COUCHES_LIEU: Array = [
@@ -45,14 +46,14 @@ const CATEGORIES: Dictionary = {
 	"roulement": ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
 			"roulement_pneus_grave", "roues_guidage", "freinage",
 			"crissement_courbe", "joint_rail", "frein_fin_arret"],
-	"ambiance": ["ambiance_quai", "ambiance_tunnel", "ambiance_viaduc", "ventilation_cabine",
+	"ambiance": ["ambiance_quai", "ambiance_tunnel", "ambiance_viaduc", "ventilation_cabine", "vent_tunnel",
 			"chuintement_air", "rame_croisee_viaduc",
 			"portes_ouverture", "portes_fermeture"],
 }
 ## Signaux de sécurité et d'interface (catégorie « reperes ») : jamais atténués.
 const NON_ATTENUES: Array = [
 	"alerte", "urgence", "bip_repere", "cran", "cran_neutre", "bouton", "radio_bip",
-	"carillon_annonce", "sonnerie_fermeture", "klaxon", "test_son",
+	"carillon_annonce", "sonnerie_fermeture", "klaxon", "test_son", "choc",
 ]
 
 var _manifeste: Dictionary = {}
@@ -112,6 +113,9 @@ func mettre_a_jour(etat: Dictionary, delta: float) -> void:
 	var part_tunnel: float = float({"tunnel": 1.0, "station": 0.15}.get(_lieu, 0.0))
 	_vol_cible["ambiance_tunnel"] = f_tunnel * part_tunnel
 	_vol_cible["ambiance_viaduc"] = 1.0 if _lieu == "air_libre" else 0.0
+	# Souffle de la vitesse : fort en tunnel (air poussé), plus léger en station et dehors.
+	_vol_cible["vent_tunnel"] = float(_vol_cible["vent_tunnel"]) * float(
+			{"tunnel": 1.0, "station": 0.45, "air_libre": 0.55}.get(_lieu, 1.0))
 	for ev in _mixage.evenements:
 		if float(ev[3]) > 0.0:
 			_differes.append([float(ev[3]), str(ev[0]), float(ev[1]), float(ev[2])])

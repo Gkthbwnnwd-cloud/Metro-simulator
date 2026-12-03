@@ -1,7 +1,8 @@
 class_name SessionConduite
 extends RefCounted
-## Simulation d'un trajet de conduite : rame, manipulateur, portes, contrôle de vitesse,
-## arrêts en station (voir GestionArrets), erreurs expliquées et sauvegarde.
+## Simulation d'un trajet de conduite : rame, manipulateur, portes, limite de vitesse
+## (information seulement), arrêts en station (voir GestionArrets), fautes et accidents
+## (voir Consequences : le jeu ne freine jamais à la place du joueur) et sauvegarde.
 ## Aucune dépendance aux nœuds : testable sans affichage.
 
 ## Message à dire et à afficher. priorite : 0 sécurité, 1 guidage, 2 PCC, 3 annonces.
@@ -15,7 +16,6 @@ signal evenement(nom: String, details: Dictionary)
 
 const PRIO_SECURITE := 0
 const PRIO_GUIDAGE := 1
-const LIMITEUR_MARGE_KMH := 3.0
 
 var trajet: Trajet
 var spec: TrainSpec
@@ -27,7 +27,7 @@ var arrets: GestionArrets
 var notation := "indulgente"
 var mode_simple := false
 ## Point d'extension (signalisation, signaling/controle_signaux.gd) : r où la tête doit
-## s'arrêter (signal fermé devant) ; INF = aucun. Utilisé par le limiteur du mode simple.
+## s'arrêter (signal fermé devant) ; INF = aucun. Information (radio PCC), jamais un freinage.
 var arret_impose_r := INF
 ## Terminus (core/terminus.gd) : cabine_active faux = clé retirée (pas de traction) ;
 ## intercepteur_fin vrai = la session continue à l'arrivée (terminer(true) force la fin).
@@ -47,6 +47,10 @@ var exploitation: RefCounted = null
 var ecart_horaire_s: Variant = null
 var limites_temporaires: Array[Dictionary] = []
 
+## Accident (collision, déraillement, heurtoir) : {} si aucun ; sinon code, titre, texte.
+var accident: Dictionary = {}
+var consequences: Consequences
+
 var en_pause := false
 var termine := false
 var erreur_en_cours: Dictionary = {}
@@ -64,6 +68,7 @@ func _init(p_trajet: Trajet, p_spec: TrainSpec) -> void:
 	dyn = TrainDynamics.new(spec, trajet.voyageurs)
 	portes = Portes.new(spec)
 	arrets = GestionArrets.new(self)
+	consequences = Consequences.new(self)
 	portes.etat_change.connect(_sur_portes)
 
 
@@ -166,8 +171,6 @@ func avancer(dt: float) -> void:
 	arrets.avancer_temps(dt)
 	dyn.traction_autorisee = portes.fermees() and cabine_active
 	dyn.consigne_traction = manip.traction()
-	if mode_simple:
-		_aide_mode_simple()
 	dyn.consigne_frein = manip.frein()
 	if manip.traction() > 0.0 and not portes.fermees():
 		if dire_une_fois("Les portes ne sont pas fermées : la traction est bloquée. Fermez d'abord les portes.", PRIO_GUIDAGE, "portes_traction", 5.0):
@@ -175,7 +178,10 @@ func avancer(dt: float) -> void:
 	_gerer_urgence()
 	var etait_en_marche := not dyn.est_arrete()
 	dyn.avancer(dt, trajet.pente(dyn.position))
-	_controler_vitesse()
+	_annoncer_limites()
+	consequences.avancer()
+	if termine:
+		return
 	arrets.surveiller(dt, etait_en_marche)
 	if dyn.est_arrete() and not erreur_differee.is_empty():
 		erreur_en_cours = erreur_differee
@@ -183,26 +189,6 @@ func avancer(dt: float) -> void:
 		erreurs.append(erreur_en_cours["code"])
 		erreur.emit(erreur_en_cours)
 		dire(erreur_en_cours["titre"] + ". " + erreur_en_cours["texte"], PRIO_SECURITE, "erreur")
-
-
-## Mode simple : limiteur de vitesse qui anticipe les limitations à venir.
-## La traction se coupe sous la limite et un freinage doux s'applique tout seul
-## avant une limitation plus basse (le joueur garde la main avec Freiner).
-func _aide_mode_simple() -> void:
-	var cible := limite_kmh()
-	var horizon := dyn.distance_freinage(0.4) + 30.0
-	var b := prochaine_baisse(horizon)
-	if not b.is_empty():
-		cible = minf(cible, float(b["kmh"]))
-	if vitesse_kmh() > cible - LIMITEUR_MARGE_KMH:
-		dyn.consigne_traction = 0.0
-	if vitesse_kmh() > cible - 1.0 and manip.frein() == 0.0:
-		dyn.consigne_frein = 0.35
-	# Signal fermé devant : freinage doux jusqu'à l'arrêt avant le signal.
-	var d_arret := arret_impose_r - dyn.position
-	if d_arret < dyn.distance_freinage(0.6) + 10.0 and manip.frein() == 0.0:
-		dyn.consigne_traction = 0.0
-		dyn.consigne_frein = maxf(dyn.consigne_frein, 0.6 if d_arret > 2.0 or not dyn.est_arrete() else 1.0)
 
 
 func _gerer_urgence() -> void:
@@ -215,24 +201,17 @@ func _gerer_urgence() -> void:
 		dire_une_fois("Lâchez le manipulateur pour réarmer le freinage d'urgence.", PRIO_GUIDAGE, "rearmer", 6.0)
 
 
-func _controler_vitesse() -> void:
+## Limite de vitesse : information seulement (voix, bandeau). Les dépassements sont des
+## fautes constatées par Consequences, jamais un freinage automatique.
+func _annoncer_limites() -> void:
 	var limite := limite_kmh()
 	if _derniere_limite > 0.0 and limite != _derniere_limite:
 		_baisse_annoncee = -1.0
 		if limite > _derniere_limite:
 			dire("Fin de limitation. Limite %d." % int(limite), PRIO_GUIDAGE, "limitation")
 	_derniere_limite = limite
-	var niveau := controle.evaluer(vitesse_kmh(), limite)
-	if niveau == ControleVitesse.Niveau.URGENCE and not dyn.urgence:
-		dyn.declencher_urgence()
-		son.emit("urgence")
-		dire("Freinage d'urgence automatique : vitesse trop élevée.", PRIO_SECURITE, "urgence")
-		signaler_erreur("survitesse", "Freinage d'urgence automatique",
-			"Vous rouliez à %d kilomètres heure alors que la limite était %d. Pour l'éviter : surveillez la limite affichée en haut, et freinez dès que la voix annonce une limitation." % [int(vitesse_kmh()), int(limite)])
-	elif niveau == ControleVitesse.Niveau.ALERTE:
-		if dire_une_fois("Trop vite ! Limite %d. Freinez." % int(limite), PRIO_SECURITE, "survitesse", 4.0):
-			son.emit("alerte")
-			evenement.emit("survitesse", {"kmh": vitesse_kmh(), "limite": limite})
+	if controle.evaluer(vitesse_kmh(), limite) == ControleVitesse.Niveau.ALERTE:
+		dire_une_fois("Limite %d." % int(limite), PRIO_GUIDAGE, "survitesse", 6.0)
 	var baisse := prochaine_baisse(200.0)
 	# Annoncée une seule fois par limitation (remise à zéro quand la limite change).
 	if not baisse.is_empty() and float(baisse["kmh"]) != _baisse_annoncee and not dyn.est_arrete():
@@ -299,6 +278,7 @@ func changer_trajet(t: Trajet) -> void:
 
 func resume() -> Dictionary:
 	return {"trajet": " puis ".join(PackedStringArray(trajets_faits + [trajet.nom])), "arrets": arrets.notes, "erreurs": erreurs,
+		"accident": accident,
 		"duree_s": int(temps_total), "note_moyenne": arrets.note_moyenne(), "bilan": Bilan.lignes(self)}
 
 
@@ -306,7 +286,7 @@ func vers_dict() -> Dictionary:
 	return {"trajet": trajet.id, "dyn": dyn.vers_dict(), "portes": portes.vers_dict(),
 		"arrets": arrets.vers_dict(), "temps_total": temps_total, "erreurs": erreurs,
 		"erreur_en_cours": erreur_en_cours, "erreur_differee": erreur_differee,
-		"cran": manip.index, "heure_jeu_s": heure_jeu_s, "meteo": meteo, "trajets_faits": trajets_faits}
+		"cran": manip.index, "accident": accident, "heure_jeu_s": heure_jeu_s, "meteo": meteo, "trajets_faits": trajets_faits}
 
 
 func depuis_dict(d: Dictionary) -> void:

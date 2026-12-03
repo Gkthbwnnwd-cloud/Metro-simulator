@@ -1,8 +1,10 @@
 class_name ControleSignaux
 extends RefCounted
-## Signaux vus par le joueur : annonces vocales du prochain signal, contrôle de
-## franchissement (freinage d'urgence automatique + erreur expliquée) et point d'arrêt
-## pour le limiteur du mode simple (SessionConduite.arret_impose_r).
+## Signaux vus par le joueur : annonces vocales du prochain signal et constat du
+## franchissement d'un signal fermé (faute comptée dans le bilan, la radio PCC réagit).
+## Conduite libre : AUCUN freinage automatique ; derrière un signal fermé, il y a une rame,
+## et la percuter est un accident (core/consequences.gd). Point d'arrêt informatif :
+## SessionConduite.arret_impose_r.
 ##
 ## Appelé à chaque pas physique APRÈS session.avancer() et AVANT la mise à jour de
 ## l'occupation (les feux vus sont ceux d'avant le mouvement : le canton dans lequel le
@@ -10,8 +12,7 @@ extends RefCounted
 
 const DISTANCE_ANNONCE := 150.0 # m (augmentée à grande vitesse : temps de réaction)
 const TEMPS_REACTION := 6.0 # s de marche ajoutées à la distance de freinage pour l'annonce
-const MARGE_ARRET := 5.0 # m avant le signal pour le limiteur du mode simple
-const TEMPS_MISE_EN_ACTION := 0.6 # s : retard du freinage d'urgence (contrôle de franchissement)
+const MARGE_ARRET := 5.0 # m avant le signal : point d'arrêt (information)
 const SAUT_MAX := 30.0 # m : au-delà, la tête a été replacée (repositionner), pas franchie
 
 var session: SessionConduite
@@ -61,27 +62,9 @@ func verifier() -> void:
 func _controler_franchissement(pk0: float, pk1: float) -> void:
 	for sig in signalisation.signaux_franchis(sens(), pk0, pk1):
 		if int(sig["etat"]) == Signalisation.Etat.ARRET:
-			_urgence("Vous avez franchi le signal fermé %s : le canton suivant est occupé par une autre rame." % sig["id"])
+			session.son.emit("alerte")
+			session.consequences.faute("signal_ferme", "Signal fermé %s franchi." % sig["id"])
 			return
-	# Contrôle de franchissement : trop vite pour s'arrêter avant un signal fermé.
-	var dyn := session.dyn
-	var ferme := signalisation.signal_ferme_devant(sens(), pk1, 400.0)
-	if ferme.is_empty() or dyn.urgence or dyn.est_arrete():
-		return
-	var v := dyn.vitesse
-	var arret_possible := v * TEMPS_MISE_EN_ACTION + v * v / (2.0 * dyn.spec.freinage_urgence * 0.9) + 0.5
-	if float(ferme["distance"]) <= arret_possible:
-		_urgence("Le train arrivait trop vite sur le signal fermé %s : il n'aurait pas pu s'arrêter avant." % ferme["id"])
-
-
-func _urgence(cause: String) -> void:
-	var dyn := session.dyn
-	if not dyn.urgence:
-		dyn.declencher_urgence()
-		session.son.emit("urgence")
-	session.dire("Freinage d'urgence automatique : signal fermé.", SessionConduite.PRIO_SECURITE, "urgence")
-	session.signaler_erreur("signal_ferme", "Signal fermé",
-		cause + " Pour l'éviter : dès que la voix annonce « Signal fermé », freinez et arrêtez-vous avant le signal, puis attendez qu'il passe au vert.")
 
 
 ## Étape 2 (après la mise à jour des cantons) : annonce vocale du prochain signal.
@@ -92,7 +75,7 @@ func annoncer() -> void:
 		return
 	var d := float(sig["distance"])
 	var etat := int(sig["etat"])
-	# Mode simple : point d'arrêt avant un signal fermé (le limiteur freine tout seul).
+	# Point d'arrêt avant un signal fermé (information pour la radio et l'aide).
 	session.arret_impose_r = session.dyn.position + d - MARGE_ARRET if etat == Signalisation.Etat.ARRET else INF
 	if str(sig["id"]) != _suivi:
 		_suivi = str(sig["id"])

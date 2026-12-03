@@ -175,8 +175,10 @@
     const texte = lignes.map(function (l) { return l.titre + " " + l.elements.join(". "); }).join(". ");
     const rejouer = P().etat.dernierTrajet || (resume && resume.trajet) || M.TRAJETS[0].id;
     function versMenu() { P().quitterVersMenu(); M.principal(); }
-    E.afficher({ id: "bilan", titre: "Trajet terminé", retour: versMenu, motRetour: "Menu principal",
-      texteLu: "Trajet terminé. " + texte + ". Choix : Rejouer, ou Menu principal.",
+    const accident = !!(resume && resume.accident && resume.accident.code);
+    const titre = accident ? "Accident" : "Trajet terminé";
+    E.afficher({ id: "bilan", titre: titre, retour: versMenu, motRetour: "Menu principal",
+      texteLu: titre + ". " + texte + ". Choix : Rejouer, ou Menu principal.",
       contenu: blocs.concat([E.grille([
         E.bouton({ icone: "recommencer", mot: "Rejouer", classe: "principal",
           action: function () { P().demarrer(rejouer, P().etat.dernierOptions); } }),

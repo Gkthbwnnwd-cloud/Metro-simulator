@@ -100,24 +100,23 @@ func test_portes_hors_quai_refusees() -> void:
 	verifier(messages.any(func(m): return "pas au repère" in m), "refus expliqué")
 
 
-func test_survitesse_urgence_puis_explication() -> void:
+## Conduite libre : rouler trop vite est une faute (bilan, voix), jamais un freinage.
+func test_survitesse_faute_sans_freinage() -> void:
 	var s := Fab.session()
 	_ecouter(s)
 	_quitter_quai(s)
 	s.placer_cran(Manipulateur.index_de("T4"))
 	var t := 0.0
-	while s.erreur_en_cours.is_empty() and t < 120.0:
+	var vmax := 0.0
+	while s.erreurs.is_empty() and t < 60.0:
 		s.avancer(1.0 / 60.0)
 		t += 1.0 / 60.0
-	verifier(sons.has("alerte"), "alerte avant l'urgence")
-	verifier_egal(s.erreur_en_cours.get("code", ""), "survitesse", "erreur expliquée à l'arrêt")
-	var pos := s.dyn.position
-	s.avancer(1.0)
-	verifier_proche(s.dyn.position, pos, 0.001, "jeu en attente pendant l'explication")
-	s.acquitter_erreur()
-	s.relacher_manipulateur()
-	s.avancer(0.1)
-	verifier(not s.dyn.urgence, "réarmement au neutre")
+		vmax = maxf(vmax, s.vitesse_kmh())
+		verifier(not s.dyn.urgence, "jamais de freinage d'urgence automatique")
+	verifier(vmax > s.limite_kmh() + Consequences.MARGE_FAUTE_KMH, "le train dépasse la limite si le joueur le veut")
+	verifier(s.erreurs.has("survitesse") or s.erreurs.has("station_trop_vite"), "faute comptée dans le bilan")
+	verifier(s.erreur_en_cours.is_empty() and s.erreur_differee.is_empty(), "aucune fenêtre bloquante")
+	verifier_egal(s.dyn.consigne_traction, s.manip.traction(), "la traction reste celle du joueur")
 
 
 func test_sauvegarde_reprise() -> void:
@@ -143,15 +142,19 @@ func test_conseil_toujours_disponible() -> void:
 	verifier("Avancer" in Conseiller.conseil(s), "conseil adapté au mode simple")
 
 
-func test_limiteur_mode_simple() -> void:
+func test_mode_simple_sans_limiteur() -> void:
 	var s := Fab.session()
 	s.mode_simple = true
 	_quitter_quai(s)
-	s.placer_cran(Manipulateur.index_de("T3"))
-	Fab.avancer(s, 30.0)
-	verifier(s.vitesse_kmh() <= s.limite_kmh(), "vitesse sous la limite en tenant Avancer")
-	verifier(s.controle.niveau == ControleVitesse.Niveau.OK, "jamais de survitesse en mode simple")
-	verifier(s.erreur_en_cours.is_empty(), "aucune erreur en tenant Avancer")
+	s.placer_cran(Manipulateur.index_de("T4"))
+	var vmax := 0.0
+	for i in 40 * 60:
+		s.avancer(1.0 / 60.0)
+		vmax = maxf(vmax, s.vitesse_kmh())
+		if s.termine or not s.erreurs.is_empty():
+			break
+	verifier(vmax > 60.0, "mode simple : aucun limiteur, le joueur garde la main")
+	verifier(not s.dyn.urgence, "aucun freinage automatique")
 
 
 func _session_depuis_bravo() -> SessionConduite:
@@ -172,17 +175,17 @@ func test_limitation_annoncee_une_fois() -> void:
 	verifier_entre(float(n), 1.0, 1.0, "une seule annonce de la limitation à 30")
 
 
-func test_mode_simple_anticipe_les_limitations() -> void:
+func test_zone_30_sans_freinage_automatique() -> void:
 	var s := _session_depuis_bravo()
 	s.mode_simple = true
 	_quitter_quai(s)
 	s.placer_cran(Manipulateur.index_de("T3"))
 	for i in 45 * 60:
 		s.avancer(1.0 / 60.0)
-		if s.dyn.position > 520.0:
+		verifier(not s.dyn.urgence, "pas de freinage d'urgence automatique")
+		if s.dyn.position > 520.0 or s.termine:
 			break
-	verifier(not s.erreurs.has("survitesse") and s.erreur_differee.get("code", "") != "survitesse", "pas de survitesse dans la zone à 30 en tenant Avancer")
-	verifier(not s.dyn.urgence, "pas de freinage d'urgence")
+	verifier(s.erreurs.has("survitesse"), "zone à 30 traversée trop vite : faute au bilan")
 
 
 func test_phrases_distances() -> void:
@@ -194,7 +197,7 @@ func test_phrases_distances() -> void:
 func test_bilan_lisible() -> void:
 	var s := Fab.session()
 	var b := Bilan.lignes(s)
-	verifier_egal(b.size(), 4, "quatre rubriques")
+	verifier_egal(b.size(), 4, "quatre rubriques (pas d'accident)")
 	verifier(str(b[0]["titre"]).begins_with("Note des arrêts"), "la note vient en premier")
 
 

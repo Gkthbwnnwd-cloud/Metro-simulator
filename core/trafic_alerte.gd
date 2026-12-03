@@ -3,12 +3,11 @@ extends RefCounted
 ## Alerte de la charte : quand une rame du jeu roule devant le joueur dans le même sens,
 ## la voix dit « Métro devant vous à 300 mètres », puis 200, puis 100 (une seule fois
 ## chacune ; de nouveau seulement si la rame s'est éloignée au-delà de DISTANCE_REARMEMENT).
-## Garde-fou : si le joueur s'approche à moins de DISTANCE_URGENCE en roulant, freinage
-## d'urgence automatique et erreur expliquée (normalement les signaux l'empêchent avant).
+## Conduite libre : aucun freinage automatique. Si le joueur touche la rame de devant,
+## c'est un heurt (lent) ou une collision (accident), voir core/consequences.gd.
 
 const PALIERS: Array[float] = [300.0, 200.0, 100.0]
 const DISTANCE_REARMEMENT := 450.0
-const DISTANCE_URGENCE := 15.0
 
 var session: SessionConduite
 var trafic: Trafic
@@ -40,10 +39,7 @@ func avancer(joueur: Dictionary) -> void:
 				paliers_dits.append(p)
 		var prio := SessionConduite.PRIO_SECURITE if palier <= 100.0 else SessionConduite.PRIO_GUIDAGE
 		session.dire("Métro devant vous à %d mètres." % int(palier), prio, "rame_devant")
-	var dyn := session.dyn
-	if d < DISTANCE_URGENCE and not dyn.est_arrete() and not dyn.urgence:
-		dyn.declencher_urgence()
-		session.son.emit("urgence")
-		session.dire("Freinage d'urgence automatique : métro juste devant vous.", SessionConduite.PRIO_SECURITE, "urgence")
-		session.signaler_erreur("rapprochement", "Trop près de la rame de devant",
-			"Le train s'est approché à moins de %d mètres d'une autre rame. Pour l'éviter : respectez les signaux fermés et ralentissez dès l'annonce « Métro devant vous »." % int(DISTANCE_URGENCE))
+	if d <= 0.0:
+		session.consequences.contact_rame(r.vitesse_kmh() / 3.6)
+	else:
+		session.consequences.fin_contact()

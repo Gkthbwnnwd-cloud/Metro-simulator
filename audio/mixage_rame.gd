@@ -56,6 +56,8 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	var rayon: float = float(etat.get("rayon_courbe_m", 0.0))
 	var arret: bool = bool(etat.get("arret", false)) or v < 0.05
 	var f_vitesse: float = clampf(kmh / 70.0, 0.0, 1.0)
+	# Au-delà de 50 km/h, rails, joints, courbes et souffle montent nettement.
+	var f_haut: float = smoothstep(45.0, 85.0, kmh)
 	var roule: float = 0.0 if arret else 1.0
 	var c: Dictionary = {}
 
@@ -73,10 +75,15 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	if rayon > 0.0 and rayon < RAYON_CRISSEMENT_M:
 		var plage: float = RAYON_CRISSEMENT_M - RAYON_CRISSEMENT_MAX_M
 		courbe = clampf((RAYON_CRISSEMENT_M - rayon) / plage, 0.0, 1.0)
-	c["roues_guidage"] = [roule * smoothstep(4.0, 22.0, kmh) * (0.85 + 0.15 * courbe),
-			_hauteur(kmh, "roues_guidage")]
-	c["crissement_courbe"] = [courbe * smoothstep(8.0, 30.0, kmh),
-			0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0)]
+	# Trop vite en courbe (accélération latérale au-delà de 0,65 m/s²) : crissement violent.
+	var exces_courbe: float = 0.0
+	if rayon > 0.0:
+		exces_courbe = clampf((v * v / rayon - 0.65) / 1.5, 0.0, 1.0)
+	c["roues_guidage"] = [roule * smoothstep(4.0, 22.0, kmh)
+			* (0.7 + 0.15 * courbe + 0.3 * f_haut), _hauteur(kmh, "roues_guidage")]
+	c["crissement_courbe"] = [maxf(courbe * smoothstep(8.0, 30.0, kmh) * (0.7 + 0.3 * f_haut),
+			exces_courbe), 0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0) + 0.12 * exces_courbe]
+	c["vent_tunnel"] = [roule * smoothstep(25.0, 80.0, kmh), 0.85 + 0.35 * f_haut]
 
 	# Traction : chant des moteurs (hauteur ∝ vitesse) et porteuse des onduleurs aux bas régimes.
 	var t_eff: float = 0.0 if urgence else traction
@@ -152,7 +159,7 @@ func _joints(v: float, kmh: float, delta: float) -> void:
 	if _distance_joint < ESPACEMENT_JOINTS_M:
 		return
 	_distance_joint -= ESPACEMENT_JOINTS_M
-	var force: float = clampf(0.15 + kmh / 150.0, 0.15, 0.5)
+	var force: float = clampf(0.15 + kmh / 110.0, 0.15, 0.9)
 	evenements.append(["joint_rail", force, _hasard.randf_range(0.9, 1.1), 0.0])
 	var delai: float = EMPATTEMENT_BOGIE_M / v
 	if delai < 0.6:

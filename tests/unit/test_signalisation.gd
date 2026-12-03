@@ -66,9 +66,9 @@ func test_aspects_charte() -> void:
 	verifier(Signalisation.CLIGNOTEMENT_MAX_HZ <= 3.0, "aucun clignotement au-delà de 3 Hz")
 
 
-## Le joueur fonce vers un signal fermé : freinage d'urgence automatique, il s'arrête
-## avant le signal, l'erreur est expliquée et la voix a prévenu.
-func test_joueur_ne_peut_pas_franchir() -> void:
+## Conduite libre : le joueur qui fonce vers un signal fermé n'est PAS freiné ; la voix
+## l'a prévenu, le franchissement est une faute comptée dans le bilan.
+func test_signal_ferme_franchi_est_une_faute() -> void:
 	var s := Fab.session()
 	s.message.connect(func(t, _p, _c): messages.append(t))
 	var sig := Signalisation.creer(s.trajet.ligne)
@@ -86,13 +86,12 @@ func test_joueur_ne_peut_pas_franchir() -> void:
 		sig.occuper([bloque, {"id": "joueur", "sens": 1, "pk_tete": ctrl.pk_tete(), "longueur": 90.0}])
 		ctrl.annoncer()
 		pk_max = maxf(pk_max, ctrl.pk_tete())
-		if s.dyn.urgence and s.dyn.est_arrete():
+		if pk_max > pk_signal + 20.0 or s.termine:
 			break
-	verifier(s.dyn.urgence or not s.erreur_en_cours.is_empty(), "freinage d'urgence automatique")
-	verifier(pk_max < pk_signal, "arrêt avant le signal fermé (tête au pk %.1f)" % pk_max)
+	verifier(not s.dyn.urgence, "aucun freinage d'urgence automatique")
+	verifier(pk_max > pk_signal, "le joueur peut franchir le signal (tête au pk %.1f)" % pk_max)
 	verifier(messages.any(func(m): return m.begins_with("Signal fermé à")), "annonce « Signal fermé à … mètres »")
-	s.avancer(1.0 / 60.0)
-	verifier_egal(s.erreur_en_cours.get("code", ""), "signal_ferme", "erreur expliquée à l'arrêt")
+	verifier(s.erreurs.has("signal_ferme"), "franchissement compté dans le bilan")
 
 
 func test_annonce_voie_libre_apres_fermeture() -> void:
@@ -103,7 +102,7 @@ func test_annonce_voie_libre_apres_fermeture() -> void:
 	sig.occuper([_occupant(600.0)]) # canton de sortie d'Alpha (559–792) occupé
 	ctrl.avancer(0.0)
 	verifier(messages.any(func(m): return m.begins_with("Signal fermé à")), "signal de sortie fermé annoncé")
-	verifier(s.arret_impose_r < INF, "point d'arrêt donné au limiteur du mode simple")
+	verifier(s.arret_impose_r < INF, "point d'arrêt (information)")
 	sig.occuper([])
 	ctrl.avancer(0.0)
 	verifier(messages.any(func(m): return m.begins_with("Signal voie libre")), "« Signal voie libre » quand il s'ouvre")

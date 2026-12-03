@@ -29,4 +29,17 @@ def crissement_courbe():
                                                      "niveau_rms_dbfs": -20.0}
 
 
-SONS = {"crissement_courbe": crissement_courbe}
+def vent_tunnel():
+    """Souffle du tunnel à grande vitesse : air poussé par la rame, grave et rugueux,
+    avec des rafales lentes (boucle sans couture, filtrage circulaire)."""
+    rng = rng_pour("vent_tunnel")
+    n = nb(8.0)
+    grave = filtrer(bruit(n, rng), produit(passe_bande(60, 700, 2), resonance(140, 1.2, 1.5)),
+                    circulaire=True)
+    sifflement = filtrer(bruit(n, rng), passe_bande(900, 2600, 2), circulaire=True)
+    rafales = np.clip(0.75 + 0.35 * bruit_lent(n, rng, 0.6), 0.3, None)
+    x = rafales * (norm_rms(grave) + 0.25 * norm_rms(sifflement))
+    return x, {"boucle": True, "gain_db": -8.0, "niveau_rms_dbfs": -18.0}
+
+
+SONS = {"crissement_courbe": crissement_courbe, "vent_tunnel": vent_tunnel}

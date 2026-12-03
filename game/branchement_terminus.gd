@@ -145,13 +145,14 @@ func _surveiller_passage() -> void:
 	for f in aiguilles.franchies(session.trajet.sens, _pk_prec, pk):
 		if audio != null:
 			audio.jouer("joint_rail")
-		if not bool(f["bien_placee"]) and not session.dyn.urgence:
-			session.dyn.declencher_urgence()
-			session.son.emit("urgence")
+		if not bool(f["bien_placee"]):
+			# Conduite libre : pas de freinage automatique. Aiguille abordée mal placée :
+			# talonnage au pas (faute), déraillement au-delà (accident).
 			var id := str((f["aiguille"] as Dictionary)["id"])
-			session.dire("Freinage d'urgence : aiguille %s mal positionnée !" % id, SessionConduite.PRIO_SECURITE, "urgence")
-			session.signaler_erreur("aiguille_mal_placee", "Aiguille mal positionnée",
-				"Le train a abordé l'aiguille %s alors qu'elle n'était pas en position pour votre itinéraire. Pour l'éviter : arrêtez-vous au signal fermé, touchez Demander l'aiguille, puis attendez le signal voie libre." % id)
+			if session.vitesse_kmh() > Consequences.VITESSE_TALONNAGE_KMH:
+				session.consequences.accident("deraillement_aiguille", "Le train a abordé l'aiguille %s à %d kilomètres heure alors qu'elle n'était pas en position pour votre itinéraire : il a déraillé. Il fallait s'arrêter au signal fermé et demander l'aiguille." % [id, int(session.vitesse_kmh())])
+			else:
+				session.consequences.faute("aiguille_mal_placee", "Aiguille %s talonnée : elle n'était pas en position." % id)
 	_pk_prec = pk
 
 

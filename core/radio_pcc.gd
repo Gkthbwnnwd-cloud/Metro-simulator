@@ -175,6 +175,10 @@ func sur_evenement(nom: String, d: Dictionary) -> void:
 			_klaxon = 0.0
 		"erreur":
 			_sur_erreur(str(d.get("code", "")), str(d.get("texte", "")))
+		"faute":
+			_sur_erreur(str(d.get("code", "")), "franchi")
+		"accident":
+			faute_grave("stop")
 
 
 func _sur_erreur(code: String, texte: String) -> void:
@@ -188,8 +192,10 @@ func _sur_erreur(code: String, texte: String) -> void:
 			rappel("vitesse", ["pcc_rappel_vitesse"])
 		"station_brulee":
 			rappel("station", ["pcc_rappel_station"])
-		"rapprochement":
+		"rapprochement", "heurt":
 			faute_grave("stop")
+		"courbe_trop_vite", "station_trop_vite":
+			rappel("vitesse", ["pcc_rappel_vitesse"])
 
 
 # ---------- Consignes et informations (appelées par Exploitation) ----------

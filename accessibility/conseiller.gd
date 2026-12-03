@@ -14,6 +14,8 @@ static func conseil(s: SessionConduite) -> String:
 	var simple := s.mode_simple
 	var accelerer := "Touchez Avancer et gardez le doigt dessus." if simple else "Poussez la manette vers le haut, sur Traction 1 ou 2."
 	var freiner := "Touchez Freiner et gardez le doigt dessus." if simple else "Tirez la manette vers le bas, sur Freinage 1 ou 2."
+	if not s.accident.is_empty():
+		return "Accident : %s. Le trajet est terminé." % s.accident["titre"]
 	if s.termine:
 		return "Le trajet est terminé. Bravo !"
 	if not s.erreur_en_cours.is_empty():
@@ -23,7 +25,7 @@ static func conseil(s: SessionConduite) -> String:
 	if s.dyn.urgence:
 		return "Lâchez le manipulateur pour réarmer le freinage d'urgence, puis repartez."
 	if s.controle.niveau != ControleVitesse.Niveau.OK:
-		return "Vous roulez trop vite : freinez. La limite est %d. %s" % [int(s.limite_kmh()), freiner]
+		return "Vous roulez au-dessus de la limite, %d. Le train ne freinera pas tout seul. %s" % [int(s.limite_kmh()), freiner]
 	if s.portes.etat == Portes.Etat.OUVERTURE:
 		return "Les portes s'ouvrent. Patientez."
 	if s.portes.etat == Portes.Etat.SONNERIE or s.portes.etat == Portes.Etat.FERMETURE:

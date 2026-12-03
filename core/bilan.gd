@@ -4,11 +4,18 @@ extends RefCounted
 ## Format : [{"titre": String, "elements": [String]}] (lu par la page web).
 
 const NOMS_ERREURS := {
-	"survitesse": "Freinage d'urgence pour excès de vitesse",
+	"survitesse": "Excès de vitesse",
+	"courbe_trop_vite": "Courbe abordée trop vite",
+	"station_trop_vite": "Entrée en station trop rapide",
 	"station_brulee": "Station dépassée sans arrêt",
 	"depassement_repere": "Arrêt après le repère",
-	"aiguille_mal_placee": "Passage sur une aiguille mal placée",
-	"signal_ferme": "Signal fermé franchi ou abordé trop vite",
+	"aiguille_mal_placee": "Aiguille talonnée (mal placée)",
+	"signal_ferme": "Signal fermé franchi",
+	"heurt": "Choc contre la rame de devant",
+	"collision": "Accident : collision avec la rame de devant",
+	"deraillement": "Accident : déraillement en courbe",
+	"deraillement_aiguille": "Accident : déraillement sur une aiguille",
+	"heurtoir": "Accident : heurtoir percuté",
 	"rapprochement": "Trop près de la rame de devant",
 }
 
@@ -26,12 +33,15 @@ static func lignes(s: SessionConduite) -> Array:
 		erreurs.append(NOMS_ERREURS.get(e, e))
 	var minutes := int(s.temps_total) / 60
 	var secondes := int(s.temps_total) % 60
-	var l: Array = [
+	var l: Array = []
+	if not s.accident.is_empty():
+		l.append({"titre": "ACCIDENT : " + str(s.accident["titre"]), "elements": [str(s.accident["texte"])]})
+	l.append_array([
 		{"titre": "Note des arrêts : %d sur 100" % s.arrets.note_moyenne(), "elements": []},
 		{"titre": "Arrêts :", "elements": arrets},
-		{"titre": "Erreurs : aucune, bravo !" if erreurs.is_empty() else "Erreurs :", "elements": erreurs},
+		{"titre": "Fautes : aucune, bravo !" if erreurs.is_empty() else "Fautes :", "elements": erreurs},
 		{"titre": "Durée : %d min %02d s" % [minutes, secondes], "elements": []},
-	]
+	])
 	# Exploitation (core/exploitation.gd) : ponctualité, précision, confort, consignes radio.
 	if s.exploitation != null and s.exploitation.has_method("lignes_bilan"):
 		l.append_array(s.exploitation.call("lignes_bilan"))

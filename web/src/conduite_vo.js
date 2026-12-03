@@ -19,8 +19,8 @@
     ["pause", "Pause", "pause"]
   ];
   // Codes d'erreur du jeu → phrase courte (les autres sont lus tels quels, sans « _ »).
-  const ERREURS = { survitesse: "survitesse, freinage d'urgence automatique", depassement_repere: "repère dépassé",
-    station_brulee: "station dépassée" };
+  const ERREURS = { survitesse: "excès de vitesse", depassement_repere: "repère dépassé",
+    station_brulee: "station dépassée", signal_ferme: "signal fermé franchi" };
 
   const etat = { couche: null, curseur: null, zoneEtat: null, zoneAlerte: null, active: false,
     dernierGeste: 0, erreur: "", urgence: false, min: -4, max: 4, telemetrie: null };

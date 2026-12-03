@@ -6,7 +6,8 @@ Le joueur se repère à l'oreille, chaque signal a donc une « signature » prop
 - bip_repere  : bip pur très court ;
 - alerte      : deux tons alternés, insistant ;
 - urgence     : bourdon grave et rugueux + grand jet d'air ;
-- radio_bip   : souffle radio puis deux tons montants, bande étroite « talkie ».
+- radio_bip   : souffle radio puis deux tons montants, bande étroite « talkie » ;
+- choc        : accident (collision, déraillement) : coup sourd, fracas métallique, verre.
 """
 import numpy as np
 
@@ -76,7 +77,25 @@ def bouton():
     return x + 0.05 * norm_rms(clic), {"boucle": False, "gain_db": -6.0}
 
 
+def choc():
+    """Accident : impact grave, fracas de tôles (modes métalliques) et éclats, 2,5 s."""
+    rng = rng_pour("choc")
+    n = nb(2.5)
+    t = temps(n)
+    coup = np.sin(phase_libre(42.0 + 60.0 * np.exp(-t / 0.08))) * env_ad(n, 0.002, 0.35)
+    tole = sum(np.sin(DEUX_PI * f * t + rng.uniform(0, 6.28)) * np.exp(-t / d)
+               for f, d in ((187.0, 0.9), (311.0, 0.7), (523.0, 0.5), (877.0, 0.4), (1290.0, 0.3)))
+    fracas = norm_rms(filtrer(bruit(n, rng), passe_bande(300, 6000, 3))) * env_ad(n, 0.003, 0.25)
+    eclats = np.zeros(n)
+    for _ in range(14):
+        d = rng.uniform(0.05, 0.9)
+        eclats += norm_rms(filtrer(bruit(n, rng), passe_bande(2500, 9000, 2))) * env_ad(n, 0.001, 0.02, d) * rng.uniform(0.2, 0.6)
+    x = 1.2 * coup + 0.25 * norm_rms(tole) * env_ad(n, 0.004, 0.8) + 0.6 * fracas + 0.3 * eclats
+    return np.tanh(1.3 * x), {"boucle": False, "gain_db": -1.0}
+
+
 SONS = {
+    "choc": choc,
     "bip_repere": bip_repere,
     "alerte": alerte,
     "urgence": urgence,
