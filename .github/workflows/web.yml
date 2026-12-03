@@ -64,13 +64,15 @@ jobs:
           echo "${GITHUB_SHA}" > build/web/version.txt
           ls -la build/web
 
-      - name: Conserver la version d'essai (non publiée)
+      - name: Déposer la version d'essai dans un sous-dossier (le jeu publié n'est pas touché)
         if: ${{ contains(github.event.head_commit.message, '[essai]') }}
-        uses: actions/upload-artifact@v4
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          name: web-essai
-          path: build/web
-          retention-days: 3
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          publish_branch: gh-pages
+          destination_dir: essai
+          keep_files: true
 
       - name: Publier sur GitHub Pages
         # Un commit marqué [essai] est testé et exporté, mais pas publié.
