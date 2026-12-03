@@ -210,6 +210,7 @@ func montrer_bien_recu(actif: bool) -> void:
 	b_bien_recu.libelle = "Bien reçu (répondre au PCC)" if actif else "Radio : appeler le PCC"
 	b_bien_recu.icone = "ok" if actif else "radio"
 	b_bien_recu.couleur_contour = StyleConduite.JAUNE if actif else StyleConduite.BLANC
+	b_bien_recu.elargi = actif
 	b_bien_recu.queue_redraw()
 
 

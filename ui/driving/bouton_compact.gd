@@ -18,6 +18,7 @@ var zone_dessin := Rect2() # en coordonnées locales ; vide = tout le Control
 var taille_mot := 12
 var opacite := 0.8
 var couleur_contour := StyleConduite.BLANC
+var elargi := false # dessiné sur toute la largeur de sa zone de toucher (mot temporaire plus long)
 var couleur_fond := Color(0, 0, 0, 0) # fond propre (ex. rouge du bouton d'urgence) ; transparent = fond normal
 var mode_maintenu := false
 var allume := false # état « actif » (ex. phares forts, menu ouvert) : fond jaune
@@ -69,6 +70,8 @@ func allumer(oui: bool) -> void:
 
 func _draw() -> void:
 	var r := zone_dessin if zone_dessin.has_area() else Rect2(Vector2.ZERO, size)
+	if elargi:
+		r = Rect2(0.0, r.position.y, size.x, r.size.y)
 	var fond := StyleConduite.fond(opacite) if couleur_fond.a == 0.0 else couleur_fond
 	var texte := StyleConduite.BLANC
 	if allume or _appuye:

@@ -18,7 +18,7 @@ const ESPACE_URGENCE := DispositionManette.ESPACE_URGENCE
 ## Manette à gauche : Portes tout à droite, puis Radio (appel du PCC, ou « Bien reçu »).
 const BOUTONS: Array[Dictionary] = [
 	{"id": "portes", "mot": "Portes", "em": 3.05},
-	{"id": "bien_recu", "mot": "Bien reçu", "em": 4.9},
+	{"id": "bien_recu", "mot": "Radio", "em": 3.3}, # « Bien reçu » : dessiné plus large, le temps de la réponse
 	{"id": "urgence", "mot": "Urgence", "em": 3.86},
 	{"id": "aide", "mot": "Aide", "em": 2.17},
 	{"id": "repeter", "mot": "Répéter", "em": 3.70},
