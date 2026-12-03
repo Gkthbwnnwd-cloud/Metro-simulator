@@ -8,6 +8,157 @@
   let voixDeverrouillee = false;
   let dernierVolume = 1; // volume du dernier bip (pour les tests)
 
+  // ----- Chaîne de sortie commune (jeu Godot compris) -----
+  // Tous les contextes audio de la page (le nôtre et celui du moteur Godot, créé plus tard)
+  // sont suivis : chaque toucher les relance (iOS les suspend), et tout ce qui va vers les
+  // haut-parleurs passe par un LIMITEUR (pas de saturation quand moteurs, roulement, freins,
+  // portes, annonces et radio jouent ensemble). Chaque changement de volume est lissé
+  // (12 ms) : plus de clics quand le jeu monte ou baisse un son à chaque image.
+  const contextes = [];
+  const LISSAGE_S = 0.012;
+  const diag = { contextes: 0, limiteur: false, crete: 0, saut: 0, mesures: 0, ecretages: 0,
+    sources_max: 0, sources: 0, lisses: 0 };
+  const AC0 = window.AudioContext || window.webkitAudioContext;
+
+  function chaineSortie(ctx) {
+    if (ctx.__sortie) return ctx.__sortie;
+    let entree = null;
+    try {
+      // Limiteur : seuil -3 dB, rapport 20:1, attaque 2 ms (le moteur web n'a pas d'effets de bus).
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 2; lim.ratio.value = 20;
+      lim.attack.value = 0.002; lim.release.value = 0.15;
+      const gainFinal = ctx.createGain();
+      gainFinal.gain.value = 0.95; // marge sous 0 dBFS après le limiteur
+      lim.__brancher(gainFinal);
+      gainFinal.__brancher(ctx.destination);
+      // Mesure (test automatique du son) : crête et plus grand saut entre deux échantillons.
+      const an = ctx.createAnalyser();
+      an.fftSize = 2048;
+      gainFinal.__brancher(an);
+      ctx.__analyseur = an;
+      entree = lim;
+      diag.limiteur = true;
+    } catch (e) { entree = null; }
+    ctx.__sortie = entree;
+    return entree;
+  }
+
+  if (window.AudioNode && AudioNode.prototype.connect && !AudioNode.prototype.__brancher) {
+    const connecter = AudioNode.prototype.connect;
+    AudioNode.prototype.__brancher = connecter;
+    AudioNode.prototype.connect = function (dest) {
+      if (dest && dest === (this.context && this.context.destination)) {
+        const s = chaineSortie(this.context);
+        if (s && s !== this) {
+          arguments[0] = s;
+          return connecter.apply(this, arguments);
+        }
+      }
+      return connecter.apply(this, arguments);
+    };
+  }
+
+  // Volume lissé : la valeur visée est atteinte en ~3 × 12 ms, sans marche d'escalier.
+  function lisser(param, ctx) {
+    if (!param || param.__lisse) return;
+    const desc = Object.getOwnPropertyDescriptor(AudioParam.prototype, "value");
+    if (!desc || !desc.set) return;
+    param.__lisse = true;
+    diag.lisses += 1;
+    Object.defineProperty(param, "value", {
+      configurable: true,
+      get: function () { return desc.get.call(param); },
+      set: function (v) {
+        try {
+          if (ctx.state !== "running") { desc.set.call(param, v); return; }
+          param.cancelScheduledValues(ctx.currentTime);
+          param.setTargetAtTime(v, ctx.currentTime, LISSAGE_S);
+        } catch (e) { desc.set.call(param, v); }
+      }
+    });
+  }
+
+  function suivreSources(ctx) {
+    const creer = ctx.createBufferSource;
+    if (!creer) return;
+    ctx.createBufferSource = function () {
+      const src = creer.apply(ctx, arguments);
+      diag.sources += 1;
+      diag.sources_max = Math.max(diag.sources_max, diag.sources);
+      src.addEventListener("ended", function () { diag.sources = Math.max(0, diag.sources - 1); });
+      return src;
+    };
+    const creerGain = ctx.createGain;
+    ctx.createGain = function () {
+      const g = creerGain.apply(ctx, arguments);
+      lisser(g.gain, ctx);
+      return g;
+    };
+  }
+
+  if (AC0 && !AC0.__suivi) {
+    const ACP = function (options) {
+      const ctx = options === undefined ? new AC0() : new AC0(options);
+      contextes.push(ctx);
+      diag.contextes = contextes.length;
+      suivreSources(ctx);
+      return ctx;
+    };
+    ACP.prototype = AC0.prototype;
+    ACP.__suivi = true;
+    window.AudioContext = ACP;
+    if (window.webkitAudioContext) window.webkitAudioContext = ACP;
+  }
+  if (window.GainNode && !window.GainNode.__suivi) {
+    const GN = window.GainNode;
+    const GNP = function (ctx, options) { const g = new GN(ctx, options); lisser(g.gain, ctx); return g; };
+    GNP.prototype = GN.prototype;
+    GNP.__suivi = true;
+    window.GainNode = GNP;
+  }
+
+  // Relance de TOUS les contextes (le jeu compris) : à appeler dans un geste.
+  function relancerTout() {
+    contextes.forEach(function (c) {
+      if (c.state !== "running" && c.state !== "closed") {
+        try { const p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* rien */ }
+      }
+    });
+  }
+
+  // Son bloqué ? (un contexte suspendu après un geste) ; "ok", "bloque" ou "absent".
+  function etatGlobal() {
+    if (!contextes.length) return "absent";
+    return contextes.every(function (c) { return c.state === "running"; }) ? "ok" : "bloque";
+  }
+
+  // Mesure de la sortie pendant `duree` ms : crête (0..1), plus grand saut entre deux
+  // échantillons (clic), nombre de blocs écrêtés. Pour le test automatique du son.
+  function mesurer(duree) {
+    return new Promise(function (fini) {
+      const ctxs = contextes.filter(function (c) { return c.__analyseur; });
+      const buf = new Float32Array(2048);
+      const t0 = Date.now();
+      (function boucle() {
+        ctxs.forEach(function (c) {
+          c.__analyseur.getFloatTimeDomainData(buf);
+          let crete = 0; let saut = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const a = Math.abs(buf[i]);
+            if (a > crete) crete = a;
+            if (i > 0) saut = Math.max(saut, Math.abs(buf[i] - buf[i - 1]));
+          }
+          diag.crete = Math.max(diag.crete, crete);
+          diag.saut = Math.max(diag.saut, saut);
+          if (crete >= 0.999) diag.ecretages += 1;
+          diag.mesures += 1;
+        });
+        if (Date.now() - t0 < duree) setTimeout(boucle, 20); else fini(Object.assign({}, diag));
+      })();
+    });
+  }
+
   function regleSessionAudio() {
     // iOS 17 et plus : « playback » joue le son même si le bouton silencieux est activé.
     try {
@@ -60,6 +211,7 @@
   function deverrouiller() {
     regleSessionAudio();
     obtenirContexte();
+    relancerTout();
     if (!voixDeverrouillee && window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
       // Un énoncé quasi muet suffit à débloquer la voix pour toute la session.
       try {
@@ -72,12 +224,47 @@
     }
   }
 
+  // Chaque geste, même pendant la conduite (le toucher va alors au jeu), relance le son.
+  ["touchend", "pointerup", "keydown"].forEach(function (type) {
+    document.addEventListener(type, function () {
+      geste = true; regleSessionAudio(); relancerTout(); setTimeout(verifierAlerte, 600);
+    },
+      { capture: true, passive: true });
+  });
+  let geste = false; // avant le premier toucher, le son est forcément bloqué : pas d'alerte
+
+  // Alerte « son bloqué » : un bandeau rouge, lu par VoiceOver, tant qu'un contexte audio
+  // reste suspendu ; il disparaît dès que le son repart.
+  let alerte = null;
+  function verifierAlerte() {
+    const bloque = geste && etatGlobal() === "bloque";
+    if (bloque && !alerte) {
+      alerte = document.createElement("div");
+      alerte.id = "alerte-son";
+      alerte.setAttribute("role", "alert");
+      alerte.className = "alerte-son";
+      alerte.textContent = "Son bloqué par l'iPhone. Touchez l'écran pour l'activer. " +
+        "Vérifiez aussi le volume et le bouton silencieux.";
+      document.body.appendChild(alerte);
+    } else if (!bloque && alerte) {
+      alerte.remove();
+      alerte = null;
+    }
+    return bloque;
+  }
+  setInterval(function () { if (contextes.length) verifierAlerte(); }, 1500);
+
   window.MetroSon = {
+    verifierAlerte: verifierAlerte,
     deverrouiller: deverrouiller,
     bip: bip,
     dernierVolume: function () { return dernierVolume; },
     // "running", "suspended", "closed", "interrupted" ou "absent"
     etat: function () { return contexte ? contexte.state : "absent"; },
+    etatGlobal: etatGlobal,
+    relancerTout: relancerTout,
+    mesurer: mesurer,
+    diagnostic: function () { return Object.assign({}, diag); },
     marquerVoixDeverrouillee: function () { voixDeverrouillee = true; }
   };
 })();

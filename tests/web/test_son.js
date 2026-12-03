@@ -1,0 +1,94 @@
+// Test automatique du son dans la vraie page (moteur Godot compris), iPhone 13 en paysage.
+// Usage : URL=http://localhost:8765/index.html node test_son.js
+// Vérifie : contextes audio relancés par le premier toucher, limiteur en place, volumes
+// lissés, sons du jeu qui jouent vraiment, aucun écrêtage ni clic à l'arrêt, en accélération
+// jusqu'à la vitesse maximale, au freinage, aux portes et pendant les voix.
+const { chromium, devices } = require("playwright");
+const URL = process.env.URL || "http://localhost:8765/index.html";
+const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on parle de clic
+
+(async () => {
+  const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-gl=angle",
+    "--use-angle=swiftshader", "--autoplay-policy=user-gesture-required"] });
+  const ctx = await browser.newContext({ ...devices["iPhone 13 landscape"], deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(URL);
+  const tap = async (t) => {
+    const b = page.locator("#ui button:visible", { hasText: t }).first();
+    await b.waitFor({ timeout: 60000 }); await b.tap(); await page.waitForTimeout(350);
+  };
+  const resultats = [];
+  const verifier = (ok, texte) => { resultats.push((ok ? "OK    " : "ÉCHEC ") + texte); };
+  const mesurer = async (nom, ms) => {
+    await page.evaluate(() => { const d = window.MetroSon.diagnostic(); return d; });
+    const avant = await page.evaluate(() => window.MetroSon.diagnostic());
+    const d = await page.evaluate((duree) => window.MetroSon.mesurer(duree), ms);
+    const t = await page.evaluate(() => window.MetroTelemetrie || {});
+    console.log(nom.padEnd(22), "crête", d.crete.toFixed(3), "saut", d.saut.toFixed(3), "écrêtages",
+      d.ecretages - avant.ecretages, "sources", d.sources, "max", d.sources_max, "v", Math.round(t.vitesse_kmh || 0), "km/h", t.zone || "");
+    return d;
+  };
+
+  await page.waitForTimeout(3000);
+  verifier(await page.evaluate(() => !document.getElementById("alerte-son")), "pas d'alerte avant le premier toucher");
+  await page.locator("#bouton-commencer").tap(); await page.waitForTimeout(800);
+  await tap("Oui, j'entends"); await tap("Non"); await tap("Non, ne pas lire");
+  await tap("Conduire"); await tap("Ligne 6"); await tap("Vers Place d'Italie");
+  await tap(process.env.DEPART || "Bercy"); await tap("12 h"); await tap("Soleil");
+  await tap("Commencer");
+  await page.waitForTimeout(7000);
+  await page.locator("#canvas").tap({ position: { x: 420, y: 150 } }).catch(() => {});
+  await page.focus("#canvas").catch(() => {});
+  await page.waitForTimeout(1000);
+
+  const diag = await page.evaluate(() => Object.assign(window.MetroSon.diagnostic(), { etat: window.MetroSon.etatGlobal() }));
+  verifier(diag.contextes >= 2, "contexte audio du jeu suivi (" + diag.contextes + " contextes)");
+  verifier(diag.etat === "ok", "son débloqué après le premier toucher (" + diag.etat + ")");
+  verifier(diag.limiteur, "limiteur en place sur la sortie");
+  verifier(diag.lisses > 0, "volumes lissés (" + diag.lisses + " réglages de volume)");
+  verifier(await page.evaluate(() => !document.getElementById("alerte-son")), "pas d'alerte « son bloqué »");
+
+  const tele = async () => page.evaluate(() => window.MetroTelemetrie || {});
+  let cran = 4;
+  const placer = async (c) => {
+    while (cran > c) { await page.keyboard.press("ArrowUp"); cran--; await page.waitForTimeout(60); }
+    while (cran < c) { await page.keyboard.press("ArrowDown"); cran++; await page.waitForTimeout(60); }
+  };
+  const quai = await mesurer("à quai", 2500);
+  for (let k = 0; k < 40; k++) { await page.keyboard.press("Space"); await page.waitForTimeout(2000); if ((await tele()).portes === 0) break; }
+  const portes = await mesurer("portes fermées", 1500);
+  await placer(0); // Traction 4
+  const accel = await mesurer("accélération", 6000);
+  let vmax = 0; let tmax = Date.now();
+  while (Date.now() - tmax < 25000) {
+    const t = await tele(); vmax = Math.max(vmax, t.vitesse_kmh || 0);
+    if (t.termine || t.vitesse_kmh >= 75) break;
+    await page.waitForTimeout(500);
+  }
+  const vite = await mesurer("grande vitesse", 4000);
+  await page.keyboard.press("KeyH").catch(() => {}); // klaxon (si raccourci présent)
+  await placer(8); // Freinage 4
+  const frein = await mesurer("freinage", 5000);
+  await placer(4);
+  const radio = await page.evaluate(() => { window.MetroShell && window.MetroShell.envoyer && window.MetroShell.envoyer({ type: "conduite", action: "bien_recu" }); return true; });
+  const voix = await mesurer("radio et voix", 4000);
+  const tous = [quai, portes, accel, vite, frein, voix];
+  const crete = Math.max(...tous.map((d) => d.crete));
+  const saut = Math.max(...tous.map((d) => d.saut));
+  const ecretages = voix.ecretages;
+  verifier(tous.every((d) => d.mesures > 0), "mesures faites à chaque étape");
+  verifier(accel.crete > 0.01 && vite.crete > 0.01, "le jeu joue vraiment du son en roulant");
+  verifier(crete < 0.999, "aucune saturation (crête " + crete.toFixed(3) + ")");
+  verifier(ecretages === 0, "aucun bloc écrêté (" + ecretages + ")");
+  verifier(saut < SAUT_CLIC, "aucun clic (plus grand saut " + saut.toFixed(3) + ")");
+  verifier(vite.sources_max <= 48, "polyphonie raisonnable (" + vite.sources_max + " sources au plus)");
+  verifier(vmax >= 60, "vitesse élevée atteinte sans freinage automatique (" + Math.round(vmax) + " km/h)");
+  verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs[0] : ""));
+  console.log("\n" + resultats.join("\n"));
+  const echecs = resultats.filter((r) => r.startsWith("ÉCHEC")).length;
+  console.log("\n" + (echecs ? echecs + " échec(s)" : "Son : tout est bon."));
+  await browser.close();
+  process.exit(echecs ? 1 : 0);
+})();

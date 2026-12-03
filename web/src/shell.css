@@ -241,3 +241,11 @@ p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Alerte « son bloqué » (web/src/son.js) : en haut, très visible, sans cacher les commandes. */
+.alerte-son {
+  position: fixed; left: 50%; top: 8px; transform: translateX(-50%); z-index: 1000;
+  max-width: min(92vw, 640px); padding: 10px 16px; border-radius: 10px;
+  background: #8b0000; color: #fff; border: 3px solid #fff;
+  font-size: 1.15rem; font-weight: 700; text-align: center; pointer-events: none;
+}

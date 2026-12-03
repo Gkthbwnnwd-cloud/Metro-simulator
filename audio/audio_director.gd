@@ -50,6 +50,8 @@ const CATEGORIES: Dictionary = {
 			"chuintement_air", "rame_croisee_viaduc",
 			"portes_ouverture", "portes_fermeture"],
 }
+## Sons ponctuels secondaires : sautés plutôt que de couper un autre son (polyphonie).
+const SECONDAIRES: Array = ["joint_rail", "chuintement_air", "frein_fin_arret"]
 ## Signaux de sécurité et d'interface (catégorie « reperes ») : jamais atténués.
 const NON_ATTENUES: Array = [
 	"alerte", "urgence", "bip_repere", "cran", "cran_neutre", "bouton", "radio_bip",
@@ -235,7 +237,9 @@ func _jouer_ponctuel(nom: String, volume: float, hauteur: float) -> void:
 	var flux: AudioStream = _charger_flux(nom)
 	if flux == null:
 		return
-	var lecteur: AudioStreamPlayer = _lecteur_libre()
+	var lecteur: AudioStreamPlayer = _lecteur_libre(nom)
+	if lecteur == null:
+		return # polyphonie atteinte : un son secondaire est sauté plutôt que d'en couper un
 	var facteur: float = volume * _facteur(nom)
 	if NON_ATTENUES.has(nom):
 		_repere_restant = maxf(_repere_restant, flux.get_length())
@@ -247,14 +251,22 @@ func _jouer_ponctuel(nom: String, volume: float, hauteur: float) -> void:
 	lecteur.play()
 
 
-func _lecteur_libre() -> AudioStreamPlayer:
+## Lecteur libre ; sinon (polyphonie de NB_LECTEURS_PONCTUELS atteinte) : un son secondaire
+## (joints, détentes d'air) est sauté (null), un son important reprend le plus ancien
+## lecteur qui ne joue PAS un signal de sécurité (jamais de coupure d'une alerte).
+func _lecteur_libre(nom: String = "") -> AudioStreamPlayer:
 	for p in _ponctuels:
 		if not p.playing:
 			return p
-	# Tous occupés : on reprend le plus ancien (tourniquet).
-	var ancien: AudioStreamPlayer = _ponctuels[_prochain_ponctuel]
-	_prochain_ponctuel = (_prochain_ponctuel + 1) % _ponctuels.size()
-	return ancien
+	if SECONDAIRES.has(nom):
+		return null
+	for i in _ponctuels.size():
+		var p: AudioStreamPlayer = _ponctuels[(_prochain_ponctuel + i) % _ponctuels.size()]
+		var joue: String = p.stream.resource_path.get_file().get_basename() if p.stream != null else ""
+		if not NON_ATTENUES.has(joue):
+			_prochain_ponctuel = (_prochain_ponctuel + i + 1) % _ponctuels.size()
+			return p
+	return null
 
 
 func _en_db(lineaire: float, fichier: String) -> float:
