@@ -7,7 +7,7 @@
   "de": "nation",
   "a": "place_d_italie",
   "description": "Nation ⇄ Place d'Italie (10 stations), seule partie de la ligne 6 construite pour le jeu",
-  "pk": "PK propres au tronçon : PK 0 = début de l'axe, 100 m avant le centre du quai de Nation (sur la boucle) ; PK croissants vers Place d'Italie (sens 1). Ce ne sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
+  "pk": "PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, 84 m avant le centre du quai de Nation ; PK croissants vers Place d'Italie (sens 1). Ce ne sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
   "relations_osm": {
    "sens1": 3328764,
    "sens2": 123912,
@@ -34,527 +34,527 @@
    [
     1556.64,
     1019.48,
-    -0.03
+    -0.12
    ],
    [
     1561.31,
     1021.25,
-    -0.03
+    -0.12
    ],
    [
     1566.1,
     1022.67,
-    -0.03
+    -0.12
    ],
    [
     1570.99,
     1023.74,
-    -0.03
+    -0.12
    ],
    [
     1575.94,
     1024.45,
-    -0.03
+    -0.12
    ],
    [
     1580.92,
     1024.79,
-    -0.03
+    -0.12
    ],
    [
     1585.92,
     1024.77,
-    -0.03
+    -0.12
    ],
    [
     1590.91,
     1024.43,
-    -0.03
+    -0.12
    ],
    [
     1595.88,
     1023.82,
-    -0.03
+    -0.12
    ],
    [
     1600.81,
     1023.04,
-    -0.03
+    -0.12
    ],
    [
     1605.74,
     1022.16,
-    -0.03
+    -0.12
    ],
    [
     1610.65,
     1021.23,
-    -0.03
+    -0.12
    ],
    [
     1615.56,
     1020.29,
-    -0.03
+    -0.12
    ],
    [
     1620.47,
     1019.34,
-    -0.03
+    -0.12
    ],
    [
     1625.38,
     1018.39,
-    -0.03
+    -0.12
    ],
    [
     1630.29,
     1017.44,
-    -0.03
+    -0.12
    ],
    [
     1635.19,
     1016.49,
-    -0.03
+    -0.12
    ],
    [
     1640.1,
     1015.54,
-    -0.03
+    -0.12
    ],
    [
     1645.01,
     1014.58,
-    -0.03
+    -0.12
    ],
    [
     1649.92,
     1013.63,
-    -0.03
+    -0.12
    ],
    [
     1654.83,
     1012.68,
-    -0.03
+    -0.12
    ],
    [
     1659.74,
     1011.73,
-    -0.03
+    -0.12
    ],
    [
     1664.65,
     1010.78,
-    -0.03
+    -0.12
    ],
    [
     1669.55,
     1009.83,
-    -0.03
+    -0.12
    ],
    [
     1674.46,
     1008.87,
-    -0.03
+    -0.12
    ],
    [
     1679.37,
     1007.9,
-    -0.03
+    -0.12
    ],
    [
     1684.26,
     1006.89,
-    -0.03
+    -0.12
    ],
    [
     1689.14,
     1005.8,
-    -0.03
+    -0.13
    ],
    [
     1693.98,
     1004.54,
-    -0.03
+    -0.15
    ],
    [
     1698.76,
     1003.07,
-    -0.03
+    -0.17
    ],
    [
     1703.45,
     1001.33,
-    -0.05
+    -0.18
    ],
    [
     1708.02,
     999.32,
-    -0.06
+    -0.2
    ],
    [
     1712.47,
     997.02,
-    -0.08
+    -0.21
    ],
    [
     1716.76,
     994.46,
-    -0.1
+    -0.23
    ],
    [
     1720.87,
     991.62,
-    -0.12
+    -0.24
    ],
    [
     1724.79,
     988.51,
-    -0.13
+    -0.26
    ],
    [
     1728.47,
     985.13,
-    -0.15
+    -0.28
    ],
    [
     1731.91,
     981.49,
-    -0.17
+    -0.29
    ],
    [
     1735.07,
     977.63,
-    -0.19
+    -0.31
    ],
    [
     1737.97,
     973.55,
-    -0.2
+    -0.32
    ],
    [
     1740.62,
     969.31,
-    -0.22
+    -0.34
    ],
    [
     1743.07,
     964.95,
-    -0.24
+    -0.35
    ],
    [
     1745.39,
     960.53,
-    -0.26
+    -0.37
    ],
    [
     1747.65,
     956.07,
-    -0.27
+    -0.39
    ],
    [
     1749.88,
     951.59,
-    -0.29
+    -0.4
    ],
    [
     1752.11,
     947.11,
-    -0.31
+    -0.42
    ],
    [
     1754.33,
     942.64,
-    -0.32
+    -0.43
    ],
    [
     1756.56,
     938.16,
-    -0.34
+    -0.45
    ],
    [
     1758.78,
     933.68,
-    -0.36
+    -0.46
    ],
    [
     1761.01,
     929.2,
-    -0.38
+    -0.48
    ],
    [
     1763.23,
     924.72,
-    -0.39
+    -0.5
    ],
    [
     1765.46,
     920.25,
-    -0.41
+    -0.51
    ],
    [
     1767.68,
     915.77,
-    -0.43
+    -0.53
    ],
    [
     1769.9,
     911.29,
-    -0.45
+    -0.54
    ],
    [
     1772.13,
     906.81,
-    -0.46
+    -0.56
    ],
    [
     1774.35,
     902.33,
-    -0.48
+    -0.57
    ],
    [
     1776.58,
     897.86,
-    -0.5
+    -0.59
    ],
    [
     1778.8,
     893.38,
-    -0.52
+    -0.61
    ],
    [
     1781.03,
     888.9,
-    -0.53
+    -0.62
    ],
    [
     1783.25,
     884.42,
-    -0.55
+    -0.64
    ],
    [
     1785.48,
     879.94,
-    -0.57
+    -0.65
    ],
    [
     1787.7,
     875.47,
-    -0.59
+    -0.67
    ],
    [
     1789.92,
     870.99,
-    -0.6
+    -0.69
    ],
    [
     1792.15,
     866.51,
-    -0.62
+    -0.7
    ],
    [
     1794.37,
     862.03,
-    -0.64
+    -0.72
    ],
    [
     1796.6,
     857.56,
-    -0.66
+    -0.73
    ],
    [
     1798.82,
     853.08,
-    -0.67
+    -0.75
    ],
    [
     1801.05,
     848.6,
-    -0.69
+    -0.76
    ],
    [
     1803.27,
     844.12,
-    -0.71
+    -0.78
    ],
    [
     1805.49,
     839.64,
-    -0.73
+    -0.8
    ],
    [
     1807.72,
     835.17,
-    -0.74
+    -0.81
    ],
    [
     1809.94,
     830.69,
-    -0.76
+    -0.83
    ],
    [
     1812.17,
     826.21,
-    -0.78
+    -0.84
    ],
    [
     1814.39,
     821.73,
-    -0.8
+    -0.86
    ],
    [
     1816.62,
     817.25,
-    -0.81
+    -0.87
    ],
    [
     1818.84,
     812.78,
-    -0.83
+    -0.89
    ],
    [
     1821.07,
     808.3,
-    -0.85
+    -0.91
    ],
    [
     1823.31,
     803.83,
-    -0.87
+    -0.92
    ],
    [
     1825.57,
     799.37,
-    -0.88
+    -0.94
    ],
    [
     1827.91,
     794.95,
-    -0.9
+    -0.95
    ],
    [
     1830.4,
     790.61,
-    -0.92
+    -0.97
    ],
    [
     1833.09,
     786.4,
-    -0.94
+    -0.98
    ],
    [
     1836.03,
     782.36,
-    -0.95
+    -1.0
    ],
    [
     1839.24,
     778.53,
-    -0.97
+    -1.02
    ],
    [
     1842.71,
     774.93,
-    -0.99
+    -1.03
    ],
    [
     1846.43,
     771.58,
-    -1.01
+    -1.05
    ],
    [
     1850.37,
     768.51,
-    -1.02
+    -1.06
    ],
    [
     1854.52,
     765.72,
-    -1.04
+    -1.08
    ],
    [
     1858.85,
     763.22,
-    -1.06
+    -1.09
    ],
    [
     1863.34,
     761.03,
-    -1.08
+    -1.11
    ],
    [
     1867.97,
     759.14,
-    -1.09
+    -1.13
    ],
    [
     1872.71,
     757.55,
-    -1.11
+    -1.14
    ],
    [
     1877.52,
     756.19,
-    -1.13
+    -1.16
    ],
    [
     1882.38,
     755.02,
-    -1.15
+    -1.17
    ],
    [
     1887.27,
     753.95,
-    -1.16
+    -1.19
    ],
    [
     1892.16,
     752.92,
-    -1.18
+    -1.2
    ],
    [
     1897.06,
     751.91,
-    -1.2
+    -1.22
    ],
    [
     1901.96,
     750.91,
-    -1.22
+    -1.24
    ],
    [
     1906.86,
     749.9,
-    -1.23
+    -1.25
    ],
    [
     1911.75,
     748.9,
-    -1.25
+    -1.27
    ],
    [
     1916.65,
     747.89,
-    -1.27
+    -1.28
    ],
    [
     1921.55,
     746.89,
-    -1.29
+    -1.3
    ],
    [
     1926.45,
     745.88,
-    -1.3
+    -1.32
    ],
    [
     1931.35,
     744.89,
-    -1.32
+    -1.33
    ],
    [
     1936.26,
     743.95,
-    -1.34
+    -1.35
    ],
    [
     1941.18,
@@ -564,7 +564,7 @@
    [
     1946.13,
     742.36,
-    -1.37
+    -1.38
    ],
    [
     1951.1,
@@ -1334,7 +1334,7 @@
    [
     1965.73,
     134.67,
-    1.36
+    1.35
    ],
    [
     1961.49,
@@ -1384,7 +1384,7 @@
    [
     1918.39,
     120.66,
-    1.17
+    1.16
    ],
    [
     1913.39,
@@ -1429,12 +1429,12 @@
    [
     1873.42,
     118.96,
-    1.0
+    0.99
    ],
    [
     1868.42,
     118.78,
-    0.98
+    0.97
    ],
    [
     1863.43,
@@ -1479,12 +1479,12 @@
    [
     1823.45,
     117.13,
-    0.81
+    0.8
    ],
    [
     1818.46,
     116.95,
-    0.79
+    0.78
    ],
    [
     1813.46,
@@ -1529,12 +1529,12 @@
    [
     1773.49,
     115.3,
-    0.62
+    0.61
    ],
    [
     1768.49,
     115.12,
-    0.6
+    0.59
    ],
    [
     1763.49,
@@ -1639,12 +1639,12 @@
    [
     1663.67,
     108.98,
-    0.51
+    0.5
    ],
    [
     1658.69,
     108.61,
-    0.41
+    0.4
    ],
    [
     1653.7,
@@ -1654,17 +1654,17 @@
    [
     1648.72,
     107.8,
-    0.22
+    0.21
    ],
    [
     1643.74,
     107.38,
-    0.12
+    0.11
    ],
    [
     1638.75,
     106.96,
-    0.02
+    0.01
    ],
    [
     1633.77,
@@ -1679,17 +1679,17 @@
    [
     1623.81,
     105.69,
-    -0.27
+    -0.28
    ],
    [
     1618.83,
     105.27,
-    -0.37
+    -0.38
    ],
    [
     1613.84,
     104.85,
-    -0.47
+    -0.48
    ],
    [
     1608.86,
@@ -1699,17 +1699,17 @@
    [
     1603.88,
     104.0,
-    -0.66
+    -0.67
    ],
    [
     1598.9,
     103.58,
-    -0.76
+    -0.77
    ],
    [
     1593.92,
     103.14,
-    -0.86
+    -0.87
    ],
    [
     1588.94,
@@ -1724,12 +1724,12 @@
    [
     1578.98,
     101.75,
-    -1.15
+    -1.16
    ],
    [
     1574.01,
     101.26,
-    -1.25
+    -1.26
    ],
    [
     1569.03,
@@ -1744,17 +1744,17 @@
    [
     1559.08,
     99.78,
-    -1.54
+    -1.55
    ],
    [
     1554.1,
     99.29,
-    -1.64
+    -1.65
    ],
    [
     1549.13,
     98.79,
-    -1.74
+    -1.75
    ],
    [
     1544.15,
@@ -1769,12 +1769,12 @@
    [
     1534.21,
     97.23,
-    -2.03
+    -2.04
    ],
    [
     1529.24,
     96.67,
-    -2.13
+    -2.14
    ],
    [
     1524.27,
@@ -1789,12 +1789,12 @@
    [
     1514.34,
     94.96,
-    -2.42
+    -2.43
    ],
    [
     1509.37,
     94.39,
-    -2.52
+    -2.53
    ],
    [
     1504.41,
@@ -1814,12 +1814,12 @@
    [
     1489.5,
     92.09,
-    -2.91
+    -2.92
    ],
    [
     1484.54,
     91.52,
-    -3.01
+    -3.02
    ],
    [
     1479.57,
@@ -1839,7 +1839,7 @@
    [
     1464.67,
     89.22,
-    -3.4
+    -3.41
    ],
    [
     1459.7,
@@ -1859,12 +1859,12 @@
    [
     1444.8,
     86.92,
-    -3.79
+    -3.8
    ],
    [
     1439.84,
     86.35,
-    -3.89
+    -3.9
    ],
    [
     1434.87,
@@ -1884,7 +1884,7 @@
    [
     1419.97,
     84.05,
-    -4.28
+    -4.29
    ],
    [
     1415.0,
@@ -1904,7 +1904,7 @@
    [
     1400.1,
     81.75,
-    -4.67
+    -4.68
    ],
    [
     1395.13,
@@ -1929,7 +1929,7 @@
    [
     1375.27,
     78.88,
-    -5.16
+    -5.17
    ],
    [
     1370.3,
@@ -1949,7 +1949,7 @@
    [
     1355.4,
     76.59,
-    -5.55
+    -5.56
    ],
    [
     1350.43,
@@ -1994,7 +1994,7 @@
    [
     1310.7,
     71.42,
-    -6.43
+    -6.44
    ],
    [
     1305.73,
@@ -2304,7 +2304,7 @@
    [
     1004.56,
     75.33,
-    -9.9
+    -9.91
    ],
    [
     999.74,
@@ -2324,7 +2324,7 @@
    [
     985.3,
     80.72,
-    -10.19
+    -10.2
    ],
    [
     980.48,
@@ -2344,7 +2344,7 @@
    [
     966.04,
     86.11,
-    -10.48
+    -10.49
    ],
    [
     961.22,
@@ -2364,7 +2364,7 @@
    [
     946.78,
     91.5,
-    -10.77
+    -10.78
    ],
    [
     941.96,
@@ -2384,7 +2384,7 @@
    [
     927.52,
     96.89,
-    -11.06
+    -11.07
    ],
    [
     922.7,
@@ -2404,7 +2404,7 @@
    [
     908.26,
     102.28,
-    -11.35
+    -11.36
    ],
    [
     903.44,
@@ -2424,7 +2424,7 @@
    [
     889.0,
     107.67,
-    -11.64
+    -11.65
    ],
    [
     884.18,
@@ -2444,7 +2444,7 @@
    [
     869.74,
     113.06,
-    -11.93
+    -11.94
    ],
    [
     864.92,
@@ -2464,7 +2464,7 @@
    [
     850.48,
     118.45,
-    -12.22
+    -12.23
    ],
    [
     845.66,
@@ -2509,7 +2509,7 @@
    [
     807.14,
     130.57,
-    -12.87
+    -12.88
    ],
    [
     802.32,
@@ -2529,7 +2529,7 @@
    [
     787.87,
     135.92,
-    -13.16
+    -13.17
    ],
    [
     783.05,
@@ -2549,7 +2549,7 @@
    [
     768.6,
     141.26,
-    -13.45
+    -13.46
    ],
    [
     763.78,
@@ -2569,7 +2569,7 @@
    [
     749.32,
     146.6,
-    -13.74
+    -13.75
    ],
    [
     744.5,
@@ -2589,7 +2589,7 @@
    [
     730.05,
     151.94,
-    -14.03
+    -14.04
    ],
    [
     725.23,
@@ -2609,7 +2609,7 @@
    [
     710.77,
     157.29,
-    -14.32
+    -14.33
    ],
    [
     705.96,
@@ -2629,7 +2629,7 @@
    [
     691.5,
     162.63,
-    -14.61
+    -14.62
    ],
    [
     686.68,
@@ -2649,7 +2649,7 @@
    [
     672.23,
     167.97,
-    -14.9
+    -14.91
    ],
    [
     667.41,
@@ -2669,7 +2669,7 @@
    [
     652.95,
     173.31,
-    -15.19
+    -15.2
    ],
    [
     648.14,
@@ -2689,7 +2689,7 @@
    [
     633.68,
     178.65,
-    -15.48
+    -15.49
    ],
    [
     628.86,
@@ -2709,7 +2709,7 @@
    [
     614.41,
     183.99,
-    -15.77
+    -15.78
    ],
    [
     609.59,
@@ -2729,12 +2729,12 @@
    [
     595.13,
     189.34,
-    -16.06
+    -16.07
    ],
    [
     590.32,
     190.67,
-    -16.13
+    -16.14
    ],
    [
     585.5,
@@ -2859,7 +2859,7 @@
    [
     468.57,
     216.37,
-    -16.32
+    -16.33
    ],
    [
     463.59,
@@ -3409,192 +3409,192 @@
    [
     29.97,
     -108.28,
-    -2.36
+    -2.34
    ],
    [
     25.82,
     -111.07,
-    -2.37
+    -2.14
    ],
    [
     21.67,
     -113.86,
-    -2.39
+    -1.95
    ],
    [
     17.51,
     -116.63,
-    -2.25
+    -1.75
    ],
    [
     13.35,
     -119.41,
-    -2.11
+    -1.56
    ],
    [
     9.19,
     -122.18,
-    -1.97
+    -1.36
    ],
    [
     5.04,
     -124.97,
-    -1.81
+    -1.17
    ],
    [
     0.89,
     -127.76,
-    -1.61
+    -0.97
    ],
    [
     -3.23,
     -130.59,
-    -1.42
+    -0.97
    ],
    [
     -7.33,
     -133.46,
-    -1.22
+    -0.97
    ],
    [
     -11.4,
     -136.36,
-    -1.03
+    -0.97
    ],
    [
     -15.45,
     -139.29,
-    -0.83
+    -0.97
    ],
    [
     -19.5,
     -142.23,
-    -0.64
+    -0.97
    ],
    [
     -23.53,
     -145.18,
-    -0.44
+    -0.97
    ],
    [
     -27.57,
     -148.13,
-    -0.41
+    -0.97
    ],
    [
     -31.6,
     -151.08,
-    -0.41
+    -0.97
    ],
    [
     -35.64,
     -154.03,
-    -0.41
+    -0.97
    ],
    [
     -39.67,
     -156.99,
-    -0.41
+    -0.97
    ],
    [
     -43.71,
     -159.94,
-    -0.41
+    -0.97
    ],
    [
     -47.74,
     -162.89,
-    -0.41
+    -0.97
    ],
    [
     -51.77,
     -165.85,
-    -0.41
+    -0.97
    ],
    [
     -55.8,
     -168.82,
-    -0.41
+    -0.97
    ],
    [
     -59.8,
     -171.82,
-    -0.41
+    -0.97
    ],
    [
     -63.78,
     -174.84,
-    -0.41
+    -0.97
    ],
    [
     -67.74,
     -177.9,
-    -0.41
+    -0.97
    ],
    [
     -71.67,
     -180.99,
-    -0.41
+    -0.97
    ],
    [
     -75.59,
     -184.09,
-    -0.41
+    -0.78
    ],
    [
     -79.5,
     -187.21,
-    -0.41
+    -0.58
    ],
    [
     -83.41,
     -190.32,
-    -0.41
+    -0.39
    ],
    [
     -87.32,
     -193.44,
-    -0.41
+    -0.19
    ],
    [
     -91.23,
     -196.56,
-    -0.41
+    0.0
    ],
    [
     -95.14,
     -199.68,
-    -0.41
+    0.2
    ],
    [
     -99.05,
     -202.79,
-    -0.25
+    0.39
    ],
    [
     -102.96,
     -205.91,
-    -0.05
+    0.59
    ],
    [
     -106.86,
     -209.03,
-    0.14
+    0.72
    ],
    [
     -110.77,
     -212.15,
-    0.34
+    0.77
    ],
    [
     -114.68,
     -215.27,
-    0.53
+    0.82
    ],
    [
     -118.59,
     -218.38,
-    0.73
+    0.88
    ],
    [
     -122.5,
@@ -3844,167 +3844,167 @@
    [
     -328.27,
     -353.45,
-    1.22
+    1.27
    ],
    [
     -332.75,
     -355.68,
-    1.27
+    1.46
    ],
    [
     -337.22,
     -357.92,
-    1.32
+    1.66
    ],
    [
     -341.69,
     -360.15,
-    1.36
+    1.82
    ],
    [
     -346.16,
     -362.39,
-    1.41
+    1.82
    ],
    [
     -350.64,
     -364.63,
-    1.46
+    1.82
    ],
    [
     -355.11,
     -366.86,
-    1.62
+    1.82
    ],
    [
     -359.58,
     -369.1,
-    1.79
+    1.82
    ],
    [
     -364.05,
     -371.33,
-    1.95
+    1.82
    ],
    [
     -368.53,
     -373.57,
-    2.11
+    1.82
    ],
    [
     -373.0,
     -375.8,
-    2.19
+    1.82
    ],
    [
     -377.47,
     -378.04,
-    2.19
+    1.82
    ],
    [
     -381.94,
     -380.28,
-    2.19
+    1.82
    ],
    [
     -386.41,
     -382.51,
-    2.19
+    1.82
    ],
    [
     -390.89,
     -384.75,
-    2.19
+    1.82
    ],
    [
     -395.36,
     -386.98,
-    2.19
+    1.82
    ],
    [
     -399.83,
     -389.22,
-    2.19
+    1.82
    ],
    [
     -404.31,
     -391.45,
-    2.19
+    1.82
    ],
    [
     -408.78,
     -393.68,
-    2.19
+    1.82
    ],
    [
     -413.26,
     -395.9,
-    2.19
+    1.82
    ],
    [
     -417.74,
     -398.12,
-    2.19
+    1.82
    ],
    [
     -422.22,
     -400.33,
-    2.19
+    1.85
    ],
    [
     -426.71,
     -402.54,
-    2.19
+    2.04
    ],
    [
     -431.19,
     -404.76,
-    2.19
+    2.22
    ],
    [
     -435.68,
     -406.97,
-    2.19
+    2.41
    ],
    [
     -440.16,
     -409.18,
-    2.19
+    2.6
    ],
    [
     -444.65,
     -411.39,
-    2.19
+    2.67
    ],
    [
     -449.13,
     -413.6,
-    2.19
+    2.74
    ],
    [
     -453.62,
     -415.81,
-    2.29
+    2.81
    ],
    [
     -458.1,
     -418.02,
-    2.49
+    2.88
    ],
    [
     -462.59,
     -420.23,
-    2.68
+    2.96
    ],
    [
     -467.07,
     -422.45,
-    2.88
+    3.04
    ],
    [
     -471.55,
     -424.66,
-    3.07
+    3.12
    ],
    [
     -476.04,
@@ -4659,297 +4659,297 @@
    [
     -1058.8,
     -714.76,
-    5.87
+    5.86
    ],
    [
     -1063.28,
     -716.98,
-    5.96
+    5.95
    ],
    [
     -1067.76,
     -719.21,
-    6.05
+    6.03
    ],
    [
     -1072.23,
     -721.44,
-    6.14
+    6.11
    ],
    [
     -1076.71,
     -723.66,
-    6.22
+    6.19
    ],
    [
     -1081.19,
     -725.89,
-    6.31
+    6.27
    ],
    [
     -1085.66,
     -728.12,
-    6.4
+    6.35
    ],
    [
     -1090.13,
     -730.36,
-    6.49
+    6.43
    ],
    [
     -1094.6,
     -732.61,
-    6.58
+    6.52
    ],
    [
     -1099.05,
     -734.89,
-    6.66
+    6.6
    ],
    [
     -1103.48,
     -737.2,
-    6.75
+    6.68
    ],
    [
     -1107.9,
     -739.54,
-    6.84
+    6.76
    ],
    [
     -1112.31,
     -741.89,
-    6.93
+    6.84
    ],
    [
     -1116.72,
     -744.26,
-    7.02
+    6.92
    ],
    [
     -1121.11,
     -746.64,
-    7.1
+    7.0
    ],
    [
     -1125.49,
     -749.05,
-    7.19
+    7.09
    ],
    [
     -1129.85,
     -751.51,
-    7.28
+    7.17
    ],
    [
     -1134.18,
     -754.0,
-    7.37
+    7.25
    ],
    [
     -1138.5,
     -756.51,
-    7.46
+    7.33
    ],
    [
     -1142.82,
     -759.04,
-    7.54
+    7.41
    ],
    [
     -1147.13,
     -761.57,
-    7.63
+    7.49
    ],
    [
     -1151.44,
     -764.11,
-    7.72
+    7.58
    ],
    [
     -1155.74,
     -766.65,
-    7.81
+    7.66
    ],
    [
     -1160.04,
     -769.2,
-    7.9
+    7.7
    ],
    [
     -1164.34,
     -771.76,
-    7.98
+    7.7
    ],
    [
     -1168.64,
     -774.32,
-    8.07
+    7.7
    ],
    [
     -1172.93,
     -776.88,
-    8.16
+    7.7
    ],
    [
     -1177.23,
     -779.44,
-    8.25
+    7.7
    ],
    [
     -1181.52,
     -782.0,
-    8.34
+    7.7
    ],
    [
     -1185.82,
     -784.56,
-    8.42
+    7.7
    ],
    [
     -1190.11,
     -787.12,
-    8.5
+    7.7
    ],
    [
     -1194.4,
     -789.68,
-    8.5
+    7.7
    ],
    [
     -1198.7,
     -792.24,
-    8.5
+    7.7
    ],
    [
     -1202.99,
     -794.81,
-    8.5
+    7.7
    ],
    [
     -1207.29,
     -797.37,
-    8.5
+    7.7
    ],
    [
     -1211.58,
     -799.93,
-    8.5
+    7.7
    ],
    [
     -1215.88,
     -802.49,
-    8.5
+    7.7
    ],
    [
     -1220.17,
     -805.05,
-    8.5
+    7.7
    ],
    [
     -1224.47,
     -807.61,
-    8.5
+    7.7
    ],
    [
     -1228.76,
     -810.16,
-    8.5
+    7.7
    ],
    [
     -1233.06,
     -812.72,
-    8.5
+    7.7
    ],
    [
     -1237.36,
     -815.27,
-    8.5
+    7.7
    ],
    [
     -1241.66,
     -817.83,
-    8.5
+    7.7
    ],
    [
     -1245.97,
     -820.37,
-    8.5
+    7.7
    ],
    [
     -1250.29,
     -822.88,
-    8.5
+    7.7
    ],
    [
     -1254.65,
     -825.32,
-    8.5
+    7.7
    ],
    [
     -1259.08,
     -827.65,
-    8.5
+    7.7
    ],
    [
     -1263.57,
     -829.84,
-    8.5
+    7.7
    ],
    [
     -1268.13,
     -831.9,
-    8.5
+    7.7
    ],
    [
     -1272.74,
     -833.83,
-    8.5
+    7.7
    ],
    [
     -1277.4,
     -835.64,
-    8.5
+    7.7
    ],
    [
     -1282.11,
     -837.32,
-    8.5
+    7.7
    ],
    [
     -1286.86,
     -838.87,
-    8.5
+    7.7
    ],
    [
     -1291.67,
     -840.24,
-    8.5
+    7.7
    ],
    [
     -1296.52,
     -841.45,
-    8.5
+    7.7
    ],
    [
     -1301.41,
     -842.51,
-    8.5
+    7.7
    ],
    [
     -1306.32,
     -843.45,
-    8.5
+    7.7
    ],
    [
     -1311.25,
     -844.28,
-    8.5
+    7.7
    ],
    [
     -1316.2,
     -844.98,
-    8.5
+    7.7
    ]
   ],
   "estime_alt": true,
@@ -5945,12 +5945,12 @@
   {
    "id": "nation",
    "nom": "Nation",
-   "pk": 100.0,
+   "pk": 84.1,
    "type_quai": "central",
    "cote_quai_sens1": "gauche",
    "cote_quai_sens2": "gauche",
-   "longueur_quai_m": 77.8,
-   "profondeur_m": 6.8,
+   "longueur_quai_m": 76.3,
+   "profondeur_m": 7.4,
    "terminus": true,
    "terminus_ligne": true,
    "correspondances": [
@@ -5962,14 +5962,14 @@
    "style": "terminus",
    "estime": {
     "profondeur_m": true,
-    "type_quai": true,
+    "type_quai": false,
     "longueur_quai_m": false,
     "pk": false,
     "cotes_quai": false
    },
    "methode": {
-    "type_quai": "OSM : un quai par voie, côtés différents selon la voie (voir cote_quai_*) ; « lateral » conventionnel",
-    "cotes_quai": "OSM : côté de chaque quai par rapport à sa voie, dans son sens",
+    "type_quai": "OSM : position des quais par rapport aux voies",
+    "cotes_quai": "déduit du type de quai",
     "pk": "milieu des quais OSM projeté sur l'axe",
     "longueur_quai_m": "OSM : longueur des quais (configuration.quais)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 7 m (station de 1909 sous chaussée)"
@@ -5999,39 +5999,14 @@
       },
       "geometrie_osm": "surface",
       "representatif": true
-     },
-     {
-      "voie": 2,
-      "cote": "droite",
-      "pk_debut": 76.3,
-      "pk_fin": 155.4,
-      "longueur_m": 79.2,
-      "emprise_m": 79.2,
-      "source_longueur": "emprise OSM projetée sur l'axe",
-      "plausible": true,
-      "osm_way": 616555540,
-      "tags_osm": {
-       "level": "-2",
-       "layer": "-2",
-       "tunnel": "yes",
-       "location": "underground",
-       "tactile_paving": "yes",
-       "bench": "yes",
-       "departures_board": "yes",
-       "surface": "asphalt",
-       "description": "Voie 2",
-       "ref": "2"
-      },
-      "geometrie_osm": "surface",
-      "representatif": true
      }
     ],
-    "longueur_quai_osm_m": 77.8,
+    "longueur_quai_osm_m": 76.3,
     "longueur_quai_osm_concordante": true,
     "voies_a_quai": 2,
     "decalages_voies_m": [
      -1.6,
-     6.8
+     6.7
     ],
     "acces_quai": [],
     "sorties": [
@@ -6039,7 +6014,7 @@
       "ref": "4",
       "nom": "Boulevard Voltaire",
       "pk_surface": 33.0,
-      "distance_centre_m": -67.0,
+      "distance_centre_m": -51.1,
       "cote": "gauche",
       "decalage_m": 111.1,
       "sortie_seule": false,
@@ -6053,7 +6028,7 @@
       "ref": "3",
       "nom": "Boulevard Diderot",
       "pk_surface": 42.8,
-      "distance_centre_m": -57.2,
+      "distance_centre_m": -41.3,
       "cote": "gauche",
       "decalage_m": 35.2,
       "sortie_seule": false,
@@ -6067,7 +6042,7 @@
       "ref": "2",
       "nom": "Avenue Dorian",
       "pk_surface": 56.8,
-      "distance_centre_m": -43.2,
+      "distance_centre_m": -27.3,
       "cote": "gauche",
       "decalage_m": 10.6,
       "sortie_seule": false,
@@ -6081,7 +6056,7 @@
       "ref": "6",
       "nom": "issue de secours - Avenue du Bel-Air",
       "pk_surface": 125.8,
-      "distance_centre_m": 25.8,
+      "distance_centre_m": 41.7,
       "cote": "droite",
       "decalage_m": -7.4,
       "sortie_seule": false,
@@ -6095,7 +6070,7 @@
       "ref": "6",
       "nom": "Avenue du Bel-Air (RER)",
       "pk_surface": 143.7,
-      "distance_centre_m": 43.7,
+      "distance_centre_m": 59.6,
       "cote": "gauche",
       "decalage_m": 16.2,
       "sortie_seule": false,
@@ -6109,7 +6084,7 @@
       "ref": "5",
       "nom": "Avenue de Taillebourg",
       "pk_surface": 145.0,
-      "distance_centre_m": 45.0,
+      "distance_centre_m": 60.9,
       "cote": "gauche",
       "decalage_m": 156.6,
       "sortie_seule": false,
@@ -6123,7 +6098,7 @@
       "ref": "1",
       "nom": "Avenue du Trône",
       "pk_surface": 166.6,
-      "distance_centre_m": 66.6,
+      "distance_centre_m": 82.5,
       "cote": "gauche",
       "decalage_m": 41.3,
       "sortie_seule": false,
@@ -6145,8 +6120,7 @@
     },
     "facades_de_quai_osm": false,
     "zones_arret_osm": [
-     7731218,
-     7731219
+     7731218
     ],
     "estime": {
      "longueur_quai_osm_m": false,
@@ -6163,9 +6137,9 @@
     }
    },
    "situation": "souterraine",
-   "altitude_rail_ngf_m": 44.0,
-   "altitude_sol_ngf_m": 50.8,
-   "methode_quai": "fiche docs/ligne6/stations/nation.md (photos) : quai central"
+   "altitude_rail_ngf_m": 43.9,
+   "altitude_sol_ngf_m": 51.2,
+   "methode_quai": "fiche docs/ligne6/stations/nation.md (photos) et Wikipédia « Nation (métro de Paris) » : quai central en îlot ; OSM : un seul quai (616555532) entre les deux voies"
   },
   {
    "id": "picpus",
@@ -6184,13 +6158,13 @@
     "profondeur_m": true,
     "type_quai": true,
     "longueur_quai_m": true,
-    "pk": true,
+    "pk": false,
     "cotes_quai": true
    },
    "methode": {
     "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
     "cotes_quai": "déduit du type de quai",
-    "pk": "point d'arrêt OSM projeté sur l'axe",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
     "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 6.5 m (station de 1909 sous chaussée)"
    },
@@ -6429,7 +6403,7 @@
   {
    "id": "daumesnil",
    "nom": "Daumesnil",
-   "pk": 1558.0,
+   "pk": 1557.7,
    "type_quai": "lateral",
    "cote_quai_sens1": "droite",
    "cote_quai_sens2": "droite",
@@ -6445,13 +6419,13 @@
     "profondeur_m": true,
     "type_quai": true,
     "longueur_quai_m": true,
-    "pk": true,
+    "pk": false,
     "cotes_quai": true
    },
    "methode": {
     "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
     "cotes_quai": "déduit du type de quai",
-    "pk": "point d'arrêt OSM projeté sur l'axe",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
     "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 6.5 m (station de 1909 sous chaussée)"
    },
@@ -6472,7 +6446,7 @@
       "ref": "3",
       "nom": "Avenue Daumesnil, face au n° 199",
       "pk_surface": 1560.3,
-      "distance_centre_m": 2.3,
+      "distance_centre_m": 2.6,
       "cote": "gauche",
       "decalage_m": 14.2,
       "sortie_seule": false,
@@ -6486,7 +6460,7 @@
       "ref": "2",
       "nom": "Rue Claude Decaen, côté des n° pairs",
       "pk_surface": 1597.8,
-      "distance_centre_m": 39.8,
+      "distance_centre_m": 40.1,
       "cote": "gauche",
       "decalage_m": 32.6,
       "sortie_seule": false,
@@ -6500,7 +6474,7 @@
       "ref": "1",
       "nom": "Place Félix Éboué, Rue Claude Decaen, côté des n° impairs",
       "pk_surface": 1633.4,
-      "distance_centre_m": 75.4,
+      "distance_centre_m": 75.7,
       "cote": "gauche",
       "decalage_m": 18.1,
       "sortie_seule": false,
@@ -6514,7 +6488,7 @@
       "ref": "4",
       "nom": "Rue de Reuilly",
       "pk_surface": 1677.8,
-      "distance_centre_m": 119.8,
+      "distance_centre_m": 120.1,
       "cote": "droite",
       "decalage_m": -80.7,
       "sortie_seule": false,
@@ -6712,7 +6686,7 @@
   {
    "id": "bercy",
    "nom": "Bercy",
-   "pk": 2754.1,
+   "pk": 2753.9,
    "type_quai": "lateral",
    "cote_quai_sens1": "droite",
    "cote_quai_sens2": "droite",
@@ -6728,13 +6702,13 @@
     "profondeur_m": true,
     "type_quai": true,
     "longueur_quai_m": true,
-    "pk": true,
+    "pk": false,
     "cotes_quai": true
    },
    "methode": {
     "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
     "cotes_quai": "déduit du type de quai",
-    "pk": "point d'arrêt OSM projeté sur l'axe",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
     "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 5.5 m (station de 1909 sous chaussée)"
    },
@@ -6746,7 +6720,7 @@
     "longueur_quai_osm_concordante": false,
     "voies_a_quai": 3,
     "decalages_voies_m": [
-     -14.0,
+     -13.9,
      -1.6,
      2.2
     ],
@@ -6756,7 +6730,7 @@
       "ref": "3",
       "nom": "Rue Corbineau",
       "pk_surface": 2658.6,
-      "distance_centre_m": -95.5,
+      "distance_centre_m": -95.3,
       "cote": "gauche",
       "decalage_m": 15.5,
       "sortie_seule": false,
@@ -6770,7 +6744,7 @@
       "ref": "4",
       "nom": "Rue Henri Desgrange",
       "pk_surface": 2696.0,
-      "distance_centre_m": -58.1,
+      "distance_centre_m": -57.9,
       "cote": "gauche",
       "decalage_m": 140.1,
       "sortie_seule": false,
@@ -6784,7 +6758,7 @@
       "ref": "4",
       "nom": "Rue Henri Desgrange",
       "pk_surface": 2706.7,
-      "distance_centre_m": -47.4,
+      "distance_centre_m": -47.2,
       "cote": "gauche",
       "decalage_m": 132.8,
       "sortie_seule": false,
@@ -6798,7 +6772,7 @@
       "ref": "5",
       "nom": "Rue Paul Belmondo",
       "pk_surface": 2713.7,
-      "distance_centre_m": -40.4,
+      "distance_centre_m": -40.2,
       "cote": "gauche",
       "decalage_m": 144.4,
       "sortie_seule": false,
@@ -6812,7 +6786,7 @@
       "ref": "2",
       "nom": "Boulevard de Bercy",
       "pk_surface": 2798.5,
-      "distance_centre_m": 44.4,
+      "distance_centre_m": 44.6,
       "cote": "gauche",
       "decalage_m": 17.3,
       "sortie_seule": false,
@@ -6826,7 +6800,7 @@
       "ref": "2",
       "nom": "Boulevard de Bercy",
       "pk_surface": 2811.6,
-      "distance_centre_m": 57.5,
+      "distance_centre_m": 57.7,
       "cote": "gauche",
       "decalage_m": 15.6,
       "sortie_seule": false,
@@ -6840,7 +6814,7 @@
       "ref": "1",
       "nom": "Place du Bataillon du Pacifique - Bercy Arena",
       "pk_surface": 2827.8,
-      "distance_centre_m": 73.7,
+      "distance_centre_m": 73.9,
       "cote": "gauche",
       "decalage_m": 12.9,
       "sortie_seule": false,
@@ -6885,7 +6859,7 @@
   {
    "id": "quai_de_la_gare",
    "nom": "Quai de la Gare",
-   "pk": 3485.8,
+   "pk": 3454.9,
    "type_quai": "lateral",
    "cote_quai_sens1": "droite",
    "cote_quai_sens2": "droite",
@@ -6899,13 +6873,13 @@
     "profondeur_m": true,
     "type_quai": true,
     "longueur_quai_m": true,
-    "pk": true,
+    "pk": false,
     "cotes_quai": true
    },
    "methode": {
     "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
     "cotes_quai": "déduit du type de quai",
-    "pk": "point d'arrêt OSM projeté sur l'axe",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
     "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. viaduc, rail supposé 7.5 m au-dessus de la rue"
    },
@@ -6926,7 +6900,7 @@
       "ref": "2",
       "nom": "Pont de Bercy",
       "pk_surface": 3389.2,
-      "distance_centre_m": -96.6,
+      "distance_centre_m": -65.7,
       "cote": "droite",
       "decalage_m": -3.9,
       "sortie_seule": false,
@@ -6940,7 +6914,7 @@
       "ref": "1",
       "nom": "Avenue de France",
       "pk_surface": 3509.2,
-      "distance_centre_m": 23.4,
+      "distance_centre_m": 54.3,
       "cote": "gauche",
       "decalage_m": 6.4,
       "sortie_seule": false,
@@ -6954,7 +6928,7 @@
       "ref": null,
       "nom": null,
       "pk_surface": 3538.7,
-      "distance_centre_m": 52.9,
+      "distance_centre_m": 83.8,
       "cote": "droite",
       "decalage_m": -801.1,
       "sortie_seule": false,
@@ -6993,13 +6967,13 @@
     }
    },
    "situation": "aerienne",
-   "altitude_rail_ngf_m": 43.6,
-   "altitude_sol_ngf_m": 35.9
+   "altitude_rail_ngf_m": 43.0,
+   "altitude_sol_ngf_m": 35.3
   },
   {
    "id": "chevaleret",
    "nom": "Chevaleret",
-   "pk": 3902.3,
+   "pk": 3869.0,
    "type_quai": "lateral",
    "cote_quai_sens1": "droite",
    "cote_quai_sens2": "droite",
@@ -7013,13 +6987,13 @@
     "profondeur_m": true,
     "type_quai": true,
     "longueur_quai_m": true,
-    "pk": true,
+    "pk": false,
     "cotes_quai": true
    },
    "methode": {
     "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
     "cotes_quai": "déduit du type de quai",
-    "pk": "point d'arrêt OSM projeté sur l'axe",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
     "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. viaduc, rail supposé 7.5 m au-dessus de la rue"
    },
@@ -7040,7 +7014,7 @@
       "ref": "1",
       "nom": "Rue Bruant La Pitié-Salpêtrière",
       "pk_surface": 3930.0,
-      "distance_centre_m": 27.7,
+      "distance_centre_m": 61.0,
       "cote": "droite",
       "decalage_m": -3.9,
       "sortie_seule": false,
@@ -7054,7 +7028,7 @@
       "ref": "2",
       "nom": "Rue du Chevaleret",
       "pk_surface": 3930.4,
-      "distance_centre_m": 28.1,
+      "distance_centre_m": 61.4,
       "cote": "gauche",
       "decalage_m": 3.7,
       "sortie_seule": false,
@@ -7093,8 +7067,8 @@
     }
    },
    "situation": "aerienne",
-   "altitude_rail_ngf_m": 46.2,
-   "altitude_sol_ngf_m": 38.6
+   "altitude_rail_ngf_m": 45.8,
+   "altitude_sol_ngf_m": 38.3
   },
   {
    "id": "nationale",
@@ -7226,12 +7200,12 @@
   {
    "id": "place_d_italie",
    "nom": "Place d'Italie",
-   "pk": 4819.2,
+   "pk": 4782.6,
    "type_quai": "lateral",
    "cote_quai_sens1": "droite",
    "cote_quai_sens2": "droite",
-   "longueur_quai_m": 75.7,
-   "profondeur_m": 8.0,
+   "longueur_quai_m": 76.0,
+   "profondeur_m": 7.9,
    "terminus": true,
    "terminus_ligne": false,
    "correspondances": [
@@ -7242,7 +7216,7 @@
    "estime": {
     "profondeur_m": true,
     "type_quai": false,
-    "longueur_quai_m": false,
+    "longueur_quai_m": true,
     "pk": false,
     "cotes_quai": false
    },
@@ -7250,34 +7224,13 @@
     "type_quai": "OSM : position des quais par rapport aux voies",
     "cotes_quai": "OSM : côté de chaque quai par rapport à sa voie, dans son sens",
     "pk": "milieu des quais OSM projeté sur l'axe",
-    "longueur_quai_m": "OSM : longueur des quais (configuration.quais)",
+    "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : 73.0 m, non retenu (plus court que la rame (75.4 m))",
     "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 8 m (station de 1909 sous chaussée)"
    },
    "nom_idfm": "Place d'Italie",
    "osm_point_arret": 10274302325,
    "configuration": {
     "quais": [
-     {
-      "voie": 1,
-      "cote": "droite",
-      "pk_debut": 4853.3,
-      "pk_fin": 4931.7,
-      "longueur_m": 78.4,
-      "emprise_m": 78.4,
-      "source_longueur": "emprise OSM projetée sur l'axe",
-      "plausible": true,
-      "osm_way": 1123450010,
-      "tags_osm": {
-       "layer": "-1",
-       "indoor": "yes",
-       "location": "underground",
-       "wheelchair": "no",
-       "tactile_paving": "yes",
-       "bench": "yes"
-      },
-      "geometrie_osm": "surface",
-      "representatif": true
-     },
      {
       "voie": 1,
       "cote": "droite",
@@ -7297,7 +7250,7 @@
        "bench": "yes"
       },
       "geometrie_osm": "surface",
-      "representatif": false
+      "representatif": true
      },
      {
       "voie": 2,
@@ -7321,7 +7274,7 @@
       "representatif": true
      }
     ],
-    "longueur_quai_osm_m": 75.7,
+    "longueur_quai_osm_m": 73.0,
     "longueur_quai_osm_concordante": true,
     "voies_a_quai": 2,
     "decalages_voies_m": [
@@ -7334,7 +7287,7 @@
       "ref": "3",
       "nom": "Boulevard Vincent Auriol",
       "pk_surface": 4814.6,
-      "distance_centre_m": -4.6,
+      "distance_centre_m": 32.0,
       "cote": "droite",
       "decalage_m": -14.4,
       "sortie_seule": false,
@@ -7348,7 +7301,7 @@
       "ref": "4",
       "nom": "Mairie du 13e",
       "pk_surface": 4820.9,
-      "distance_centre_m": 1.7,
+      "distance_centre_m": 38.3,
       "cote": "droite",
       "decalage_m": -148.0,
       "sortie_seule": false,
@@ -7362,7 +7315,7 @@
       "ref": "2",
       "nom": "Centre Commercial Italie 2",
       "pk_surface": 4920.4,
-      "distance_centre_m": 101.2,
+      "distance_centre_m": 137.8,
       "cote": "droite",
       "decalage_m": -11.2,
       "sortie_seule": false,
@@ -7401,8 +7354,8 @@
     }
    },
    "situation": "souterraine",
-   "altitude_rail_ngf_m": 52.5,
-   "altitude_sol_ngf_m": 60.5
+   "altitude_rail_ngf_m": 51.7,
+   "altitude_sol_ngf_m": 59.6
   }
  ],
  "stations_aeriennes": [
@@ -7433,7 +7386,7 @@
    ],
    "longueur_m": 864.0,
    "rail_sur_sol_m": {
-    "min": -7.8,
+    "min": -7.9,
     "max": -5.8,
     "moyen": -6.7
    },
@@ -7630,9 +7583,9 @@
    ],
    "longueur_m": 295.9,
    "rail_sur_sol_m": {
-    "min": -9.6,
+    "min": -10.4,
     "max": -4.5,
-    "moyen": -7.5
+    "moyen": -7.9
    },
    "estime": {
     "type": false,
@@ -7644,14 +7597,14 @@
  "limites_vitesse": [
   {
    "pk_debut": 0.0,
-   "pk_fin": 190.0,
+   "pk_fin": 175.0,
    "kmh": 30,
    "raison": "terminus",
    "estime": true,
    "methode": "30 km/h supposés dans les zones terminus et arrière-gares"
   },
   {
-   "pk_debut": 190.0,
+   "pk_debut": 175.0,
    "pk_fin": 230.0,
    "kmh": 25,
    "raison": "courbe",
@@ -7896,15 +7849,15 @@
  "profil": [
   {
    "pk_debut": 0.0,
-   "pk_fin": 145.0,
-   "pente_pour_mille": 0.0,
+   "pk_fin": 130.0,
+   "pente_pour_mille": -0.0,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 145.0,
+   "pk_debut": 130.0,
    "pk_fin": 545.0,
-   "pente_pour_mille": -3.5,
+   "pente_pour_mille": -3.1,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -7988,7 +7941,7 @@
   {
    "pk_debut": 1510.0,
    "pk_fin": 1515.0,
-   "pente_pour_mille": -2.3,
+   "pente_pour_mille": -2.1,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -8002,14 +7955,14 @@
   {
    "pk_debut": 1600.0,
    "pk_fin": 1605.0,
-   "pente_pour_mille": -7.7,
+   "pente_pour_mille": -8.8,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
    "pk_debut": 1605.0,
    "pk_fin": 2015.0,
-   "pente_pour_mille": -19.6,
+   "pente_pour_mille": -19.5,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -8044,7 +7997,7 @@
   {
    "pk_debut": 2705.0,
    "pk_fin": 2710.0,
-   "pente_pour_mille": -12.0,
+   "pente_pour_mille": -11.4,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -8065,7 +8018,7 @@
   {
    "pk_debut": 2870.0,
    "pk_fin": 2875.0,
-   "pente_pour_mille": 8.7,
+   "pente_pour_mille": 8.8,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -8092,69 +8045,55 @@
   },
   {
    "pk_debut": 3300.0,
-   "pk_fin": 3385.0,
+   "pk_fin": 3370.0,
    "pente_pour_mille": -2.8,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3385.0,
-   "pk_fin": 3400.0,
-   "pente_pour_mille": 27.9,
+   "pk_debut": 3370.0,
+   "pk_fin": 3375.0,
+   "pente_pour_mille": 2.1,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3400.0,
-   "pk_fin": 3405.0,
-   "pente_pour_mille": 32.6,
+   "pk_debut": 3375.0,
+   "pk_fin": 3410.0,
+   "pente_pour_mille": 38.9,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3405.0,
-   "pk_fin": 3440.0,
-   "pente_pour_mille": 39.0,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3440.0,
-   "pk_fin": 3445.0,
-   "pente_pour_mille": 6.6,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3445.0,
-   "pk_fin": 3530.0,
+   "pk_debut": 3410.0,
+   "pk_fin": 3500.0,
    "pente_pour_mille": 0.0,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3530.0,
-   "pk_fin": 3535.0,
-   "pente_pour_mille": 32.4,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3535.0,
-   "pk_fin": 3560.0,
+   "pk_debut": 3500.0,
+   "pk_fin": 3540.0,
    "pente_pour_mille": 39.0,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3560.0,
-   "pk_fin": 3565.0,
-   "pente_pour_mille": 23.4,
+   "pk_debut": 3540.0,
+   "pk_fin": 3545.0,
+   "pente_pour_mille": 25.8,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3565.0,
+   "pk_debut": 3545.0,
+   "pk_fin": 3560.0,
+   "pente_pour_mille": 10.6,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 3560.0,
    "pk_fin": 3585.0,
    "pente_pour_mille": -6.3,
    "estime": true,
@@ -8211,62 +8150,62 @@
   },
   {
    "pk_debut": 3785.0,
-   "pk_fin": 3810.0,
+   "pk_fin": 3805.0,
    "pente_pour_mille": 6.3,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
+   "pk_debut": 3805.0,
+   "pk_fin": 3810.0,
+   "pente_pour_mille": 15.3,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
    "pk_debut": 3810.0,
-   "pk_fin": 3835.0,
-   "pente_pour_mille": 9.3,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3835.0,
-   "pk_fin": 3855.0,
-   "pente_pour_mille": 32.9,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3855.0,
-   "pk_fin": 3860.0,
-   "pente_pour_mille": 15.4,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3860.0,
-   "pk_fin": 3945.0,
-   "pente_pour_mille": 0.0,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3945.0,
-   "pk_fin": 3950.0,
-   "pente_pour_mille": 20.7,
-   "estime": true,
-   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
-  },
-  {
-   "pk_debut": 3950.0,
-   "pk_fin": 3970.0,
+   "pk_fin": 3820.0,
    "pente_pour_mille": 39.0,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3970.0,
-   "pk_fin": 3975.0,
-   "pente_pour_mille": 26.0,
+   "pk_debut": 3820.0,
+   "pk_fin": 3825.0,
+   "pente_pour_mille": 31.5,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 3975.0,
+   "pk_debut": 3825.0,
+   "pk_fin": 3910.0,
+   "pente_pour_mille": 0.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 3910.0,
+   "pk_fin": 3915.0,
+   "pente_pour_mille": 7.2,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 3915.0,
+   "pk_fin": 3935.0,
+   "pente_pour_mille": 37.4,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 3935.0,
+   "pk_fin": 3960.0,
+   "pente_pour_mille": 14.3,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 3960.0,
    "pk_fin": 3985.0,
    "pente_pour_mille": 16.6,
    "estime": true,
@@ -8359,7 +8298,7 @@
   {
    "pk_debut": 4410.0,
    "pk_fin": 4415.0,
-   "pente_pour_mille": 16.3,
+   "pente_pour_mille": 16.1,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
@@ -8372,20 +8311,20 @@
   },
   {
    "pk_debut": 4620.0,
-   "pk_fin": 4770.0,
-   "pente_pour_mille": 17.6,
+   "pk_fin": 4735.0,
+   "pente_pour_mille": 16.3,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 4770.0,
-   "pk_fin": 4775.0,
-   "pente_pour_mille": 14.9,
+   "pk_debut": 4735.0,
+   "pk_fin": 4740.0,
+   "pente_pour_mille": 8.6,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
   },
   {
-   "pk_debut": 4775.0,
+   "pk_debut": 4740.0,
    "pk_fin": 4915.0,
    "pente_pour_mille": 0.0,
    "estime": true,
@@ -8403,9 +8342,9 @@
   {
    "station": "place_d_italie",
    "type": "ligne_continue",
-   "longueur_m": 100.0,
+   "longueur_m": 132.4,
    "estime": false,
-   "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé de 100 m au-delà du centre du quai (pas de retournement réel ici)"
+   "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé au-delà du centre du quai jusqu'à la fin de l'axe (pas de retournement réel ici)"
   },
   {
    "station": "place_d_italie",

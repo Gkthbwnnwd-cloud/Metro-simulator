@@ -31,11 +31,22 @@
       const gainFinal = ctx.createGain();
       gainFinal.gain.value = 0.95; // marge sous 0 dBFS après le limiteur
       lim.__brancher(gainFinal);
-      gainFinal.__brancher(ctx.destination);
+      // Plafond doux : le limiteur laisse passer un dépassement pendant son attaque (2 ms) ;
+      // cette courbe est linéaire jusqu'à 0,8 puis s'arrondit vers 0,98 sans jamais l'atteindre.
+      const plafond = ctx.createWaveShaper();
+      const N = 4097; const courbe = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const x = (i / (N - 1)) * 2 - 1; const a = Math.abs(x);
+        const y = a <= 0.8 ? a : 0.8 + 0.18 * Math.tanh((a - 0.8) / 0.18);
+        courbe[i] = x < 0 ? -y : y;
+      }
+      plafond.curve = courbe;
+      gainFinal.__brancher(plafond);
+      plafond.__brancher(ctx.destination);
       // Mesure (test automatique du son) : crête et plus grand saut entre deux échantillons.
       const an = ctx.createAnalyser();
       an.fftSize = 2048;
-      gainFinal.__brancher(an);
+      plafond.__brancher(an);
       ctx.__analyseur = an;
       entree = lim;
       diag.limiteur = true;
@@ -61,7 +72,7 @@
 
   // Volume lissé : la valeur visée est atteinte en ~3 × 12 ms, sans marche d'escalier.
   function lisser(param, ctx) {
-    if (!param || param.__lisse) return;
+    if (!param || param.__lisse || window.MetroSonSansLissage) return;
     const desc = Object.getOwnPropertyDescriptor(AudioParam.prototype, "value");
     if (!desc || !desc.set) return;
     param.__lisse = true;
@@ -224,6 +235,40 @@
     }
   }
 
+  // Essai de surcharge (test automatique) : 6 sons forts en même temps (somme ≈ 4,8 fois
+  // le maximum) et un volume coupé / remis brutalement toutes les 40 ms, à travers la même
+  // chaîne que le jeu. Renvoie la crête (doit rester < 1) et le plus grand saut (clic).
+  function essaiSurcharge() {
+    const ctx = obtenirContexte();
+    if (!ctx) return Promise.resolve(null);
+    const t0 = ctx.currentTime + 0.05;
+    const g = ctx.createGain();
+    g.connect(ctx.destination);
+    const oscs = [110, 220, 330, 440, 550, 660].map(function (f) {
+      const o = ctx.createOscillator(); const a = ctx.createGain();
+      o.frequency.value = f; a.gain.value = 0.8; o.connect(a); a.connect(g); o.start(t0); o.stop(t0 + 0.9);
+      return o;
+    });
+    let n = 0;
+    const minuterie = setInterval(function () { g.gain.value = (n++ % 2) ? 1 : 0; }, 40);
+    const an = ctx.__analyseur;
+    const buf = new Float32Array(2048);
+    let crete = 0; let saut = 0;
+    return new Promise(function (fini) {
+      const debut = Date.now();
+      (function boucle() {
+        an.getFloatTimeDomainData(buf);
+        for (let i = 0; i < buf.length; i++) {
+          crete = Math.max(crete, Math.abs(buf[i]));
+          if (i) saut = Math.max(saut, Math.abs(buf[i] - buf[i - 1]));
+        }
+        if (Date.now() - debut < 900) { setTimeout(boucle, 15); return; }
+        clearInterval(minuterie); g.disconnect();
+        fini({ crete: crete, saut: saut, oscillateurs: oscs.length });
+      })();
+    });
+  }
+
   // Chaque geste, même pendant la conduite (le toucher va alors au jeu), relance le son.
   ["touchend", "pointerup", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () {
@@ -264,6 +309,7 @@
     etatGlobal: etatGlobal,
     relancerTout: relancerTout,
     mesurer: mesurer,
+    essaiSurcharge: essaiSurcharge,
     diagnostic: function () { return Object.assign({}, diag); },
     marquerVoixDeverrouillee: function () { voixDeverrouillee = true; }
   };

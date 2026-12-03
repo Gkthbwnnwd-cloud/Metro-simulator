@@ -44,7 +44,7 @@ func test_zone_air_libre() -> void:
 	verifier_egal(m.zone(t.r_de(PK_VIADUC)), "air_libre", "zone sur le viaduc")
 	verifier_egal(m.zone(t.r_de(PK_PONT)), "air_libre", "zone sur le pont")
 	verifier_egal(m.zone(t.r_de(2300.0)), "tunnel", "zone en tunnel")
-	verifier_egal(m.zone(t.r_de(3485.8)), "station", "Quai de la Gare reste une station")
+	verifier_egal(m.zone(t.r_de(3454.9)), "station", "Quai de la Gare reste une station")
 	m.free()
 
 
@@ -61,13 +61,13 @@ func test_morceau_du_pont() -> void:
 
 func test_viaduc_tranchee_station_aerienne() -> void:
 	var plan := PlanLigne.new(_trajet())
-	for pk in [PK_VIADUC, 1000.0, 2950.0, 3485.8, 3902.3, 1108.1]:
+	for pk in [PK_VIADUC, 1000.0, 2950.0, 3454.9, 3869.0, 1108.1]:
 		var n := _morceau(plan, pk)
 		var s: int = n.get_meta("sommets", 0)
 		verifier(s > 1000, "morceau au PK %d non vide (%d)" % [pk, s])
 		verifier(s < MAX_SOMMETS, "morceau au PK %d borné (%d)" % [pk, s])
 		n.free()
-	var gare := _morceau(plan, 3485.8)
+	var gare := _morceau(plan, 3454.9)
 	verifier(gare.get_node_or_null("Verriere") != null, "verrière à Quai de la Gare")
 	gare.free()
 	verifier_egal(plan.portails.size(), 4, "quatre têtes de tunnel")

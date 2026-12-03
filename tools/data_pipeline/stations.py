@@ -37,7 +37,8 @@ def _quais_candidats(arret: osm.Arret, quais_relations: dict[int, int],
 
 
 def analyser(arret: osm.Arret, axe: np.ndarray, voie2: np.ndarray,
-             quais_relations: dict[int, int], entraxe: float, prefixe: str = "") -> dict:
+             quais_relations: dict[int, int], entraxe: float, prefixe: str = "",
+             ecart_max: float = DECALAGE_MAX_QUAI_M) -> dict:
     """Mesure une station : PK, côtés des quais, type de quai, quais retenus.
 
     La voie 1 est à -entraxe/2 de l'axe (à droite en sens 1) ; la voie 2 est
@@ -45,7 +46,9 @@ def analyser(arret: osm.Arret, axe: np.ndarray, voie2: np.ndarray,
     Chaque quai est rattaché à la voie la plus proche puis classé à gauche ou à
     droite de cette voie dans son propre sens de circulation.
     `prefixe` distingue les tuiles OSM de lignes différentes (ex. « m6_ » : la
-    station Nation de la ligne 6 n'est pas centrée comme celle de la ligne 1)."""
+    station Nation de la ligne 6 n'est pas centrée comme celle de la ligne 1).
+    `ecart_max` : écart latéral maximal (m) entre un quai et la voie la plus proche
+    (au-delà, le quai est attribué à une autre ligne de la même station)."""
     point_arret = geometrie.projeter([(arret.lon, arret.lat)])[0]
     pk_arret, _ = geometrie.projeter_sur_axe(axe, point_arret)
     s_axe = geometrie.abscisses(axe)
@@ -53,10 +56,10 @@ def analyser(arret: osm.Arret, axe: np.ndarray, voie2: np.ndarray,
     _, dec_v2 = geometrie.projeter_sur_axe(axe, voie2[_plus_proche(voie2, axe[i])])
     dec_v1 = -entraxe / 2
     retenus = _retenir(arret, axe, quais_relations, False, pk_arret, dec_v1, dec_v2,
-                       prefixe=prefixe)
+                       ecart_max, prefixe)
     if not retenus:  # quais non étiquetés « subway » : on accepte les plus proches
-        retenus = _retenir(arret, axe, quais_relations, True, pk_arret, dec_v1, dec_v2, 7.0,
-                           prefixe)
+        retenus = _retenir(arret, axe, quais_relations, True, pk_arret, dec_v1, dec_v2,
+                           min(7.0, ecart_max), prefixe)
     cote1, cote2 = (_cote_unique([q for q in retenus if q["voie"] == v]) for v in (1, 2))
     connus = {c for c in (cote1, cote2) if c}
     type_quai = None

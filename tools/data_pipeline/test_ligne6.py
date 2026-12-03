@@ -77,6 +77,24 @@ def test_distances_plausibles():
         assert 350 <= b - a <= 900, (a, b)
 
 
+def test_interstations_verifiees():
+    """Interstations (centre à centre) comparées le 03/12/2026 à OSM : moyenne des
+    points d'arrêt des deux sens (docs/ligne6/verification_stations.md), à ±12 m."""
+    reference = [507.0, 520.7, 450.8, 508.3, 688.0, 701.4, 414.2, 437.4, 476.2]
+    pks = [s["pk"] for s in ligne()["stations"]]
+    for (a, b), ref, ident in zip(zip(pks, pks[1:]), reference, ORDRE[1:]):
+        assert abs((b - a) - ref) <= 12.0, (ident, b - a, ref)
+
+
+def test_quais_des_autres_lignes_ecartes():
+    """Nation : seul le quai en îlot de la ligne 6 (pas celui de la ligne 1) ;
+    Place d'Italie : pas le quai du terminus de la ligne 5."""
+    st = stations()
+    assert [q["osm_way"] for q in st["nation"]["configuration"]["quais"]] == [616555532]
+    assert 616555540 not in [q["osm_way"] for q in st["nation"]["configuration"]["quais"]]
+    assert 1123450010 not in [q["osm_way"] for q in st["place_d_italie"]["configuration"]["quais"]]
+
+
 def test_axe_regulier_et_sol():
     l_ = ligne()
     pts, pas = l_["axe"]["points"], l_["axe"]["pas_m"]

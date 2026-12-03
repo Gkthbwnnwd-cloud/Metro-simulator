@@ -158,7 +158,9 @@ Présent pour `saint_mande`, `berault`, `chateau_de_vincennes`.
 
 Même schéma version 2, avec ces différences et ajouts (additifs) :
 
-- PK propres au tronçon : PK 0 = 100 m avant le centre du quai de Nation ; sens 1 =
+- PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, environ 84 m avant le
+  centre du quai de Nation (bornes de l'axe figées, voir `AXE_BRUT_M` dans
+  `construire_ligne6.py`) ; l'axe finit environ 132 m après Place d'Italie ; sens 1 =
   Nation → Place d'Italie. `troncon` décrit ce choix et les relations OSM.
 - `altitude_reference_ngf_m` : `alt` (axe) et `axe.sol` (sol IGN au droit de chaque
   point, même longueur que `axe.points`) sont en m au-dessus de cette altitude NGF.

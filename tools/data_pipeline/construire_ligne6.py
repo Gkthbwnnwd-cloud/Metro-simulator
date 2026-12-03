@@ -9,8 +9,9 @@ METRO_HORS_LIGNE=1), aucun accès réseau.
 
 Même schéma que M1.json (version 2) plus : `troncon`, `altitude_reference_ngf_m`,
 `axe.sol`, `sections`, `stations_aeriennes`, `boucle_nation`, `franchissements`.
-PK propres au tronçon : PK 0 = début de l'axe, 100 m avant le centre du quai de
-Nation (sur la boucle), PK croissants vers Place d'Italie (= sens 1).
+PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, environ 84 m avant le
+centre du quai de Nation ; PK croissants vers Place d'Italie (= sens 1). Les bornes de
+l'axe sont figées (AXE_BRUT_M) pour garder les PK du jeu et le cache IGN.
 """
 from __future__ import annotations
 
@@ -47,13 +48,25 @@ PREFIXE = "m6_"
 SORTIE = sources.RACINE / "data" / "lines" / "M6.json"
 SORTIE_ENV = sources.RACINE / "data" / "lines" / "M6_environnement.json"
 ENTRAXE_M = 3.3
-MARGE_M = 100.0               # axe prolongé au-delà des deux stations extrêmes
+# Bornes de l'axe (abscisses sur l'axe brut issu de la voie 1 OSM), figées depuis la
+# construction du 29/11/2026 (alors « 100 m avant / après » des centres de Nation et
+# de Place d'Italie, mal placés à cause des quais des lignes 1 et 5) : garder les
+# mêmes bornes conserve tous les PK du jeu et le cache d'altitudes IGN de l'axe.
+# Centres corrigés le 03/12/2026 : Nation à PK ≈ 84 m, Place d'Italie ≈ 132 m avant la fin.
+AXE_BRUT_M = (245.14715280532528, 5164.3950439436885)
 DEMI_FENETRE_COURBE = 5
 RAYON_MAX_COURBE = 1500.0
 LONGUEUR_MIN_COURBE = 15.0
 LONGUEUR_RAME_M = 75.4        # data/rolling_stock/MP89CC_5.json
 LONGUEUR_QUAI_DEFAUT = 76.0   # estimation : rame de 75,4 m + marge
 QUAIS_PLAUSIBLES_M = (65.0, 110.0)
+# Écart latéral maximal quai ↔ voie (m). Un quai de la ligne 6 est à moins de 5 m de
+# sa voie ; au-delà, c'est celui d'une autre ligne de la même station (ligne 1 à
+# Nation, à 22 m ; terminus de la ligne 5 à Place d'Italie, à 13 m).
+ECART_MAX_QUAI_M = 8.0
+# Sans quai OSM, le centre de la station est le milieu des points d'arrêt des deux
+# sens, s'ils sont à moins de cette distance l'un de l'autre (le long de l'axe).
+ECART_MAX_ARRETS_M = 90.0
 STATIONS_OSM = ["Nation", "Picpus", "Bel-Air", "Daumesnil", "Dugommier", "Bercy",
                 "Quai de la Gare", "Chevaleret", "Nationale", "Place d'Italie"]
 # Tuiles OSM (API /map) le long de l'itinéraire du sens 1 : PK de l'itinéraire OSM.
@@ -423,17 +436,37 @@ def franchissements(idx, axe, s_axe, sections, origine) -> list[dict]:
 # Construction
 # --------------------------------------------------------------------------
 
+def _centre_depuis_arrets(m: dict, arret1: osm.Arret, arret2: osm.Arret,
+                          brut: np.ndarray) -> None:
+    """Station sans quai OSM : le point d'arrêt OSM est souvent placé à la tête du
+    train (Quai de la Gare, Chevaleret : arrêts des deux sens décalés d'environ
+    65 m) ; le centre du quai est alors le milieu des deux points d'arrêt."""
+    m["centre_depuis_arrets"] = False
+    if m["centre_depuis_quais"] or arret1.nom_osm != arret2.nom_osm:
+        return
+    p2 = geometrie.projeter([(arret2.lon, arret2.lat)])[0]
+    pk2 = float(geometrie.projeter_sur_axe(brut, p2)[0])
+    if abs(pk2 - m["pk_arret_osm"]) <= ECART_MAX_ARRETS_M:
+        m["pk"] = (m["pk_arret_osm"] + pk2) / 2
+        m["centre_depuis_arrets"] = True
+
+
 def corriger_d_apres_references(ligne: dict) -> None:
-    """Corrections tirées des fiches de référence (docs/ligne6/stations/), quand les
-    photos contredisent OSM. Nation (ligne 6) : un quai central entre les deux voies,
-    donc portes à gauche dans les deux sens (circulation à droite)."""
+    """Corrections tirées des fiches de référence (docs/ligne6/stations/) et de
+    Wikipédia, à garder même si OSM change. Nation (ligne 6) : « deux voies encadrant
+    un quai en îlot » (Wikipédia, photos), donc portes à gauche dans les deux sens
+    (circulation à droite). Vérification station par station :
+    docs/ligne6/verification_stations.md."""
     for s in ligne["stations"]:
         if s["id"] == "nation":
             s["type_quai"] = "central"
             s["cote_quai_sens1"] = "gauche"
             s["cote_quai_sens2"] = "gauche"
-            s.setdefault("estime", {})["type_quai"] = True
-            s["methode_quai"] = "fiche docs/ligne6/stations/nation.md (photos) : quai central"
+            s.setdefault("estime", {})["type_quai"] = False
+            s["estime"]["cotes_quai"] = False
+            s["methode_quai"] = ("fiche docs/ligne6/stations/nation.md (photos) et Wikipédia "
+                                 "« Nation (métro de Paris) » : quai central en îlot ; OSM : "
+                                 "un seul quai (616555532) entre les deux voies")
 
 
 def construire() -> tuple[dict, dict]:
@@ -460,10 +493,13 @@ def construire() -> tuple[dict, dict]:
     brut = axe_mod.axe_depuis_voie1(voie1, ENTRAXE_M)
     voie2 = geometrie.reechantillonner(geometrie.projeter([coords[n] for n in noeuds_v2]), 2.0)
     quais_rel: dict[int, int] = {}
-    mesures = [(a, st_mod.analyser(a, brut, voie2, quais_rel, ENTRAXE_M, PREFIXE))
+    mesures = [(a, st_mod.analyser(a, brut, voie2, quais_rel, ENTRAXE_M, PREFIXE,
+                                   ECART_MAX_QUAI_M))
                for a in arrets1]
-    pk0 = mesures[0][1]["pk"] - MARGE_M
-    pk_fin = mesures[-1][1]["pk"] + MARGE_M
+    for (a1, m), a2 in zip(mesures, arrets2[::-1]):
+        _centre_depuis_arrets(m, a1, a2, brut)
+    pk0, pk_fin = AXE_BRUT_M
+    assert pk0 < mesures[0][1]["pk"] - 60.0 and pk_fin > mesures[-1][1]["pk"] + 60.0
     axe = _lisser_bruit(axe_mod.rogner(brut, pk0, pk_fin))
     s = geometrie.abscisses(axe)
     longueur = float(s[-1])
@@ -499,7 +535,8 @@ def construire() -> tuple[dict, dict]:
             "terminus": i in (0, len(mesures) - 1), "terminus_ligne": i == 0,
             "correspondances": corresp, "style": None,
             "estime": {"profondeur_m": True, "type_quai": type_estime,
-                       "longueur_quai_m": True, "pk": not m["centre_depuis_quais"],
+                       "longueur_quai_m": True,
+                       "pk": not (m["centre_depuis_quais"] or m["centre_depuis_arrets"]),
                        "cotes_quai": not cotes_mesurees},
             "methode": {
                 "type_quai": ("OSM : un quai par voie, côtés différents selon la voie (voir "
@@ -509,8 +546,10 @@ def construire() -> tuple[dict, dict]:
                               if type_estime else "OSM : position des quais par rapport aux voies"),
                 "cotes_quai": ("OSM : côté de chaque quai par rapport à sa voie, dans son sens"
                                if cotes_mesurees else "déduit du type de quai"),
-                "pk": ("point d'arrêt OSM projeté sur l'axe" if not m["centre_depuis_quais"]
-                       else "milieu des quais OSM projeté sur l'axe")},
+                "pk": ("milieu des quais OSM projeté sur l'axe" if m["centre_depuis_quais"]
+                       else "milieu des points d'arrêt OSM des deux sens projetés sur l'axe"
+                       if m["centre_depuis_arrets"]
+                       else "point d'arrêt OSM projeté sur l'axe")},
             "nom_idfm": zones[zone]["nom"], "osm_point_arret": arret.noeud,
         })
     pks = [st["pk"] for st in stations]
@@ -588,8 +627,9 @@ def construire() -> tuple[dict, dict]:
             "de": stations[0]["id"], "a": stations[-1]["id"],
             "description": "Nation ⇄ Place d'Italie (10 stations), seule partie de la ligne 6 "
                            "construite pour le jeu",
-            "pk": "PK propres au tronçon : PK 0 = début de l'axe, 100 m avant le centre du quai "
-                  "de Nation (sur la boucle) ; PK croissants vers Place d'Italie (sens 1). Ce ne "
+            "pk": "PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, "
+                  f"{stations[0]['pk']:.0f} m avant le centre du quai de Nation ; PK croissants "
+                  "vers Place d'Italie (sens 1). Ce ne "
                   "sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
             "relations_osm": {"sens1": sources.RELATION_M6_SENS1,
                               "sens2": sources.RELATION_M6_SENS2,
@@ -622,7 +662,7 @@ def construire() -> tuple[dict, dict]:
         "limites_vitesse": vitesses,
         "courbes": courbes,
         "profil": segments_profil(s, rail),
-        "voies_extremites": _voies_extremites(boucle, appareils, stations),
+        "voies_extremites": _voies_extremites(boucle, appareils, stations, longueur),
         "boucle_nation": boucle,
         "aiguillages": appareils,
         "signaux": signaux,
@@ -709,7 +749,8 @@ def _completer_sections(sections, s, axe, rail, sol, ponts, eau, ref_ngf, idx) -
             sec["hauteur_methode"] = "rail estimé (profil) − sol IGN"
 
 
-def _voies_extremites(boucle: dict, appareils: list[dict], stations: list[dict]) -> list[dict]:
+def _voies_extremites(boucle: dict, appareils: list[dict], stations: list[dict],
+                      longueur: float) -> list[dict]:
     longueur_boucle = sum(v["longueur_m"] for v in boucle["voies"])
     italie = stations[-1]["pk"]
     raccords = [a for a in appareils if a.get("vers") == "raccord" and abs(a["pk"] - italie) < 500]
@@ -717,9 +758,10 @@ def _voies_extremites(boucle: dict, appareils: list[dict], stations: list[dict])
                  "longueur_m": round(longueur_boucle, 0), "estime": False,
                  "methode": "OSM : somme des voies de la boucle de retournement (boucle_nation)"},
                 {"station": stations[-1]["id"], "type": "ligne_continue",
-                 "longueur_m": 100.0, "estime": False,
-                 "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé de 100 m "
-                            "au-delà du centre du quai (pas de retournement réel ici)"}]
+                 "longueur_m": round(longueur - italie, 1), "estime": False,
+                 "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé au-delà "
+                            "du centre du quai jusqu'à la fin de l'axe (pas de retournement "
+                            "réel ici)"}]
     for a in raccords:
         resultat.append({"station": stations[-1]["id"], "type": "raccord",
                          "ligne": a.get("ligne"), "pk": a["pk"], "longueur_m": None,
