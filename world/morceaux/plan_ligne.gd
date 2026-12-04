@@ -204,7 +204,9 @@ func decouper(a: float, b: float) -> Array[Dictionary]:
 		var sur_quai := not z.is_empty() and absf(milieu - float(z["pk"])) < float(z["demi_quai"])
 		if sec != "tunnel":
 			type = "station_aerienne" if not z.is_empty() else sec
-		elif not z.is_empty():
+		elif not z.is_empty() and not (bool(z["air_libre"]) and not sur_quai):
+			# Station à l'air libre (Saint-Jacques) : au-delà de la tête de tunnel, simple
+			# tunnel, sans bout de voûte de station plus large que le portail.
 			type = "quai" if sur_quai else "station"
 		pieces.append({"a": pa, "b": pb, "type": type, "zone": z, "quai": sur_quai, "section": sec})
 	return pieces

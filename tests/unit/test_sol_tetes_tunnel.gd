@@ -67,3 +67,20 @@ func test_aucun_sol_devant_les_tetes_de_tunnel() -> void:
 	for t in tuiles.values():
 		(t as TuileExterieur).noeud.free()
 	ext.free()
+
+
+## Saint-Jacques (station en tranchée, tunnel juste après les quais) : pas de bout de voûte
+## de station dans le tunnel, plus large que la tête de tunnel (trou vers le ciel).
+func test_pas_de_voute_de_station_apres_une_tete_de_tunnel() -> void:
+	var ligne := LineData.charger("res://data/lines/M6.json")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trajets.json"))
+	var t := Trajet.creer("nation_denfert_rochereau", d["nation_denfert_rochereau"], ligne, 75.4)
+	var plan := PlanLigne.new(t)
+	var vu := 0
+	for p in plan.decouper(plan.pk_min, plan.pk_max):
+		var z: Dictionary = p["zone"]
+		if z.is_empty() or not bool(z["air_libre"]):
+			continue
+		vu += 1
+		verifier(str(p["type"]) != "station", "PK %.0f–%.0f (%s) : pas de voûte de station hors des quais d'une station à l'air libre" % [float(p["a"]), float(p["b"]), str(z["station"]["nom"])])
+	verifier(vu > 0, "stations à l'air libre trouvées")
