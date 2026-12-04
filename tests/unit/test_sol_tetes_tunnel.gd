@@ -84,3 +84,29 @@ func test_pas_de_voute_de_station_apres_une_tete_de_tunnel() -> void:
 		vu += 1
 		verifier(str(p["type"]) != "station", "PK %.0f–%.0f (%s) : pas de voûte de station hors des quais d'une station à l'air libre" % [float(p["a"]), float(p["b"]), str(z["station"]["nom"])])
 	verifier(vu > 0, "stations à l'air libre trouvées")
+
+
+## Saint-Jacques : la tête de tunnel est aussi large que la station en tranchée qui la
+## touche (avant : 5,2 m de chaque côté, et le ciel visible entre station et portail).
+func test_tete_de_tunnel_aussi_large_que_la_station() -> void:
+	var ligne := LineData.charger("res://data/lines/M6.json")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trajets.json"))
+	var t := Trajet.creer("nation_denfert_rochereau", d["nation_denfert_rochereau"], ligne, 75.4)
+	var plan := PlanLigne.new(t)
+	var pk := 0.0
+	for p in plan.portails:
+		var z := plan.zone_a(float(p["pk"]) + float(p["vers_ext"]))
+		if not z.is_empty() and str(z["station"]["id"]) == "saint_jacques":
+			pk = float(p["pk"])
+	verifier(pk > 0.0, "tête de tunnel collée à Saint-Jacques")
+	var racine := Node3D.new()
+	var origine := ligne.position_axe(pk)
+	var ctx := ContexteMorceau.new(racine, origine, EclairageMonde.materiau())
+	Portail.construire(ctx, plan, pk - 1.0, pk + 1.0)
+	var tf := Balayage.repere_de(ligne, origine, pk)
+	var x_max := 0.0
+	for v in ctx.m.sommets:
+		x_max = maxf(x_max, absf((v - tf.origin).dot(tf.basis.x)))
+	var a := SectionStation.demi_largeur(plan.zone_a(pk - 1.0), ligne.entraxe)
+	verifier(x_max >= a, "portail large de %.1f m de chaque côté, station %.1f m" % [x_max, a])
+	racine.free()

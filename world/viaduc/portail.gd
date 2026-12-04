@@ -23,39 +23,45 @@ static func construire(ctx: ContexteMorceau, plan: PlanLigne, a: float, b: float
 		var sol := ligne.sol(cote_ext) - ligne.position_axe(cote_ext).y
 		var haut := maxf(sol + 0.3, SectionTunnel.H_CLE + 1.3)
 		var amb := plan.ambiance(cote_ext)
-		_mur(ctx.m, tf, SectionTunnel.profil(), haut, normale, amb)
+		# Station à l'air libre collée à la tête (Saint-Jacques) : le mur couvre toute la
+		# largeur des quais, sinon on voit le ciel entre la station et le portail.
+		var demi := DEMI_LARGEUR
+		var z := plan.zone_a(cote_ext)
+		if not z.is_empty() and bool(z["air_libre"]):
+			demi = maxf(demi, SectionStation.demi_largeur(z, ligne.entraxe) + 0.3)
+		_mur(ctx.m, tf, SectionTunnel.profil(), haut, normale, amb, demi)
 		# Bandeau (au-dessus de la voûte) et chaperon en saillie sur toute la largeur.
 		var face := tf.origin + normale * 0.15
 		var base := Basis(tf.basis.x, Vector3.UP, normale)
 		ctx.m.boite(Transform3D(base, face + Vector3.UP * (SectionTunnel.H_CLE + 0.45)),
 				Vector3(2.2, 0.25, 0.15), C_BANDEAU, amb, 0.0)
 		ctx.m.boite(Transform3D(base, face + Vector3.UP * (haut + 0.12)),
-				Vector3(DEMI_LARGEUR + 0.2, 0.12, 0.3), C_BANDEAU, amb, 0.0)
+				Vector3(demi + 0.2, 0.12, 0.3), C_BANDEAU, amb, 0.0)
 
 
 ## Anneau plan entre le rectangle du portail et le profil intérieur du tunnel : chaque
 ## point du profil est relié à sa projection depuis le centre sur le bord du rectangle.
 static func _mur(m: MaillageMonde, tf: Transform3D, inte: PackedVector2Array, haut: float,
-		normale: Vector3, amb: float) -> void:
+		normale: Vector3, amb: float, demi: float = DEMI_LARGEUR) -> void:
 	var centre := Vector2(0.0, 1.6)
 	var ext := PackedVector2Array()
 	for v in inte:
-		ext.append(_sur_rectangle(centre, v, haut))
+		ext.append(_sur_rectangle(centre, v, haut, demi))
 	var n := inte.size()
 	# Les pieds du profil sont sur le sol : on les ramène aux bords du portail.
-	ext[0] = Vector2(-DEMI_LARGEUR, SectionTunnel.Y_SOL)
-	ext[n - 1] = Vector2(DEMI_LARGEUR, SectionTunnel.Y_SOL)
+	ext[0] = Vector2(-demi, SectionTunnel.Y_SOL)
+	ext[n - 1] = Vector2(demi, SectionTunnel.Y_SOL)
 	for j in n - 1:
 		_tri(m, tf, normale, amb, [inte[j], inte[j + 1], ext[j + 1]])
 		_tri(m, tf, normale, amb, [inte[j], ext[j + 1], ext[j]])
 		# Passage d'un côté au haut du rectangle : le coin reste à remplir.
-		var sur_cote := absf(absf(ext[j].x) - DEMI_LARGEUR) < 0.01 and ext[j].y < haut - 0.01
+		var sur_cote := absf(absf(ext[j].x) - demi) < 0.01 and ext[j].y < haut - 0.01
 		var sur_haut := absf(ext[j + 1].y - haut) < 0.01
-		var cote2 := absf(absf(ext[j + 1].x) - DEMI_LARGEUR) < 0.01 and ext[j + 1].y < haut - 0.01
+		var cote2 := absf(absf(ext[j + 1].x) - demi) < 0.01 and ext[j + 1].y < haut - 0.01
 		var haut1 := absf(ext[j].y - haut) < 0.01
 		if (sur_cote and sur_haut) or (haut1 and cote2):
 			var xs := ext[j].x if sur_cote else ext[j + 1].x
-			_tri(m, tf, normale, amb, [ext[j], ext[j + 1], Vector2(signf(xs) * DEMI_LARGEUR, haut)])
+			_tri(m, tf, normale, amb, [ext[j], ext[j + 1], Vector2(signf(xs) * demi, haut)])
 
 
 static func _tri(m: MaillageMonde, tf: Transform3D, normale: Vector3, amb: float, pts: Array) -> void:
@@ -68,13 +74,13 @@ static func _tri(m: MaillageMonde, tf: Transform3D, normale: Vector3, amb: float
 
 
 ## Projection de p depuis c sur le bord du rectangle [-L, L] × [Y_SOL, haut].
-static func _sur_rectangle(c: Vector2, p: Vector2, haut: float) -> Vector2:
+static func _sur_rectangle(c: Vector2, p: Vector2, haut: float, demi: float = DEMI_LARGEUR) -> Vector2:
 	var d := p - c
 	if d.length() < 0.001:
 		return Vector2(0.0, haut)
 	var t := INF
 	if absf(d.x) > 0.0001:
-		t = minf(t, (DEMI_LARGEUR * signf(d.x)) / d.x)
+		t = minf(t, (demi * signf(d.x)) / d.x)
 	if d.y > 0.0001:
 		t = minf(t, (haut - c.y) / d.y)
 	elif d.y < -0.0001:
