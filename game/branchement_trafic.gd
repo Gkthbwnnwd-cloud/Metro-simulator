@@ -95,10 +95,16 @@ func signaux_affichage() -> Array[Dictionary]:
 	return signalisation.liste_affichage()
 
 
+## Livrée d'une rame du trafic, stable pour un même identifiant : sur la ligne 6 roulent
+## à la fois des rames vertes et des rames rénovées blanches et bleues (vidéos du joueur).
+static func livree_de(id: String) -> String:
+	return RameExterieure.LIVREES[absi(hash(id)) % RameExterieure.LIVREES.size()]
+
+
 func _sur_rame_ajoutee(r: RameTrafic) -> void:
 	if not is_inside_tree():
 		return
-	var v := RameExterieure.new()
+	var v := RameExterieure.new(livree_de(r.id))
 	v.name = r.id
 	v.contour = contour
 	conteneur.add_child(v)
