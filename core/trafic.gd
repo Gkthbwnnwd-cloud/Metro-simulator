@@ -15,6 +15,10 @@ const PRIO_PCC := 2
 const V_COMMERCIALE := 7.5 # m/s (27 km/h, arrêts compris) : espacement initial des rames
 const DISTANCE_MIN_JOUEUR := 250.0 # m : aucune rame placée plus près devant le joueur
 const MAX_PAR_VOIE := 12
+## Raccordement de l'atelier d'Italie (lignes 5 et 6, entre Place d'Italie et Corvisart, voie 1) :
+## pk de la double bretelle (M6.json, aiguillages 5075,5 / 5090,4 / 5105,3). Les rames hors
+## service de la voie 1 y quittent la ligne (rentrée à l'atelier).
+const PK_ATELIER_ITALIE := 5090.4
 
 var ligne: LineData
 var signalisation: Signalisation
@@ -26,6 +30,8 @@ var voies_actives := {1: true, -1: true}
 var rng := RandomNumberGenerator.new()
 var _attente_entree := {1: 0.0, -1: 0.0}
 var _numero := 0
+## Courant traction coupé (perturbation) : aucune rame ne roule ni n'entre.
+var courant_coupe := false
 
 
 func _init(p_ligne: LineData, p_signalisation: Signalisation, p_spec: TrainSpec) -> void:
@@ -34,16 +40,61 @@ func _init(p_ligne: LineData, p_signalisation: Signalisation, p_spec: TrainSpec)
 	spec = p_spec
 
 
-## Intervalle entre deux rames (s) : pointe 7 h–9 h 30 et 17 h–19 h 30 = 2 min,
-## journée (5 h 30–7 h, 9 h 30–17 h) = 4 min, soir et nuit = 6 min ; dimanche : +50 %.
+## Intervalle entre deux rames (s), d'après Wikipédia « Ligne 6 » (journée 2 à 4 min,
+## extrême soirée 6 à 8 min, dimanche 4 à 6 min, nuits de week-end 10 min après 0 h 30) et
+## les heures de pointe RATP (7 h 30–9 h 30, 16 h 30–19 h 30) :
+## pointe 2 min ; journée (5 h 30–7 h 30, 9 h 30–16 h 30) 4 min ; soir (19 h 30–22 h) 6 min ;
+## extrême soirée (22 h–0 h 30) 8 min ; fin de service (0 h 30–5 h 30) 10 min ;
+## dimanche : +50 % (hors fin de service). Voir docs/ligne6/recherche_trafic.md.
 static func intervalle_s(heure: float, dimanche: bool = false) -> float:
 	var h := fposmod(heure, 24.0)
 	var base := 360.0
-	if (h >= 7.0 and h < 9.5) or (h >= 17.0 and h < 19.5):
+	if (h >= 7.5 and h < 9.5) or (h >= 16.5 and h < 19.5):
 		base = 120.0
-	elif h >= 5.5 and h < 17.0:
+	elif h >= 5.5 and h < 16.5 and not (h >= 7.5 and h < 9.5):
 		base = 240.0
+	elif h >= 22.0 or h < 0.5:
+		base = 480.0
+	elif h >= 0.5 and h < 5.5:
+		return 600.0
 	return base * (1.5 if dimanche else 1.0)
+
+
+## Service voyageurs : premiers départs 5 h 30, dernières rames vers 1 h 15 (derniers départs
+## des terminus 0 h 41 / 0 h 42, 31 min de bout en bout). Entre les deux : la ligne est aux
+## trains de travaux (courant coupé, voir type_entree).
+static func service_voyageurs(heure: float) -> bool:
+	var h := fposmod(heure, 24.0)
+	return h >= 5.5 or h < 1.25
+
+
+## Type de la prochaine rame qui entre sur la ligne, selon l'heure (proportions estimées) :
+## - de 1 h 25 à 5 h : trains de travaux seulement (nuit, courant traction coupé) ;
+## - de 1 h 15 à 1 h 25 et de 5 h à 5 h 30 : rames hors service (rentrée au garage, sortie
+##   de l'atelier d'Italie) ;
+## - fin de service (0 h 45–1 h 15), fin de pointe (9 h 30–10 h 15, 19 h 30–20 h 30) : une rame
+##   sur trois rentre hors service ; avant les pointes (7 h–7 h 30, 16 h–16 h 30) : une sur
+##   quatre est une rame qui sort du garage (hors service jusqu'à son terminus) ;
+## - sinon : rames de voyageurs.
+static func type_entree(heure: float, tirage: float) -> String:
+	var h := fposmod(heure, 24.0)
+	if h >= 1.42 and h < 5.0:
+		return "travaux"
+	if (h >= 1.25 and h < 1.42) or (h >= 5.0 and h < 5.5):
+		return "hors_service"
+	if (h >= 0.75 and h < 1.25) or (h >= 9.5 and h < 10.25) or (h >= 19.5 and h < 20.5):
+		return "hors_service" if tirage < 0.33 else "voyageurs"
+	if (h >= 7.0 and h < 7.5) or (h >= 16.0 and h < 16.5):
+		return "hors_service" if tirage < 0.25 else "voyageurs"
+	return "voyageurs"
+
+
+## Intervalle (s) entre deux entrées selon le type : travaux 20 min la nuit (estimé).
+static func intervalle_entree_s(heure: float, dimanche: bool = false) -> float:
+	var h := fposmod(heure, 24.0)
+	if h >= 1.42 and h < 5.0:
+		return 1200.0
+	return intervalle_s(h, dimanche)
 
 
 func intervalle_actuel() -> float:
@@ -69,16 +120,22 @@ func peupler(joueur: Dictionary) -> void:
 				continue
 			if dernier - pk * sens < espacement:
 				continue
-			var r := ajouter_rame(sens, pk)
-			r.mettre_a_quai(rng.randf_range(2.0, RameTrafic.TEMPS_ARRET))
+			var type := type_entree(heure_h, rng.randf())
+			var r := ajouter_rame(sens, pk, type)
+			if type == "voyageurs":
+				r.mettre_a_quai(rng.randf_range(2.0, RameTrafic.temps_echange_s(heure_h, r.station_quai)))
 			dernier = pk * sens
 		_attente_entree[sens] = rng.randf_range(0.3, 1.0) * intervalle_actuel()
 	signalisation.occuper(occupants(joueur))
 
 
-func ajouter_rame(sens: int, pk_tete: float) -> RameTrafic:
+func ajouter_rame(sens: int, pk_tete: float, type: String = "voyageurs") -> RameTrafic:
 	_numero += 1
-	var r := RameTrafic.new("rame_%d" % _numero, ligne, spec, sens, pk_tete)
+	var r := RameTrafic.new("rame_%d" % _numero, ligne, spec, sens, pk_tete, type)
+	r.heure_h = heure_h
+	# Rame hors service de la voie 1 : rentre à l'atelier d'Italie par le raccordement.
+	if type == "hors_service" and sens > 0 and pk_tete < PK_ATELIER_ITALIE and ligne.longueur() > PK_ATELIER_ITALIE + 100.0:
+		r.pk_sortie = PK_ATELIER_ITALIE
 	rames.append(r)
 	rame_ajoutee.emit(r)
 	return r
@@ -96,6 +153,12 @@ func avancer(dt: float, joueur: Dictionary) -> void:
 	heure_h = fposmod(heure_h + dt / 3600.0, 24.0)
 	var tous := occupants(joueur)
 	for r in rames:
+		r.heure_h = heure_h
+		if courant_coupe and r.etat != RameTrafic.Etat.QUAI:
+			r.dyn.consigne_traction = 0.0
+			r.dyn.consigne_frein = 1.0
+			r.dyn.avancer(dt, 0.0)
+			continue
 		r.avancer(dt, signalisation, _distance_devant(r.sens, r.pk_tete(), r.id, tous))
 	for r in rames.duplicate():
 		if r.fini:
@@ -106,6 +169,8 @@ func avancer(dt: float, joueur: Dictionary) -> void:
 
 
 func _entrees(dt: float, joueur: Dictionary) -> void:
+	if courant_coupe:
+		return
 	for s in [1, -1]:
 		var sens: int = s
 		if not voies_actives[sens]:
@@ -121,8 +186,11 @@ func _entrees(dt: float, joueur: Dictionary) -> void:
 			continue # entrée retardée : le premier canton est occupé
 		if _distance_devant(sens, pk, "", occupants(joueur)) < 60.0:
 			continue
-		ajouter_rame(sens, pk)
-		_attente_entree[sens] = intervalle_actuel()
+		var type := type_entree(heure_h, rng.randf())
+		if type == "voyageurs" and not service_voyageurs(heure_h):
+			type = "hors_service"
+		ajouter_rame(sens, pk, type)
+		_attente_entree[sens] = intervalle_entree_s(heure_h, jour == 7)
 
 
 ## Occupants des cantons : les rames du jeu et le joueur.
@@ -183,9 +251,25 @@ func bloquer_rame(id_rame: String, minutes: float) -> void:
 	annonce.emit("Information du PCC : une rame est immobilisée devant vous pour environ %d minutes. Respectez les signaux et attendez." % int(ceil(minutes)), PRIO_PCC, "pcc_trafic")
 
 
-## Pour la télémétrie et l'affichage : [{id, sens, pk_tete, vitesse_kmh, etat}].
+## Coupure du courant traction (perturbation) : les rames qui roulent freinent et
+## s'immobilisent, les rames à quai y restent, aucune rame n'entre ; rétabli : tout repart.
+func couper_courant(oui: bool) -> void:
+	courant_coupe = oui
+
+
+## État de toutes les rames pour le son (agent Son), la vue à pied (agent Piéton) et la
+## télémétrie : voir RameTrafic.etat_public() et docs/contrats/trafic.md (§ État des rames).
 func etat_rames() -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
 	for r in rames:
-		liste.append({"id": r.id, "sens": r.sens, "pk_tete": r.pk_tete(), "vitesse_kmh": r.vitesse_kmh(), "etat": r.etat_texte()})
+		liste.append(r.etat_public())
+	return liste
+
+
+## Rames à quai (ou qui y entrent) à une station donnée : pour les écrans du quai.
+func rames_a_station(id_station: String) -> Array[RameTrafic]:
+	var liste: Array[RameTrafic] = []
+	for r in rames:
+		if r.station_quai == id_station:
+			liste.append(r)
 	return liste

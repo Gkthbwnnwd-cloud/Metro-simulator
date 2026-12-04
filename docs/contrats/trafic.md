@@ -67,11 +67,49 @@ signal de sortie de station a le même PK que `PlanLigne.signaux`).
 
 - Rames sur les deux voies, même dynamique que le joueur (`TrainDynamics`), conducteur
   automatique : limites de vitesse, signaux fermés (arrêt 6 m avant), 25 m derrière la rame
-  de devant, arrêt au repère de chaque station pendant 20 s (départ seulement signal ouvert).
-- Intervalles : pointe 7 h–9 h 30 et 17 h–19 h 30 : 2 min ; journée : 4 min ; soir et nuit :
-  6 min ; dimanche : +50 %. Au départ, rames à quai espacées selon l'intervalle (dans le sens
-  du joueur, seulement à plus de 250 m devant lui) ; ensuite une rame entre à chaque
-  extrémité à chaque intervalle si le premier canton est libre.
+  de devant, arrêt au repère de chaque station avec la **séquence des portes** :
+  déverrouillage 1 s, ouverture 2,5 s, échange des voyageurs (`RameTrafic.temps_echange_s` :
+  pointe 30 s, journée 20 s, soir et nuit 15 s, × 1,3 à Nation, Daumesnil, Bercy, Place
+  d'Italie, Denfert-Rochereau), sonnerie 2 s, fermeture 2,5 s, départ 1,5 s après (signal
+  ouvert seulement). Portes du côté du quai (`cote_quai_sens1/2` de la station).
+- Intervalles (`Trafic.intervalle_s`, sources dans `docs/ligne6/recherche_trafic.md`) : pointe
+  7 h 30–9 h 30 et 16 h 30–19 h 30 : 2 min ; journée : 4 min ; soir (19 h 30–22 h) : 6 min ;
+  extrême soirée (22 h–0 h 30) : 8 min ; fin de service : 10 min ; dimanche : +50 %. Service
+  voyageurs de 5 h 30 à 1 h 15 (`service_voyageurs`).
+- Types de rames (`Trafic.type_entree(heure, tirage)`) : `voyageurs`, `hors_service` (rentrée
+  au garage ou à l'atelier, sortie de l'atelier : fin de pointe, fin de service, avant 5 h 30 ;
+  ne s'arrête pas, 40 km/h au plus le long des quais, girouette « HORS SERVICE », rame vide ;
+  sur la voie 1 elle quitte la ligne au raccordement de l'**atelier d'Italie**,
+  `Trafic.PK_ATELIER_ITALIE` = 5090,4) et `travaux` (de 1 h 25 à 5 h seulement : train de
+  travaux jaune, gyrophares, 30 km/h, un toutes les 20 min).
+- Au départ, rames à quai espacées selon l'intervalle (dans le sens du joueur, seulement à plus
+  de 250 m devant lui) ; ensuite une rame entre à chaque extrémité à chaque intervalle si le
+  premier canton est libre.
+- Courant traction coupé (`Trafic.couper_courant(oui)`, perturbation) : les rames freinent et
+  restent sur place, aucune n'entre ; rétabli : tout repart.
+
+### État des rames (pour le son, la vue à pied, la télémétrie)
+
+`BranchementTrafic.etat_rames()` (= `Trafic.etat_rames()`, une entrée par rame, mise à jour à
+chaque pas physique) :
+
+```
+[{id, type ("voyageurs" | "hors_service" | "travaux"), sens (+1/-1), voie (1/2),
+  pk_tete, pk_queue, longueur (m), vitesse_ms, vitesse_kmh,
+  etat ("roule" | "quai" | "bloquee"), a_quai (bool), station (id de la station où elle est
+  à quai, "" sinon),
+  portes ("fermees" | "deverrouillage" | "ouverture" | "ouvertes" | "sonnerie" | "fermeture" | "depart"),
+  portes_ouvertes (bool), ouverture_portes (0..1), cote_portes ("droite" | "gauche", dans le
+  sens de marche), hors_service (bool), travaux (bool), voyageurs (bool),
+  phares (toujours vrai : feux blancs à l'avant), feux_arriere (toujours vrai : rouges)}]
+```
+
+Son (agent Son) : la sonnerie de fermeture d'une rame d'en face = passage de `portes` à
+`"sonnerie"` ; ouverture = passage à `"ouverture"` ; départ = passage de `etat` de `"quai"`
+à `"roule"`. Les objets `RameTrafic` restent lisibles directement (`trafic.trafic.rames`),
+avec `phase_portes`, `ouverture_portes`, `cote_portes`, `station_quai`, `type`.
+`Trafic.rames_a_station(id)` : rames à quai à une station (écrans du quai).
+
 - Perturbation : `BranchementTrafic.bloquer_rame_devant(minutes)` (ou
   `Trafic.bloquer_rame(id, minutes)`) : la rame reste arrêtée, le PCC prévient le joueur.
 - Alerte de la charte : « Métro devant vous à 300 mètres », puis 200, puis 100 (une fois
@@ -79,6 +117,13 @@ signal de sortie de station a le même PK que `PlanLigne.signaux`).
   freinage d'urgence et erreur `rapprochement`.
 
 ## Rames visibles (`RameExterieure`)
+
+Portes animées côté quai (`regler_portes(ouverture, cote)`, 4 pas d'ouverture, maillages
+partagés : intérieur éclairé et vantaux écartés), rame hors service (`RameExterieure.new(livree,
+"hors_service")` : girouette « HORS SERVICE » orange avant et arrière, portes jamais
+ouvertes), train de travaux (`"travaux"` : deux locotracteurs jaunes à chevrons noirs, trois
+wagons plats chargés, gyrophares orange à 1 Hz). Créées et mises à jour par
+`BranchementTrafic`.
 
 MP89CC 5 voitures simplifiée (caisse blanche, bandeau vert, vitres, portes, phares blancs à
 l'avant, feux rouges avec halo à l'arrière, contour lumineux selon le réglage `contour_trains`),
