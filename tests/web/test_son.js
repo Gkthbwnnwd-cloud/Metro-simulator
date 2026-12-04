@@ -80,12 +80,12 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
   const saut = Math.max(...tous.map((d) => d.saut));
   const ecretages = voix.ecretages;
   verifier(tous.every((d) => d.mesures > 0), "mesures faites à chaque étape");
-  // Le moteur du jeu ne produit aucun échantillon dans un navigateur sans écran (contexte
-  // « running », volumes à 1, sons chargés, mais sortie nulle) : son niveau réel ne se mesure
-  // que sur l'iPhone. On vérifie à la place la chaîne de sortie commune en la surchargeant.
-  const jeuMesurable = accel.crete > 0.01 || vite.crete > 0.01;
-  resultats.push((jeuMesurable ? "OK    " : "INFO  ") + (jeuMesurable ? "le jeu joue du son en roulant"
-    : "niveau du jeu non mesurable ici (navigateur sans écran) : à écouter sur l'iPhone"));
+  // Le son du moteur doit vraiment sortir (un bus audio en boucle le rendait muet).
+  verifier(accel.crete > 0.01 || vite.crete > 0.01, "le jeu joue vraiment du son en roulant (crête " +
+    Math.max(accel.crete, vite.crete).toFixed(3) + ")");
+  const essai = await page.evaluate(() => window.MetroSon.tester());
+  verifier(essai && essai.jeu > 0.01, "bouton Tester le son : le moteur du jeu répond (" + (essai ? essai.jeu.toFixed(3) : "?") + ")");
+  verifier(essai && essai.page > 0.01, "bouton Tester le son : le bip sort (" + (essai ? essai.page.toFixed(3) : "?") + ")");
   const surcharge = await page.evaluate(() => window.MetroSon.essaiSurcharge());
   console.log("surcharge", JSON.stringify(surcharge));
   verifier(surcharge && surcharge.crete < 0.999, "surcharge (6 sons forts à la fois) : limiteur, crête " + (surcharge ? surcharge.crete.toFixed(3) : "?"));
