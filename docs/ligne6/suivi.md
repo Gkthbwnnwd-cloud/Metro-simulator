@@ -26,12 +26,17 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
 - ✅ Son vérifié : limiteur + plafond doux, volumes lissés, polyphonie bornée, alerte si son bloqué, souffle du tunnel et joints forts à grande vitesse ; test automatique `tests/web/test_son.js`
 - ✅ Stations Nation → Place d'Italie vérifiées une par une (`docs/ligne6/verification_stations.md`)
-- ✅ Prolongement Place d'Italie → Denfert-Rochereau (Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : données vérifiées, PK existants inchangés, trajets `nation_denfert_rochereau` / `denfert_rochereau_nation` (pas encore dans le menu de départ ni annonces vocales)
+- ✅ Prolongement Place d'Italie → Denfert-Rochereau (Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : données vérifiées, PK existants inchangés, trajets `nation_denfert_rochereau` / `denfert_rochereau_nation` ; menu de départ Nation ⇄ Denfert-Rochereau, annonces vocales, retour au terminus vers le bon trajet, tête de tunnel de Saint-Jacques à la largeur de la station (décembre 2026)
 - ✅ Son du jeu rétabli dans le navigateur (bus des voix qui bouclait) ; secours iOS 26 ; bouton « Tester le son » avec cause probable
 - ✅ Station dépassée : jamais de retour automatique ; le PCC dit de poursuivre ; recul au levier sur autorisation radio (150 m, 10 km/h au plus)
 - ⏳ Radio PCC encore plus fréquente (incidents, obstacles, vent, travaux)
 - ⏳ Séquence d'arrêt complète, horloge, ponctualité, note de fin de trajet
 - ⏳ Aller Nation → Place d'Italie puis retour ; terminus : sortir et changer de cabine (⚠️ Place d'Italie n'est pas un vrai terminus de la ligne 6 ; à Nation, la vraie ligne fait demi-tour par une boucle)
+
+- ✅ Conduite libre : plus de déraillement (secousses fortes et chocs en courbe trop vite, aiguille talonnée = faute), bouton vert Ouvrir/Fermer, feux visibles de loin, réglage « Voix du jeu / VoiceOver / Aucune »
+- ✅ Bel-Air : plus de sol dans le gabarit devant les têtes de tunnel (test automatique)
+- ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
+- ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
 
 ## Vague 4 : hors de la cabine et voyageurs
 - ⏳ Sortir de la cabine à l'arrêt, joystick + regard, entrer dans les voitures, marcher dans la station
