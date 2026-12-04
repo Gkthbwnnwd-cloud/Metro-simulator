@@ -39,7 +39,7 @@ static func _bosse(h: float, centre: float, largeur: float) -> float:
 
 ## Affluence 0..1 sur un quai de la station à cette heure.
 static func affluence(station_id: String, heure_h: float, jour: int) -> float:
-	return clampf(profil(heure_h, jour) * float(POIDS.get(station_id, 1.0)) / 2.0, 0.0, 1.0)
+	return clampf(profil(heure_h, jour) * float(POIDS.get(station_id, 1.0)) / 1.2, 0.0, 1.0)
 
 
 ## Voyageurs qui attendent la prochaine rame sur un quai.

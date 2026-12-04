@@ -30,6 +30,7 @@ var agents: Array = [] # Dictionary : voir _agent()
 var rng := RandomNumberGenerator.new()
 var malvoyant: PersonneMalvoyante = null
 var temps := 0.0
+var affluence := 0.0 # 0..1 : plus de monde = montée plus lente à chaque porte (bousculade)
 var _servis: Dictionary = {} # id de rame → vrai pendant que ses portes sont ouvertes
 var _portes_libres: Dictionary = {} # "id#n" → temps où la porte est libre
 var _retenues: Dictionary = {} # id de rame → porte déjà retenue à cet arrêt
@@ -52,6 +53,7 @@ func preparer(z: Dictionary, heure_h: float, jour: int, avec_malvoyant: bool = f
 		return
 	station_id = str((z["station"] as Dictionary).get("id", ""))
 	rng.seed = hash(station_id) + int(heure_h * 10.0)
+	affluence = Foule.affluence(station_id, heure_h, jour)
 	var n := Foule.en_attente(station_id, heure_h, jour)
 	var demi := float(z["demi_quai"])
 	for q in SectionStation.quais(z, geo.ligne.entraxe):
@@ -273,7 +275,7 @@ func _bouger(a: Dictionary, dt: float, rames: Array) -> void:
 			if a["malvoyant"] and malvoyant != null:
 				if not malvoyant.porte_trouvee(dt):
 					return
-			_portes_libres[cle] = temps + (PersonneMalvoyante.DUREE_MONTEE if a["malvoyant"] else Foule.DEBIT_PORTE)
+			_portes_libres[cle] = temps + (PersonneMalvoyante.DUREE_MONTEE if a["malvoyant"] else Foule.DEBIT_PORTE * (1.0 + affluence))
 			a["etat"] = "seuil"
 			a["marche"] = true
 			var c2 := _cote_quai(t) if not t.is_empty() else 1.0
