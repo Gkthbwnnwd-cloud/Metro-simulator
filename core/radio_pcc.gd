@@ -131,12 +131,17 @@ func bouton_radio() -> void:
 
 func appel() -> void:
 	var s := session
-	var code := str(s.erreur_en_cours.get("code", s.erreur_differee.get("code", "")))
-	if code in ["station_brulee", "depassement_repere"] and s.dyn.est_arrete():
-		dire(["conducteur_recul"], "PCC, ici train 6 12. Je demande à revenir au repère.", 1)
-		dire(["pcc_reponse_recul"], "Bien reçu, revenez au repère.")
-		s.repositionner()
-		return
+	# Station ou repère dépassé, train arrêté : demande de recul (jamais de retour automatique).
+	match s.arrets.possibilite_recul():
+		"ok":
+			dire(["conducteur_recul"], "PCC, ici train 6 12. J'ai dépassé le repère, je demande à revenir en arrière.", 1)
+			dire(["pcc_reponse_recul"], "Bien reçu. Je vous autorise à reculer jusqu'au repère, 10 kilomètres heure au plus.")
+			s.arrets.commencer_recul()
+			return
+		"loin":
+			dire(["conducteur_recul"], "PCC, ici train 6 12. J'ai dépassé le repère, je demande à revenir en arrière.", 1)
+			dire(["pcc_reponse_recul_refus"], "Négatif, vous êtes trop loin. Poursuivez jusqu'à la prochaine station.")
+			return
 	dire(["conducteur_appel"], "PCC, ici train 6 12, à vous.", 1)
 	var ids: Array = [_reponse_horaire()]
 	if s.portes.ouvertes():
@@ -232,8 +237,8 @@ func _sur_erreur(code: String, texte: String) -> void:
 				rappel("vitesse_signal", ["pcc_arretez_vous"])
 		"survitesse":
 			rappel("vitesse", ["pcc_rappel_vitesse"])
-		"station_brulee":
-			rappel("station", ["pcc_rappel_station"])
+		"station_brulee": # à chaque fois : c'est l'ordre de poursuivre
+			dire(["pcc_rappel_station"], "Train 6 12, station dépassée. Poursuivez jusqu'à la prochaine station.")
 		"rapprochement", "heurt":
 			faute_grave("stop")
 		"courbe_trop_vite", "station_trop_vite":

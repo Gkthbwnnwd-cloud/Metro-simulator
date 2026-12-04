@@ -145,10 +145,9 @@
         action: function () { M.sectionReglages(sec.id, ret); } });
     }));
     const autres = E.grille([
-      E.bouton({ icone: "son", mot: "Tester le son et la voix", action: function () {
-        window.MetroSon.deverrouiller();
-        window.MetroSon.bip(880);
-        window.MetroVoix.parler("Ceci est la voix du jeu, à la vitesse choisie.", { interrompre: true });
+      E.bouton({ icone: "son", mot: "Tester le son", id: "bouton-tester-son", action: function () {
+        const ici = function () { M.reglages(ret); };
+        M.testSon(true, function () { E.annoncer("Le son marche."); ici(); }, ici);
       } }),
       E.bouton({ icone: "poubelle", mot: "Réinitialiser les réglages", action: function () {
         M.confirmer("Remettre tous les réglages comme au début ?", function () {
@@ -165,7 +164,7 @@
       action: function () { M.credits(function () { M.reglages(ret); }); } })]);
     E.afficher({ id: "reglages", titre: "Réglages", retour: ret,
       texteLu: "Réglages. Cinq sections : Conduite, Affichage, Voix et son, Image, Accessibilité. " +
-        "Puis : Tester le son et la voix, Réinitialiser les réglages, Crédits. Le bouton Retour est en haut.",
+        "Puis : Tester le son, Réinitialiser les réglages, Crédits. Le bouton Retour est en haut.",
       contenu: [E.para("Choisissez une section.", "lu"), sections, autres, credits] });
   };
 

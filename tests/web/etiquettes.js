@@ -47,7 +47,7 @@ const ECRANS_MODIFIES = ["reglages"];
 // Ancien réglage gardé pour compatibilité mais plus affiché.
 const GROUPES_RETIRES = ["taille_texte"];
 // Boutons de l'écran Réglages qui doivent rester, dans cet ordre.
-const BOUTONS_REGLAGES_GARDES = ['button "Retour"', 'button "Tester le son et la voix"', 'button "Réinitialiser les réglages"'];
+const BOUTONS_REGLAGES_GARDES = ['button "Retour"', 'button "Tester le son"', 'button "Réinitialiser les réglages"'];
 
 function comparer(verifier) {
   const ref = JSON.parse(fs.readFileSync(FICHIER, "utf8"));

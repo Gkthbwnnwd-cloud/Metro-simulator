@@ -72,7 +72,7 @@ PCC = {
     "pcc_aiguille": "Train 6 12, aiguille en position. Vous pouvez avancer.",
     # Rappels à l'ordre (fermes)
     "pcc_rappel_vitesse": "Train 6 12, rappel à l'ordre : vous avez dépassé la vitesse autorisée.",
-    "pcc_rappel_station": "Train 6 12, vous avez brûlé la station. Ce sera noté dans le rapport.",
+    "pcc_rappel_station": "Train 6 12, station dépassée. Poursuivez jusqu'à la prochaine station.",
     "pcc_rappel_portes": "Train 6 12, vous avez roulé portes mal fermées. C'est interdit.",
     "pcc_rappel_radio": "Train 6 12, répondez quand le PCC vous appelle.",
     "pcc_rappel_klaxon": "Train 6 12, klaxon à l'approche des travaux, c'est obligatoire.",
@@ -116,7 +116,8 @@ PCC.update({
     "pcc_reponse_voie_libre": "La voie est libre devant vous jusqu'à la prochaine station.",
     "pcc_reponse_signal": "Vous êtes au signal fermé. Attendez son ouverture, la rame de devant dégage.",
     "pcc_reponse_quai": "Vous êtes à quai. Terminez l'échange des voyageurs, puis fermez les portes.",
-    "pcc_reponse_recul": "Bien reçu. Je vous autorise à revenir au repère de la station. Doucement.",
+    "pcc_reponse_recul": "Bien reçu. Je vous autorise à reculer jusqu'au repère, 10 kilomètres heure au plus.",
+    "pcc_reponse_recul_refus": "Négatif, vous êtes trop loin. Poursuivez jusqu'à la prochaine station.",
 })
 
 

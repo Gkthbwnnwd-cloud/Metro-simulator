@@ -35,6 +35,7 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 - `{"type":"recommencer"}`
 - `{"type":"quitter_vers_menu"}`
 - `{"type":"fin_parole","id":12}`
+- `{"type":"test_son"}` : le moteur du jeu joue le son « test_son » (bouton « Tester le son »).
 - `{"type":"visibilite","visible":false}` (page cachée → pause + sauvegarde)
 - `{"type":"conduite","action":"<action>", ...}` : commandes de la couche VoiceOver (ci-dessous)
 

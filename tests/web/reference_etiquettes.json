@@ -19,8 +19,9 @@
     ],
     "rien_entendu": [
       "button \"Retour\"",
-      "heading \"Je n'entends rien : vérifiez…\" [level=1]",
+      "heading \"Je n'entends rien : cause probable\" [level=1]",
       "button \"Réessayer\"",
+      "button \"Essayer la sortie de secours\"",
       "button \"Continuer sans son\""
     ],
     "question_voiceover": [
@@ -104,7 +105,7 @@
       "heading \"Notation des arrêts\" [level=2]",
       "button \"Indulgente\" [pressed]",
       "button \"Stricte\"",
-      "button \"Tester le son et la voix\"",
+      "button \"Tester le son\"",
       "button \"Réinitialiser les réglages\""
     ],
     "confirmation": [

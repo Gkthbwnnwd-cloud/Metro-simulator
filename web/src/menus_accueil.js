@@ -30,11 +30,12 @@
     });
   };
 
-  // Teste la voix et le son. Doit être appelé dans un gestionnaire de toucher.
+  // Teste le son et la voix. Doit être appelé dans un gestionnaire de toucher.
+  // Le résultat (mesure de ce qui sort du jeu) sert à donner la cause probable.
+  let dernierTest = null;
   function jouerTest() {
-    window.MetroSon.deverrouiller();
-    window.MetroSon.bip(880);
-    V.parler(PHRASE_TEST, { interrompre: false });
+    dernierTest = window.MetroSon.tester();
+    V.parler(PHRASE_TEST, { interrompre: true });
   }
 
   M.accueil = function () {
@@ -59,14 +60,18 @@
   };
 
   // Écran « Entendez-vous cette voix ? ». jouer = lancer le test tout de suite.
-  M.testSon = function (jouer) {
+  // suite = après « Oui » (ou « Continuer sans son ») ; retour = bouton Retour.
+  // Sert au premier lancement et au bouton « Tester le son » des réglages.
+  M.testSon = function (jouer, suite, retour) {
+    const apres = suite || function () { M.questionVoiceOver(); };
+    const ret = retour || M.accueil;
     E.afficher({
-      id: "test_son", titre: "Entendez-vous cette voix ?", retour: M.accueil, muet: true,
+      id: "test_son", titre: "Entendez-vous cette voix ?", retour: ret, muet: true,
       contenu: [
-        E.para("Le jeu vient de faire un bip et de dire une phrase.", "lu"),
+        E.para("Le jeu vient de faire un bip, un son de métro et de dire une phrase.", "lu"),
         E.grille([
-          E.bouton({ icone: "oui", mot: "Oui, j'entends", classe: "principal", action: function () { M.questionVoiceOver(); } }),
-          E.bouton({ icone: "non", mot: "Non, rien", action: function () { M.rienEntendu(); } }),
+          E.bouton({ icone: "oui", mot: "Oui, j'entends", classe: "principal", action: function () { apres(); } }),
+          E.bouton({ icone: "non", mot: "Non, rien", action: function () { M.rienEntendu(apres, ret); } }),
           E.bouton({ icone: "son", mot: "Réécouter", action: jouerTest })
         ])
       ]
@@ -74,30 +79,38 @@
     if (jouer) jouerTest();
   };
 
-  M.rienEntendu = function () {
-    const contenu = [
-      E.liste([
-        "Montez le volume : appuyez plusieurs fois sur le bouton du haut, sur le côté gauche de l'iPhone.",
-        "Bouton silencieux : c'est le petit interrupteur au-dessus des boutons de volume. " +
-          "Poussez-le pour ne plus voir d'orange.",
-        "Écouteurs Bluetooth : le son part peut-être dans des écouteurs. Mettez-les, ou coupez le Bluetooth.",
-        "Puis touchez « Réessayer »."
-      ], true)
-    ];
-    const etatSon = window.MetroSon.etat();
-    if (etatSon !== "running") {
-      contenu.push(E.para("Le son est encore bloqué par l'iPhone. Touchez « Réessayer » : " +
-        "cela le débloque souvent. Sinon, fermez le jeu et ouvrez-le de nouveau.", "alerte"));
-    }
-    if (!V.disponible()) {
-      contenu.push(E.para("Cet appareil ne sait pas lire à voix haute. Le jeu affichera tout en très gros.", "alerte"));
-    }
-    contenu.push(E.grille([
-      E.bouton({ icone: "recommencer", mot: "Réessayer", classe: "principal", action: function () { M.testSon(true); } }),
-      E.bouton({ icone: "ok", mot: "Continuer sans son", action: function () { M.questionVoiceOver(); } })
-    ]));
-    E.afficher({ id: "rien_entendu", titre: "Je n'entends rien : vérifiez…", retour: function () { M.testSon(false); },
-      muet: true, contenu: contenu });
+  // « Non, rien » : la cause probable, en très gros, puis les conseils.
+  M.rienEntendu = function (suite, retour) {
+    const apres = suite || function () { M.questionVoiceOver(); };
+    const ret = retour || M.accueil;
+    const test = dernierTest || Promise.resolve(null);
+    const montrer = function (r) {
+      const res = r || { etat: window.MetroSon.etatGlobal(), page: 0, jeu: 0, appareil: window.MetroSon.infosAppareil(),
+        secours: window.MetroSon.secours(), webAudio: true, moteur: false };
+      const cause = window.MetroSon.causeProbable(res);
+      const a = res.appareil || {};
+      const contenu = [
+        E.para(cause.titre, "enorme lu"),
+        E.liste(cause.conseils, true),
+        E.para("Jeu ouvert depuis : " + (a.ecranAccueil ? "l'icône de l'écran d'accueil." : "Safari.") +
+          " Son : " + (res.etat === "ok" ? "débloqué" : "bloqué") +
+          ". Bip : " + (res.page >= 0.01 ? "envoyé" : "muet") + ". Moteur du jeu : " + (res.jeu >= 0.01 ? "envoyé" : "muet") +
+          ". Sortie de secours : " + (res.secours ? "activée" : "désactivée") + ".", "petit"),
+        E.grille([
+          E.bouton({ icone: "recommencer", mot: "Réessayer", classe: "principal", action: function () { M.testSon(true, apres, ret); } }),
+          E.bouton({ icone: "son", mot: res.secours ? "Désactiver la sortie de secours" : "Essayer la sortie de secours",
+            id: "bouton-secours",
+            action: function () {
+              window.MetroSon.changerSecours(!window.MetroSon.secours());
+              M.testSon(true, apres, ret);
+            } }),
+          E.bouton({ icone: "ok", mot: "Continuer sans son", action: function () { apres(); } })
+        ])
+      ];
+      E.afficher({ id: "rien_entendu", titre: "Je n'entends rien : cause probable", retour: function () { M.testSon(false, apres, ret); },
+        contenu: contenu });
+    };
+    test.then(montrer, function () { montrer(null); });
   };
 
   M.questionVoiceOver = function () {

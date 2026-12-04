@@ -66,6 +66,8 @@ func _sur_commande(c: Dictionary) -> void:
 			_arreter()
 		"fin_parole":
 			Voix.fin_parole(int(c.get("id", -1)))
+		"test_son": # bouton « Tester le son » de la page : un son joué par le moteur du jeu
+			audio.jouer("test_son")
 		"visibilite":
 			if not bool(c.get("visible", true)):
 				_mettre_en_pause(true)

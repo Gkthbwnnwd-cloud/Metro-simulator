@@ -42,17 +42,92 @@
       }
       plafond.curve = courbe;
       gainFinal.__brancher(plafond);
-      plafond.__brancher(ctx.destination);
       // Mesure (test automatique du son) : crête et plus grand saut entre deux échantillons.
       const an = ctx.createAnalyser();
       an.fftSize = 2048;
-      plafond.__brancher(an);
       ctx.__analyseur = an;
+      ctx.__plafond = plafond;
+      brancherSortie(ctx);
       entree = lim;
       diag.limiteur = true;
     } catch (e) { entree = null; }
     ctx.__sortie = entree;
     return entree;
+  }
+
+  // ----- Sortie de secours (iOS 26, applis de l'écran d'accueil) -----
+  // Au lieu d'aller directement aux haut-parleurs, le son passe par un lecteur audio HTML
+  // (<audio>), qui suit un autre chemin dans iOS. Choix gardé dans le téléphone.
+  const CLE_SECOURS = "metro_sortie_secours";
+  let secours = false;
+  try { secours = window.localStorage.getItem(CLE_SECOURS) === "1"; } catch (e) { secours = false; }
+
+  function brancherSortie(ctx) {
+    const plafond = ctx.__plafond;
+    if (!plafond) return;
+    try { plafond.disconnect(); } catch (e) { /* rien */ }
+    plafond.__brancher(ctx.__analyseur);
+    if (secours && ctx.createMediaStreamDestination) {
+      try {
+        if (!ctx.__flux) {
+          ctx.__flux = ctx.createMediaStreamDestination();
+          const el = document.createElement("audio");
+          el.setAttribute("playsinline", "");
+          el.setAttribute("x-webkit-airplay", "deny");
+          el.className = "sortie-secours";
+          el.srcObject = ctx.__flux.stream;
+          ctx.__lecteur = el;
+          (document.body || document.documentElement).appendChild(el);
+        }
+        plafond.__brancher(ctx.__flux);
+        jouerElement(ctx.__lecteur);
+        return;
+      } catch (e) { /* secours impossible : sortie normale */ }
+    }
+    if (ctx.__lecteur) { try { ctx.__lecteur.pause(); } catch (e) { /* rien */ } }
+    plafond.__brancher(ctx.destination);
+  }
+
+  function jouerElement(el) {
+    if (!el) return;
+    try { const p = el.play(); if (p && p.catch) p.catch(function () { /* attendra un geste */ }); } catch (e) { /* rien */ }
+  }
+
+  function changerSecours(actif) {
+    secours = !!actif;
+    try { window.localStorage.setItem(CLE_SECOURS, secours ? "1" : "0"); } catch (e) { /* rien */ }
+    contextes.forEach(brancherSortie);
+  }
+
+  // ----- Lecteur silencieux -----
+  // Un court silence joué en boucle par un lecteur HTML met l'iPhone en mode « lecture » :
+  // le son du jeu passe alors même avec le bouton silencieux activé (anciens iOS ; les
+  // récents utilisent navigator.audioSession, réglé plus bas).
+  let silence = null;
+  function wavSilence() {
+    const n = 4000; const b = new Uint8Array(44 + n); const v = new DataView(b.buffer);
+    const ecr = function (o, s) { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    ecr(0, "RIFF"); v.setUint32(4, 36 + n, true); ecr(8, "WAVE"); ecr(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true);
+    v.setUint16(34, 8, true); ecr(36, "data"); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b[44 + i] = 128;
+    let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return "data:audio/wav;base64," + btoa(s);
+  }
+  function lecteurSilencieux() {
+    if (document.hidden) return;
+    try {
+      if (!silence) {
+        silence = document.createElement("audio");
+        silence.setAttribute("playsinline", "");
+        silence.setAttribute("x-webkit-airplay", "deny");
+        silence.loop = true;
+        silence.preload = "auto";
+        silence.src = wavSilence();
+      }
+      if (silence.paused) jouerElement(silence);
+    } catch (e) { silence = null; }
   }
 
   if (window.AudioNode && AudioNode.prototype.connect && !AudioNode.prototype.__brancher) {
@@ -135,8 +210,37 @@
       if (c.state !== "running" && c.state !== "closed") {
         try { const p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* rien */ }
       }
+      if (secours && c.__lecteur && c.__lecteur.paused) jouerElement(c.__lecteur);
     });
+    // Notre propre contexte (bips) resté coincé après un retour au premier plan : on le
+    // remplace (le contexte du moteur, lui, ne peut pas être remplacé : il est relancé).
+    if (contexte && aRecreer && contexte.state !== "running") {
+      const vieux = contexte;
+      contexte = null;
+      try { vieux.close(); } catch (e) { /* rien */ }
+      const i = contextes.indexOf(vieux);
+      if (i >= 0) contextes.splice(i, 1);
+      obtenirContexte();
+    }
+    aRecreer = false;
   }
+  let aRecreer = false;
+
+  // Retour au premier plan (autre appli, écran verrouillé) : iOS laisse souvent le son
+  // « interrompu ». On relance tout de suite, et encore au prochain toucher.
+  function auPremierPlan() {
+    if (document.hidden) {
+      if (silence) { try { silence.pause(); } catch (e) { /* rien */ } }
+      return;
+    }
+    aRecreer = true;
+    regleSessionAudio();
+    relancerTout();
+    aRecreer = true; // sans geste, la relance peut échouer : on réessaie au prochain toucher
+  }
+  document.addEventListener("visibilitychange", auPremierPlan);
+  window.addEventListener("pageshow", auPremierPlan);
+  window.addEventListener("focus", auPremierPlan);
 
   // Son bloqué ? (un contexte suspendu après un geste) ; "ok", "bloque" ou "absent".
   function etatGlobal() {
@@ -221,6 +325,7 @@
   // À appeler dans un gestionnaire de geste (toucher, clic).
   function deverrouiller() {
     regleSessionAudio();
+    lecteurSilencieux();
     obtenirContexte();
     relancerTout();
     if (!voixDeverrouillee && window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
@@ -269,10 +374,91 @@
     });
   }
 
+  // ----- Test du son (bouton « Tester le son ») -----
+  // Joue un bip (page) et demande au moteur du jeu de jouer son propre son, en mesurant ce
+  // qui sort de chaque contexte. Renvoie l'état et la cause probable si rien ne s'entend.
+  function infosAppareil() {
+    const ua = navigator.userAgent || "";
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const m = /Version\/(\d+)\.(\d+)/.exec(ua) || /OS (\d+)_(\d+)/.exec(ua);
+    const version = m ? Number(m[1]) + Number(m[2]) / 100 : 0;
+    const ecranAccueil = !!(window.navigator.standalone ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
+    return { ios: ios, version: version, ecranAccueil: ecranAccueil };
+  }
+
+  function niveau(ctx) {
+    if (!ctx || !ctx.__analyseur) return 0;
+    const buf = new Float32Array(2048);
+    ctx.__analyseur.getFloatTimeDomainData(buf);
+    let m = 0;
+    for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+    return m;
+  }
+
+  // À appeler dans un geste. Résout { etat, page, jeu, appareil, secours }.
+  function tester() {
+    deverrouiller();
+    bip(660, 1.2);
+    try {
+      if (window.MetroShell && window.MetroShell.envoyer) window.MetroShell.envoyer({ type: "test_son" });
+    } catch (e) { /* jeu pas encore prêt */ }
+    return new Promise(function (fini) {
+      let page = 0; let jeu = 0; let n = 0;
+      (function boucle() {
+        contextes.forEach(function (c) {
+          const v = niveau(c);
+          if (c === contexte) page = Math.max(page, v); else jeu = Math.max(jeu, v);
+        });
+        if (++n < 60) { setTimeout(boucle, 25); return; }
+        fini({ etat: etatGlobal(), page: page, jeu: jeu, moteur: contextes.length > 1,
+          appareil: infosAppareil(), secours: secours, webAudio: !!AC0 });
+      })();
+    });
+  }
+
+  // Cause probable quand le joueur n'entend rien : { titre (très gros), conseils[] }.
+  function causeProbable(r) {
+    const a = r.appareil || infosAppareil();
+    const bugIos26 = a.ios && a.ecranAccueil && a.version >= 26 && a.version < 26.02;
+    if (!r.webAudio) {
+      return { titre: "Ce navigateur ne sait pas jouer le son du jeu.",
+        conseils: ["Ouvrez le jeu dans Safari, à jour."] };
+    }
+    if (r.etat === "bloque") {
+      return { titre: "L'iPhone bloque le son du jeu.",
+        conseils: ["Touchez « Réessayer » : un toucher suffit souvent à le débloquer.",
+          a.ecranAccueil ? "Sinon, ouvrez le jeu dans Safari plutôt que depuis l'icône de l'écran d'accueil."
+            : "Sinon, fermez complètement Safari, puis rouvrez le jeu.",
+          "Si ça ne marche toujours pas, redémarrez l'iPhone."] };
+    }
+    if (r.page < 0.01 && r.jeu < 0.01) {
+      return { titre: "Le jeu ne produit aucun son : c'est une erreur du jeu.",
+        conseils: ["Touchez « Réessayer ».", "Si rien ne change, signalez-le : ce n'est pas un réglage de l'iPhone."] };
+    }
+    if (r.moteur && r.jeu < 0.01 && r.page >= 0.01) {
+      return { titre: "Le bip marche, mais le moteur du jeu reste muet.",
+        conseils: ["Touchez « Réessayer » après l'arrivée sur le menu.", "Si rien ne change, signalez-le : c'est une erreur du jeu."] };
+    }
+    const conseils = [
+      "Le jeu envoie bien le son : le problème est dans l'iPhone.",
+      "Montez le volume avec le bouton du haut, sur le côté gauche.",
+      "Écouteurs Bluetooth : le son part peut-être dedans. Coupez le Bluetooth.",
+      "Bouton silencieux : poussez-le pour ne plus voir d'orange."];
+    if (a.ecranAccueil) {
+      conseils.unshift("Ouvrez le jeu dans Safari plutôt que depuis l'icône : " +
+        "iOS 26 a un bug connu qui coupe le son des applis de l'écran d'accueil.");
+    }
+    if (!r.secours) conseils.push("Essayez aussi la « sortie de secours » ci-dessous.");
+    return { titre: bugIos26 ? "Bug connu d'iOS 26 : le son des applis de l'écran d'accueil est coupé."
+      : (a.ecranAccueil ? "Le son est sans doute coupé par iOS dans l'appli de l'écran d'accueil."
+        : "Le son sort du jeu, mais l'iPhone ne le fait pas entendre."), conseils: conseils };
+  }
+
   // Chaque geste, même pendant la conduite (le toucher va alors au jeu), relance le son.
   ["touchend", "pointerup", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () {
-      geste = true; regleSessionAudio(); relancerTout(); setTimeout(verifierAlerte, 600);
+      geste = true; regleSessionAudio(); lecteurSilencieux(); relancerTout(); setTimeout(verifierAlerte, 600);
     },
       { capture: true, passive: true });
   });
@@ -298,6 +484,7 @@
     return bloque;
   }
   setInterval(function () { if (contextes.length) verifierAlerte(); }, 1500);
+  regleSessionAudio(); // dès le chargement, avant que le moteur crée son contexte audio
 
   window.MetroSon = {
     verifierAlerte: verifierAlerte,
@@ -310,6 +497,11 @@
     relancerTout: relancerTout,
     mesurer: mesurer,
     essaiSurcharge: essaiSurcharge,
+    tester: tester,
+    causeProbable: causeProbable,
+    infosAppareil: infosAppareil,
+    secours: function () { return secours; },
+    changerSecours: changerSecours,
     diagnostic: function () { return Object.assign({}, diag); },
     marquerVoixDeverrouillee: function () { voixDeverrouillee = true; }
   };

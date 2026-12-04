@@ -11,7 +11,7 @@ extends Node
 signal sous_titre(texte: String, priorite: int)
 signal parole_active(actif: bool)
 
-const BUS := "Voix"
+const BUS := "Master" ## les voix passent par le bus principal (voir _preparer_lecteur)
 
 var file := FileVoix.new()
 var catalogue := CatalogueVoix.new()
@@ -123,11 +123,8 @@ func _fin_bureau(id_ds: int) -> void:
 # ---------- Clips pré-enregistrés ----------
 
 func _preparer_lecteur() -> void:
-	if AudioServer.get_bus_index(BUS) == -1:
-		AudioServer.add_bus()
-		var i := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, BUS)
-		AudioServer.set_bus_send(i, "Master")
+	# Pas de bus créé en cours de jeu : dans le navigateur, le moteur reliait alors le bus
+	# principal en boucle avec ce nouveau bus, et le navigateur coupait TOUT le son.
 	_lecteur = AudioStreamPlayer.new()
 	_lecteur.name = "LecteurVoix"
 	_lecteur.bus = BUS

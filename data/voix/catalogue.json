@@ -1408,13 +1408,13 @@
    "empreinte": "de73b53c658f829a"
   },
   "pcc_rappel_station": {
-   "texte": "Train 6 12, vous avez brûlé la station. Ce sera noté dans le rapport.",
+   "texte": "Train 6 12, station dépassée. Poursuivez jusqu'à la prochaine station.",
    "voix": "pcc",
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
-   "duree_s": 5.71,
-   "empreinte": "d78d0f00c28d5aa3"
+   "duree_s": 5.73,
+   "empreinte": "e018efc6da4e8a6a"
   },
   "pcc_rappel_vitesse": {
    "texte": "Train 6 12, rappel à l'ordre : vous avez dépassé la vitesse autorisée.",
@@ -1471,13 +1471,22 @@
    "empreinte": "95d3c2db1307bdb5"
   },
   "pcc_reponse_recul": {
-   "texte": "Bien reçu. Je vous autorise à revenir au repère de la station. Doucement.",
+   "texte": "Bien reçu. Je vous autorise à reculer jusqu'au repère, 10 kilomètres heure au plus.",
    "voix": "pcc",
    "effet": "radio",
    "priorite": 2,
    "cle": "pcc",
    "duree_s": 6.47,
-   "empreinte": "217cd0851719020b"
+   "empreinte": "f7b49104ff56b0a4"
+  },
+  "pcc_reponse_recul_refus": {
+   "texte": "Négatif, vous êtes trop loin. Poursuivez jusqu'à la prochaine station.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.58,
+   "empreinte": "51f8c8a75fe455cb"
   },
   "pcc_reponse_retard": {
    "texte": "Ici PCC, je vous écoute. Vous avez du retard. Rattrapez-le sans dépasser les limites.",

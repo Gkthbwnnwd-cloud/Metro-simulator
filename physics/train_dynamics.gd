@@ -7,13 +7,17 @@ extends RefCounted
 
 const G := 9.81
 const VITESSE_ARRET := 0.05 # m/s : en dessous, le train est considéré à l'arrêt
+const VITESSE_RECUL_MAX := 10.0 / 3.6 # m/s : en marche arrière, la rame coupe la traction au-delà
 
 var spec: TrainSpec
 var masse_kg := 0.0
 
 # État
 var position := 0.0 # m, position de la tête le long du trajet
-var vitesse := 0.0 # m/s, toujours >= 0 (pas de recul)
+var vitesse := 0.0 # m/s, toujours >= 0 : c'est la valeur absolue (le sens est à part)
+## Sens de marche : 1 = en avant, -1 = en arrière (recul autorisé par le PCC après un
+## dépassement de station). La traction pousse alors le train vers l'arrière.
+var sens := 1.0
 var acceleration := 0.0 # m/s²
 var effort_traction := 0.0 # 0..1, effort réellement appliqué
 var effort_frein := 0.0 # 0..1, effort réellement appliqué
@@ -69,14 +73,14 @@ func avancer(dt: float, pente_pour_mille: float) -> void:
 	var f_max_traction := minf(spec.acceleration_max * masse_eff, f_adherence)
 	var f_puissance := spec.puissance_max_w / maxf(vitesse, 1.0)
 	var f_traction := effort_traction * minf(f_max_traction, f_puissance)
-	if vitesse >= spec.vitesse_max_ms:
+	if vitesse >= spec.vitesse_max_ms or (sens < 0.0 and vitesse >= VITESSE_RECUL_MAX):
 		f_traction = 0.0
 	# Freinage
 	var decel := spec.freinage_urgence if urgence else spec.freinage_service_max
 	var f_frein := minf(effort_frein * decel * masse_eff, f_adherence)
 	# Résistances : roulement des pneus + air + pente
 	var f_resist := spec.resistance_roulement * masse_kg * G + spec.resistance_aero * vitesse * vitesse
-	var f_pente := masse_kg * G * pente_pour_mille / 1000.0
+	var f_pente := masse_kg * G * pente_pour_mille / 1000.0 * sens
 
 	# Frein de maintien : à l'arrêt, sans traction suffisante, le train ne bouge pas.
 	if est_arrete():
@@ -93,11 +97,11 @@ func avancer(dt: float, pente_pour_mille: float) -> void:
 	var nouvelle := vitesse + acceleration * dt
 	if nouvelle <= 0.0:
 		# Arrêt pendant le pas : on n'autorise pas le recul.
-		position += vitesse * 0.5 * (vitesse / maxf(-acceleration, 0.001))
+		position += sens * vitesse * 0.5 * (vitesse / maxf(-acceleration, 0.001))
 		vitesse = 0.0
 		acceleration = 0.0
 		return
-	position += (vitesse + nouvelle) * 0.5 * dt
+	position += sens * (vitesse + nouvelle) * 0.5 * dt
 	vitesse = nouvelle
 
 
@@ -111,7 +115,7 @@ func distance_freinage(deceleration: float) -> float:
 
 func vers_dict() -> Dictionary:
 	return {"position": position, "vitesse": vitesse, "effort_traction": effort_traction,
-		"effort_frein": effort_frein, "urgence": urgence}
+		"effort_frein": effort_frein, "urgence": urgence, "sens": sens}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -120,3 +124,4 @@ func depuis_dict(d: Dictionary) -> void:
 	effort_traction = d.get("effort_traction", 0.0)
 	effort_frein = d.get("effort_frein", 0.0)
 	urgence = d.get("urgence", false)
+	sens = -1.0 if float(d.get("sens", 1.0)) < 0.0 else 1.0
