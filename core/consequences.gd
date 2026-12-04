@@ -4,15 +4,15 @@ extends RefCounted
 ## joueur. Il constate seulement :
 ## - les fautes (excès de vitesse, courbe ou station abordée trop vite, signal fermé
 ##   franchi, heurt léger) : dites une fois, comptées dans le bilan, et la radio PCC réagit ;
-## - les accidents (collision avec la rame de devant, déraillement en courbe, heurtoir de
-##   l'arrière-gare) : le train s'immobilise sous le choc et le trajet se termine sur
+## - les secousses en courbe trop rapide (vue et son ; jamais de déraillement) ;
+## - les accidents (collision avec la rame de devant, heurtoir de l'arrière-gare) : le train s'immobilise sous le choc et le trajet se termine sur
 ##   l'écran « Accident ».
 ## Appelé à chaque pas, après le mouvement du train (SessionConduite.avancer).
 
 const MARGE_FAUTE_KMH := 5.0 # au-delà de limite + marge : faute (une fois par dépassement)
 const RAYON_COURBE_MAX := 400.0 # m : en dessous, la limite est due à la courbe
-## Accélération latérale (m/s²) à partir de laquelle la rame sort de la voie. Les limites de
-## courbe sont calculées pour 0,65 m/s² : il faut rouler environ deux fois trop vite.
+## Accélération latérale (m/s²) des secousses les plus violentes (plus de déraillement).
+## Les limites de courbe sont calculées pour 0,65 m/s².
 const ACCEL_LATERALE_DERAILLEMENT := 2.6
 const VITESSE_TALONNAGE_KMH := 10.0 # aiguille mal placée : au-delà, déraillement
 const VITESSE_HEURT_KMH := 5.0 # contact plus lent : heurt léger ; plus rapide : collision
@@ -29,6 +29,10 @@ const NOMS_ACCIDENTS := {
 var s: SessionConduite
 var _en_survitesse := false
 var _heurt_en_cours := false
+## Secousses en courbe (0..1), lues par la caméra de cabine (game/main.gd → monde).
+var secousse := 0.0
+var _t_choc := 0.0
+const SEUIL_SECOUSSE := 0.9 # m/s² latéraux : au-delà de la limite de confort (0,65), ça secoue
 
 
 func _init(p_session: SessionConduite) -> void:
@@ -76,13 +80,18 @@ func faute(code: String, phrase: String) -> void:
 
 # ---------- Accidents ----------
 
+## Courbe prise trop vite : PAS de déraillement (demande du joueur), mais des secousses
+## de la vue et du son de plus en plus fortes. secousse : 0 (rien) .. 1 (très violent).
+## La faute « courbe trop vite » est notée par _vitesse().
 func _courbe() -> void:
 	var r := s.trajet.rayon(s.dyn.position)
-	if r <= 0.0:
-		return
 	var v := s.dyn.vitesse
-	if v * v / r > ACCEL_LATERALE_DERAILLEMENT:
-		accident("deraillement", "Le train a pris la courbe de %d mètres de rayon à %d kilomètres heure : il est sorti de la voie. La limite était %d." % [int(r), int(s.vitesse_kmh()), int(s.limite_kmh())])
+	var a := v * v / r if r > 0.0 else 0.0
+	secousse = clampf((a - SEUIL_SECOUSSE) / (ACCEL_LATERALE_DERAILLEMENT - SEUIL_SECOUSSE), 0.0, 1.0)
+	_t_choc -= 1.0 / 60.0
+	if secousse > 0.35 and _t_choc <= 0.0:
+		s.son.emit("choc")
+		_t_choc = lerpf(1.6, 0.45, secousse)
 
 
 func _heurtoir() -> void:

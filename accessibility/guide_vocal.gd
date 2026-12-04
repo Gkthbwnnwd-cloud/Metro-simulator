@@ -83,7 +83,10 @@ func _parler(id: int, texte: String, interrompre: bool) -> void:
 	if interrompre:
 		_arreter_clip()
 	var clips: Array = file.en_cours.get("clips", [])
-	if not clips.is_empty() and not _sans_son and _flux_de(clips[0]) != null:
+	# Une seule voix : avec VoiceOver ou « Aucune », les voix enregistrées se taisent et le
+	# texte passe par la page (lu par VoiceOver, ou seulement en sous-titre).
+	var voix_du_jeu := str(Reglages.get_val("source_voix")) == "jeu" or not OS.has_feature("web")
+	if voix_du_jeu and not clips.is_empty() and not _sans_son and _flux_de(clips[0]) != null:
 		if interrompre:
 			_couper_synthese()
 		_id_clip = id

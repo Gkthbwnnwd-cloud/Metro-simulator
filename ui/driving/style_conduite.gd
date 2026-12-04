@@ -9,6 +9,7 @@ const JAUNE := Color(1.0, 0.824, 0.0) # #FFD200
 const ROUGE := Color(0.95, 0.12, 0.1)
 const ROUGE_FONCE := Color(0.45, 0.0, 0.0)
 const VERT := Color(0.2, 0.95, 0.35)
+const VERT_FONCE := Color(0.0, 0.36, 0.12) # fond du bouton des portes
 const GRIS := Color(0.2, 0.2, 0.2)
 
 const CONTOUR := 4.0 # gros boutons des fenêtres d'erreur

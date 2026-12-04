@@ -28,6 +28,7 @@ const DEFAUTS := {
 	"volume_voix": 1.0,
 	"volume_reperes": 1.0,
 	"voiceover_conduite": false,
+	"source_voix": "jeu", # une seule voix : "jeu", "voiceover" (la page fait lire VoiceOver) ou "aucune"
 	"baisser_sons_voix": true,
 	"radio_frequence": "normale", # radio PCC : "rare", "normale", "frequente" (à documenter dans pont_web.md)
 	"retournement_nation": "changement_cabine", # terminus Nation : "changement_cabine" ou "boucle" (core/terminus.gd)

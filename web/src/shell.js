@@ -96,6 +96,18 @@
     speak: function (json) {
       const m = lireJson(json);
       const id = m.id;
+      const source = S.reglages().source_voix || "jeu";
+      if (source !== "jeu") {
+        // Une seule voix : VoiceOver lit le message (zone aria-live), ou rien (« Aucune ») ;
+        // la fin est signalée au jeu après une durée de lecture estimée (file d'attente).
+        if (source === "voiceover") {
+          const zone = document.getElementById("annonce");
+          if (zone) { zone.textContent = ""; setTimeout(function () { zone.textContent = m.texte; }, 30); }
+        }
+        const duree = Math.min(12000, 600 + String(m.texte || "").length * 65 / (m.debit || 1));
+        setTimeout(function () { if (id !== undefined && id !== null) envoyer({ type: "fin_parole", id: id }); }, duree);
+        return;
+      }
       V.parler(m.texte, {
         debit: m.debit,
         interrompre: m.interrompre !== false,

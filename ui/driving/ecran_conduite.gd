@@ -43,6 +43,10 @@ func _ready() -> void:
 	panneaux.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b_urgence.couleur_contour = StyleConduite.ROUGE
 	b_urgence.couleur_fond = StyleConduite.ROUGE_FONCE
+	# Portes : gros bouton vert à droite ; le même bouton ouvre puis ferme (son mot change).
+	b_portes.couleur_contour = StyleConduite.VERT
+	b_portes.couleur_fond = StyleConduite.VERT_FONCE
+	b_portes.elargi = true
 	add_child(panneaux)
 	for n: Control in [bandeau, sous_titres, tableau, manip, b_avancer, b_freiner, b_pause]:
 		panneaux.add_child(n)
@@ -284,6 +288,18 @@ func _process(delta: float) -> void:
 	bandeau.mettre_a_jour(infos)
 	loupe.mettre_a_jour(infos)
 	tableau.mettre_a_jour(TableauBord.infos(session, radio_attend))
+	_maj_portes()
+
+
+## Le bouton des portes dit ce qu'il va faire : « Ouvrir » portes fermées, « Fermer »
+## portes ouvertes (le même bouton pour les deux).
+func _maj_portes() -> void:
+	var ouvertes := session.portes.ouvertes()
+	var m := "Fermer" if ouvertes else "Ouvrir"
+	if b_portes.mot != m:
+		b_portes.mot = m
+		b_portes.libelle = "Fermer les portes" if ouvertes else "Ouvrir les portes"
+		b_portes.queue_redraw()
 
 
 # ---------- Disposition ----------

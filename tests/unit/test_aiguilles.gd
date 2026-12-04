@@ -107,12 +107,14 @@ func _passer_aiguille_deviee(vitesse_ms: float) -> SessionConduite:
 	return s
 
 
-## Conduite libre : aucun freinage automatique ; vite = déraillement, au pas = talonnage.
+## Conduite libre : aucun freinage automatique ni déraillement ; l'aiguille est talonnée
+## (faute au bilan), avec un choc si le train roule vite.
 func test_passage_mal_positionne() -> void:
 	var s := _passer_aiguille_deviee(10.0)
 	verifier(not s.dyn.urgence, "pas de freinage d'urgence automatique")
-	verifier_egal(str(s.accident.get("code", "")), "deraillement_aiguille", "déraillement à 36 km/h")
-	verifier(s.termine, "accident : fin du trajet")
+	verifier(s.accident.is_empty(), "36 km/h : pas de déraillement")
+	verifier(not s.termine, "le trajet continue")
+	verifier(s.erreurs.has("aiguille_talonnee"), "aiguille talonnée à vitesse élevée : faute au bilan")
 	var lent := _passer_aiguille_deviee(1.5)
 	verifier(lent.accident.is_empty(), "au pas : pas d'accident")
 	verifier(lent.erreurs.has("aiguille_mal_placee"), "talonnage compté dans le bilan")

@@ -438,7 +438,10 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
     manette_style: "simulateur",     // « Comme le simulateur » ou « Grande manette »
-    baisser_sons_voix: true
+    baisser_sons_voix: true,
+    // Une seule voix pendant la conduite : la voix du jeu, VoiceOver (le texte va dans une
+    // zone lue par VoiceOver, le jeu se tait) ou aucune (sous-titres seulement).
+    source_voix: "jeu"
   });
 
   // Valeurs permises pour les réglages à choix.
@@ -452,7 +455,8 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
     taille_menus: ["petite", "normale", "grande", "tres_grande"],
     notation: ["indulgente", "stricte"],
     lecture_menus: ["non", "annonce", "toucher_pour_lire"],
-    manette_style: ["simulateur", "grande"]
+    manette_style: ["simulateur", "grande"],
+    source_voix: ["jeu", "voiceover", "aucune"]
   });
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;
@@ -2066,6 +2070,9 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
       choix: [["opaque", "Opaque"], ["legere", "Légère"], ["moyenne", "Moyenne"], ["forte", "Forte"]] },
     { cle: "contour_trains", titre: "Contour lumineux des trains", icone: "oeil", section: "affichage", bascule: true },
     { cle: "formes_signaux", titre: "Formes sur les signaux", icone: "forme", section: "affichage", bascule: true },
+    { cle: "source_voix", titre: "Voix pendant la conduite", icone: "lecture", section: "voix",
+      choix: [["jeu", "Voix du jeu"], ["voiceover", "VoiceOver"], ["aucune", "Aucune"]],
+      aide: "Une seule voix à la fois. VoiceOver : le jeu se tait et VoiceOver lit ses messages. Aucune : sous-titres seulement." },
     { cle: "lecture_menus", titre: "Lecture des menus", icone: "lecture", section: "voix",
       choix: [["annonce", "Lire chaque écran"], ["toucher_pour_lire", "Lire le bouton touché"], ["non", "Ne pas lire"]] },
     { cle: "debit_voix", titre: "Vitesse de la voix", icone: "son", section: "voix", curseur: true },
@@ -2637,6 +2644,18 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
     speak: function (json) {
       const m = lireJson(json);
       const id = m.id;
+      const source = S.reglages().source_voix || "jeu";
+      if (source !== "jeu") {
+        // Une seule voix : VoiceOver lit le message (zone aria-live), ou rien (« Aucune ») ;
+        // la fin est signalée au jeu après une durée de lecture estimée (file d'attente).
+        if (source === "voiceover") {
+          const zone = document.getElementById("annonce");
+          if (zone) { zone.textContent = ""; setTimeout(function () { zone.textContent = m.texte; }, 30); }
+        }
+        const duree = Math.min(12000, 600 + String(m.texte || "").length * 65 / (m.debit || 1));
+        setTimeout(function () { if (id !== undefined && id !== null) envoyer({ type: "fin_parole", id: id }); }, duree);
+        return;
+      }
       V.parler(m.texte, {
         debit: m.debit,
         interrompre: m.interrompre !== false,

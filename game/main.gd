@@ -199,7 +199,8 @@ func _physics_process(delta: float) -> void:
 	var s := session
 	var zone: String = monde.zone(s.dyn.position)
 	var etat_monde := {"vitesse_ms": s.dyn.vitesse, "portes_etat": s.portes.etat,
-		"portes_cote": s.portes.cote, "phares_forts": ecran.phares_forts}
+		"portes_cote": s.portes.cote, "phares_forts": ecran.phares_forts,
+		"secousse": s.consequences.secousse}
 	if "heure_jeu_s" in s:
 		etat_monde["heure_jeu_s"] = s.get("heure_jeu_s")
 	if "meteo" in s:

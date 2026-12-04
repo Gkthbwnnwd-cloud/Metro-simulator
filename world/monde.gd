@@ -98,6 +98,7 @@ func mettre_a_jour(r_tete: float, delta: float, etat: Dictionary) -> void:
 	_air_libre(r_tete, delta)
 	var vitesse: float = float(etat.get("vitesse_ms", 0.0))
 	var forts: bool = bool(etat.get("phares_forts", false))
+	_camera.secousse_forte = float(etat.get("secousse", 0.0))
 	_camera.placer(trajet, plan, r_tete, vitesse, delta)
 	_phares(r_tete, forts)
 	_lampes(trajet.pk_de_r(r_tete - CameraCabine.RECUL))

@@ -103,7 +103,8 @@ seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
   "volume_reperes": 1.0,
   "voiceover_conduite": false,
   "manette_style": "simulateur",
-  "baisser_sons_voix": true
+  "baisser_sons_voix": true,
+  "source_voix": "jeu"
 }
 ```
 
@@ -127,6 +128,10 @@ Volumes par couche sonore (section « Voix et son ») : `volume_moteurs`, `volum
 clés : elles prennent la valeur 1.0.
 
 Section « Accessibilité » : `voiceover_conduite` (couche VoiceOver ci-dessus) et
+`source_voix` ∈ {"jeu", "voiceover", "aucune"} (une seule voix pendant la conduite : « Voix du jeu »,
+« VoiceOver » : le jeu se tait, ses messages vont dans la zone aria-live #annonce, et la page signale la
+fin au jeu après une durée estimée ; « Aucune » : sous-titres seulement ; anciens réglages : "jeu").
+
 `baisser_sons_voix` (vrai : le son du jeu baisse pendant que la voix parle ;
 `game/main.gd` relie `Voix.parole_active` à `AudioDirector.baisser_pour_voix` seulement si vrai).
 

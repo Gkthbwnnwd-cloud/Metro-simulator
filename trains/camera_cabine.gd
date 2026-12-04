@@ -26,6 +26,8 @@ const HAUTEUR_QUAI_YEUX := 2.65 # m au-dessus des pistes : quai ≈ 1 m + yeux d
 const ECART_QUAI := 2.3 # m de l'axe de la voie : à un pas de la rame
 
 var secousses := true
+## Secousses violentes d'une courbe prise trop vite (0..1), données par la session.
+var secousse_forte := 0.0
 var cabine: Cabine # cabine occupée (montrée)
 var cabine_opposee: Cabine # autre bout de la rame (cachée)
 var _marche := -1.0 # temps écoulé de la marche le long du quai (< 0 : pas de marche)
@@ -142,6 +144,12 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 		var f2 := -trajet.transform(r_tete + 5.0).basis.z
 		var courbure := f1.cross(f2).y / 10.0
 		roulis_vise = clampf(-vitesse * vitesse * courbure * ROULIS_PAR_MS2, -0.02, 0.02) + sin(_t * 1.1) * 0.002 * k
+	if secousses and secousse_forte > 0.0:
+		var f := secousse_forte
+		lateral += (sin(_t * 17.0) * 0.03 + sin(_t * 29.0 + 1.0) * 0.015) * f
+		vertical += (sin(_t * 23.0 + 0.5) * 0.02 + sin(_t * 41.0) * 0.008) * f
+		lacet += sin(_t * 13.0 + 2.0) * 0.006 * f
+		roulis_vise += sin(_t * 11.0) * 0.025 * f
 	_roulis = lerpf(_roulis, roulis_vise, 1.0 - exp(-delta / 0.5)) if delta > 0.0 else roulis_vise
 	var pos := p_av + avant * (BOGIE_AV - RECUL) + droite * (-DECALAGE_GAUCHE + lateral) + haut * (HAUTEUR + vertical)
 	var base := Basis.looking_at(avant, Vector3.UP)

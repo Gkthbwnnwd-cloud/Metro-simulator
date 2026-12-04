@@ -15,6 +15,7 @@ const NOMS_ERREURS := {
 	"collision": "Accident : collision avec la rame de devant",
 	"deraillement": "Accident : déraillement en courbe",
 	"deraillement_aiguille": "Accident : déraillement sur une aiguille",
+	"aiguille_talonnee": "Aiguille talonnée à vitesse élevée",
 	"heurtoir": "Accident : heurtoir percuté",
 	"rapprochement": "Trop près de la rame de devant",
 }

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Conduite libre (core/consequences.gd) : jamais de freinage automatique, mais des fautes
-## au bilan et de vrais accidents (collision, déraillement, heurtoir).
+## au bilan, des secousses en courbe et de vrais accidents (collision, heurtoir).
 
 const Fab := preload("res://tests/fixtures/fabrique.gd")
 
@@ -11,15 +11,26 @@ func _ligne_courbe() -> LineData:
 	return l
 
 
-func test_deraillement_en_courbe() -> void:
+## Plus de déraillement : une courbe prise beaucoup trop vite secoue (vue et son), de plus
+## en plus fort avec la vitesse, et la faute est notée.
+func test_courbe_trop_vite_secoue_sans_derailler() -> void:
 	var s := Fab.session(_ligne_courbe())
 	s.dyn.position = s.trajet.r_de(610.0)
 	s.dyn.vitesse = 60.0 / 3.6
+	var chocs := []
+	s.son.connect(func(n): chocs.append(n))
+	for i in 120:
+		s.consequences.avancer()
+	verifier(s.accident.is_empty() and not s.termine, "courbe de 70 m à 60 km/h : pas de déraillement")
+	verifier(s.consequences.secousse > 0.9, "secousses très fortes (%.2f)" % s.consequences.secousse)
+	verifier(chocs.count("choc") >= 2, "chocs entendus")
+	s.dyn.vitesse = 30.0 / 3.6
 	s.consequences.avancer()
-	verifier_egal(str(s.accident.get("code", "")), "deraillement", "courbe de 70 m à 60 km/h : déraillement")
-	verifier(s.termine, "le trajet se termine")
-	verifier_egal(s.dyn.vitesse, 0.0, "train immobilisé")
-	verifier(str(Bilan.lignes(s)[0]["titre"]).begins_with("ACCIDENT"), "le bilan commence par l'accident")
+	var moyen := s.consequences.secousse
+	verifier(moyen > 0.0 and moyen < 0.5, "30 km/h : secousses moyennes (%.2f)" % moyen)
+	s.dyn.vitesse = 20.0 / 3.6
+	s.consequences.avancer()
+	verifier_egal(s.consequences.secousse, 0.0, "20 km/h : pas de secousse")
 
 
 func test_courbe_un_peu_trop_vite_sans_accident() -> void:

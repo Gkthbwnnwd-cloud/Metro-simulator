@@ -127,24 +127,45 @@ func _construire_sol() -> void:
 	var n := int(DonneesExterieur.TAILLE_TUILE / PAS_SOL) + 1
 	var base := _sol.sommets.size()
 	var dedans := PackedByteArray()
+	_genre_sol = PackedByteArray()
 	for j in n:
 		for i in n:
 			var x := x0 + float(i) * PAS_SOL
 			var z := z0 + float(j) * PAS_SOL
 			var y := _d.hauteur(x, z, NAN)
 			dedans.append(0 if is_nan(y) else 1)
+			var genre := 0
 			if is_nan(y):
 				y = 0.0
 			elif _d.sur_eau(x, z):
 				y = minf(y, _d.y_eau - 2.0)
 			else:
 				y = _sol_pres_de_la_ligne(x, z, y)
+				genre = _dernier_genre
+			_genre_sol.append(genre)
 			_sol.sommet(Vector3(x, y, z), Vector3.UP, C_SOL, Vector2(x, z), AMB, 0.0)
 	for j in n - 1:
 		for i in n - 1:
 			var a := j * n + i
-			if dedans[a] and dedans[a + 1] and dedans[a + n] and dedans[a + n + 1]:
+			if dedans[a] and dedans[a + 1] and dedans[a + n] and dedans[a + n + 1] \
+					and not _a_cheval(PackedInt32Array([a, a + 1, a + n, a + n + 1])):
 				_sol.quad_idx(base + a, base + a + 1, base + a + n + 1, base + a + n)
+
+
+## Genre de chaque sommet du sol : 0 normal, 1 relevé au-dessus d'un tunnel, 2 abaissé
+## sous le rail d'une tranchée. Une maille qui relie un sommet relevé à un sommet abaissé
+## est à cheval sur une tête de tunnel : sa pente boucherait la sortie (écran gris à
+## Bel-Air). On ne la construit pas : le portail et les murs de la tranchée cachent le vide.
+var _genre_sol := PackedByteArray()
+
+
+func _a_cheval(idx: PackedInt32Array) -> bool:
+	var releve := false
+	var abaisse := false
+	for i in idx:
+		releve = releve or _genre_sol[i] == 1
+		abaisse = abaisse or _genre_sol[i] == 2
+	return releve and abaisse
 
 
 ## Sol au droit de la ligne :
@@ -154,15 +175,23 @@ func _construire_sol() -> void:
 ## - tunnel peu profond (Bel-Air → Daumesnil, rampe de Bercy) : le sol remonte au-dessus de
 ##   la voûte, sinon il la traverse (herbe dans le tunnel, écran gris dans la cabine).
 func _sol_pres_de_la_ligne(x: float, z: float, y: float) -> float:
+	_dernier_genre = 0
 	var ax := _d.axe_proche(x, z, RAYON_TRANCHEE)
 	if ax.is_empty():
 		return y
 	var rail := float(ax["rail"])
 	if _d.ligne.air_libre(float(ax["pk"])):
-		return minf(y, rail - 0.6) if rail < y + 1.0 else y
+		if rail < y + 1.0:
+			_dernier_genre = 2
+			return minf(y, rail - 0.6)
+		return y
+	_dernier_genre = 1 # au-dessus d'un tunnel (relevé ou non) : voir _a_cheval()
 	if float(ax["d"]) < RAYON_TUNNEL:
 		return maxf(y, rail + SectionTunnel.H_CLE + COUVERTURE_MIN)
 	return y
+
+
+var _dernier_genre := 0 # genre du dernier sommet calculé par _sol_pres_de_la_ligne
 
 
 ## Un segment de rue : chaussée (ou allée), trottoirs des rues à voitures, réverbères.

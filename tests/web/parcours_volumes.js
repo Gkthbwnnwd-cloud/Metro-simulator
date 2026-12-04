@@ -11,6 +11,10 @@ const VOLUMES = [["volume_moteurs", "Moteurs"], ["volume_roulement", "Roulement"
 const ORDRE_VOIX = [
   'button "Retour"',
   'heading "Réglages de la voix et du son" [level=1]',
+  'heading "Voix pendant la conduite" [level=2]',
+  'button "Voix du jeu" [pressed]',
+  'button "VoiceOver"',
+  'button "Aucune"',
   'heading "Lecture des menus" [level=2]',
   'button "Lire chaque écran" [pressed]',
   'button "Lire le bouton touché"',

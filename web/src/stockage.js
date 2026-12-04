@@ -39,7 +39,10 @@
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
     manette_style: "simulateur",     // « Comme le simulateur » ou « Grande manette »
-    baisser_sons_voix: true
+    baisser_sons_voix: true,
+    // Une seule voix pendant la conduite : la voix du jeu, VoiceOver (le texte va dans une
+    // zone lue par VoiceOver, le jeu se tait) ou aucune (sous-titres seulement).
+    source_voix: "jeu"
   });
 
   // Valeurs permises pour les réglages à choix.
@@ -53,7 +56,8 @@
     taille_menus: ["petite", "normale", "grande", "tres_grande"],
     notation: ["indulgente", "stricte"],
     lecture_menus: ["non", "annonce", "toucher_pour_lire"],
-    manette_style: ["simulateur", "grande"]
+    manette_style: ["simulateur", "grande"],
+    source_voix: ["jeu", "voiceover", "aucune"]
   });
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;

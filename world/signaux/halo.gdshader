@@ -12,7 +12,9 @@ void vertex() {
 	vec2 coin = UV * 2.0 - 1.0;
 	// Le halo grossit un peu moins vite que la distance ne le réduit (lisible de loin).
 	float d = max(-centre.z, 0.1);
-	float taille = UV2.x * (1.0 + 0.012 * d);
+	// Taille minimale à l'écran (≈ 0,9° de rayon) : un feu rouge de rame arrêtée ou un
+	// phare reste bien visible à 300 m, en tunnel comme à l'air libre.
+	float taille = max(UV2.x * (1.0 + 0.012 * d), 0.016 * d);
 	centre.xy += coin * taille;
 	// Légèrement avancé vers la caméra pour ne pas être coupé par le boîtier du feu.
 	centre.xyz += normalize(-centre.xyz) * 0.08;
@@ -21,7 +23,7 @@ void vertex() {
 
 void fragment() {
 	float r = length(UV * 2.0 - 1.0);
-	float coeur = 1.0 - smoothstep(0.0, 0.22, r);
+	float coeur = 1.0 - smoothstep(0.0, 0.28, r);
 	float couronne = pow(max(1.0 - r, 0.0), 3.0);
 	float a = clamp(coeur * 0.9 + couronne * 0.55, 0.0, 1.0);
 	ALBEDO = COLOR.rgb * intensite;
