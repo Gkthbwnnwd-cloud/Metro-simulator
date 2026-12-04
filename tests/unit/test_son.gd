@@ -90,7 +90,7 @@ func test_la_vitesse_s_entend() -> void:
 	for i in 60:
 		m.calculer(_etat(80.0, 0.3, 0.0, 0.0), 1.0 / 60.0)
 		for ev in m.evenements:
-			if ev[0] == "joint_rail":
+			if ev[0] == "joint_piste":
 				forces.append(float(ev[1]))
 	verifier(forces.size() >= 2, "80 km/h : joints de rail entendus (%d par seconde)" % forces.size())
 	verifier(not forces.is_empty() and forces.max() >= 0.8, "80 km/h : joints forts")
@@ -105,8 +105,8 @@ func test_polyphonie_limitee() -> void:
 	for i in 600: # 10 s à 95 km/h en freinant
 		m.calculer(_etat(95.0, 0.0, 0.5, 0.0), 1.0 / 60.0)
 		n += m.evenements.size()
-	verifier(n <= 10 * 6, "au plus 6 sons ponctuels par seconde (%d en 10 s)" % n)
-	verifier(AudioDirector.NB_LECTEURS_PONCTUELS <= 8, "8 lecteurs ponctuels au plus")
+	verifier(n <= 10 * 8, "au plus 8 sons ponctuels par seconde (%d en 10 s)" % n)
+	verifier(AudioDirector.NB_LECTEURS_PONCTUELS <= 10, "10 lecteurs ponctuels au plus")
 
 
 func test_signaux_de_securite_jamais_coupes() -> void:

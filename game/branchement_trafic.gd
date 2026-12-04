@@ -2,7 +2,7 @@ class_name BranchementTrafic
 extends Node
 ## Branche la signalisation et le trafic sur la session de conduite en cours :
 ## crée Signalisation + Trafic + ControleSignaux + AlerteRameDevant, les rames visibles
-## (RameExterieure) et leur son spatial, et met tout à jour à chaque pas physique,
+## (RameExterieure) et le contexte du son (voie, aiguilles, rames entendues), et met tout à jour à chaque pas physique,
 ## juste après la session (process_physics_priority élevé). Contrat : docs/contrats/trafic.md.
 ##
 ## Utilisation (game/main.gd, à la fin de _creer_session) :
@@ -10,9 +10,10 @@ extends Node
 ##   add_child(bt)
 ##   bt.brancher(session, audio, monde)
 
-const SON_PASSAGE := "rame_croisee_viaduc"
-const DISTANCE_SON := 150.0 # m : le souffle part quand une rame approche à cette distance
-const DISTANCE_REARMEMENT_SON := 300.0
+## Son (docs/contrats/audio.md) : chaque pas, le contexte de la voie (pk, section, aiguilles)
+## et les rames du trafic (point le plus proche de l'auditeur, vitesse) vont au directeur du
+## son, qui fait Doppler, atténuation, occlusion et croisements (AudioDirector.regler_contexte).
+const DISTANCE_SON := 400.0 # m : rames transmises au son en deçà de cette distance
 
 var session: SessionConduite
 var signalisation: Signalisation
@@ -24,8 +25,7 @@ var plan: PlanLigne
 var conteneur: Node3D
 var contour := false
 var _visuels: Dictionary = {} # id de rame → RameExterieure
-var _distances: Dictionary = {} # id de rame → distance au joueur au pas précédent
-var _son_arme: Dictionary = {} # id de rame → vrai si le souffle peut repartir
+var _aiguilles_son: Dictionary = {} # voie (1, 2) → [{pk, pk_coeur}] pour les chocs d'aiguille
 
 
 func _init() -> void:
@@ -110,19 +110,19 @@ func _sur_rame_ajoutee(r: RameTrafic) -> void:
 	conteneur.add_child(v)
 	v.placer(r.ligne, r.pk_tete(), r.sens, plan)
 	_visuels[r.id] = v
-	_son_arme[r.id] = true
 
 
 func _sur_rame_retiree(r: RameTrafic) -> void:
 	if _visuels.has(r.id):
 		(_visuels[r.id] as RameExterieure).queue_free()
 	_visuels.erase(r.id)
-	_distances.erase(r.id)
-	_son_arme.erase(r.id)
 
 
-func _mettre_a_jour_visuels(delta: float) -> void:
-	var ecoute := session.trajet.transform(session.dyn.position).origin
+func _mettre_a_jour_visuels(_delta: float) -> void:
+	var ecoute: Vector3 = session.trajet.transform(session.dyn.position).origin
+	if audio != null and audio.ecoute.get("mode", "cabine") == "pieton":
+		ecoute = audio.ecoute["position"]
+	var rames_son: Array = []
 	for r in trafic.rames:
 		if not _visuels.has(r.id):
 			_sur_rame_ajoutee(r)
@@ -130,15 +130,55 @@ func _mettre_a_jour_visuels(delta: float) -> void:
 				continue
 		var v: RameExterieure = _visuels[r.id]
 		v.placer(r.ligne, r.pk_tete(), r.sens, plan)
-		var d := v.centre().distance_to(ecoute)
-		var approche := (float(_distances.get(r.id, d)) - d) / maxf(delta, 0.001)
-		_distances[r.id] = d
-		if d > DISTANCE_REARMEMENT_SON:
-			_son_arme[r.id] = true
-		if audio != null and bool(_son_arme.get(r.id, true)) and d < DISTANCE_SON and approche > 3.0:
-			_son_arme[r.id] = false
-			v.lecteur_son = audio.jouer_spatial(SON_PASSAGE, v.centre(), 1.0)
-		v.suivre_son(approche)
+		if audio != null:
+			var e := etat_son_rame(r, v.centre(), ecoute, plan)
+			if (e["position"] as Vector3).distance_to(ecoute) < DISTANCE_SON:
+				rames_son.append(e)
+	if audio != null:
+		audio.regler_contexte(contexte_son(rames_son))
+
+
+## Contexte de la voie pour le son : pk de la tête, section, station aérienne, aiguilles de
+## la voie parcourue, rames du trafic.
+func contexte_son(rames_son: Array) -> Dictionary:
+	var ligne := session.trajet.ligne
+	var pk := session.trajet.pk_de_r(session.dyn.position)
+	var voie := Aiguilles.voie_du_sens(session.trajet.sens)
+	if _aiguilles_son.is_empty():
+		_aiguilles_son = aiguilles_par_voie(ligne)
+	return {"pk": pk, "section": ligne.section(pk), "rames": rames_son,
+		"station_aerienne": ligne.air_libre(pk) and plan != null and plan.en_station(pk),
+		"aiguilles": _aiguilles_son.get(voie, [])}
+
+
+## Points d'aiguille de chaque voie : {1: [{pk, pk_coeur}], 2: [...]}, traversées comprises.
+static func aiguilles_par_voie(ligne: LineData) -> Dictionary:
+	var res := {1: [], 2: []}
+	for a in Aiguilles.depuis_ligne(ligne).liste:
+		for pt in a["points"]:
+			(res[int(pt["voie"])] as Array).append({"pk": float(pt["pk"]), "pk_coeur": float(pt["pk_coeur"])})
+	var chemin := "res://data/lines/%s.json" % ligne.id
+	if ligne.id != "" and FileAccess.file_exists(chemin):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		if d is Dictionary:
+			for e in (d as Dictionary).get("aiguillages", []):
+				if e is Dictionary and str(e.get("type", "")) == "croisement" and not bool(e.get("hors_axe", false)):
+					for voie in [1, 2]: # traversée : deux cœurs sur chaque voie
+						(res[voie] as Array).append({"pk": float(e["pk"]) - 6.0, "pk_coeur": float(e["pk"]) + 6.0})
+	return res
+
+
+## Rame du trafic pour le son : point de la rame le plus proche de l'auditeur, vitesse.
+static func etat_son_rame(r: RameTrafic, centre: Vector3, ecoute: Vector3, p_plan: PlanLigne) -> Dictionary:
+	var pk_c := r.pk_tete() - float(r.sens) * r.longueur * 0.5
+	var t := r.ligne.tangente(pk_c)
+	var s := clampf((ecoute - centre).dot(t), -r.longueur * 0.5, r.longueur * 0.5)
+	var proche := centre + t * s
+	var horiz := Vector2(ecoute.x - proche.x, ecoute.z - proche.z).length()
+	var air := r.ligne.air_libre(pk_c)
+	return {"id": r.id, "position": proche, "vitesse": t * float(r.sens) * r.dyn.vitesse,
+		"vitesse_ms": absf(r.dyn.vitesse), "lieu": "air_libre" if air else "tunnel",
+		"station_aerienne": air and p_plan != null and p_plan.en_station(pk_c), "ecart_lateral": horiz}
 
 
 func _sur_reglages(valeurs: Dictionary) -> void:
