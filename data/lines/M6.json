@@ -5,23 +5,23 @@
  "version_donnees": 2,
  "troncon": {
   "de": "nation",
-  "a": "place_d_italie",
-  "description": "Nation ⇄ Place d'Italie (10 stations), seule partie de la ligne 6 construite pour le jeu",
-  "pk": "PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, 84 m avant le centre du quai de Nation ; PK croissants vers Place d'Italie (sens 1). Ce ne sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
+  "a": "denfert_rochereau",
+  "description": "Nation ⇄ Denfert-Rochereau (14 stations), seule partie de la ligne 6 construite pour le jeu (prolongement Place d'Italie → Denfert-Rochereau ajouté le 04/12/2026, PK antérieurs inchangés)",
+  "pk": "PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, 84 m avant le centre du quai de Nation ; PK croissants vers Denfert-Rochereau (sens 1). Ce ne sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
   "relations_osm": {
    "sens1": 3328764,
    "sens2": 123912,
    "route_master": 3328765
   },
-  "sens1": "Nation → Place d'Italie (voie 1, à droite de l'axe)",
-  "sens2": "Place d'Italie → Nation (voie 2)"
+  "sens1": "Nation → Denfert-Rochereau (voie 1, à droite de l'axe)",
+  "sens2": "Denfert-Rochereau → Nation (voie 2)"
  },
  "sources": [
   "OSM © les contributeurs d'OpenStreetMap (ODbL) : relations route=subway 3328764 et 123912, route_master 3328765, voies (tags tunnel / bridge / layer), quais, aiguillages, signaux, bouches, ponts, Seine (API 0.6)",
   "IDFM GTFS « Horaires prévus sur les lignes de transport en commun d'Île-de-France » (Licence Mobilités) : noms et correspondances",
   "IGN RGE ALTI via le service d'altimétrie de la Géoplateforme (Licence Ouverte Etalab 2.0) : altitude du sol"
  ],
- "date_extraction": "2026-12-03",
+ "date_extraction": "2026-12-04",
  "origine_lambert93": [
   654000.0,
   6860000.0
@@ -4864,92 +4864,2032 @@
    [
     -1237.36,
     -815.27,
-    7.7
+    7.69
    ],
    [
     -1241.66,
     -817.83,
-    7.7
+    7.68
    ],
    [
     -1245.97,
     -820.37,
-    7.7
+    7.67
    ],
    [
     -1250.29,
     -822.88,
-    7.7
+    7.65
    ],
    [
     -1254.65,
     -825.32,
-    7.7
+    7.64
    ],
    [
     -1259.08,
     -827.65,
-    7.7
+    7.63
    ],
    [
     -1263.57,
     -829.84,
-    7.7
+    7.61
    ],
    [
     -1268.13,
     -831.9,
-    7.7
+    7.6
    ],
    [
     -1272.74,
     -833.83,
-    7.7
+    7.59
    ],
    [
     -1277.4,
     -835.64,
-    7.7
+    7.58
    ],
    [
     -1282.11,
     -837.32,
-    7.7
+    7.56
    ],
    [
     -1286.86,
     -838.87,
-    7.7
+    7.55
    ],
    [
     -1291.67,
     -840.24,
-    7.7
+    7.54
    ],
    [
     -1296.52,
     -841.45,
-    7.7
+    7.52
    ],
    [
     -1301.41,
     -842.51,
-    7.7
+    7.51
    ],
    [
     -1306.32,
     -843.45,
-    7.7
+    7.5
    ],
    [
     -1311.25,
     -844.28,
-    7.7
+    7.48
    ],
    [
     -1316.2,
     -844.98,
+    7.47
+   ],
+   [
+    -1321.17,
+    -845.52,
+    7.46
+   ],
+   [
+    -1326.16,
+    -845.86,
+    7.44
+   ],
+   [
+    -1331.16,
+    -846.01,
+    7.43
+   ],
+   [
+    -1336.16,
+    -845.94,
+    7.42
+   ],
+   [
+    -1341.15,
+    -845.66,
+    7.4
+   ],
+   [
+    -1346.12,
+    -845.17,
+    7.39
+   ],
+   [
+    -1351.07,
+    -844.46,
+    7.38
+   ],
+   [
+    -1355.99,
+    -843.58,
+    7.36
+   ],
+   [
+    -1360.89,
+    -842.58,
+    7.35
+   ],
+   [
+    -1365.78,
+    -841.54,
+    7.34
+   ],
+   [
+    -1370.67,
+    -840.5,
+    7.32
+   ],
+   [
+    -1375.57,
+    -839.47,
+    7.31
+   ],
+   [
+    -1380.46,
+    -838.45,
+    7.3
+   ],
+   [
+    -1385.36,
+    -837.43,
+    7.29
+   ],
+   [
+    -1390.25,
+    -836.41,
+    7.27
+   ],
+   [
+    -1395.15,
+    -835.41,
+    7.26
+   ],
+   [
+    -1400.06,
+    -834.47,
+    7.25
+   ],
+   [
+    -1404.99,
+    -833.61,
+    7.23
+   ],
+   [
+    -1409.94,
+    -832.91,
+    7.22
+   ],
+   [
+    -1414.91,
+    -832.41,
+    7.21
+   ],
+   [
+    -1419.9,
+    -832.13,
+    7.19
+   ],
+   [
+    -1424.9,
+    -832.11,
+    7.18
+   ],
+   [
+    -1429.9,
+    -832.37,
+    7.17
+   ],
+   [
+    -1434.87,
+    -832.91,
+    7.15
+   ],
+   [
+    -1439.8,
+    -833.72,
+    7.14
+   ],
+   [
+    -1444.68,
+    -834.79,
+    7.13
+   ],
+   [
+    -1449.51,
+    -836.11,
+    7.11
+   ],
+   [
+    -1454.26,
+    -837.66,
+    7.1
+   ],
+   [
+    -1458.95,
+    -839.4,
+    7.09
+   ],
+   [
+    -1463.58,
+    -841.29,
+    7.07
+   ],
+   [
+    -1468.17,
+    -843.27,
+    7.06
+   ],
+   [
+    -1472.73,
+    -845.32,
+    7.05
+   ],
+   [
+    -1477.27,
+    -847.41,
+    7.04
+   ],
+   [
+    -1481.8,
+    -849.52,
+    7.02
+   ],
+   [
+    -1486.33,
+    -851.64,
+    7.01
+   ],
+   [
+    -1490.86,
+    -853.77,
+    7.0
+   ],
+   [
+    -1495.38,
+    -855.9,
+    6.98
+   ],
+   [
+    -1499.9,
+    -858.03,
+    6.97
+   ],
+   [
+    -1504.42,
+    -860.17,
+    6.96
+   ],
+   [
+    -1508.94,
+    -862.31,
+    6.94
+   ],
+   [
+    -1513.46,
+    -864.45,
+    6.93
+   ],
+   [
+    -1517.98,
+    -866.59,
+    6.92
+   ],
+   [
+    -1522.5,
+    -868.73,
+    6.9
+   ],
+   [
+    -1527.02,
+    -870.87,
+    6.89
+   ],
+   [
+    -1531.53,
+    -873.01,
+    6.88
+   ],
+   [
+    -1536.05,
+    -875.15,
+    6.86
+   ],
+   [
+    -1540.57,
+    -877.29,
+    6.85
+   ],
+   [
+    -1545.09,
+    -879.43,
+    6.84
+   ],
+   [
+    -1549.61,
+    -881.56,
+    6.83
+   ],
+   [
+    -1554.14,
+    -883.7,
+    6.91
+   ],
+   [
+    -1558.66,
+    -885.82,
+    6.99
+   ],
+   [
+    -1563.18,
+    -887.95,
+    7.07
+   ],
+   [
+    -1567.71,
+    -890.08,
+    7.15
+   ],
+   [
+    -1572.24,
+    -892.2,
+    7.23
+   ],
+   [
+    -1576.76,
+    -894.33,
+    7.31
+   ],
+   [
+    -1581.29,
+    -896.46,
+    7.38
+   ],
+   [
+    -1585.81,
+    -898.58,
+    7.46
+   ],
+   [
+    -1590.34,
+    -900.71,
+    7.54
+   ],
+   [
+    -1594.86,
+    -902.84,
+    7.62
+   ],
+   [
+    -1599.39,
+    -904.96,
     7.7
+   ],
+   [
+    -1603.91,
+    -907.09,
+    7.78
+   ],
+   [
+    -1608.44,
+    -909.21,
+    7.86
+   ],
+   [
+    -1612.96,
+    -911.34,
+    7.94
+   ],
+   [
+    -1617.49,
+    -913.47,
+    8.01
+   ],
+   [
+    -1622.02,
+    -915.59,
+    8.09
+   ],
+   [
+    -1626.54,
+    -917.72,
+    8.17
+   ],
+   [
+    -1631.07,
+    -919.84,
+    8.25
+   ],
+   [
+    -1635.59,
+    -921.97,
+    8.33
+   ],
+   [
+    -1640.12,
+    -924.09,
+    8.41
+   ],
+   [
+    -1644.65,
+    -926.21,
+    8.42
+   ],
+   [
+    -1649.18,
+    -928.33,
+    8.42
+   ],
+   [
+    -1653.7,
+    -930.45,
+    8.42
+   ],
+   [
+    -1658.23,
+    -932.57,
+    8.42
+   ],
+   [
+    -1662.76,
+    -934.68,
+    8.42
+   ],
+   [
+    -1667.29,
+    -936.8,
+    8.42
+   ],
+   [
+    -1671.82,
+    -938.92,
+    8.42
+   ],
+   [
+    -1676.35,
+    -941.03,
+    8.42
+   ],
+   [
+    -1680.88,
+    -943.15,
+    8.42
+   ],
+   [
+    -1685.41,
+    -945.27,
+    8.42
+   ],
+   [
+    -1689.94,
+    -947.38,
+    8.42
+   ],
+   [
+    -1694.47,
+    -949.5,
+    8.42
+   ],
+   [
+    -1699.0,
+    -951.62,
+    8.42
+   ],
+   [
+    -1703.53,
+    -953.73,
+    8.42
+   ],
+   [
+    -1708.07,
+    -955.84,
+    8.42
+   ],
+   [
+    -1712.61,
+    -957.93,
+    8.42
+   ],
+   [
+    -1717.17,
+    -959.98,
+    8.42
+   ],
+   [
+    -1721.77,
+    -961.95,
+    8.42
+   ],
+   [
+    -1726.41,
+    -963.79,
+    8.4
+   ],
+   [
+    -1731.12,
+    -965.48,
+    8.38
+   ],
+   [
+    -1735.9,
+    -966.96,
+    8.36
+   ],
+   [
+    -1740.74,
+    -968.18,
+    8.34
+   ],
+   [
+    -1745.66,
+    -969.11,
+    8.32
+   ],
+   [
+    -1750.62,
+    -969.7,
+    8.3
+   ],
+   [
+    -1755.62,
+    -969.91,
+    8.28
+   ],
+   [
+    -1760.61,
+    -969.74,
+    8.26
+   ],
+   [
+    -1765.58,
+    -969.2,
+    8.24
+   ],
+   [
+    -1770.5,
+    -968.32,
+    8.22
+   ],
+   [
+    -1775.36,
+    -967.13,
+    8.2
+   ],
+   [
+    -1780.14,
+    -965.66,
+    8.18
+   ],
+   [
+    -1784.85,
+    -963.98,
+    8.16
+   ],
+   [
+    -1789.5,
+    -962.15,
+    8.14
+   ],
+   [
+    -1794.12,
+    -960.24,
+    8.12
+   ],
+   [
+    -1798.73,
+    -958.31,
+    8.1
+   ],
+   [
+    -1803.34,
+    -956.37,
+    8.07
+   ],
+   [
+    -1807.95,
+    -954.43,
+    8.05
+   ],
+   [
+    -1812.56,
+    -952.49,
+    8.03
+   ],
+   [
+    -1817.16,
+    -950.55,
+    8.01
+   ],
+   [
+    -1821.77,
+    -948.6,
+    7.99
+   ],
+   [
+    -1826.38,
+    -946.66,
+    7.97
+   ],
+   [
+    -1830.99,
+    -944.72,
+    7.95
+   ],
+   [
+    -1835.59,
+    -942.78,
+    7.93
+   ],
+   [
+    -1840.2,
+    -940.83,
+    7.91
+   ],
+   [
+    -1844.81,
+    -938.88,
+    7.89
+   ],
+   [
+    -1849.41,
+    -936.93,
+    7.87
+   ],
+   [
+    -1854.01,
+    -934.98,
+    7.85
+   ],
+   [
+    -1858.62,
+    -933.03,
+    7.83
+   ],
+   [
+    -1863.22,
+    -931.08,
+    7.81
+   ],
+   [
+    -1867.82,
+    -929.13,
+    7.79
+   ],
+   [
+    -1872.43,
+    -927.18,
+    7.77
+   ],
+   [
+    -1877.03,
+    -925.23,
+    7.75
+   ],
+   [
+    -1881.63,
+    -923.27,
+    7.73
+   ],
+   [
+    -1886.24,
+    -921.32,
+    7.71
+   ],
+   [
+    -1890.84,
+    -919.37,
+    7.69
+   ],
+   [
+    -1895.44,
+    -917.42,
+    7.66
+   ],
+   [
+    -1900.05,
+    -915.47,
+    7.64
+   ],
+   [
+    -1904.65,
+    -913.52,
+    7.62
+   ],
+   [
+    -1909.25,
+    -911.57,
+    7.6
+   ],
+   [
+    -1913.86,
+    -909.61,
+    7.58
+   ],
+   [
+    -1918.46,
+    -907.66,
+    7.56
+   ],
+   [
+    -1923.07,
+    -905.71,
+    7.54
+   ],
+   [
+    -1927.67,
+    -903.76,
+    7.52
+   ],
+   [
+    -1932.27,
+    -901.81,
+    7.5
+   ],
+   [
+    -1936.88,
+    -899.86,
+    7.48
+   ],
+   [
+    -1941.48,
+    -897.91,
+    7.46
+   ],
+   [
+    -1946.08,
+    -895.95,
+    7.44
+   ],
+   [
+    -1950.69,
+    -894.0,
+    7.42
+   ],
+   [
+    -1955.29,
+    -892.05,
+    7.4
+   ],
+   [
+    -1959.89,
+    -890.1,
+    7.38
+   ],
+   [
+    -1964.5,
+    -888.15,
+    7.36
+   ],
+   [
+    -1969.1,
+    -886.19,
+    7.34
+   ],
+   [
+    -1973.7,
+    -884.24,
+    7.32
+   ],
+   [
+    -1978.3,
+    -882.28,
+    7.3
+   ],
+   [
+    -1982.9,
+    -880.31,
+    7.28
+   ],
+   [
+    -1987.5,
+    -878.35,
+    7.25
+   ],
+   [
+    -1992.09,
+    -876.38,
+    7.23
+   ],
+   [
+    -1996.69,
+    -874.42,
+    7.21
+   ],
+   [
+    -2001.29,
+    -872.45,
+    7.19
+   ],
+   [
+    -2005.88,
+    -870.48,
+    7.17
+   ],
+   [
+    -2010.48,
+    -868.52,
+    7.15
+   ],
+   [
+    -2015.08,
+    -866.55,
+    7.13
+   ],
+   [
+    -2019.68,
+    -864.58,
+    7.11
+   ],
+   [
+    -2024.27,
+    -862.62,
+    7.09
+   ],
+   [
+    -2028.87,
+    -860.65,
+    7.07
+   ],
+   [
+    -2033.47,
+    -858.68,
+    7.05
+   ],
+   [
+    -2038.06,
+    -856.72,
+    7.03
+   ],
+   [
+    -2042.66,
+    -854.75,
+    7.01
+   ],
+   [
+    -2047.26,
+    -852.78,
+    6.99
+   ],
+   [
+    -2051.85,
+    -850.82,
+    6.97
+   ],
+   [
+    -2056.45,
+    -848.85,
+    6.95
+   ],
+   [
+    -2061.05,
+    -846.89,
+    6.93
+   ],
+   [
+    -2065.65,
+    -844.92,
+    6.91
+   ],
+   [
+    -2070.24,
+    -842.95,
+    6.89
+   ],
+   [
+    -2074.84,
+    -840.99,
+    6.86
+   ],
+   [
+    -2079.44,
+    -839.02,
+    6.84
+   ],
+   [
+    -2084.03,
+    -837.05,
+    6.82
+   ],
+   [
+    -2088.63,
+    -835.09,
+    6.8
+   ],
+   [
+    -2093.23,
+    -833.12,
+    6.78
+   ],
+   [
+    -2097.83,
+    -831.15,
+    6.76
+   ],
+   [
+    -2102.42,
+    -829.19,
+    6.74
+   ],
+   [
+    -2107.02,
+    -827.22,
+    6.72
+   ],
+   [
+    -2111.62,
+    -825.25,
+    6.7
+   ],
+   [
+    -2116.21,
+    -823.29,
+    6.68
+   ],
+   [
+    -2120.81,
+    -821.32,
+    6.66
+   ],
+   [
+    -2125.41,
+    -819.36,
+    6.64
+   ],
+   [
+    -2130.01,
+    -817.39,
+    6.62
+   ],
+   [
+    -2134.6,
+    -815.42,
+    6.6
+   ],
+   [
+    -2139.2,
+    -813.46,
+    6.58
+   ],
+   [
+    -2143.8,
+    -811.49,
+    6.56
+   ],
+   [
+    -2148.39,
+    -809.52,
+    6.54
+   ],
+   [
+    -2152.99,
+    -807.56,
+    6.53
+   ],
+   [
+    -2157.59,
+    -805.59,
+    6.53
+   ],
+   [
+    -2162.18,
+    -803.62,
+    6.53
+   ],
+   [
+    -2166.78,
+    -801.66,
+    6.53
+   ],
+   [
+    -2171.38,
+    -799.69,
+    6.53
+   ],
+   [
+    -2175.98,
+    -797.73,
+    6.53
+   ],
+   [
+    -2180.57,
+    -795.76,
+    6.53
+   ],
+   [
+    -2185.17,
+    -793.79,
+    6.53
+   ],
+   [
+    -2189.77,
+    -791.82,
+    6.53
+   ],
+   [
+    -2194.36,
+    -789.85,
+    6.53
+   ],
+   [
+    -2198.96,
+    -787.88,
+    6.53
+   ],
+   [
+    -2203.55,
+    -785.9,
+    6.53
+   ],
+   [
+    -2208.14,
+    -783.93,
+    6.53
+   ],
+   [
+    -2212.73,
+    -781.95,
+    6.53
+   ],
+   [
+    -2217.33,
+    -779.97,
+    6.53
+   ],
+   [
+    -2221.92,
+    -778.0,
+    6.53
+   ],
+   [
+    -2226.51,
+    -776.02,
+    6.53
+   ],
+   [
+    -2231.1,
+    -774.04,
+    6.53
+   ],
+   [
+    -2235.7,
+    -772.07,
+    6.54
+   ],
+   [
+    -2240.29,
+    -770.09,
+    6.55
+   ],
+   [
+    -2244.88,
+    -768.11,
+    6.56
+   ],
+   [
+    -2249.47,
+    -766.14,
+    6.57
+   ],
+   [
+    -2254.07,
+    -764.16,
+    6.58
+   ],
+   [
+    -2258.66,
+    -762.18,
+    6.59
+   ],
+   [
+    -2263.25,
+    -760.2,
+    6.6
+   ],
+   [
+    -2267.85,
+    -758.23,
+    6.61
+   ],
+   [
+    -2272.44,
+    -756.25,
+    6.62
+   ],
+   [
+    -2277.03,
+    -754.27,
+    6.63
+   ],
+   [
+    -2281.62,
+    -752.3,
+    6.64
+   ],
+   [
+    -2286.22,
+    -750.32,
+    6.65
+   ],
+   [
+    -2290.81,
+    -748.34,
+    6.66
+   ],
+   [
+    -2295.4,
+    -746.37,
+    6.67
+   ],
+   [
+    -2299.99,
+    -744.39,
+    6.68
+   ],
+   [
+    -2304.59,
+    -742.41,
+    6.69
+   ],
+   [
+    -2309.18,
+    -740.44,
+    6.7
+   ],
+   [
+    -2313.77,
+    -738.46,
+    6.71
+   ],
+   [
+    -2318.36,
+    -736.48,
+    6.72
+   ],
+   [
+    -2322.96,
+    -734.51,
+    6.73
+   ],
+   [
+    -2327.55,
+    -732.53,
+    6.74
+   ],
+   [
+    -2332.14,
+    -730.55,
+    6.75
+   ],
+   [
+    -2336.73,
+    -728.57,
+    6.76
+   ],
+   [
+    -2341.33,
+    -726.6,
+    6.77
+   ],
+   [
+    -2345.92,
+    -724.62,
+    6.78
+   ],
+   [
+    -2350.51,
+    -722.64,
+    6.8
+   ],
+   [
+    -2355.11,
+    -720.67,
+    6.81
+   ],
+   [
+    -2359.7,
+    -718.69,
+    6.82
+   ],
+   [
+    -2364.29,
+    -716.72,
+    6.83
+   ],
+   [
+    -2368.89,
+    -714.76,
+    6.84
+   ],
+   [
+    -2373.49,
+    -712.8,
+    6.85
+   ],
+   [
+    -2378.09,
+    -710.84,
+    6.86
+   ],
+   [
+    -2382.69,
+    -708.88,
+    6.87
+   ],
+   [
+    -2387.29,
+    -706.93,
+    6.88
+   ],
+   [
+    -2391.89,
+    -704.97,
+    6.89
+   ],
+   [
+    -2396.49,
+    -703.0,
+    6.9
+   ],
+   [
+    -2401.09,
+    -701.04,
+    6.91
+   ],
+   [
+    -2405.69,
+    -699.08,
+    6.92
+   ],
+   [
+    -2410.29,
+    -697.11,
+    6.93
+   ],
+   [
+    -2414.88,
+    -695.15,
+    6.94
+   ],
+   [
+    -2419.48,
+    -693.18,
+    6.95
+   ],
+   [
+    -2424.08,
+    -691.22,
+    6.96
+   ],
+   [
+    -2428.68,
+    -689.25,
+    6.97
+   ],
+   [
+    -2433.28,
+    -687.28,
+    6.98
+   ],
+   [
+    -2437.87,
+    -685.32,
+    6.99
+   ],
+   [
+    -2442.47,
+    -683.35,
+    7.0
+   ],
+   [
+    -2447.07,
+    -681.39,
+    7.01
+   ],
+   [
+    -2451.67,
+    -679.42,
+    7.02
+   ],
+   [
+    -2456.26,
+    -677.46,
+    7.03
+   ],
+   [
+    -2460.86,
+    -675.49,
+    7.04
+   ],
+   [
+    -2465.46,
+    -673.53,
+    7.05
+   ],
+   [
+    -2470.06,
+    -671.56,
+    7.06
+   ],
+   [
+    -2474.66,
+    -669.6,
+    7.08
+   ],
+   [
+    -2479.26,
+    -667.64,
+    7.09
+   ],
+   [
+    -2483.86,
+    -665.69,
+    7.1
+   ],
+   [
+    -2488.46,
+    -663.73,
+    7.11
+   ],
+   [
+    -2493.06,
+    -661.78,
+    7.12
+   ],
+   [
+    -2497.67,
+    -659.83,
+    7.13
+   ],
+   [
+    -2502.27,
+    -657.88,
+    7.14
+   ],
+   [
+    -2506.88,
+    -655.93,
+    7.15
+   ],
+   [
+    -2511.48,
+    -653.99,
+    7.16
+   ],
+   [
+    -2516.09,
+    -652.04,
+    7.17
+   ],
+   [
+    -2520.69,
+    -650.09,
+    7.18
+   ],
+   [
+    -2525.29,
+    -648.14,
+    7.19
+   ],
+   [
+    -2529.9,
+    -646.19,
+    7.2
+   ],
+   [
+    -2534.5,
+    -644.24,
+    7.21
+   ],
+   [
+    -2539.11,
+    -642.29,
+    7.22
+   ],
+   [
+    -2543.71,
+    -640.34,
+    7.23
+   ],
+   [
+    -2548.32,
+    -638.39,
+    7.24
+   ],
+   [
+    -2552.92,
+    -636.44,
+    7.25
+   ],
+   [
+    -2557.52,
+    -634.49,
+    7.26
+   ],
+   [
+    -2562.13,
+    -632.54,
+    7.27
+   ],
+   [
+    -2566.73,
+    -630.59,
+    7.28
+   ],
+   [
+    -2571.34,
+    -628.64,
+    7.29
+   ],
+   [
+    -2575.94,
+    -626.69,
+    7.3
+   ],
+   [
+    -2580.54,
+    -624.74,
+    7.31
+   ],
+   [
+    -2585.15,
+    -622.79,
+    7.32
+   ],
+   [
+    -2589.75,
+    -620.84,
+    7.33
+   ],
+   [
+    -2594.36,
+    -618.89,
+    7.34
+   ],
+   [
+    -2598.96,
+    -616.94,
+    7.36
+   ],
+   [
+    -2603.57,
+    -614.99,
+    7.37
+   ],
+   [
+    -2608.17,
+    -613.05,
+    7.38
+   ],
+   [
+    -2612.77,
+    -611.1,
+    7.39
+   ],
+   [
+    -2617.38,
+    -609.15,
+    7.39
+   ],
+   [
+    -2621.98,
+    -607.2,
+    7.39
+   ],
+   [
+    -2626.59,
+    -605.25,
+    7.39
+   ],
+   [
+    -2631.19,
+    -603.3,
+    7.39
+   ],
+   [
+    -2635.8,
+    -601.35,
+    7.39
+   ],
+   [
+    -2640.4,
+    -599.4,
+    7.39
+   ],
+   [
+    -2645.0,
+    -597.45,
+    7.39
+   ],
+   [
+    -2649.61,
+    -595.5,
+    7.39
+   ],
+   [
+    -2654.21,
+    -593.55,
+    7.39
+   ],
+   [
+    -2658.82,
+    -591.6,
+    7.39
+   ],
+   [
+    -2663.42,
+    -589.65,
+    7.39
+   ],
+   [
+    -2668.03,
+    -587.7,
+    7.39
+   ],
+   [
+    -2672.63,
+    -585.75,
+    7.39
+   ],
+   [
+    -2677.23,
+    -583.8,
+    7.39
+   ],
+   [
+    -2681.84,
+    -581.85,
+    7.39
+   ],
+   [
+    -2686.44,
+    -579.9,
+    7.39
+   ],
+   [
+    -2691.04,
+    -577.95,
+    7.39
+   ],
+   [
+    -2695.65,
+    -575.99,
+    7.39
+   ],
+   [
+    -2700.25,
+    -574.03,
+    7.39
+   ],
+   [
+    -2704.85,
+    -572.07,
+    7.37
+   ],
+   [
+    -2709.45,
+    -570.11,
+    7.36
+   ],
+   [
+    -2714.05,
+    -568.15,
+    7.34
+   ],
+   [
+    -2718.64,
+    -566.19,
+    7.33
+   ],
+   [
+    -2723.23,
+    -564.21,
+    7.32
+   ],
+   [
+    -2727.82,
+    -562.22,
+    7.3
+   ],
+   [
+    -2732.4,
+    -560.22,
+    7.29
+   ],
+   [
+    -2736.99,
+    -558.22,
+    7.27
+   ],
+   [
+    -2741.57,
+    -556.21,
+    7.26
+   ],
+   [
+    -2746.15,
+    -554.21,
+    7.25
+   ],
+   [
+    -2750.73,
+    -552.21,
+    7.23
+   ],
+   [
+    -2755.31,
+    -550.2,
+    7.22
+   ],
+   [
+    -2759.89,
+    -548.2,
+    7.2
+   ],
+   [
+    -2764.48,
+    -546.2,
+    7.19
+   ],
+   [
+    -2769.06,
+    -544.21,
+    7.18
+   ],
+   [
+    -2773.65,
+    -542.22,
+    7.16
+   ],
+   [
+    -2778.24,
+    -540.25,
+    7.15
+   ],
+   [
+    -2782.84,
+    -538.28,
+    7.13
+   ],
+   [
+    -2787.44,
+    -536.33,
+    7.12
+   ],
+   [
+    -2792.04,
+    -534.37,
+    7.11
+   ],
+   [
+    -2796.65,
+    -532.41,
+    7.09
+   ],
+   [
+    -2801.25,
+    -530.46,
+    7.08
+   ],
+   [
+    -2805.85,
+    -528.5,
+    7.06
+   ],
+   [
+    -2810.45,
+    -526.55,
+    7.05
+   ],
+   [
+    -2815.05,
+    -524.59,
+    7.04
+   ],
+   [
+    -2819.65,
+    -522.63,
+    7.02
+   ],
+   [
+    -2824.25,
+    -520.68,
+    7.01
+   ],
+   [
+    -2828.86,
+    -518.72,
+    6.99
+   ],
+   [
+    -2833.46,
+    -516.77,
+    6.98
+   ],
+   [
+    -2838.06,
+    -514.81,
+    6.97
+   ],
+   [
+    -2842.66,
+    -512.85,
+    6.95
+   ],
+   [
+    -2847.26,
+    -510.9,
+    6.94
+   ],
+   [
+    -2851.86,
+    -508.94,
+    6.92
+   ],
+   [
+    -2856.46,
+    -506.99,
+    6.91
+   ],
+   [
+    -2861.07,
+    -505.03,
+    6.9
+   ],
+   [
+    -2865.67,
+    -503.07,
+    6.88
+   ],
+   [
+    -2870.27,
+    -501.12,
+    6.87
+   ],
+   [
+    -2874.87,
+    -499.15,
+    6.85
+   ],
+   [
+    -2879.45,
+    -497.16,
+    6.84
+   ],
+   [
+    -2884.02,
+    -495.13,
+    6.83
+   ],
+   [
+    -2888.56,
+    -493.03,
+    6.81
+   ],
+   [
+    -2893.06,
+    -490.85,
+    6.8
+   ],
+   [
+    -2897.53,
+    -488.61,
+    6.78
+   ],
+   [
+    -2901.99,
+    -486.34,
+    6.77
+   ],
+   [
+    -2906.42,
+    -484.03,
+    6.76
+   ],
+   [
+    -2910.81,
+    -481.64,
+    6.74
+   ],
+   [
+    -2915.15,
+    -479.15,
+    6.73
+   ],
+   [
+    -2919.43,
+    -476.57,
+    6.71
+   ],
+   [
+    -2923.66,
+    -473.9,
+    6.7
+   ],
+   [
+    -2927.85,
+    -471.18,
+    6.69
+   ],
+   [
+    -2931.99,
+    -468.38,
+    6.67
+   ],
+   [
+    -2936.06,
+    -465.47,
+    6.66
+   ],
+   [
+    -2940.04,
+    -462.44,
+    6.64
+   ],
+   [
+    -2943.93,
+    -459.3,
+    6.63
+   ],
+   [
+    -2947.77,
+    -456.1,
+    6.62
+   ],
+   [
+    -2951.59,
+    -452.87,
+    6.62
+   ],
+   [
+    -2955.39,
+    -449.62,
+    6.62
+   ],
+   [
+    -2959.17,
+    -446.35,
+    6.62
+   ],
+   [
+    -2962.93,
+    -443.06,
+    6.62
+   ],
+   [
+    -2966.66,
+    -439.72,
+    6.62
+   ],
+   [
+    -2970.33,
+    -436.33,
+    6.62
+   ],
+   [
+    -2973.94,
+    -432.87,
+    6.62
+   ],
+   [
+    -2977.51,
+    -429.37,
+    6.62
+   ],
+   [
+    -2981.02,
+    -425.81,
+    6.62
+   ],
+   [
+    -2984.46,
+    -422.18,
+    6.62
+   ],
+   [
+    -2987.81,
+    -418.47,
+    6.62
+   ],
+   [
+    -2991.07,
+    -414.68,
+    6.62
+   ],
+   [
+    -2994.27,
+    -410.83,
+    6.62
+   ],
+   [
+    -2997.41,
+    -406.94,
+    6.62
+   ],
+   [
+    -3000.45,
+    -402.98,
+    6.62
+   ],
+   [
+    -3003.34,
+    -398.9,
+    6.62
+   ],
+   [
+    -3006.01,
+    -394.67,
+    6.62
+   ],
+   [
+    -3008.43,
+    -390.29,
+    6.62
+   ],
+   [
+    -3010.62,
+    -385.8,
+    6.62
+   ],
+   [
+    -3012.63,
+    -381.22,
+    6.62
+   ],
+   [
+    -3014.49,
+    -376.58,
+    6.62
+   ],
+   [
+    -3016.21,
+    -371.88,
+    6.62
+   ],
+   [
+    -3017.81,
+    -367.15,
+    6.62
+   ],
+   [
+    -3019.29,
+    -362.37,
+    6.62
+   ],
+   [
+    -3020.67,
+    -357.57,
+    6.62
+   ],
+   [
+    -3022.01,
+    -352.75,
+    6.62
+   ],
+   [
+    -3023.32,
+    -347.92,
+    6.62
+   ],
+   [
+    -3024.62,
+    -343.1,
+    6.62
+   ],
+   [
+    -3025.92,
+    -338.27,
+    6.62
+   ],
+   [
+    -3027.23,
+    -333.44,
+    6.62
+   ],
+   [
+    -3028.53,
+    -328.61,
+    6.62
+   ],
+   [
+    -3029.83,
+    -323.79,
+    6.62
+   ],
+   [
+    -3031.12,
+    -318.95,
+    6.62
+   ],
+   [
+    -3032.39,
+    -314.12,
+    6.62
    ]
   ],
   "estime_alt": true,
@@ -5937,9 +7877,397 @@
    18.05,
    18.07,
    18.04,
-   18.03
+   18.03,
+   18.14,
+   18.04,
+   17.95,
+   17.85,
+   17.73,
+   17.6,
+   17.32,
+   17.19,
+   16.95,
+   16.89,
+   16.82,
+   16.65,
+   16.48,
+   16.24,
+   16.12,
+   15.86,
+   15.71,
+   15.63,
+   15.48,
+   15.25,
+   15.14,
+   15.01,
+   14.93,
+   14.8,
+   14.56,
+   14.48,
+   14.5,
+   14.18,
+   14.03,
+   14.01,
+   13.98,
+   13.99,
+   13.79,
+   13.75,
+   13.57,
+   13.51,
+   13.46,
+   13.27,
+   13.08,
+   12.72,
+   12.63,
+   12.38,
+   12.3,
+   12.3,
+   12.2,
+   12.12,
+   11.98,
+   11.86,
+   11.12,
+   10.98,
+   10.81,
+   10.64,
+   10.47,
+   10.32,
+   10.22,
+   10.0,
+   9.92,
+   9.73,
+   9.59,
+   9.4,
+   9.27,
+   9.18,
+   8.93,
+   8.84,
+   8.69,
+   8.51,
+   8.65,
+   8.53,
+   8.57,
+   8.37,
+   8.16,
+   8.0,
+   7.72,
+   7.65,
+   7.34,
+   7.33,
+   7.06,
+   7.0,
+   6.71,
+   6.68,
+   6.56,
+   6.31,
+   6.21,
+   5.94,
+   5.86,
+   5.6,
+   5.5,
+   5.31,
+   5.27,
+   5.17,
+   4.92,
+   4.72,
+   4.66,
+   4.46,
+   4.3,
+   4.12,
+   3.91,
+   3.71,
+   3.59,
+   3.35,
+   3.19,
+   2.91,
+   2.82,
+   2.69,
+   2.44,
+   2.3,
+   2.07,
+   1.95,
+   1.87,
+   1.48,
+   1.43,
+   1.14,
+   1.06,
+   0.87,
+   0.66,
+   0.56,
+   0.26,
+   0.16,
+   -0.03,
+   -0.23,
+   -0.42,
+   -0.6,
+   -0.77,
+   -0.9,
+   -1.12,
+   -1.2,
+   -1.43,
+   -1.54,
+   -1.67,
+   -1.8,
+   -1.86,
+   -1.96,
+   -2.06,
+   -2.17,
+   -2.27,
+   -2.39,
+   -2.46,
+   -2.56,
+   -2.7,
+   -2.83,
+   -2.95,
+   -3.08,
+   -3.15,
+   -3.24,
+   -3.31,
+   -3.37,
+   -3.47,
+   -3.54,
+   -3.6,
+   -3.59,
+   -3.62,
+   -3.53,
+   -3.48,
+   -3.45,
+   -3.41,
+   -3.37,
+   -3.3,
+   -3.25,
+   -3.18,
+   -3.12,
+   -3.09,
+   -3.01,
+   -2.93,
+   -2.91,
+   -2.84,
+   -2.79,
+   -2.71,
+   -2.64,
+   -2.6,
+   -2.46,
+   -2.44,
+   -2.3,
+   -2.39,
+   -2.31,
+   -1.97,
+   -1.91,
+   -1.87,
+   -1.78,
+   -1.72,
+   -1.63,
+   -1.58,
+   -1.46,
+   -1.42,
+   -1.28,
+   -1.26,
+   -1.15,
+   -1.08,
+   -0.98,
+   -0.9,
+   -0.84,
+   -0.78,
+   -0.69,
+   -0.64,
+   -0.48,
+   -0.45,
+   -0.38,
+   -0.27,
+   -0.2,
+   -0.11,
+   -0.02,
+   0.03,
+   0.13,
+   0.22,
+   0.25,
+   0.38,
+   0.42,
+   0.56,
+   0.62,
+   0.73,
+   0.8,
+   0.87,
+   0.99,
+   1.06,
+   1.16,
+   1.23,
+   1.31,
+   1.39,
+   1.45,
+   1.54,
+   1.66,
+   1.73,
+   1.87,
+   1.93,
+   2.05,
+   2.11,
+   2.27,
+   2.33,
+   2.41,
+   2.53,
+   2.59,
+   2.72,
+   2.79,
+   2.87,
+   3.04,
+   3.14,
+   3.28,
+   3.36,
+   3.52,
+   3.61,
+   3.72,
+   3.84,
+   3.93,
+   4.11,
+   4.18,
+   4.35,
+   4.43,
+   4.61,
+   4.7,
+   4.87,
+   4.97,
+   5.12,
+   5.21,
+   5.28,
+   5.49,
+   5.58,
+   5.76,
+   5.84,
+   6.02,
+   6.1,
+   6.21,
+   6.37,
+   6.49,
+   6.64,
+   6.79,
+   6.92,
+   7.07,
+   7.04,
+   7.09,
+   7.36,
+   7.41,
+   7.59,
+   7.74,
+   7.79,
+   8.06,
+   8.13,
+   8.38,
+   8.46,
+   8.55,
+   8.75,
+   8.88,
+   9.04,
+   9.21,
+   9.27,
+   9.56,
+   9.64,
+   9.9,
+   9.99,
+   10.04,
+   10.3,
+   10.37,
+   10.62,
+   10.71,
+   10.85,
+   11.05,
+   11.21,
+   11.39,
+   11.56,
+   11.63,
+   11.91,
+   11.99,
+   12.3,
+   12.45,
+   12.73,
+   12.87,
+   12.98,
+   13.25,
+   13.35,
+   13.52,
+   13.61,
+   13.81,
+   13.83,
+   13.83,
+   13.92,
+   13.98,
+   14.07,
+   14.14,
+   14.22,
+   14.28,
+   14.42,
+   14.5,
+   14.62,
+   14.67,
+   14.83,
+   14.93,
+   15.06,
+   15.13,
+   15.2,
+   15.32,
+   15.46,
+   15.55,
+   15.69,
+   15.8,
+   15.89,
+   16.02,
+   16.13,
+   16.3,
+   16.41,
+   16.57,
+   16.67,
+   16.8,
+   16.9,
+   16.96,
+   17.15,
+   17.25,
+   17.47,
+   17.59,
+   17.7,
+   17.78,
+   17.9,
+   18.01,
+   18.19,
+   18.26,
+   18.35,
+   18.51,
+   18.6,
+   18.59,
+   18.62,
+   18.68,
+   18.7,
+   18.74,
+   18.78,
+   18.86,
+   18.88,
+   18.89,
+   18.91,
+   18.9,
+   18.9,
+   18.87,
+   18.8,
+   18.76,
+   18.81,
+   18.75,
+   18.69,
+   18.49,
+   18.41,
+   18.25,
+   18.1,
+   17.97,
+   17.79,
+   17.69,
+   17.58,
+   17.52,
+   17.43,
+   17.41,
+   17.29,
+   17.19,
+   17.07,
+   17.04
   ],
-  "methode": "voie 1 OSM (quai de départ de Nation prolongé sur la boucle) lissée (gauss 8 m) décalée d'un demi-entraxe ; alt = niveau du rail estimé (voir profil) ; sol = altitude IGN RGE ALTI au droit de l'axe ; alt et sol en m au-dessus de altitude_reference_ngf_m (NGF-IGN69)"
+  "methode": "voie 1 OSM (quai de départ de Nation prolongé sur la boucle) lissée (gauss 8 m) décalée d'un demi-entraxe ; alt = niveau du rail estimé (voir profil) ; sol = altitude IGN RGE ALTI au droit de l'axe (après PK 4915 : médiane de l'axe et de points à ±16 et ±22 m, niveau de la rue au droit des trémies, du remblai et de la tranchée de Saint-Jacques) ; alt et sol en m au-dessus de altitude_reference_ngf_m (NGF-IGN69)"
  },
  "stations": [
   {
@@ -7206,7 +9534,7 @@
    "cote_quai_sens2": "droite",
    "longueur_quai_m": 76.0,
    "profondeur_m": 7.9,
-   "terminus": true,
+   "terminus": false,
    "terminus_ligne": false,
    "correspondances": [
     "M5",
@@ -7356,18 +9684,564 @@
    "situation": "souterraine",
    "altitude_rail_ngf_m": 51.7,
    "altitude_sol_ngf_m": 59.6
+  },
+  {
+   "id": "corvisart",
+   "nom": "Corvisart",
+   "pk": 5305.7,
+   "type_quai": "lateral",
+   "cote_quai_sens1": "droite",
+   "cote_quai_sens2": "droite",
+   "longueur_quai_m": 76.0,
+   "profondeur_m": -1.5,
+   "terminus": false,
+   "terminus_ligne": false,
+   "correspondances": [],
+   "style": "aerienne",
+   "estime": {
+    "profondeur_m": true,
+    "type_quai": false,
+    "longueur_quai_m": true,
+    "pk": false,
+    "cotes_quai": false
+   },
+   "methode": {
+    "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
+    "cotes_quai": "déduit du type de quai",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
+    "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
+    "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. viaduc, rail supposé 1.5 m au-dessus de la rue"
+   },
+   "nom_idfm": "Corvisart",
+   "osm_point_arret": 8564094048,
+   "configuration": {
+    "quais": [],
+    "longueur_quai_osm_m": null,
+    "longueur_quai_osm_concordante": false,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.6,
+     1.3
+    ],
+    "acces_quai": [],
+    "sorties": [
+     {
+      "ref": "2",
+      "nom": "Boulevard Auguste Blanqui",
+      "pk_surface": 5353.9,
+      "distance_centre_m": 48.2,
+      "cote": "gauche",
+      "decalage_m": 4.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 2620043221,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "1",
+      "nom": "Rue Corvisart",
+      "pk_surface": 5354.0,
+      "distance_centre_m": 48.3,
+      "cote": "droite",
+      "decalage_m": -4.0,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 2620043224,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q950314",
+     "wikipedia": "fr:Corvisart (métro de Paris)",
+     "ref:FR:RATP": "1890",
+     "ref:FR:STIF": "22175",
+     "wheelchair": "no",
+     "STIF:zone": "1",
+     "osm_noeud": 9142503436
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     7731292
+    ],
+    "estime": {
+     "longueur_quai_osm_m": true,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   },
+   "situation": "aerienne",
+   "altitude_rail_ngf_m": 52.4,
+   "altitude_sol_ngf_m": 51.0,
+   "methode_quai": "Wikipédia « Corvisart (métro de Paris) » : deux quais latéraux séparés par les voies ; OSM : pas de quai cartographié pour la ligne 6"
+  },
+  {
+   "id": "glaciere",
+   "nom": "Glacière",
+   "pk": 5856.8,
+   "type_quai": "lateral",
+   "cote_quai_sens1": "droite",
+   "cote_quai_sens2": "droite",
+   "longueur_quai_m": 76.0,
+   "profondeur_m": -7.5,
+   "terminus": false,
+   "terminus_ligne": false,
+   "correspondances": [],
+   "style": "aerienne",
+   "estime": {
+    "profondeur_m": true,
+    "type_quai": false,
+    "longueur_quai_m": true,
+    "pk": false,
+    "cotes_quai": false
+   },
+   "methode": {
+    "type_quai": "OSM : position des quais par rapport aux voies",
+    "cotes_quai": "OSM : côté de chaque quai par rapport à sa voie, dans son sens",
+    "pk": "milieu des quais OSM projeté sur l'axe",
+    "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : 72.7 m, non retenu (plus court que la rame (75.4 m))",
+    "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. viaduc, rail supposé 7.5 m au-dessus de la rue"
+   },
+   "nom_idfm": "Glacière",
+   "osm_point_arret": 10315636916,
+   "configuration": {
+    "quais": [
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 5820.6,
+      "pk_fin": 5893.1,
+      "longueur_m": 72.5,
+      "emprise_m": 72.5,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 496986175,
+      "tags_osm": {
+       "level": "1",
+       "covered": "yes",
+       "tactile_paving": "yes",
+       "bench": "yes"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": true
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 5820.3,
+      "pk_fin": 5893.2,
+      "longueur_m": 72.9,
+      "emprise_m": 72.9,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 496986176,
+      "tags_osm": {
+       "level": "1",
+       "covered": "yes",
+       "tactile_paving": "yes",
+       "bench": "yes"
+      },
+      "geometrie_osm": "ligne",
+      "representatif": true
+     }
+    ],
+    "longueur_quai_osm_m": 72.7,
+    "longueur_quai_osm_concordante": true,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.6,
+     1.4
+    ],
+    "acces_quai": [
+     {
+      "pk": 5870.3,
+      "voie": 1,
+      "type": "escalier_mecanique",
+      "distance_centre_m": 13.5,
+      "distance_debut_quai_m": 49.7,
+      "sur_quai_representatif": true,
+      "niveaux": "0;1",
+      "osm_way": 1300725041,
+      "estime": false
+     },
+     {
+      "pk": 5893.1,
+      "voie": 1,
+      "type": "escalier",
+      "distance_centre_m": 36.3,
+      "distance_debut_quai_m": 72.5,
+      "sur_quai_representatif": true,
+      "niveaux": "0.5;1",
+      "osm_way": 1300725035,
+      "estime": false
+     },
+     {
+      "pk": 5870.2,
+      "voie": 2,
+      "type": "escalier_mecanique",
+      "distance_centre_m": 13.4,
+      "distance_debut_quai_m": 49.9,
+      "sur_quai_representatif": true,
+      "niveaux": "0;1",
+      "osm_way": 1300725042,
+      "estime": false
+     },
+     {
+      "pk": 5893.2,
+      "voie": 2,
+      "type": "escalier",
+      "distance_centre_m": 36.4,
+      "distance_debut_quai_m": 72.9,
+      "sur_quai_representatif": true,
+      "niveaux": "0.5;1",
+      "osm_way": 1300725036,
+      "estime": false
+     }
+    ],
+    "sorties": [
+     {
+      "ref": "1",
+      "nom": "Boulevard Auguste-Blanqui",
+      "pk_surface": 5916.5,
+      "distance_centre_m": 59.7,
+      "cote": "droite",
+      "decalage_m": -0.2,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 920916615,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q1529016",
+     "wikipedia": "fr:Glacière (métro de Paris)",
+     "ref:FR:RATP": "1848",
+     "ref:FR:STIF": "22173",
+     "wheelchair": "no",
+     "STIF:zone": "1",
+     "osm_noeud": 235370184
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     7296163
+    ],
+    "estime": {
+     "longueur_quai_osm_m": false,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   },
+   "situation": "aerienne",
+   "altitude_rail_ngf_m": 50.5,
+   "altitude_sol_ngf_m": 43.0
+  },
+  {
+   "id": "saint_jacques",
+   "nom": "Saint-Jacques",
+   "pk": 6362.9,
+   "type_quai": "lateral",
+   "cote_quai_sens1": "droite",
+   "cote_quai_sens2": "droite",
+   "longueur_quai_m": 75.6,
+   "profondeur_m": 2.9,
+   "terminus": false,
+   "terminus_ligne": false,
+   "correspondances": [],
+   "style": "aerienne",
+   "estime": {
+    "profondeur_m": true,
+    "type_quai": false,
+    "longueur_quai_m": false,
+    "pk": false,
+    "cotes_quai": false
+   },
+   "methode": {
+    "type_quai": "OSM : position des quais par rapport aux voies",
+    "cotes_quai": "OSM : côté de chaque quai par rapport à sa voie, dans son sens",
+    "pk": "milieu des quais OSM projeté sur l'axe",
+    "longueur_quai_m": "OSM : longueur des quais (configuration.quais)",
+    "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. tranchée ouverte, rail supposé 3 m sous la rue",
+    "situation": "Wikipédia « Ligne 6 du métro de Paris » : « Saint-Jacques est en tranchée ouverte » ; OSM : quais level=-1, voie sans tag tunnel / bridge / layer"
+   },
+   "nom_idfm": "Saint-Jacques",
+   "osm_point_arret": 5226630381,
+   "configuration": {
+    "quais": [
+     {
+      "voie": 1,
+      "cote": "droite",
+      "pk_debut": 6325.0,
+      "pk_fin": 6400.2,
+      "longueur_m": 75.2,
+      "emprise_m": 75.2,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1448326607,
+      "tags_osm": {
+       "level": "-1",
+       "layer": "-1",
+       "bench": "yes"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     },
+     {
+      "voie": 2,
+      "cote": "droite",
+      "pk_debut": 6325.3,
+      "pk_fin": 6401.2,
+      "longueur_m": 75.9,
+      "emprise_m": 75.9,
+      "source_longueur": "emprise OSM projetée sur l'axe",
+      "plausible": true,
+      "osm_way": 1448326608,
+      "tags_osm": {
+       "level": "-1",
+       "layer": "-1",
+       "bench": "yes"
+      },
+      "geometrie_osm": "surface",
+      "representatif": true
+     }
+    ],
+    "longueur_quai_osm_m": 75.6,
+    "longueur_quai_osm_concordante": true,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.6,
+     1.3
+    ],
+    "acces_quai": [],
+    "sorties": [
+     {
+      "ref": "1",
+      "nom": "Boulevard Saint-Jacques",
+      "pk_surface": 6419.4,
+      "distance_centre_m": 56.5,
+      "cote": "gauche",
+      "decalage_m": 0.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 667338362,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q1999538",
+     "wikipedia": "fr:Saint-Jacques (métro de Paris)",
+     "ref:FR:RATP": "1688",
+     "ref:FR:STIF": "22160",
+     "wheelchair": "no",
+     "STIF:zone": "1",
+     "osm_noeud": 235369898
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     7731367
+    ],
+    "estime": {
+     "longueur_quai_osm_m": false,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   },
+   "situation": "tranchee",
+   "altitude_rail_ngf_m": 51.4,
+   "altitude_sol_ngf_m": 54.3
+  },
+  {
+   "id": "denfert_rochereau",
+   "nom": "Denfert-Rochereau",
+   "pk": 6728.6,
+   "type_quai": "lateral",
+   "cote_quai_sens1": "droite",
+   "cote_quai_sens2": "droite",
+   "longueur_quai_m": 76.0,
+   "profondeur_m": 12.3,
+   "terminus": true,
+   "terminus_ligne": false,
+   "correspondances": [
+    "M4",
+    "RER B"
+   ],
+   "style": "classique",
+   "estime": {
+    "profondeur_m": true,
+    "type_quai": false,
+    "longueur_quai_m": true,
+    "pk": false,
+    "cotes_quai": false
+   },
+   "methode": {
+    "type_quai": "estimation : quais non trouvés dans OSM, quais latéraux supposés",
+    "cotes_quai": "déduit du type de quai",
+    "pk": "milieu des points d'arrêt OSM des deux sens projetés sur l'axe",
+    "longueur_quai_m": "76 m par défaut (rame MP89CC 5 voitures de 75.4 m) ; OSM : — m, non retenu (aucun quai OSM de longueur plausible)",
+    "profondeur_m": "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. Profondeur supposée 12 m (station de 1906 sous chaussée)"
+   },
+   "nom_idfm": "Denfert-Rochereau",
+   "osm_point_arret": 11565234513,
+   "configuration": {
+    "quais": [],
+    "longueur_quai_osm_m": null,
+    "longueur_quai_osm_concordante": false,
+    "voies_a_quai": 2,
+    "decalages_voies_m": [
+     -1.6,
+     1.3
+    ],
+    "acces_quai": [],
+    "sorties": [
+     {
+      "ref": "4",
+      "nom": "Boulevard Saint-Jacques (Les Catacombes)",
+      "pk_surface": 6615.2,
+      "distance_centre_m": -113.4,
+      "cote": "gauche",
+      "decalage_m": 63.1,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 929179137,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "5",
+      "nom": "Avenue René Coty",
+      "pk_surface": 6689.6,
+      "distance_centre_m": -39.0,
+      "cote": "gauche",
+      "decalage_m": 93.9,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 12000510893,
+      "rattachement": "proximité (estimé)",
+      "estime": true
+     },
+     {
+      "ref": "3",
+      "nom": "Avenue du Général Leclerc",
+      "pk_surface": 6709.9,
+      "distance_centre_m": -18.7,
+      "cote": "gauche",
+      "decalage_m": 118.8,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 320952594,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "2",
+      "nom": "Rue Daguerre",
+      "pk_surface": 6724.7,
+      "distance_centre_m": -3.9,
+      "cote": "gauche",
+      "decalage_m": 125.0,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 332327414,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     },
+     {
+      "ref": "1",
+      "nom": "Place Denfert-Rochereau",
+      "pk_surface": 6750.9,
+      "distance_centre_m": 22.3,
+      "cote": "gauche",
+      "decalage_m": 54.6,
+      "sortie_seule": false,
+      "escalier_mecanique": false,
+      "fauteuil": "no",
+      "osm_noeud": 282085302,
+      "rattachement": "zone d'arrêt OSM",
+      "estime": false
+     }
+    ],
+    "tags_osm": {
+     "wikidata": "Q1187054",
+     "wikipedia": "fr:Denfert-Rochereau (métro de Paris)",
+     "ref:FR:RATP": "1902",
+     "ref:FR:STIF": "22151",
+     "wheelchair": "limited",
+     "STIF:zone": "1",
+     "osm_noeud": 4317624988
+    },
+    "facades_de_quai_osm": false,
+    "zones_arret_osm": [
+     7731488
+    ],
+    "estime": {
+     "longueur_quai_osm_m": true,
+     "voies_a_quai": false,
+     "sorties_position_quai": true
+    },
+    "methode": {
+     "quais": "OSM : quais retenus pour la station ; voie et côté d'après leur position par rapport aux voies (convention du contrat : la numérotation ref/description d'OSM peut différer) ; longueur = tag length si présent, sinon emprise projetée sur l'axe ; plausible si 75–110 m ; quai représentatif = surface OSM de préférence",
+     "longueur_quai_osm_m": "moyenne des quais représentatifs plausibles ; concordante si toutes les mesures OSM de la station (tags et emprises) sont à ± 15 m",
+     "voies_a_quai": "OSM : voies railway=subway coupant le profil en travers au centre de la station (±15 m de l'axe)",
+     "acces_quai": "OSM : escaliers / escaliers mécaniques / ascenseurs dont le niveau est celui des quais et qui touchent un quai (≤ 8 m) ; liste vide si rien n'est cartographié",
+     "sorties": "OSM : nœuds railway=subway_entrance (position en surface) ; distance_centre_m = PK de la bouche − PK de la station. Le trajet des couloirs jusqu'au quai n'est pas dans OSM (estime.sorties_position_quai)",
+     "facades_de_quai_osm": "OSM : railway=platform_edge + barrier=platform_doors (état actuel ; installées sur la ligne 1 vers 2009-2011, présence en 2010 non vérifiée)"
+    }
+   },
+   "situation": "souterraine",
+   "altitude_rail_ngf_m": 50.6,
+   "altitude_sol_ngf_m": 62.9,
+   "methode_quai": "Wikipédia « Denfert-Rochereau (métro de Paris) » : deux quais latéraux séparés par les voies ; OSM : pas de quai cartographié pour la ligne 6"
   }
  ],
  "stations_aeriennes": [
   "quai_de_la_gare",
   "chevaleret",
-  "nationale"
+  "nationale",
+  "corvisart",
+  "glaciere"
  ],
  "stations_air_libre": [
   "bel_air",
   "quai_de_la_gare",
   "chevaleret",
-  "nationale"
+  "nationale",
+  "corvisart",
+  "glaciere",
+  "saint_jacques"
  ],
  "sections": [
   {
@@ -7573,7 +10447,7 @@
   },
   {
    "pk_debut": 4619.1,
-   "pk_fin": 4915.0,
+   "pk_fin": 5159.5,
    "type": "tunnel",
    "osm_ways": [
     1123450013
@@ -7581,11 +10455,109 @@
    "layer_osm": [
     "-1"
    ],
-   "longueur_m": 295.9,
+   "longueur_m": 540.4,
    "rail_sur_sol_m": {
-    "min": -10.4,
+    "min": -10.7,
     "max": -4.5,
     "moyen": -7.9
+   },
+   "estime": {
+    "type": false,
+    "hauteur": true
+   },
+   "methode": "OSM : tunnel=yes"
+  },
+  {
+   "pk_debut": 5159.5,
+   "pk_fin": 5305.7,
+   "type": "rampe",
+   "osm_ways": [
+    371959803
+   ],
+   "layer_osm": [
+    "0"
+   ],
+   "longueur_m": 146.2,
+   "rail_sur_sol_m": {
+    "min": -4.3,
+    "max": 1.4,
+    "moyen": -1.2
+   },
+   "estime": {
+    "type": true,
+    "hauteur": true
+   },
+   "methode": "OSM : ni tunnel ni pont, sans layer, entre tunnel et viaduc → trémie / rampe d'accès (déduit)",
+   "hauteur_methode": "rail estimé (profil) − sol IGN",
+   "remarque": "trémie de sortie du tunnel (place d'Italie) puis remblai au milieu du boulevard Auguste-Blanqui ; la moitié est des quais de Corvisart est « partiellement au niveau du sol » (Wikipédia « Corvisart »)"
+  },
+  {
+   "pk_debut": 5305.7,
+   "pk_fin": 6169.9,
+   "type": "viaduc",
+   "osm_ways": [
+    1056275131,
+    1056275130,
+    1056275129,
+    852352984,
+    1315613652
+   ],
+   "layer_osm": [
+    "1",
+    "2"
+   ],
+   "longueur_m": 864.2,
+   "rail_sur_sol_m": {
+    "min": 1.7,
+    "max": 10.8,
+    "moyen": 6.7
+   },
+   "estime": {
+    "type": false,
+    "hauteur": true
+   },
+   "methode": "OSM : bridge=viaduct (ou layer > 0)",
+   "hauteur_methode": "rail estimé (profil) − sol IGN"
+  },
+  {
+   "pk_debut": 6169.9,
+   "pk_fin": 6408.8,
+   "type": "rampe",
+   "osm_ways": [
+    852352986
+   ],
+   "layer_osm": [
+    "0"
+   ],
+   "longueur_m": 238.9,
+   "rail_sur_sol_m": {
+    "min": -4.2,
+    "max": 2.0,
+    "moyen": -0.9
+   },
+   "estime": {
+    "type": true,
+    "hauteur": true
+   },
+   "methode": "OSM : ni tunnel ni pont, sans layer, entre tunnel et viaduc → trémie / rampe d'accès (déduit)",
+   "hauteur_methode": "rail estimé (profil) − sol IGN",
+   "remarque": "fin du viaduc, remblai au milieu du boulevard Saint-Jacques (rail au-dessus de la rue), puis station Saint-Jacques en « tranchée ouverte » ; le tunnel commence au bout ouest des quais (Wikipédia « Saint-Jacques » et « Ligne 6 du métro de Paris »)"
+  },
+  {
+   "pk_debut": 6408.8,
+   "pk_fin": 6854.9,
+   "type": "tunnel",
+   "osm_ways": [
+    371959807
+   ],
+   "layer_osm": [
+    "-2"
+   ],
+   "longueur_m": 446.1,
+   "rail_sur_sol_m": {
+    "min": -12.3,
+    "max": -4.5,
+    "moyen": -9.6
    },
    "estime": {
     "type": false,
@@ -7741,11 +10713,59 @@
   },
   {
    "pk_debut": 4830.0,
-   "pk_fin": 4915.0,
+   "pk_fin": 4980.0,
    "kmh": 35,
    "raison": "courbe",
    "estime": true,
    "methode": "v = 3,6·√(0,65·R) arrondi aux 5 km/h inférieurs, min 20"
+  },
+  {
+   "pk_debut": 4980.0,
+   "pk_fin": 5095.0,
+   "kmh": 25,
+   "raison": "courbe",
+   "estime": true,
+   "methode": "v = 3,6·√(0,65·R) arrondi aux 5 km/h inférieurs, min 20"
+  },
+  {
+   "pk_debut": 5095.0,
+   "pk_fin": 5330.0,
+   "kmh": 70,
+   "raison": "ligne",
+   "estime": true,
+   "methode": "vitesse maximale supposée de la ligne (70 km/h)"
+  },
+  {
+   "pk_debut": 5330.0,
+   "pk_fin": 5435.0,
+   "kmh": 25,
+   "raison": "courbe",
+   "estime": true,
+   "methode": "v = 3,6·√(0,65·R) arrondi aux 5 km/h inférieurs, min 20"
+  },
+  {
+   "pk_debut": 5435.0,
+   "pk_fin": 6595.0,
+   "kmh": 70,
+   "raison": "ligne",
+   "estime": true,
+   "methode": "vitesse maximale supposée de la ligne (70 km/h)"
+  },
+  {
+   "pk_debut": 6595.0,
+   "pk_fin": 6825.0,
+   "kmh": 40,
+   "raison": "courbe",
+   "estime": true,
+   "methode": "v = 3,6·√(0,65·R) arrondi aux 5 km/h inférieurs, min 20"
+  },
+  {
+   "pk_debut": 6825.0,
+   "pk_fin": 6854.9,
+   "kmh": 70,
+   "raison": "ligne",
+   "estime": true,
+   "methode": "vitesse maximale supposée de la ligne (70 km/h)"
   }
  ],
  "courbes": [
@@ -7841,8 +10861,26 @@
   },
   {
    "pk_debut": 4830.0,
-   "pk_fin": 4915.0,
-   "rayon_m": 169.0,
+   "pk_fin": 4975.0,
+   "rayon_m": 152.0,
+   "sens": "droite"
+  },
+  {
+   "pk_debut": 4980.0,
+   "pk_fin": 5090.0,
+   "rayon_m": 104.0,
+   "sens": "gauche"
+  },
+  {
+   "pk_debut": 5330.0,
+   "pk_fin": 5434.9,
+   "rayon_m": 83.0,
+   "sens": "droite"
+  },
+  {
+   "pk_debut": 6594.9,
+   "pk_fin": 6824.9,
+   "rayon_m": 223.0,
    "sens": "droite"
   }
  ],
@@ -8325,7 +11363,105 @@
   },
   {
    "pk_debut": 4740.0,
-   "pk_fin": 4915.0,
+   "pk_fin": 4825.0,
+   "pente_pour_mille": 0.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 4825.0,
+   "pk_fin": 4830.0,
+   "pente_pour_mille": -1.2,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 4830.0,
+   "pk_fin": 5155.0,
+   "pente_pour_mille": -2.6,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5155.0,
+   "pk_fin": 5160.0,
+   "pente_pour_mille": -1.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5160.0,
+   "pk_fin": 5260.0,
+   "pente_pour_mille": 15.8,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5260.0,
+   "pk_fin": 5265.0,
+   "pente_pour_mille": 2.4,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5265.0,
+   "pk_fin": 5350.0,
+   "pente_pour_mille": 0.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5350.0,
+   "pk_fin": 5809.9,
+   "pente_pour_mille": -4.1,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5809.9,
+   "pk_fin": 5814.9,
+   "pente_pour_mille": -1.5,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5814.9,
+   "pk_fin": 5899.9,
+   "pente_pour_mille": 0.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 5899.9,
+   "pk_fin": 6319.9,
+   "pente_pour_mille": 2.1,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 6319.9,
+   "pk_fin": 6404.9,
+   "pente_pour_mille": 0.0,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 6404.9,
+   "pk_fin": 6409.9,
+   "pente_pour_mille": -1.1,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 6409.9,
+   "pk_fin": 6684.9,
+   "pente_pour_mille": -2.8,
+   "estime": true,
+   "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
+  },
+  {
+   "pk_debut": 6684.9,
+   "pk_fin": 6854.9,
    "pente_pour_mille": 0.0,
    "estime": true,
    "methode": "points de contrôle : paliers de station (sol IGN − profondeur estimée, ou + hauteur de viaduc), portails de tunnel, viaduc à 7,5 m et pont de Bercy à 8,5 m au-dessus du sol lissé (estimés) ; pentes ramenées à ≤ 40 ‰"
@@ -8340,11 +11476,13 @@
    "methode": "OSM : somme des voies de la boucle de retournement (boucle_nation)"
   },
   {
-   "station": "place_d_italie",
+   "station": "denfert_rochereau",
    "type": "ligne_continue",
-   "longueur_m": 132.4,
+   "longueur_m": 126.3,
    "estime": false,
-   "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé au-delà du centre du quai jusqu'à la fin de l'axe (pas de retournement réel ici)"
+   "terminus_provisoire_jeu": true,
+   "description": "Denfert-Rochereau n'est pas un terminus réel : la ligne 6 continue en tunnel vers Raspail et Charles de Gaulle - Étoile. OSM ne cartographie autour de la station (±600 m) ni voie de retournement, ni boucle, ni communication entre les voies de la ligne 6 : deux voies directes encadrant deux quais latéraux. Aiguilles les plus proches : la bretelle double entre Place d'Italie et Corvisart (voir aiguillages) ; raccordement avec la ligne 4 entre Raspail et Edgar Quinet (Wikipédia, hors de l'axe du jeu). Le jeu en fait un terminus provisoire de fin de trajet (changement de cabine à quai).",
+   "methode": "OSM : voies railway=subway ref=6 des tuiles m6_couloir_06750 à 07350 (aucune hors des itinéraires 3328764 / 123912) ; l'axe est prolongé au-delà du centre du quai jusqu'à la fin de l'axe"
   },
   {
    "station": "place_d_italie",
@@ -9649,7 +12787,7 @@
    "pointe": "sens2",
    "vers": "raccord",
    "estime": false,
-   "hors_axe": true,
+   "hors_axe": false,
    "osm_noeuds": [
     10274302324
    ],
@@ -9664,19 +12802,19 @@
    "pointe": "sens1",
    "vers": "voie_de_service",
    "estime": false,
-   "hors_axe": true,
+   "hors_axe": false,
    "osm_noeuds": [
     10274300889
    ],
    "methode": "OSM : voie déviée raccordée à la voie principale"
   },
   {
-   "pk": 5090.5,
+   "pk": 5090.4,
    "type": "croisement",
    "voie": 0,
    "cote": "droite",
    "estime": false,
-   "hors_axe": true,
+   "hors_axe": false,
    "osm_noeuds": [
     10274300888
    ],
@@ -9690,14 +12828,14 @@
    "pointe": "sens2",
    "vers": "voie_de_service",
    "estime": false,
-   "hors_axe": true,
+   "hors_axe": false,
    "osm_noeuds": [
     10274300896
    ],
    "methode": "OSM : voie déviée raccordée à la voie principale"
   },
   {
-   "pk": 5178.3,
+   "pk": 5178.2,
    "type": "bretelle",
    "voie": 0,
    "cote": "gauche",
@@ -9706,7 +12844,7 @@
    "pointe_voie1": "sens2",
    "longueur_m": 26.0,
    "estime": true,
-   "hors_axe": true,
+   "hors_axe": false,
    "osm_noeuds": [
     5975641790,
     5975641791
@@ -9835,6 +12973,70 @@
    "type_osm": "residential",
    "section": "viaduc",
    "osm_way": 4018055
+  },
+  {
+   "pk": 5471.3,
+   "nature": "rue",
+   "nom": "Rue Barrault",
+   "type_osm": "residential",
+   "section": "viaduc",
+   "osm_way": 113963852
+  },
+  {
+   "pk": 5666.7,
+   "nature": "rue",
+   "nom": "Rue Vergniaud",
+   "type_osm": "residential",
+   "section": "viaduc",
+   "osm_way": 1316018550
+  },
+  {
+   "pk": 5803.1,
+   "nature": "rue",
+   "nom": "Rue de la Glacière",
+   "type_osm": "tertiary",
+   "section": "viaduc",
+   "osm_way": 4039520
+  },
+  {
+   "pk": 5933.1,
+   "nature": "rue",
+   "nom": "Accès Parking Abonnés",
+   "type_osm": "service",
+   "section": "viaduc",
+   "osm_way": 256781194
+  },
+  {
+   "pk": 6028.6,
+   "nature": "rue",
+   "nom": "rue",
+   "type_osm": "pedestrian",
+   "section": "viaduc",
+   "osm_way": 256781198
+  },
+  {
+   "pk": 6060.6,
+   "nature": "rue",
+   "nom": "Boulevard Auguste Blanqui",
+   "type_osm": "residential",
+   "section": "viaduc",
+   "osm_way": 171902967
+  },
+  {
+   "pk": 6065.2,
+   "nature": "rue",
+   "nom": "rue",
+   "type_osm": "pedestrian",
+   "section": "viaduc",
+   "osm_way": 1315617096
+  },
+  {
+   "pk": 6144.5,
+   "nature": "rue",
+   "nom": "rue",
+   "type_osm": "pedestrian",
+   "section": "viaduc",
+   "osm_way": 1315617096
   }
  ]
 }

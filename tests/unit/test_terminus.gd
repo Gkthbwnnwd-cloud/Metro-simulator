@@ -53,6 +53,10 @@ func test_trouver_inverse() -> void:
 	var m6 := LineData.charger("res://data/lines/M6.json")
 	var t6 := Trajet.creer("nation_place_italie", d["nation_place_italie"], m6, 75.4)
 	verifier_egal(Terminus.trouver_inverse(d, t6), "place_italie_nation", "ligne 6 : retour vers Nation")
+	var td := Trajet.creer("nation_denfert_rochereau", d["nation_denfert_rochereau"], m6, 75.4)
+	verifier_egal(Terminus.trouver_inverse(d, td), "denfert_rochereau_nation", "Denfert-Rochereau : retour vers Nation")
+	var tn := Trajet.creer("denfert_rochereau_nation", d["denfert_rochereau_nation"], m6, 75.4)
+	verifier_egal(Terminus.trouver_inverse(d, tn), "nation_denfert_rochereau", "Nation : on repart vers Denfert-Rochereau, pas vers Place d'Italie")
 
 
 func test_arrivee_propose_changement() -> void:

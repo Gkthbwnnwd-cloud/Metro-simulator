@@ -32,5 +32,23 @@
     "voyageurs": 300,
     "temps_arret_s": 15,
     "rame": "MP89CC_5"
+  },
+  "nation_denfert_rochereau": {
+    "nom": "Nation → Denfert-Rochereau",
+    "ligne": "M6",
+    "sens": 1,
+    "stations": ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy", "quai_de_la_gare", "chevaleret", "nationale", "place_d_italie", "corvisart", "glaciere", "saint_jacques", "denfert_rochereau"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
+  },
+  "denfert_rochereau_nation": {
+    "nom": "Denfert-Rochereau → Nation",
+    "ligne": "M6",
+    "sens": -1,
+    "stations": ["denfert_rochereau", "saint_jacques", "glaciere", "corvisart", "place_d_italie", "nationale", "chevaleret", "quai_de_la_gare", "bercy", "dugommier", "daumesnil", "bel_air", "picpus", "nation"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
   }
 }

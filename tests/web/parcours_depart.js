@@ -21,7 +21,7 @@ async function versSens(T, premiereFois) {
   await T.toucher("Conduire");
   await T.attendreEcran("choix_ligne");
   const b = await boutonsEcran(page);
-  verifier(b[1] === "Ligne 6 : Nation ⇄ Place d'Italie" && b[2] === "Ligne 1 : prototype",
+  verifier(b[1] === "Ligne 6 : Nation ⇄ Denfert-Rochereau" && b[2] === "Ligne 1 : prototype",
     orientation + " : Ligne 6 en premier, puis Ligne 1 (vu : " + b.join(", ") + ")");
   if (premiereFois) {
     verifier(b.indexOf("Même départ que la dernière fois") < 0, orientation + " : pas de « Même départ » au premier lancement");
@@ -41,11 +41,11 @@ async function depart(T) {
   await T.toucherId("bouton-ligne-6");
   await T.attendreEcran("depart_sens");
 
-  await toucherExact(T, "Vers Place d'Italie");
+  await toucherExact(T, "Vers Denfert-Rochereau");
   await T.attendreEcran("depart_station");
   let b = await boutonsEcran(page);
   verifier(JSON.stringify(b.slice(1)) === JSON.stringify(["Nation", "Picpus", "Bel-Air", "Daumesnil", "Dugommier",
-    "Bercy", "Quai de la Gare", "Chevaleret", "Nationale"]), orientation + " : stations vers Place d'Italie dans l'ordre (" + b.join(", ") + ")");
+    "Bercy", "Quai de la Gare", "Chevaleret", "Nationale", "Place d'Italie", "Corvisart", "Glacière", "Saint-Jacques"]), orientation + " : stations vers Denfert-Rochereau dans l'ordre (" + b.join(", ") + ")");
   await T.auditer({ verifierFocus: true });
   await toucherExact(T, "Bercy");
   await T.attendreEcran("depart_heure");
@@ -61,7 +61,7 @@ async function depart(T) {
   await T.auditer({ verifierFocus: true });
   await toucherExact(T, "Pluie");
   await T.attendreEcran("depart_resume");
-  const phrase = "Départ de Bercy vers Place d'Italie, 8 h, pluie";
+  const phrase = "Départ de Bercy vers Denfert-Rochereau, 8 h, pluie";
   verifier((await page.textContent("#ecran")).indexOf(phrase) >= 0, orientation + " : le résumé dit « " + phrase + " »");
   verifier((await T.voixDites()).indexOf(phrase) >= 0, orientation + " : le résumé est lu à voix haute");
   await T.auditer({ verifierFocus: true });
@@ -80,7 +80,7 @@ async function depart(T) {
   await T.attendreEcran("depart_resume");
   await T.toucherId("bouton-commencer-trajet");
   const d = await T.derniere("demarrer");
-  verifier(d && d.trajet === "nation_place_italie" && d.station_depart === "bercy" && d.heure_s === 28800 &&
+  verifier(d && d.trajet === "nation_denfert_rochereau" && d.station_depart === "bercy" && d.heure_s === 28800 &&
     d.meteo === "pluie" && d.reglages && d.reglages.main, orientation + " : demarrer envoie trajet, station, heure et météo (" +
     JSON.stringify(d && { t: d.trajet, s: d.station_depart, h: d.heure_s, m: d.meteo }) + ")");
   verifier(await T.enPartie(), orientation + " : Commencer lance la partie");
@@ -99,12 +99,12 @@ async function depart(T) {
 
   // Autre sens, heure « Maintenant », météo « Selon la saison ».
   await versSens(T, false);
-  const sens = await page.locator("#ecran button", { hasText: "Vers Place d'Italie" }).textContent();
+  const sens = await page.locator("#ecran button", { hasText: "Vers Denfert-Rochereau" }).textContent();
   verifier(/Votre dernier choix/.test(sens), orientation + " : le sens choisi la dernière fois est indiqué");
   await toucherExact(T, "Vers Nation");
   await T.attendreEcran("depart_station");
   b = await boutonsEcran(page);
-  verifier(b[1] === "Place d'Italie" && b[b.length - 1] === "Picpus" && b.indexOf("Nation") < 0,
+  verifier(b[1] === "Denfert-Rochereau" && b[b.length - 1] === "Picpus" && b.indexOf("Nation") < 0,
     orientation + " : stations vers Nation dans l'ordre (" + b.join(", ") + ")");
   verifier(/Votre dernier choix/.test(await page.locator("#ecran button", { hasText: "Bercy" }).textContent()),
     orientation + " : la station choisie la dernière fois est indiquée");
@@ -116,7 +116,7 @@ async function depart(T) {
     orientation + " : résumé avec maintenant et la saison");
   await T.toucherId("bouton-commencer-trajet");
   const d2 = await T.derniere("demarrer");
-  verifier(d2 && d2.trajet === "place_italie_nation" && d2.station_depart === "place_d_italie" &&
+  verifier(d2 && d2.trajet === "denfert_rochereau_nation" && d2.station_depart === "place_d_italie" &&
     Number.isInteger(d2.heure_s) && ["soleil", "nuageux", "pluie", "neige"].indexOf(d2.meteo) >= 0,
     orientation + " : Maintenant et Selon la saison donnent une heure et une météo réelles");
   await page.evaluate(function () { window.MetroMaquette.pause(); });

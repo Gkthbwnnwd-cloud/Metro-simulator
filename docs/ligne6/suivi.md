@@ -26,6 +26,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
 - ✅ Son vérifié : limiteur + plafond doux, volumes lissés, polyphonie bornée, alerte si son bloqué, souffle du tunnel et joints forts à grande vitesse ; test automatique `tests/web/test_son.js`
 - ✅ Stations Nation → Place d'Italie vérifiées une par une (`docs/ligne6/verification_stations.md`)
+- ✅ Prolongement Place d'Italie → Denfert-Rochereau (Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : données vérifiées, PK existants inchangés, trajets `nation_denfert_rochereau` / `denfert_rochereau_nation` (pas encore dans le menu de départ ni annonces vocales)
 - ✅ Son du jeu rétabli dans le navigateur (bus des voix qui bouclait) ; secours iOS 26 ; bouton « Tester le son » avec cause probable
 - ✅ Station dépassée : jamais de retour automatique ; le PCC dit de poursuivre ; recul au levier sur autorisation radio (150 m, 10 km/h au plus)
 - ⏳ Radio PCC encore plus fréquente (incidents, obstacles, vent, travaux)

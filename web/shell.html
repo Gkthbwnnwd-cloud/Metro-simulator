@@ -395,7 +395,7 @@ window.MetroCreditsDonnees = {
  ]
 };
 // ===== data/trajets.json + data/lines/M6.json (ligne 6) =====
-window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nation → Place d'Italie", "stations": [{"id": "nation", "nom": "Nation"}, {"id": "picpus", "nom": "Picpus"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "bercy", "nom": "Bercy"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "nationale", "nom": "Nationale"}, {"id": "place_d_italie", "nom": "Place d'Italie"}]}, "place_italie_nation": {"ligne": "M6", "nom": "Place d'Italie → Nation", "stations": [{"id": "place_d_italie", "nom": "Place d'Italie"}, {"id": "nationale", "nom": "Nationale"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "bercy", "nom": "Bercy"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "picpus", "nom": "Picpus"}, {"id": "nation", "nom": "Nation"}]}};
+window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": "Denfert-Rochereau → Nation", "stations": [{"id": "denfert_rochereau", "nom": "Denfert-Rochereau"}, {"id": "saint_jacques", "nom": "Saint-Jacques"}, {"id": "glaciere", "nom": "Glacière"}, {"id": "corvisart", "nom": "Corvisart"}, {"id": "place_d_italie", "nom": "Place d'Italie"}, {"id": "nationale", "nom": "Nationale"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "bercy", "nom": "Bercy"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "picpus", "nom": "Picpus"}, {"id": "nation", "nom": "Nation"}]}, "nation_denfert_rochereau": {"ligne": "M6", "nom": "Nation → Denfert-Rochereau", "stations": [{"id": "nation", "nom": "Nation"}, {"id": "picpus", "nom": "Picpus"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "bercy", "nom": "Bercy"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "nationale", "nom": "Nationale"}, {"id": "place_d_italie", "nom": "Place d'Italie"}, {"id": "corvisart", "nom": "Corvisart"}, {"id": "glaciere", "nom": "Glacière"}, {"id": "saint_jacques", "nom": "Saint-Jacques"}, {"id": "denfert_rochereau", "nom": "Denfert-Rochereau"}]}, "nation_place_italie": {"ligne": "M6", "nom": "Nation → Place d'Italie", "stations": [{"id": "nation", "nom": "Nation"}, {"id": "picpus", "nom": "Picpus"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "bercy", "nom": "Bercy"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "nationale", "nom": "Nationale"}, {"id": "place_d_italie", "nom": "Place d'Italie"}]}, "place_italie_nation": {"ligne": "M6", "nom": "Place d'Italie → Nation", "stations": [{"id": "place_d_italie", "nom": "Place d'Italie"}, {"id": "nationale", "nom": "Nationale"}, {"id": "chevaleret", "nom": "Chevaleret"}, {"id": "quai_de_la_gare", "nom": "Quai de la Gare"}, {"id": "bercy", "nom": "Bercy"}, {"id": "dugommier", "nom": "Dugommier"}, {"id": "daumesnil", "nom": "Daumesnil"}, {"id": "bel_air", "nom": "Bel-Air"}, {"id": "picpus", "nom": "Picpus"}, {"id": "nation", "nom": "Nation"}]}};
 // ===== stockage.js =====
 // Stockage local : réglages, sauvegarde de partie, drapeaux.
 // Tout accès à localStorage / sessionStorage est protégé par try/catch :
@@ -1887,8 +1887,10 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
   const D = window.MetroDepartDonnees || {};
 
   M.SENS_L6 = [
-    { trajet: "nation_place_italie", mot: "Vers Place d'Italie", vers: "Place d'Italie", desc: "De Nation à Place d'Italie." },
-    { trajet: "place_italie_nation", mot: "Vers Nation", vers: "Nation", desc: "De Place d'Italie à Nation." }
+    { trajet: "nation_denfert_rochereau", mot: "Vers Denfert-Rochereau", vers: "Denfert-Rochereau", desc: "De Nation à Denfert-Rochereau : toute la ligne du jeu." },
+    { trajet: "denfert_rochereau_nation", mot: "Vers Nation", vers: "Nation", desc: "De Denfert-Rochereau à Nation : toute la ligne du jeu." },
+    { trajet: "nation_place_italie", mot: "Nation – Place d'Italie", vers: "Place d'Italie", desc: "Trajet court, de Nation à Place d'Italie." },
+    { trajet: "place_italie_nation", mot: "Place d'Italie – Nation", vers: "Nation", desc: "Trajet court, de Place d'Italie à Nation." }
   ];
   M.HEURES = [
     { valeur: "maintenant", mot: "Maintenant", desc: "L'heure de votre iPhone." },
@@ -1957,14 +1959,14 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
 
   M.conduire = function () {
     choix = S.lireDernierDepart();
-    const l6 = E.bouton({ icone: "ligne", mot: "Ligne 6 : Nation ⇄ Place d'Italie", classe: "principal",
-      desc: "Dix stations, et le viaduc au-dessus de la Seine.", id: "bouton-ligne-6",
+    const l6 = E.bouton({ icone: "ligne", mot: "Ligne 6 : Nation ⇄ Denfert-Rochereau", classe: "principal",
+      desc: "Quatorze stations et deux viaducs, dont celui au-dessus de la Seine.", id: "bouton-ligne-6",
       action: function () { memoriser("ligne", "M6"); M.departSens(); } });
     // La flèche ⇄ est cachée à VoiceOver (lue sinon « flèche gauche droite »).
     const mot = l6.querySelector(".mot");
     mot.textContent = "Ligne 6 : Nation ";
     mot.appendChild(E.el("span", { "aria-hidden": "true", texte: "⇄ " }));
-    mot.appendChild(document.createTextNode("Place d'Italie"));
+    mot.appendChild(document.createTextNode("Denfert-Rochereau"));
     const liste = [l6, E.bouton({ icone: "train", mot: "Ligne 1 : prototype", id: "bouton-ligne-1",
       desc: "Château de Vincennes, Bérault et Saint-Mandé.",
       action: function () { memoriser("ligne", "M1"); M.trajetsLigne1(); } })];
@@ -1979,7 +1981,7 @@ window.MetroDepartDonnees = {"nation_place_italie": {"ligne": "M6", "nom": "Nati
   M.departSens = function () {
     const options = M.SENS_L6.map(function (s) { return { valeur: s.trajet, mot: s.mot, desc: s.desc }; });
     E.afficher({ id: "depart_sens", titre: "Dans quel sens ?", retour: M.conduire,
-      contenu: [E.para("Ligne 6, entre Nation et Place d'Italie.", "lu"),
+      contenu: [E.para("Ligne 6, entre Nation et Denfert-Rochereau.", "lu"),
         E.grille(boutons(options, choix.trajet, "sens", function (v) {
           memoriser("trajet", v);
           if (!station(choix)) memoriser("station", stationsDepart(v)[0].id);

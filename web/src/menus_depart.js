@@ -12,8 +12,10 @@
   const D = window.MetroDepartDonnees || {};
 
   M.SENS_L6 = [
-    { trajet: "nation_place_italie", mot: "Vers Place d'Italie", vers: "Place d'Italie", desc: "De Nation à Place d'Italie." },
-    { trajet: "place_italie_nation", mot: "Vers Nation", vers: "Nation", desc: "De Place d'Italie à Nation." }
+    { trajet: "nation_denfert_rochereau", mot: "Vers Denfert-Rochereau", vers: "Denfert-Rochereau", desc: "De Nation à Denfert-Rochereau : toute la ligne du jeu." },
+    { trajet: "denfert_rochereau_nation", mot: "Vers Nation", vers: "Nation", desc: "De Denfert-Rochereau à Nation : toute la ligne du jeu." },
+    { trajet: "nation_place_italie", mot: "Nation – Place d'Italie", vers: "Place d'Italie", desc: "Trajet court, de Nation à Place d'Italie." },
+    { trajet: "place_italie_nation", mot: "Place d'Italie – Nation", vers: "Nation", desc: "Trajet court, de Place d'Italie à Nation." }
   ];
   M.HEURES = [
     { valeur: "maintenant", mot: "Maintenant", desc: "L'heure de votre iPhone." },
@@ -82,14 +84,14 @@
 
   M.conduire = function () {
     choix = S.lireDernierDepart();
-    const l6 = E.bouton({ icone: "ligne", mot: "Ligne 6 : Nation ⇄ Place d'Italie", classe: "principal",
-      desc: "Dix stations, et le viaduc au-dessus de la Seine.", id: "bouton-ligne-6",
+    const l6 = E.bouton({ icone: "ligne", mot: "Ligne 6 : Nation ⇄ Denfert-Rochereau", classe: "principal",
+      desc: "Quatorze stations et deux viaducs, dont celui au-dessus de la Seine.", id: "bouton-ligne-6",
       action: function () { memoriser("ligne", "M6"); M.departSens(); } });
     // La flèche ⇄ est cachée à VoiceOver (lue sinon « flèche gauche droite »).
     const mot = l6.querySelector(".mot");
     mot.textContent = "Ligne 6 : Nation ";
     mot.appendChild(E.el("span", { "aria-hidden": "true", texte: "⇄ " }));
-    mot.appendChild(document.createTextNode("Place d'Italie"));
+    mot.appendChild(document.createTextNode("Denfert-Rochereau"));
     const liste = [l6, E.bouton({ icone: "train", mot: "Ligne 1 : prototype", id: "bouton-ligne-1",
       desc: "Château de Vincennes, Bérault et Saint-Mandé.",
       action: function () { memoriser("ligne", "M1"); M.trajetsLigne1(); } })];
@@ -104,7 +106,7 @@
   M.departSens = function () {
     const options = M.SENS_L6.map(function (s) { return { valeur: s.trajet, mot: s.mot, desc: s.desc }; });
     E.afficher({ id: "depart_sens", titre: "Dans quel sens ?", retour: M.conduire,
-      contenu: [E.para("Ligne 6, entre Nation et Place d'Italie.", "lu"),
+      contenu: [E.para("Ligne 6, entre Nation et Denfert-Rochereau.", "lu"),
         E.grille(boutons(options, choix.trajet, "sens", function (v) {
           memoriser("trajet", v);
           if (!station(choix)) memoriser("station", stationsDepart(v)[0].id);

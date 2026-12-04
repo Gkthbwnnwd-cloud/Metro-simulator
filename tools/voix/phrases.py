@@ -27,7 +27,7 @@ LIGNE6 = [
     ("chevaleret", "Chevaleret", []), ("nationale", "Nationale", []),
     ("place_d_italie", "Place d'Italie", ["M5", "M7"]),
 ]
-TERMINUS = {"nation", "place_d_italie", "la_defense", "chateau_de_vincennes"}
+TERMINUS = {"nation", "place_d_italie", "denfert_rochereau", "la_defense", "chateau_de_vincennes"}
 LIMITES = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80]
 
 

@@ -75,7 +75,8 @@ function auditDansPage(limites) {
   if (!limites.motsCoupesPermis) {
     Array.from(document.querySelectorAll("#ui .mot, #ui .desc, #ui h1, #ui h2")).filter(visible).forEach(function (e) {
       Array.from(e.childNodes).filter(function (n) { return n.nodeType === 3; }).forEach(function (n) {
-        const re = /\S+/g;
+        // Un nom composé (Denfert-Rochereau) peut passer à la ligne après son trait d'union.
+        const re = /[^\s-]+/g;
         let m;
         while ((m = re.exec(n.textContent))) {
           const r = document.createRange();
@@ -128,13 +129,17 @@ const CLES_REGLAGES = {
 const NB_CLES = Object.keys(CLES_REGLAGES).length; // 26
 // Actions de la couche VoiceOver ({"type":"conduite"}, docs/contrats/pont_web.md).
 const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause"];
-const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes", "nation_place_italie", "place_italie_nation"];
+const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes", "nation_place_italie", "place_italie_nation",
+  "nation_denfert_rochereau", "denfert_rochereau_nation"];
 // Stations de départ possibles (data/trajets.json, sans le terminus d'arrivée) et météos permises.
 const STATIONS_L6 = ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy", "quai_de_la_gare",
   "chevaleret", "nationale", "place_d_italie"];
+const STATIONS_L6_DENFERT = STATIONS_L6.concat(["corvisart", "glaciere", "saint_jacques", "denfert_rochereau"]);
 const DEPARTS = {
   nation_place_italie: STATIONS_L6.slice(0, -1),
-  place_italie_nation: STATIONS_L6.slice().reverse().slice(0, -1)
+  place_italie_nation: STATIONS_L6.slice().reverse().slice(0, -1),
+  nation_denfert_rochereau: STATIONS_L6_DENFERT.slice(0, -1),
+  denfert_rochereau_nation: STATIONS_L6_DENFERT.slice().reverse().slice(0, -1)
 };
 const METEOS = ["soleil", "nuageux", "pluie", "neige"];
 

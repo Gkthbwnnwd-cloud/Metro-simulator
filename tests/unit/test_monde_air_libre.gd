@@ -70,9 +70,36 @@ func test_viaduc_tranchee_station_aerienne() -> void:
 	var gare := _morceau(plan, 3454.9)
 	verifier(gare.get_node_or_null("Verriere") != null, "verrière à Quai de la Gare")
 	gare.free()
-	verifier_egal(plan.portails.size(), 4, "quatre têtes de tunnel")
+	verifier_egal(plan.portails.size(), 6, "six têtes de tunnel (Bel-Air, Bercy, place des Alpes, Corvisart, Saint-Jacques)")
 	verifier(plan.ambiance(PK_VIADUC) > 1.5, "ambiance d'air libre sur le viaduc")
 	verifier(plan.ambiance(2300.0) < 0.5, "tunnel sombre loin des têtes")
+
+
+## Prolongement vers Denfert-Rochereau : Corvisart (remblai), viaduc du boulevard
+## Auguste-Blanqui, Glacière, remblai et tranchée de Saint-Jacques, Denfert souterraine.
+func test_prolongement_denfert_rochereau() -> void:
+	var defs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trajets.json"))
+	var t := Trajet.creer("nation_denfert_rochereau", defs["nation_denfert_rochereau"], _ligne(), 75.0)
+	var plan := PlanLigne.new(t)
+	verifier(plan.pk_max > 6728.6, "le plan couvre Denfert-Rochereau")
+	for pk in [5200.0, 5305.7, 5600.0, 5856.8, 6250.0, 6362.9, 6728.6]:
+		var n := _morceau(plan, pk)
+		var s: int = n.get_meta("sommets", 0)
+		verifier(s > 1000, "morceau au PK %d non vide (%d)" % [pk, s])
+		verifier(s < MAX_SOMMETS, "morceau au PK %d borné (%d)" % [pk, s])
+		n.free()
+	var gl := _morceau(plan, 5856.8)
+	verifier(gl.get_node_or_null("Verriere") != null, "verrière à Glacière")
+	gl.free()
+	verifier_egal(str(plan.zone_a(6362.9)["situation"]), "tranchee", "Saint-Jacques en tranchée")
+	verifier(plan.ambiance(5600.0) > 1.5, "air libre sur le viaduc Auguste-Blanqui")
+	verifier(plan.ambiance(6600.0) < 1.5, "tunnel vers Denfert-Rochereau")
+	var m := Monde.new()
+	m.construire(t)
+	verifier_egal(m.zone(t.r_de(5856.8)), "station", "Glacière est une station")
+	verifier_egal(m.zone(t.r_de(5600.0)), "air_libre", "viaduc à l'air libre")
+	verifier_egal(m.zone(t.r_de(6728.6)), "station", "Denfert-Rochereau est une station")
+	m.free()
 
 
 func test_immeubles_pres_du_viaduc() -> void:

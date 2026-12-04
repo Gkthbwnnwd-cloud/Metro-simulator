@@ -61,13 +61,19 @@ static func trouver_inverse(p_trajets: Dictionary, t: Trajet) -> String:
 	if t.arrets.is_empty():
 		return ""
 	var arrivee := str((t.arrets[t.arrets.size() - 1]["station"] as Dictionary).get("id", ""))
+	var depart := str((t.arrets[0]["station"] as Dictionary).get("id", ""))
+	# D'abord le trajet exactement inverse (Denfert → Nation puis Nation → Denfert).
+	var repli := ""
 	for id in p_trajets.keys():
 		var d: Dictionary = p_trajets[id]
 		var st: Array = d.get("stations", [])
 		if int(d.get("sens", 1)) == -t.sens and not st.is_empty() and str(st[0]) == arrivee \
 				and (t.ligne.id == "" or str(d.get("ligne", t.ligne.id)) == t.ligne.id):
-			return str(id)
-	return ""
+			if str(st[st.size() - 1]) == depart:
+				return str(id)
+			if repli == "":
+				repli = str(id)
+	return repli
 
 
 func actif() -> bool:
@@ -102,6 +108,8 @@ func note_reelle() -> String:
 	match str(station_arrivee().get("id", "")):
 		"place_d_italie":
 			return "Sur la vraie ligne 6, Place d'Italie n'est pas un terminus : la ligne continue vers Charles de Gaulle Étoile. Ici, c'est un terminus partiel pour le jeu."
+		"denfert_rochereau":
+			return "Sur la vraie ligne 6, Denfert-Rochereau n'est pas un terminus : la ligne continue vers Raspail et Charles de Gaulle Étoile. Ici, c'est un terminus partiel pour le jeu."
 		"nation":
 			if mode == "boucle":
 				return "Comme sur la vraie ligne 6, la rame fait demi-tour par la boucle de Nation."

@@ -1,4 +1,4 @@
-"""Construit data/lines/M6.json (ligne 6, tronçon Nation ⇄ Place d'Italie) et
+"""Construit data/lines/M6.json (ligne 6, tronçon Nation ⇄ Denfert-Rochereau) et
 data/lines/M6_environnement.json (abords des parties aériennes).
 
 Usage : python3 tools/data_pipeline/construire_ligne6.py [--hors-ligne]
@@ -10,8 +10,11 @@ METRO_HORS_LIGNE=1), aucun accès réseau.
 Même schéma que M1.json (version 2) plus : `troncon`, `altitude_reference_ngf_m`,
 `axe.sol`, `sections`, `stations_aeriennes`, `boucle_nation`, `franchissements`.
 PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, environ 84 m avant le
-centre du quai de Nation ; PK croissants vers Place d'Italie (= sens 1). Les bornes de
-l'axe sont figées (AXE_BRUT_M) pour garder les PK du jeu et le cache IGN.
+centre du quai de Nation ; PK croissants vers Denfert-Rochereau (= sens 1). Le début de
+l'axe est figé (AXE_BRUT_M) pour garder les PK du jeu et le cache IGN ; seule la fin a
+été repoussée (04/12/2026) pour le prolongement Place d'Italie → Denfert-Rochereau
+(Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : les PK de Nation à Place
+d'Italie sont inchangés.
 """
 from __future__ import annotations
 
@@ -52,8 +55,15 @@ ENTRAXE_M = 3.3
 # construction du 29/11/2026 (alors « 100 m avant / après » des centres de Nation et
 # de Place d'Italie, mal placés à cause des quais des lignes 1 et 5) : garder les
 # mêmes bornes conserve tous les PK du jeu et le cache d'altitudes IGN de l'axe.
-# Centres corrigés le 03/12/2026 : Nation à PK ≈ 84 m, Place d'Italie ≈ 132 m avant la fin.
-AXE_BRUT_M = (245.14715280532528, 5164.3950439436885)
+# Centres corrigés le 03/12/2026 : Nation à PK ≈ 84 m. Fin de l'axe repoussée le
+# 04/12/2026 (ancienne fin : 5164.3950439436885, 132 m après Place d'Italie) jusqu'à
+# environ 131 m après le centre de Denfert-Rochereau (prolongement) ; le début ne change pas.
+AXE_BRUT_M = (245.14715280532528, 7105.0)
+# Origine du repère local et altitude de référence, figées (valeurs de la construction
+# Nation → Place d'Italie) : le prolongement vers Denfert-Rochereau ne déplace ni les
+# coordonnées ni les altitudes déjà utilisées par le jeu.
+ORIGINE_L93 = (654000.0, 6860000.0)
+REF_NGF_M = 44.0
 DEMI_FENETRE_COURBE = 5
 RAYON_MAX_COURBE = 1500.0
 LONGUEUR_MIN_COURBE = 15.0
@@ -68,9 +78,10 @@ ECART_MAX_QUAI_M = 8.0
 # sens, s'ils sont à moins de cette distance l'un de l'autre (le long de l'axe).
 ECART_MAX_ARRETS_M = 90.0
 STATIONS_OSM = ["Nation", "Picpus", "Bel-Air", "Daumesnil", "Dugommier", "Bercy",
-                "Quai de la Gare", "Chevaleret", "Nationale", "Place d'Italie"]
+                "Quai de la Gare", "Chevaleret", "Nationale", "Place d'Italie",
+                "Corvisart", "Glacière", "Saint-Jacques", "Denfert-Rochereau"]
 # Tuiles OSM (API /map) le long de l'itinéraire du sens 1 : PK de l'itinéraire OSM.
-PK_TUILES = np.arange(150.0, 5400.0, 300.0)
+PK_TUILES = np.arange(150.0, 7500.0, 300.0)
 DEMI_TUILE_M = 330.0
 TUILE_NATION = (2.3955, 48.8476, "m6_nation_2.39550_48.84760", 300.0)
 
@@ -78,7 +89,31 @@ TUILE_NATION = (2.3955, 48.8476, "m6_nation_2.39550_48.84760", 300.0)
 # Profondeur du rail sous le sol (IGN) des stations souterraines : stations de
 # 1909 sous chaussée (≈ 6-8 m) ; Bercy peu profonde (rampe vers le viaduc), Place d'Italie plus bas.
 PROFONDEURS = {"nation": 7.0, "picpus": 6.5, "daumesnil": 6.5, "dugommier": 6.5,
-               "bercy": 5.5, "place_d_italie": 8.0}
+               "bercy": 5.5, "place_d_italie": 8.0,
+               # Denfert-Rochereau : « établie plus profondément » que la ligne 4, quais
+               # « partiellement sous la ligne 4 » (Wikipédia) ; rail alors presque au
+               # niveau de celui de Saint-Jacques (la rue monte de 9 m entre les deux).
+               "denfert_rochereau": 12.0}
+# Année d'ouverture (Wikipédia) quand ce n'est pas 1909 (Nation → Place d'Italie).
+OUVERTURE = {"corvisart": 1906, "glaciere": 1906, "saint_jacques": 1906,
+             "denfert_rochereau": 1906}
+# Stations à l'air libre hors du cas général, d'après Wikipédia et OSM (estimé) :
+# - Saint-Jacques : « tranchée ouverte » (Wikipédia, article de la ligne), quais OSM
+#   level=-1 ; OSM ne tague pas la voie (ni tunnel, ni pont, ni layer) ;
+# - Corvisart : « en remblai », quais « à l'extrémité du viaduc et partiellement au
+#   niveau du sol (côté oriental) » (Wikipédia) : rail à peine au-dessus de la rue.
+SITUATIONS_REFERENCES = {"saint_jacques": "tranchee"}
+PROFONDEURS_TRANCHEE = {"saint_jacques": 3.0}   # rail sous la rue (m), sinon 5,5 m
+HAUTEURS_STATION = {"corvisart": 1.5}            # rail au-dessus de la rue (m), sinon 7,5 m
+# Entre ces deux stations, le viaduc du boulevard Auguste-Blanqui franchit la vallée de
+# la Bièvre presque de niveau : pas de points « viaduc à 7,5 m au-dessus du sol » (le rail
+# suit les paliers des stations ; viaduc plus haut au fond de la vallée).
+VIADUC_DE_NIVEAU = ("corvisart", "saint_jacques")
+# Prolongement : au-delà de cette abscisse (fin de l'ancien axe), le sol de l'axe est la
+# médiane de l'IGN au droit de l'axe et de 4 points latéraux (rue), car l'axe passe dans
+# des trémies, un remblai et la tranchée de Saint-Jacques (sol IGN = fond de l'ouvrage).
+PK_DEBUT_PROLONGEMENT = 4915.0
+DECALAGES_SOL_RUE_M = (-22.0, -16.0, 16.0, 22.0)
 PROFONDEUR_TRANCHEE_M = 5.5   # Bel-Air : tranchée ouverte (OSM layer=-1 sans tunnel)
 HAUTEUR_VIADUC_M = 7.5        # rail au-dessus de la chaussée sur le viaduc
 HAUTEUR_PONT_M = 8.5          # rail au-dessus du tablier routier du pont de Bercy
@@ -263,11 +298,15 @@ def profil_rail(s: np.ndarray, sol: np.ndarray, stations: list[dict], sections: 
         za, zb = np.interp(a, s, sol_l), np.interp(b, s, sol_l)
         m = (s >= a) & (s <= b)
         sol_ref[m] = za + (s[m] - a) / (b - a) * (zb - za)
+    pk_st = {st["id"]: st["pk"] for st in stations}
+    niveau = (pk_st.get(VIADUC_DE_NIVEAU[0], np.inf), pk_st.get(VIADUC_DE_NIVEAU[1], -np.inf))
     for sec in sections:
         if sec["type"] not in ("viaduc", "pont"):
             continue
         h = HAUTEUR_PONT_M if sec["type"] == "pont" else HAUTEUR_VIADUC_M
         for pk in np.arange(sec["pk_debut"] + 40.0, sec["pk_fin"] - 39.0, 25.0):
+            if niveau[0] < pk < niveau[1]:
+                continue
             ctrl.append((float(pk), float(np.interp(pk, s, sol_ref)) + h, sec["type"]))
     for a, b in zip(sections, sections[1:]):
         if "tunnel" in (a["type"], b["type"]) and {a["type"], b["type"]} & {"rampe", "tranchee"}:
@@ -275,14 +314,14 @@ def profil_rail(s: np.ndarray, sol: np.ndarray, stations: list[dict], sections: 
             ctrl.append((pk, float(np.interp(pk, s, sol_l)) - COUVERTURE_PORTAIL_M, "portail"))
     demi = PALIER_STATION_M / 2
     for st in stations:
-        genre = type_a(st["pk"])
+        genre = situation_station(st, sections)
         z0 = float(np.interp(st["pk"], s, sol_l))
-        if genre == "tunnel":
+        if genre == "souterraine":
             z = z0 - PROFONDEURS[st["id"]]
         elif genre == "tranchee":
-            z = z0 - PROFONDEUR_TRANCHEE_M
+            z = z0 - PROFONDEURS_TRANCHEE.get(st["id"], PROFONDEUR_TRANCHEE_M)
         else:
-            z = z0 + HAUTEUR_VIADUC_M
+            z = z0 + HAUTEURS_STATION.get(st["id"], HAUTEUR_VIADUC_M)
         ctrl = [c for c in ctrl if abs(c[0] - st["pk"]) > demi + 10.0]
         ctrl += [(st["pk"] - demi, z, st["id"]), (st["pk"] + demi, z, st["id"])]
     ctrl.sort()
@@ -302,6 +341,15 @@ def profil_rail(s: np.ndarray, sol: np.ndarray, stations: list[dict], sections: 
     for i in range(len(z) - 2, -1, -1):
         z[i] = min(z[i], z[i + 1] + g * ds[i])
     return z, ctrl
+
+
+def situation_station(st: dict, sections: list[dict]) -> str:
+    """« souterraine », « tranchee » ou « aerienne » : d'après la section OSM au centre
+    du quai, sauf correction tirée des références (SITUATIONS_REFERENCES)."""
+    if st["id"] in SITUATIONS_REFERENCES:
+        return SITUATIONS_REFERENCES[st["id"]]
+    sec = next(x for x in sections if x["pk_debut"] <= st["pk"] <= x["pk_fin"])
+    return {"tunnel": "souterraine", "tranchee": "tranchee"}.get(sec["type"], "aerienne")
 
 
 def segments_profil(s: np.ndarray, rail: np.ndarray) -> list[dict]:
@@ -457,7 +505,33 @@ def corriger_d_apres_references(ligne: dict) -> None:
     un quai en îlot » (Wikipédia, photos), donc portes à gauche dans les deux sens
     (circulation à droite). Vérification station par station :
     docs/ligne6/verification_stations.md."""
+    pk = {s["id"]: s["pk"] for s in ligne["stations"]}
+    remarques = {
+        "corvisart": "trémie de sortie du tunnel (place d'Italie) puis remblai au milieu du "
+                     "boulevard Auguste-Blanqui ; la moitié est des quais de Corvisart est "
+                     "« partiellement au niveau du sol » (Wikipédia « Corvisart »)",
+        "saint_jacques": "fin du viaduc, remblai au milieu du boulevard Saint-Jacques (rail "
+                         "au-dessus de la rue), puis station Saint-Jacques en « tranchée "
+                         "ouverte » ; le tunnel commence au bout ouest des quais (Wikipédia "
+                         "« Saint-Jacques » et « Ligne 6 du métro de Paris »)",
+    }
+    for sec in ligne["sections"]:
+        for ident, texte in remarques.items():
+            if ident in pk and sec["type"] == "rampe" and sec["pk_debut"] < pk[ident] <= sec["pk_fin"]:
+                sec["remarque"] = texte
     for s in ligne["stations"]:
+        if s["id"] in ("corvisart", "denfert_rochereau") and s["estime"]["type_quai"]:
+            # Pas de quai de la ligne 6 dans OSM ; Wikipédia : « deux quais séparés par
+            # les voies » (Corvisart) ; « au nombre de deux par point d'arrêt, ils sont
+            # séparés par les voies » (Denfert-Rochereau) : portes à droite.
+            s["type_quai"] = "lateral"
+            s["cote_quai_sens1"] = "droite"
+            s["cote_quai_sens2"] = "droite"
+            s["estime"]["type_quai"] = False
+            s["estime"]["cotes_quai"] = False
+            s["methode_quai"] = ("Wikipédia « " + s["nom"] + " (métro de Paris) » : deux quais "
+                                 "latéraux séparés par les voies ; OSM : pas de quai cartographié "
+                                 "pour la ligne 6")
         if s["id"] == "nation":
             s["type_quai"] = "central"
             s["cote_quai_sens1"] = "gauche"
@@ -504,12 +578,13 @@ def construire() -> tuple[dict, dict]:
     s = geometrie.abscisses(axe)
     longueur = float(s[-1])
     rep = aiguillages.Repere(axe, brut, pk0)
-    origine = axe_mod.origine_ronde(axe)
+    origine = ORIGINE_L93
 
     # Sol (IGN) le long de l'axe.
     lonlat = _vers_lonlat(axe)
-    sol = np.array(sources.altitudes_ign(lonlat, "m6_axe"))
-    ref_ngf = float(round(float(np.mean(sol))))
+    sol = np.array(altitudes_axe(lonlat))
+    sol = sol_rue_prolongement(axe, s, sol)
+    ref_ngf = REF_NGF_M
 
     # Stations
     donnees_idfm = idfm.charger()
@@ -584,11 +659,9 @@ def construire() -> tuple[dict, dict]:
     rail, ctrl = profil_rail(s, sol, stations, sections, ponts)
     _completer_sections(sections, s, axe, rail, sol, ponts, eau, ref_ngf, idx)
     for st in stations:
-        sec = next(x for x in sections if x["pk_debut"] <= st["pk"] <= x["pk_fin"])
         z_rail = float(np.interp(st["pk"], s, rail))
         z_sol = float(np.interp(st["pk"], s, sol))
-        st["situation"] = {"tunnel": "souterraine", "tranchee": "tranchee"}.get(
-            sec["type"], "aerienne")
+        st["situation"] = situation_station(st, sections)
         st["profondeur_m"] = round(z_sol - z_rail, 1)
         st["altitude_rail_ngf_m"] = round(z_rail, 1)
         st["altitude_sol_ngf_m"] = round(z_sol, 1)
@@ -596,11 +669,18 @@ def construire() -> tuple[dict, dict]:
                        "aerienne" if st["situation"] != "souterraine" else "classique")
         st["methode"]["profondeur_m"] = (
             "sol IGN (RGE ALTI) − niveau du rail estimé ; négatif = rail au-dessus du sol. "
-            + ("Profondeur supposée " + f"{PROFONDEURS[st['id']]:g} m (station de 1909 sous "
-               "chaussée)" if st["situation"] == "souterraine" else
-               f"tranchée ouverte, rail supposé {PROFONDEUR_TRANCHEE_M:g} m sous la rue"
+            + ("Profondeur supposée " + f"{PROFONDEURS[st['id']]:g} m (station de "
+               f"{OUVERTURE.get(st['id'], 1909)} sous chaussée)"
+               if st["situation"] == "souterraine" else
+               "tranchée ouverte, rail supposé "
+               f"{PROFONDEURS_TRANCHEE.get(st['id'], PROFONDEUR_TRANCHEE_M):g} m sous la rue"
                if st["situation"] == "tranchee" else
-               f"viaduc, rail supposé {HAUTEUR_VIADUC_M:g} m au-dessus de la rue"))
+               "viaduc, rail supposé "
+               f"{HAUTEURS_STATION.get(st['id'], HAUTEUR_VIADUC_M):g} m au-dessus de la rue"))
+        if st["id"] in SITUATIONS_REFERENCES:
+            st["methode"]["situation"] = (
+                "Wikipédia « Ligne 6 du métro de Paris » : « Saint-Jacques est en tranchée "
+                "ouverte » ; OSM : quais level=-1, voie sans tag tunnel / bridge / layer")
 
     courbes = geometrie.segments_de_courbe(
         s, geometrie.courbure_signee(axe, DEMI_FENETRE_COURBE), RAYON_MAX_COURBE,
@@ -625,17 +705,18 @@ def construire() -> tuple[dict, dict]:
         "id": ID, "nom": "Ligne 6", "epoque": "2026", "version_donnees": 2,
         "troncon": {
             "de": stations[0]["id"], "a": stations[-1]["id"],
-            "description": "Nation ⇄ Place d'Italie (10 stations), seule partie de la ligne 6 "
-                           "construite pour le jeu",
+            "description": "Nation ⇄ Denfert-Rochereau (14 stations), seule partie de la "
+                           "ligne 6 construite pour le jeu (prolongement Place d'Italie → "
+                           "Denfert-Rochereau ajouté le 04/12/2026, PK antérieurs inchangés)",
             "pk": "PK propres au tronçon : PK 0 = début de l'axe, sur la boucle, "
                   f"{stations[0]['pk']:.0f} m avant le centre du quai de Nation ; PK croissants "
-                  "vers Place d'Italie (sens 1). Ce ne "
+                  "vers Denfert-Rochereau (sens 1). Ce ne "
                   "sont pas les PK RATP de la ligne entière (origine Charles de Gaulle - Étoile).",
             "relations_osm": {"sens1": sources.RELATION_M6_SENS1,
                               "sens2": sources.RELATION_M6_SENS2,
                               "route_master": sources.RELATION_M6_MAITRE},
-            "sens1": "Nation → Place d'Italie (voie 1, à droite de l'axe)",
-            "sens2": "Place d'Italie → Nation (voie 2)"},
+            "sens1": "Nation → Denfert-Rochereau (voie 1, à droite de l'axe)",
+            "sens2": "Denfert-Rochereau → Nation (voie 2)"},
         "sources": [
             "OSM © les contributeurs d'OpenStreetMap (ODbL) : relations route=subway 3328764 "
             "et 123912, route_master 3328765, voies (tags tunnel / bridge / layer), quais, "
@@ -653,7 +734,10 @@ def construire() -> tuple[dict, dict]:
                 "sol": [round(float(z - ref_ngf), 2) for z in sol],
                 "methode": "voie 1 OSM (quai de départ de Nation prolongé sur la boucle) lissée "
                            "(gauss 8 m) décalée d'un demi-entraxe ; alt = niveau du rail estimé "
-                           "(voir profil) ; sol = altitude IGN RGE ALTI au droit de l'axe ; "
+                           "(voir profil) ; sol = altitude IGN RGE ALTI au droit de l'axe "
+                           f"(après PK {PK_DEBUT_PROLONGEMENT:g} : médiane de l'axe et de points "
+                           "à ±16 et ±22 m, niveau de la rue au droit des trémies, du remblai "
+                           "et de la tranchée de Saint-Jacques) ; "
                            "alt et sol en m au-dessus de altitude_reference_ngf_m (NGF-IGN69)"},
         "stations": stations,
         "stations_aeriennes": aeriennes,
@@ -674,6 +758,41 @@ def construire() -> tuple[dict, dict]:
     import corridor  # noqa: E402 (même dossier)
     corridor.filtrer(env, ligne_json)
     return ligne_json, env
+
+
+def altitudes_axe(lonlat: list[tuple[float, float]]) -> list[float]:
+    """Sol IGN le long de l'axe. Le cache « m6_axe » (axe Nation → Place d'Italie, avant
+    le prolongement) sert pour les premiers points identiques ; seuls les points du
+    prolongement vers Denfert-Rochereau sont demandés à l'IGN (cache « m6_axe_suite »)."""
+    points = [[round(float(lon), 6), round(float(lat), 6)] for lon, lat in lonlat]
+    chemin = sources.DOSSIER_IGN / "altitudes_m6_axe.json"
+    commun, z_commun = 0, []
+    if chemin.exists():
+        cache = json.loads(chemin.read_text(encoding="utf-8"))
+        while commun < min(len(points), len(cache["points"])) \
+                and cache["points"][commun] == points[commun]:
+            commun += 1
+        z_commun = cache["z"][:commun]
+    if commun == len(points):
+        return z_commun
+    return z_commun + sources.altitudes_ign(lonlat[commun:], "m6_axe_suite")
+
+
+def sol_rue_prolongement(axe: np.ndarray, s: np.ndarray, sol: np.ndarray) -> np.ndarray:
+    """Au-delà de PK_DEBUT_PROLONGEMENT : médiane du sol IGN au droit de l'axe et de
+    quatre points latéraux (niveau de la rue de part et d'autre du terre-plein)."""
+    i0 = int(np.searchsorted(s, PK_DEBUT_PROLONGEMENT, side="right"))
+    if i0 >= len(axe):
+        return sol
+    tangente = np.gradient(axe, axis=0)
+    tangente /= np.linalg.norm(tangente, axis=1)[:, None]
+    normale = np.column_stack([-tangente[:, 1], tangente[:, 0]])
+    points = [axe[i] + d * normale[i] for i in range(i0, len(axe)) for d in DECALAGES_SOL_RUE_M]
+    z = np.array(sources.altitudes_ign(_vers_lonlat(np.array(points)), "m6_axe_suite_rue"))
+    z = z.reshape(len(axe) - i0, len(DECALAGES_SOL_RUE_M))
+    resultat = sol.copy()
+    resultat[i0:] = np.median(np.column_stack([sol[i0:], z]), axis=1)
+    return resultat
 
 
 def _vers_lonlat(points_l93: np.ndarray) -> list[tuple[float, float]]:
@@ -752,18 +871,30 @@ def _completer_sections(sections, s, axe, rail, sol, ponts, eau, ref_ngf, idx) -
 def _voies_extremites(boucle: dict, appareils: list[dict], stations: list[dict],
                       longueur: float) -> list[dict]:
     longueur_boucle = sum(v["longueur_m"] for v in boucle["voies"])
-    italie = stations[-1]["pk"]
+    fin = stations[-1]["pk"]
+    italie = next(st["pk"] for st in stations if st["id"] == "place_d_italie")
     raccords = [a for a in appareils if a.get("vers") == "raccord" and abs(a["pk"] - italie) < 500]
     resultat = [{"station": stations[0]["id"], "type": "boucle",
                  "longueur_m": round(longueur_boucle, 0), "estime": False,
                  "methode": "OSM : somme des voies de la boucle de retournement (boucle_nation)"},
                 {"station": stations[-1]["id"], "type": "ligne_continue",
-                 "longueur_m": round(longueur - italie, 1), "estime": False,
-                 "methode": "la ligne 6 continue vers Corvisart : l'axe est prolongé au-delà "
-                            "du centre du quai jusqu'à la fin de l'axe (pas de retournement "
-                            "réel ici)"}]
+                 "longueur_m": round(longueur - fin, 1), "estime": False,
+                 "terminus_provisoire_jeu": True,
+                 "description": "Denfert-Rochereau n'est pas un terminus réel : la ligne 6 "
+                                "continue en tunnel vers Raspail et Charles de Gaulle - Étoile. "
+                                "OSM ne cartographie autour de la station (±600 m) ni voie de "
+                                "retournement, ni boucle, ni communication entre les voies de "
+                                "la ligne 6 : deux voies directes encadrant deux quais "
+                                "latéraux. Aiguilles les plus proches : la bretelle double "
+                                "entre Place d'Italie et Corvisart (voir aiguillages) ; "
+                                "raccordement avec la ligne 4 entre Raspail et Edgar Quinet "
+                                "(Wikipédia, hors de l'axe du jeu). Le jeu en fait un terminus "
+                                "provisoire de fin de trajet (changement de cabine à quai).",
+                 "methode": "OSM : voies railway=subway ref=6 des tuiles m6_couloir_06750 à "
+                            "07350 (aucune hors des itinéraires 3328764 / 123912) ; l'axe est "
+                            "prolongé au-delà du centre du quai jusqu'à la fin de l'axe"}]
     for a in raccords:
-        resultat.append({"station": stations[-1]["id"], "type": "raccord",
+        resultat.append({"station": "place_d_italie", "type": "raccord",
                          "ligne": a.get("ligne"), "pk": a["pk"], "longueur_m": None,
                          "estime": a["estime"], "methode": "OSM : voie de raccordement "
                          "(voir aiguillages)"})
@@ -778,7 +909,7 @@ def main() -> None:
                           encoding="utf-8")
     st = ligne["stations"]
     print(f"Écrit {SORTIE} : {len(st)} stations, {st[-1]['pk'] - st[0]['pk']:.0f} m entre "
-          f"Nation et Place d'Italie, {len(ligne['axe']['points'])} points d'axe.")
+          f"Nation et {st[-1]['nom']}, {len(ligne['axe']['points'])} points d'axe.")
     print(f"Écrit {SORTIE_ENV} : {SORTIE_ENV.stat().st_size / 1e6:.2f} Mo.")
     for s_ in st:
         print(f"  {s_['pk']:7.1f}  {s_['id']:18s} {s_['situation']:11s} {s_['type_quai']:8s} "

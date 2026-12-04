@@ -1,5 +1,5 @@
 """Validation de data/lines/M6.json et M6_environnement.json (ligne 6, tronçon
-Nation ⇄ Place d'Italie) et des trajets M6 de data/trajets.json.
+Nation ⇄ Denfert-Rochereau) et des trajets M6 de data/trajets.json.
 
 Aucun réseau, aucun cache brut : exécutable en intégration continue.
 Lancement : python3 -m pytest tools/data_pipeline/ ou python3 tools/data_pipeline/test_ligne6.py
@@ -14,8 +14,13 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 CHEMIN = RACINE / "data" / "lines" / "M6.json"
 CHEMIN_ENV = RACINE / "data" / "lines" / "M6_environnement.json"
-ORDRE = ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy",
-         "quai_de_la_gare", "chevaleret", "nationale", "place_d_italie"]
+ORDRE_ITALIE = ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy",
+                "quai_de_la_gare", "chevaleret", "nationale", "place_d_italie"]
+PROLONGEMENT = ["corvisart", "glaciere", "saint_jacques", "denfert_rochereau"]
+ORDRE = ORDRE_ITALIE + PROLONGEMENT
+# PK du jeu de Nation à Place d'Italie avant le prolongement (03/12/2026) : figés, les
+# signaux, aiguillages, l'environnement et le cache IGN en dépendent.
+PK_FIGES = [84.1, 589.0, 1108.1, 1557.7, 2060.7, 2753.9, 3454.9, 3869.0, 4302.9, 4782.6]
 TYPES_SECTION = {"tunnel", "tranchee", "rampe", "viaduc", "pont"}
 _cache: dict = {}
 
@@ -60,8 +65,18 @@ def test_schema_v2():
             assert cle in st, (st["id"], cle)
 
 
-def test_dix_stations_dans_l_ordre():
+def test_quatorze_stations_dans_l_ordre():
     assert [s["id"] for s in ligne()["stations"]] == ORDRE
+    noms = [s["nom"] for s in ligne()["stations"][-4:]]
+    assert noms == ["Corvisart", "Glacière", "Saint-Jacques", "Denfert-Rochereau"]
+
+
+def test_pk_nation_place_d_italie_inchanges():
+    """Le prolongement ne déplace aucun PK existant ni l'origine des coordonnées."""
+    assert [s["pk"] for s in ligne()["stations"][:10]] == PK_FIGES
+    assert ligne()["origine_lambert93"] == [654000.0, 6860000.0]
+    assert ligne()["altitude_reference_ngf_m"] == 44.0
+    assert ligne()["axe"]["points"][0][:2] == [1556.64, 1019.48]   # début de l'axe (Nation)
 
 
 def test_pk_croissants_dans_l_axe_et_nation_cote_pk0():
@@ -72,15 +87,19 @@ def test_pk_croissants_dans_l_axe_et_nation_cote_pk0():
 
 def test_distances_plausibles():
     pks = [s["pk"] for s in ligne()["stations"]]
-    assert 4400 <= pks[-1] - pks[0] <= 5100, pks[-1] - pks[0]
+    assert 4400 <= pks[9] - pks[0] <= 5100, pks[9] - pks[0]
+    assert 6300 <= pks[-1] - pks[0] <= 6900, pks[-1] - pks[0]
+    assert 100 <= longueur_axe() - pks[-1] <= 150   # axe prolongé après Denfert-Rochereau
     for a, b in zip(pks, pks[1:]):
         assert 350 <= b - a <= 900, (a, b)
 
 
 def test_interstations_verifiees():
-    """Interstations (centre à centre) comparées le 03/12/2026 à OSM : moyenne des
-    points d'arrêt des deux sens (docs/ligne6/verification_stations.md), à ±12 m."""
-    reference = [507.0, 520.7, 450.8, 508.3, 688.0, 701.4, 414.2, 437.4, 476.2]
+    """Interstations (centre à centre) comparées le 03/12/2026 (04/12/2026 pour le
+    prolongement) à OSM : moyenne des points d'arrêt des deux sens
+    (docs/ligne6/verification_stations.md), à ±12 m."""
+    reference = [507.0, 520.7, 450.8, 508.3, 688.0, 701.4, 414.2, 437.4, 476.2,
+                 523.6, 550.4, 511.4, 361.4]
     pks = [s["pk"] for s in ligne()["stations"]]
     for (a, b), ref, ident in zip(zip(pks, pks[1:]), reference, ORDRE[1:]):
         assert abs((b - a) - ref) <= 12.0, (ident, b - a, ref)
@@ -128,13 +147,44 @@ def test_pont_de_bercy_entre_bercy_et_quai_de_la_gare():
 
 def test_situation_des_stations():
     st = stations()
-    for ident in ("quai_de_la_gare", "chevaleret", "nationale"):
+    for ident in ("quai_de_la_gare", "chevaleret", "nationale", "glaciere"):
         assert st[ident]["situation"] == "aerienne" and st[ident]["profondeur_m"] < 0
         assert section_a(st[ident]["pk"])["type"] in ("viaduc", "pont")
-    for ident in ("nation", "picpus", "daumesnil", "dugommier", "bercy", "place_d_italie"):
+    for ident in ("nation", "picpus", "daumesnil", "dugommier", "bercy", "place_d_italie",
+                  "denfert_rochereau"):
         assert st[ident]["situation"] == "souterraine" and st[ident]["profondeur_m"] > 0
     assert st["bel_air"]["situation"] == "tranchee"
-    assert set(ligne()["stations_aeriennes"]) == {"quai_de_la_gare", "chevaleret", "nationale"}
+    assert set(ligne()["stations_aeriennes"]) == {"quai_de_la_gare", "chevaleret", "nationale",
+                                                  "corvisart", "glaciere"}
+    assert set(ligne()["stations_air_libre"]) == set(ligne()["stations_aeriennes"]) \
+        | {"bel_air", "saint_jacques"}
+
+
+def test_prolongement_corvisart_a_denfert():
+    """Wikipédia et OSM (docs/ligne6/verification_stations.md) : Corvisart en remblai au
+    bout du viaduc (rail juste au-dessus de la rue), Glacière sur le viaduc, Saint-Jacques
+    en tranchée ouverte (tunnel au bout ouest des quais), Denfert-Rochereau souterraine et
+    plus profonde ; quatre stations à deux quais latéraux (portes à droite)."""
+    st = stations()
+    for ident in PROLONGEMENT:
+        s = st[ident]
+        assert s["type_quai"] == "lateral" and not s["estime"]["type_quai"], ident
+        assert s["cote_quai_sens1"] == s["cote_quai_sens2"] == "droite", ident
+        assert s["style"] in ("aerienne", "classique") and s["correspondances"] is not None
+    assert st["corvisart"]["situation"] == "aerienne" and -3 < st["corvisart"]["profondeur_m"] < 0
+    assert st["glaciere"]["profondeur_m"] < -5
+    assert st["saint_jacques"]["situation"] == "tranchee"
+    assert 1.5 <= st["saint_jacques"]["profondeur_m"] <= 5
+    assert section_a(st["saint_jacques"]["pk"] + 38.0)["type"] != "tunnel"
+    assert section_a(st["saint_jacques"]["pk"] + 50.0)["type"] == "tunnel"
+    assert st["denfert_rochereau"]["profondeur_m"] >= 9
+    assert st["denfert_rochereau"]["correspondances"] == ["M4", "RER B"]
+    assert st["denfert_rochereau"]["terminus"] and not st["place_d_italie"]["terminus"]
+    # Sections : tunnel de Place d'Italie, trémie, viaduc, remblai/tranchée, tunnel.
+    types = [section_a(pk)["type"] for pk in (5000, 5200, 5600, 6300, 6700)]
+    assert types == ["tunnel", "rampe", "viaduc", "rampe", "tunnel"], types
+    fin = [v for v in ligne()["voies_extremites"] if v["station"] == "denfert_rochereau"]
+    assert fin and fin[0]["type"] == "ligne_continue" and fin[0]["terminus_provisoire_jeu"]
 
 
 def test_quais():
@@ -188,9 +238,13 @@ def test_environnement_non_vide_et_compact():
 def test_trajets_m6():
     t = json.loads((RACINE / "data" / "trajets.json").read_text(encoding="utf-8"))
     assert "vincennes_saint_mande" in t and "saint_mande_vincennes" in t
-    assert t["nation_place_italie"]["stations"] == ORDRE
-    assert t["place_italie_nation"]["stations"] == ORDRE[::-1]
-    for cle in ("nation_place_italie", "place_italie_nation"):
+    assert t["nation_place_italie"]["stations"] == ORDRE_ITALIE
+    assert t["place_italie_nation"]["stations"] == ORDRE_ITALIE[::-1]
+    assert t["nation_denfert_rochereau"]["stations"] == ORDRE
+    assert t["denfert_rochereau_nation"]["stations"] == ORDRE[::-1]
+    assert t["nation_denfert_rochereau"]["sens"] == 1 and t["denfert_rochereau_nation"]["sens"] == -1
+    for cle in ("nation_place_italie", "place_italie_nation", "nation_denfert_rochereau",
+                "denfert_rochereau_nation"):
         assert t[cle]["ligne"] == "M6" and t[cle]["rame"] == "MP89CC_5"
 
 

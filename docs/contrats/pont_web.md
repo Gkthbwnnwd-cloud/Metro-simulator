@@ -170,7 +170,7 @@ météo. La sauvegarde garde `station_depart`, `heure_jeu_s` et `meteo` pour la 
 
 - `vincennes_saint_mande` : Château de Vincennes → Bérault → Saint-Mandé (sens 2).
 - `saint_mande_vincennes` : Saint-Mandé → Bérault → Château de Vincennes (sens 1).
-- Ligne 6 : `nation_place_italie` et `place_italie_nation` (10 stations, menu de départ ci-dessus).
+- Ligne 6 : `nation_denfert_rochereau` et `denfert_rochereau_nation` (14 stations), plus les trajets courts `nation_place_italie` et `place_italie_nation` (10 stations), menu de départ ci-dessus.
 
 ## Hors navigateur (ordinateur, tests)
 

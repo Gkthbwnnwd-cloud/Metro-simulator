@@ -36,7 +36,7 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
   verifier(await page.evaluate(() => !document.getElementById("alerte-son")), "pas d'alerte avant le premier toucher");
   await page.locator("#bouton-commencer").tap(); await page.waitForTimeout(800);
   await tap("Oui, j'entends"); await tap("Non"); await tap("Non, ne pas lire");
-  await tap("Conduire"); await tap("Ligne 6"); await tap("Vers Place d'Italie");
+  await tap("Conduire"); await tap("Ligne 6"); await tap("Vers Denfert-Rochereau");
   await tap(process.env.DEPART || "Bercy"); await tap("12 h"); await tap("Soleil");
   await tap("Commencer");
   await page.waitForTimeout(7000);

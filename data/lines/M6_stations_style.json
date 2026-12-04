@@ -2,7 +2,7 @@
   "id": "M6_stations_style",
   "ligne": "M6",
   "version": 1,
-  "description": "Décor des stations souterraines de la ligne 6 (Nation → Place d'Italie), d'après docs/ligne6/stations/*.md. Lu par world/station/style_station.gd. Couleurs [r, g, b] (0-1). Fractions « f » : position le long du quai, -1 = bout côté PK décroissants (Nation), +1 = bout côté PK croissants (Place d'Italie). Côtés : « droite » = quai x > 0 (voie 1), « gauche », « deux ».",
+  "description": "Décor des stations de la ligne 6 (Nation → Denfert-Rochereau), d'après docs/ligne6/stations/*.md. Lu par world/station/style_station.gd. Couleurs [r, g, b] (0-1). Fractions « f » : position le long du quai, -1 = bout côté PK décroissants (Nation), +1 = bout côté PK croissants (Denfert-Rochereau). Côtés : « droite » = quai x > 0 (voie 1), « gauche », « deux ».",
   "directions": {"1": "Charles de Gaulle – Étoile", "-1": "Nation"},
   "temps_passages": [[2, 7], [4, 9], [1, 6], [3, 8], [5, 11], [2, 6]],
   "tunnel": {
@@ -136,6 +136,25 @@
         {"f": 0.55, "cote": "deux", "texte": "Correspondance\nLignes 5 · 7"}
       ],
       "source": "place_d_italie.md : style Andreu-Motte bleu, voûte et piédroits carrelés blanc, bordure bleue en bas du piédroit, sièges Akiko bleus ; sorties OSM près du centre (-4,6 m, +1,7 m)."
+    },
+    "corvisart": {
+      "nom_affiche": "CORVISART", "sieges": "coques", "couleur_sieges": [0.62, 0.63, 0.64],
+      "source": "corvisart.md : station aérienne sous verrière (gabarit commun), nom en capitales sur plaques émaillées, sièges Motte gris sur banquettes carrelées ; accès par le bout occidental (bouches OSM à +48 m)."
+    },
+    "glaciere": {
+      "nom_affiche": "Glacière", "sieges": "coques", "couleur_sieges": [0.78, 0.1, 0.08],
+      "source": "glaciere.md : station aérienne sous verrière (gabarit commun), nom en Parisine sur plaques fixées à la charpente, sièges Motte rouges ; escaliers OSM au bout occidental (+13 m et +36 m)."
+    },
+    "saint_jacques": {
+      "nom_affiche": "Saint-Jacques", "sieges": "coques", "couleur_sieges": [0.6, 0.6, 0.6], "publicites": false,
+      "source": "saint_jacques.md : tranchée ouverte, marquises sur poteaux au milieu des quais, piédroits en pierre meulière sous verre, nom rétroéclairé en Parisine, sièges Motte gris, pas de publicité ; édicule au-dessus des voies au bout occidental (OSM)."
+    },
+    "denfert_rochereau": {
+      "nom_affiche": "Denfert-Rochereau", "voute": "carrelage", "bandeau": "motte", "couleur_bandeau": [0.93, 0.45, 0.1],
+      "sieges": "coques", "couleur_sieges": [0.95, 0.47, 0.1], "couleur_debouche": [0.45, 0.3, 0.2],
+      "sorties": [{"f": -0.5, "cote": "deux", "type": "couloir", "texte": "Sortie\nAvenue du Général-Leclerc"}, {"f": 0.6, "cote": "deux", "type": "couloir", "texte": "Sortie\nPlace Denfert-Rochereau"}],
+      "correspondances": [{"f": 0.3, "cote": "deux", "texte": "Correspondance\nLigne 4 · RER B"}],
+      "source": "denfert_rochereau.md : style Andreu-Motte orange (rampes lumineuses et sièges Motte orange, débouchés en carrelage marron plat), voûte et piédroits carrelés blanc biseauté, quais en courbe ; position des couloirs estimée d'après les bouches OSM (-19 m, +22 m)."
     }
   }
 }

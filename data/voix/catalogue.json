@@ -129,6 +129,15 @@
    "duree_s": 2.758,
    "empreinte": "a7a92ae6de8ab1ec"
   },
+  "corresp_denfert_rochereau": {
+   "texte": "Correspondances : ligne 4 et RER B.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 3.972,
+   "empreinte": "c8c27cdcb505df42"
+  },
   "corresp_franklin_d_roosevelt": {
    "texte": "Correspondance avec la ligne 9.",
    "voix": "annonce",
@@ -245,6 +254,15 @@
    "cle": "annonce",
    "duree_s": 3.482,
    "empreinte": "2277e4563ee32e90"
+  },
+  "destination_denfert_rochereau": {
+   "texte": "Ce train est à destination de Denfert-Rochereau.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 3.562,
+   "empreinte": "b284447aebc7229e"
   },
   "destination_la_defense": {
    "texte": "Ce train est à destination de La Défense (Grande Arche).",
@@ -1812,6 +1830,15 @@
    "duree_s": 2.732,
    "empreinte": "7121a1f2618d7395"
   },
+  "prochaine_corvisart": {
+   "texte": "Prochaine station : Corvisart.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 2.652,
+   "empreinte": "9a59a6512179dc93"
+  },
   "prochaine_daumesnil": {
    "texte": "Prochaine station : Daumesnil.",
    "voix": "annonce",
@@ -1820,6 +1847,15 @@
    "cle": "annonce",
    "duree_s": 2.692,
    "empreinte": "5dc448508c092df3"
+  },
+  "prochaine_denfert_rochereau": {
+   "texte": "Prochaine station : Denfert-Rochereau.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 2.922,
+   "empreinte": "b8154119e107dbd8"
   },
   "prochaine_dugommier": {
    "texte": "Prochaine station : Dugommier.",
@@ -1865,6 +1901,15 @@
    "cle": "annonce",
    "duree_s": 3.012,
    "empreinte": "c31d70b81bb17858"
+  },
+  "prochaine_glaciere": {
+   "texte": "Prochaine station : Glacière.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 2.702,
+   "empreinte": "0c15a3578856037c"
   },
   "prochaine_hotel_de_ville": {
    "texte": "Prochaine station : Hôtel de Ville.",
@@ -1991,6 +2036,15 @@
    "cle": "annonce",
    "duree_s": 2.942,
    "empreinte": "9b8c46a61740df30"
+  },
+  "prochaine_saint_jacques": {
+   "texte": "Prochaine station : Saint-Jacques.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 2.692,
+   "empreinte": "c13aaff7135e79e6"
   },
   "prochaine_saint_mande": {
    "texte": "Prochaine station : Saint-Mandé.",
@@ -2136,6 +2190,15 @@
    "duree_s": 4.208,
    "empreinte": "d0153071b7b153f5"
   },
+  "quai_direction_corvisart": {
+   "texte": "Le train à destination de Corvisart entre en station.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 4.308,
+   "empreinte": "9e19d29b769eb82b"
+  },
   "quai_direction_daumesnil": {
    "texte": "Le train à destination de Daumesnil entre en station.",
    "voix": "annonce",
@@ -2144,6 +2207,15 @@
    "cle": "annonce",
    "duree_s": 4.198,
    "empreinte": "c2dbe1a49bb84027"
+  },
+  "quai_direction_denfert_rochereau": {
+   "texte": "Le train à destination de Denfert-Rochereau entre en station.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 4.478,
+   "empreinte": "7b108fa34b460e3e"
   },
   "quai_direction_dugommier": {
    "texte": "Le train à destination de Dugommier entre en station.",
@@ -2189,6 +2261,15 @@
    "cle": "annonce",
    "duree_s": 4.588,
    "empreinte": "e666ec81e7cfe645"
+  },
+  "quai_direction_glaciere": {
+   "texte": "Le train à destination de Glacière entre en station.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 4.278,
+   "empreinte": "ccb2f7f99363cf1a"
   },
   "quai_direction_hotel_de_ville": {
    "texte": "Le train à destination de Hôtel de Ville entre en station.",
@@ -2315,6 +2396,15 @@
    "cle": "annonce",
    "duree_s": 4.658,
    "empreinte": "d13fb319c2d0ef1a"
+  },
+  "quai_direction_saint_jacques": {
+   "texte": "Le train à destination de Saint-Jacques entre en station.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 4.598,
+   "empreinte": "3100f7c35878c295"
   },
   "quai_direction_saint_mande": {
    "texte": "Le train à destination de Saint-Mandé entre en station.",
@@ -2631,6 +2721,15 @@
    "duree_s": 1.242,
    "empreinte": "bf4dc7bfdcd1b930"
   },
+  "st_corvisart": {
+   "texte": "Corvisart.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 1.312,
+   "empreinte": "43cc5d4aff13ee4d"
+  },
   "st_daumesnil": {
    "texte": "Daumesnil.",
    "voix": "annonce",
@@ -2639,6 +2738,15 @@
    "cle": "annonce",
    "duree_s": 1.252,
    "empreinte": "f66dde15eba3ac2a"
+  },
+  "st_denfert_rochereau": {
+   "texte": "Denfert-Rochereau.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 1.442,
+   "empreinte": "956063738ce7a61b"
   },
   "st_dugommier": {
    "texte": "Dugommier.",
@@ -2684,6 +2792,15 @@
    "cle": "annonce",
    "duree_s": 1.448,
    "empreinte": "35dc14b2a0f7ceb9"
+  },
+  "st_glaciere": {
+   "texte": "Glacière.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 1.242,
+   "empreinte": "817ffbf02d5d4d2f"
   },
   "st_hotel_de_ville": {
    "texte": "Hôtel de Ville.",
@@ -2811,6 +2928,15 @@
    "duree_s": 1.442,
    "empreinte": "9d6ddce0e238e20b"
   },
+  "st_saint_jacques": {
+   "texte": "Saint-Jacques.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 1.189,
+   "empreinte": "4d9f59dec6305060"
+  },
   "st_saint_mande": {
    "texte": "Saint-Mandé.",
    "voix": "annonce",
@@ -2855,6 +2981,15 @@
    "cle": "annonce",
    "duree_s": 5.282,
    "empreinte": "5a2fab64d202a445"
+  },
+  "terminus_denfert_rochereau": {
+   "texte": "Denfert-Rochereau. Terminus. Tout le monde descend, s'il vous plaît.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 5.062,
+   "empreinte": "ee7caa1e29e9a7f3"
   },
   "terminus_la_defense": {
    "texte": "La Défense (Grande Arche). Terminus. Tout le monde descend, s'il vous plaît.",

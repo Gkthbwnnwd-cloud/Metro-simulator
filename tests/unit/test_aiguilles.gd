@@ -19,7 +19,7 @@ func _bretelle(a: Aiguilles) -> Dictionary:
 
 func test_lecture_ligne_6() -> void:
 	var a := Aiguilles.depuis_ligne(_m6())
-	verifier_egal(a.liste.size(), 6, "6 aiguilles sur l'axe du jeu (hors_axe et croisement exclus)")
+	verifier_egal(a.liste.size(), 10, "10 aiguilles sur l'axe du jeu jusqu'à Denfert-Rochereau (hors_axe et croisement exclus)")
 	var b := _bretelle(a)
 	verifier(not b.is_empty(), "bretelle avant Place d'Italie")
 	verifier_egal((b["points"] as Array).size(), 2, "une pointe sur chaque voie")
