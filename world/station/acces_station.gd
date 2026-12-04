@@ -4,7 +4,9 @@ extends RefCounted
 ## Types : « simple » (ligne 1 : bouche sombre + panneau « Sortie »), « couloir » (débouché
 ## en plein cintre carrelé dans le piédroit), « escalier » (volée MONTANTE visible, le long
 ## du mur, vers un palier sombre sous la voûte), « tremie » (quai central : trémie au milieu
-## du quai, parapets carrelés, escalier qui descend). Distributeurs verts près des accès.
+## du quai, parapets carrelés, escalier qui descend), « escalier_bout » (quai central :
+## escalier MONTANT au bout du quai, dans l'axe, vers un massif percé d'une baie).
+## Distributeurs verts près des accès.
 
 const DEMI_TREMIE := 1.3 # m (largeur de la trémie : 2,6 m)
 const DEMI_L_TREMIE := 4.5 # m (longueur : 9 m)
@@ -36,11 +38,27 @@ static func tremies(z: Dictionary, st: Dictionary) -> Array:
 	return liste
 
 
-## Vrai si (pk, x) tombe dans une trémie (marge en m autour).
+## Escaliers montants de bout de quai central : [[pk_debut, pk_fin], ...].
+static func escaliers_bout(z: Dictionary, st: Dictionary) -> Array:
+	var liste: Array = []
+	if not a_des_tremies(z, st):
+		return liste
+	for groupe in [st["sorties"], st["correspondances"]]:
+		for e in groupe:
+			var ac: Dictionary = e
+			if str(ac["type"]) == "escalier_bout":
+				var d := 1.0 if float(ac["f"]) >= 0.0 else -1.0
+				var bout := float(z["pk"]) + d * float(z["demi_quai"])
+				var debut := bout - d * TremiesStation.longueur_escalier_bout()
+				liste.append([minf(bout, debut), maxf(bout, debut)])
+	return liste
+
+
+## Vrai si (pk, x) tombe dans une trémie ou un escalier de bout de quai (marge en m autour).
 static func dans_tremie(z: Dictionary, st: Dictionary, pk: float, x: float, marge: float = 0.4) -> bool:
-	if absf(x) > DEMI_TREMIE + marge:
+	if absf(x) > DEMI_TREMIE + TremiesStation.EP_PARAPET + marge:
 		return false
-	for t in tremies(z, st):
+	for t in tremies(z, st) + escaliers_bout(z, st):
 		var tr: Array = t
 		if pk > float(tr[0]) - marge and pk < float(tr[1]) + marge:
 			return true
@@ -61,7 +79,7 @@ static func pres_d_un_acces(z: Dictionary, st: Dictionary, pk: float, marge: flo
 			var demi_l := 3.2 if str(ac["type"]) == "escalier" else 1.5
 			if absf(pk - c) < demi_l + marge:
 				return true
-	for t in tremies(z, st):
+	for t in tremies(z, st) + escaliers_bout(z, st):
 		var tr: Array = t
 		if pk > float(tr[0]) - marge and pk < float(tr[1]) + marge:
 			return true
@@ -78,6 +96,8 @@ static func construire(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> 
 	var pk0: float = float(z["pk"])
 	var demi: float = float(z["demi_quai"])
 	var tr_faites := {}
+	if bool(z["central"]):
+		TremiesStation.escaliers_de_bout(b, z, st)
 	for groupe in [[st["sorties"], C_SORTIE], [st["correspondances"], C_CORRESP]]:
 		var gr: Array = groupe
 		for e in gr[0]:
@@ -88,9 +108,11 @@ static func construire(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> 
 				continue
 			var fond: Color = gr[1]
 			if bool(z["central"]):
+				if a_des_tremies(z, st) and str(ac["type"]) == "escalier_bout":
+					continue
 				if a_des_tremies(z, st):
 					var cle := snappedf(f, 0.01)
-					TremiesStation.tremie(b, z, st, pk_s, str(ac["texte"]), fond, tr_faites.has(cle))
+					TremiesStation.tremie(b, z, st, pk_s, ac, fond, tr_faites.has(cle))
 					tr_faites[cle] = true
 				continue
 			var d := 1.0 if f >= 0.0 else -1.0

@@ -84,17 +84,37 @@ static func plaque_nom(parent: Node3D, m: MaillageMonde, centre: Vector3, face: 
 	cartouche(parent, m, centre + base.z * 0.002, face, nom, h, C_PLAQUE, Color(1, 1, 1), amb, t)
 
 
-## Repère d'arrêt de visée : grand panneau blanc faiblement lumineux, bord noir, barre
-## noire verticale et mot « ARRÊT », sur un poteau. Placé DEVANT le point d'arrêt
-## (voir SectionStation.reperes) pour rester dans le champ de vision une fois arrêté.
-static func repere_arret(parent: Node3D, m: MaillageMonde, pied: Vector3, face: Vector3, amb: float) -> void:
+## Repère d'arrêt de visée : panneau blanc mat (très légèrement lumineux pour rester lisible
+## dans les phares), bord noir, barre noire verticale et mot « ARRÊT ». `centre` : centre du
+## panneau ; `face` : vers le train qui arrive ; `support` : "mur" (console fixée au piédroit,
+## `vers_mur` = direction du mur) ou "poteau" (poteau posé au sol en `pied`, DERRIÈRE le
+## panneau : il ne le traverse pas). Hors gabarit : voir SectionStation.reperes.
+const DEMI_REPERE := Vector2(0.3, 0.4) # panneau de 60 × 80 cm (avec le bord noir)
+const C_REPERE_MAT := Color(0.86, 0.86, 0.83, 0.0) # UNI blanc cassé, éclairé par la station
+const EMI_REPERE := 0.12 # lueur minime : lisible dans les phares, jamais éblouissant
+
+
+static func repere_arret(parent: Node3D, m: MaillageMonde, centre: Vector3, face: Vector3, amb: float,
+		support: String = "poteau", pied: Vector3 = Vector3.ZERO, vers_mur: Vector3 = Vector3.ZERO) -> void:
 	var base := base_face(Vector3(face.x, 0.0, face.z))
-	var centre := pied + Vector3.UP * 2.15
-	m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.9), Vector3(0.045, 0.9, 0.045), C_POTEAU, amb, 0.0)
-	m.panneau(Transform3D(base, centre - base.z * 0.02), Vector2(0.42, 0.55), C_NOIR, amb, 0.0)
-	m.panneau(Transform3D(base, centre), Vector2(0.36, 0.49), C_REPERE, 0.0, 0.75)
-	m.panneau(Transform3D(base, centre + base.z * 0.005 + base.y * 0.1), Vector2(0.06, 0.32), C_NOIR, 0.0, 0.0)
-	texte(parent, Transform3D(base, centre + base.z * 0.01 - base.y * 0.34), "ARRÊT", 0.13, Color(0, 0, 0))
+	var d := DEMI_REPERE
+	if support == "mur":
+		# Console : deux bras courts du dos du panneau jusqu'au mur.
+		var dm := vers_mur.normalized()
+		for dy in [-0.22, 0.22]:
+			var bras := centre + Vector3.UP * float(dy) + dm * 0.09 - base.z * 0.03
+			m.boite_vue(Transform3D(Basis(base.z, Vector3.UP, -dm).orthonormalized(), bras),
+					Vector3(0.02, 0.02, 0.09), C_POTEAU, amb, 0.0)
+	else:
+		# Poteau derrière le panneau, du sol jusqu'au haut du panneau.
+		var haut := centre.y + d.y - 0.05
+		var h := (haut - pied.y) * 0.5
+		var p := Vector3(pied.x, pied.y + h, pied.z) - base.z * 0.07
+		m.boite_vue(Transform3D(base, p), Vector3(0.035, h, 0.035), C_POTEAU, amb, 0.0)
+	m.panneau(Transform3D(base, centre - base.z * 0.025), d, C_NOIR, amb, 0.0) # dos et bord noir
+	m.panneau(Transform3D(base, centre), d - Vector2(0.04, 0.04), C_REPERE_MAT, amb, EMI_REPERE)
+	m.panneau(Transform3D(base, centre + base.z * 0.004 + base.y * 0.07), Vector2(0.05, 0.24), C_NOIR, amb, 0.0)
+	texte(parent, Transform3D(base, centre + base.z * 0.008 - base.y * 0.27), "ARRÊT", 0.11, Color(0, 0, 0))
 
 
 ## Marque au sol du point d'arrêt exact : bande jaune et noire en travers de la bande

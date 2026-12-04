@@ -123,7 +123,7 @@ static func _formes(m: MaillageMonde, bs: Basis, c: Vector3, dw: float, dh: floa
 		_: # lanternes
 			for i in 5:
 				var p := c + bs.x * ((float(i) - 2.0) * dw * 0.36) + bs.y * (0.12 * sin(float(i) * 1.7))
-				m.panneau(Transform3D(bs, p), Vector2(0.11, 0.16), c1 if i % 2 == 0 else c2, amb, 0.6)
+				m.panneau(Transform3D(bs, p), Vector2(0.11, 0.16), c1 if i % 2 == 0 else c2, amb, 0.25) # dessin imprimé : à peine lumineux (agent Nation)
 
 
 ## Plan du réseau historique encadré (fond clair et trois lignes colorées).

@@ -38,6 +38,9 @@ uniform float lampes_puissance = 1.4;
 uniform float brouillard_densite = 0.012; // par mètre
 uniform float distance_visible = 300.0;   // fondu au noir avant la fin de la zone chargée
 uniform float relief = 1.0;               // 0 : cartes de normales ignorées (économie)
+// Adaptation de l'œil (EclairageMonde.adapter_exposition) : un peu plus ouvert dans le noir du
+// tunnel, ramené à 1 en station et à l'air libre, avec un temps de réponse d'une à deux secondes.
+uniform float exposition = 1.0;
 
 // Air libre (agent Environnement 3D, ligne 6) : soleil, ciel, brume, nuit, pluie, neige.
 // UV2.x > 1 : 1 → 2 part de la lumière du jour (2 = plein air), 2 → 3 sous un abri éclairé ;
@@ -58,7 +61,14 @@ const vec3 COUL_PHARE = vec3(1.0, 0.96, 0.88);    // phares halogènes légèrem
 const vec3 COUL_LAMPE = vec3(1.0, 0.70, 0.40);    // petites lampes de tunnel, chaudes
 const vec3 COUL_POUSSIERE = vec3(0.0055, 0.0053, 0.005);
 const float AMB_TUNNEL = 0.015;
-const float LUM_STATION = 1.1;
+// Éclairement des stations : réglé pour que le carrelage blanc d'un piédroit sorte gris clair
+// (≈ 0,45 linéaire, comme sur les photos) et non blanc pur. Vérifié par
+// tests/unit/test_eclairage_exposition.gd (mêmes formules, mêmes constantes).
+const float LUM_STATION = 0.62;
+const float HEMI_BAS = 0.6;  // facteur d'une face tournée vers le bas (voûte)
+const float HEMI_HAUT = 1.0; // facteur d'une face tournée vers le haut (sol)
+const float K_REFLET_STATION = 0.35;
+const float EPAULE = 0.62;   // début de l'épaule douce (au-delà, la couleur se tasse)
 const float K_PHARE = 0.7; // éclairement = puissance (≈ 5) × K_PHARE dans le faisceau
 
 varying vec3 v_monde;
@@ -190,12 +200,14 @@ void fragment() {
 	float zone = clamp(UV2.x, 0.0, 1.0);
 
 	// Ambiance : tunnel presque noir (jamais nul), station éclairée par le haut.
-	float hemi = 0.72 + 0.28 * np.y;
+	float hemi = mix(HEMI_BAS, HEMI_HAUT, 0.5 + 0.5 * np.y);
 	float ambiance = (AMB_TUNNEL * metro_luminosite + LUM_STATION * zone) * hemi;
 	// Phares de la rame.
 	vec3 pg = phare(metro_phare_g, v_monde, np, vue);
 	vec3 pd = phare(metro_phare_d, v_monde, np, vue);
 	vec3 ph = (pg + pd) * metro_phare_puissance * K_PHARE;
+	// En station souterraine, les phares comptent peu devant les rampes (pas de piédroit brûlé).
+	ph *= 1.0 - 0.75 * zone;
 	// Lampes de tunnel (inutiles en pleine station).
 	float lampe = 0.0;
 	if (zone < 0.95) {
@@ -209,17 +221,17 @@ void fragment() {
 	vec3 r = reflect(-vue, np);
 	float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(np, vue), 0.0), 5.0);
 	float reflet_station = zone * brillance * (0.45 * fresnel + 0.3 * pow(max(r.y, 0.0), 16.0));
-	c += COUL_STATION * reflet_station * LUM_STATION * 0.5;
+	c += COUL_STATION * reflet_station * LUM_STATION * K_REFLET_STATION;
 	c += COUL_PHARE * ph.y * brillance * 0.6;
 	if (id == 4 || id == 7) {
 		// Champignon du rail poli : il renvoie le faisceau loin devant (rails visibles).
-		c += COUL_PHARE * ph.z * brillance * 0.22;
+		c += COUL_PHARE * ph.z * brillance * 0.08;
 	}
 
 	// Épaule douce : les surfaces éclairées (carrelage blanc sous les rampes et les phares)
 	// ne « brûlent » plus en blanc pur ; l'émission, ajoutée ensuite, reste vive.
-	vec3 exces = max(c - vec3(0.8), vec3(0.0));
-	c = min(c, vec3(0.8) + exces / (vec3(1.0) + exces * 2.5));
+	vec3 exces = max(c - vec3(EPAULE), vec3(0.0));
+	c = min(c, vec3(EPAULE) + exces / (vec3(1.0) + exces * 2.5));
 
 	// Émission : lampes, feux, bandes lumineuses.
 	vec3 emission = COLOR.rgb * max(UV2.y, 0.0);
@@ -270,6 +282,7 @@ void fragment() {
 		ce = mix(ce, brume_c, smoothstep(distance_visible * 0.85, distance_visible * 1.05, dist) * ext);
 		c = ce;
 	}
+	c *= exposition;
 	// Tramage d'un demi-niveau sRGB : pas de bandes dans les dégradés sombres.
 	float bruit_ecran = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	c += (bruit_ecran - 0.5) * 0.0075 * sqrt(max(c, vec3(0.0)));

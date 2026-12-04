@@ -122,7 +122,8 @@ static func _liste(v: Variant, texte: String) -> Array:
 		if typeof(e) == TYPE_DICTIONARY:
 			var d: Dictionary = e
 			liste.append({"f": clampf(float(d.get("f", 0.0)), -0.95, 0.95), "cote": str(d.get("cote", "deux")),
-					"type": str(d.get("type", "couloir")), "texte": str(d.get("texte", texte))})
+					"type": str(d.get("type", "couloir")), "texte": str(d.get("texte", texte)),
+					"pictos": d.get("pictos", []), "fleche": str(d.get("fleche", ""))})
 	return liste
 
 
