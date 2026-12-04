@@ -85,7 +85,7 @@ func mur(pk: float) -> float:
 
 ## Vrai si un piédroit (mur de station ou de tunnel) empêche d'être en (pk, x).
 func bloque_par_mur(pk: float, x: float, rayon: float) -> bool:
-	return absf(x) > mur(pk) - rayon or palier(pk, x)
+	return absf(x) > NichesRefuge.mur_avec_niche(self, pk, x, mur(pk)) - rayon or palier(pk, x)
 
 
 ## Vrai si l'on passe le bout d'un quai (portillon fermé « Accès interdit »).

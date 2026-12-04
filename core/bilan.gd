@@ -18,6 +18,8 @@ const NOMS_ERREURS := {
 	"aiguille_talonnee": "Aiguille talonnée à vitesse élevée",
 	"heurtoir": "Accident : heurtoir percuté",
 	"rapprochement": "Trop près de la rame de devant",
+	"fermeture_malvoyant": "Portes fermées avant la montée de la personne malvoyante", # agent Piéton
+	"retard_pieton": "Retard : conducteur trop longtemps hors de la cabine", # agent Piéton
 }
 
 

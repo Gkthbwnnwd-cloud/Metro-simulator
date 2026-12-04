@@ -12,6 +12,8 @@ const MARGE := 8.0
 var ecran: Control
 var sortir := BoutonCompact.new("Sortir de la cabine", "retour", false, "Sortir")
 var courant := BoutonCompact.new("Couper le courant", "urgence", false, "Courant")
+## Vrai quand le carré rouge de l'agent Commandes fait sortir : notre bouton Sortir est caché.
+var sortir_externe := false
 
 
 func _init(p_ecran: Control) -> void:
@@ -51,7 +53,7 @@ func disposer() -> void:
 
 
 func regler(montrer_sortir: bool, mot_courant: String) -> void:
-	sortir.visible = montrer_sortir
+	sortir.visible = montrer_sortir and not sortir_externe
 	courant.visible = mot_courant != ""
 	if mot_courant != "" and courant.libelle != mot_courant:
 		courant.libelle = mot_courant
