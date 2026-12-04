@@ -15,6 +15,8 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Stations souterraines fidèles (Nation quai central, Picpus, Daumesnil, Dugommier, Bercy, Place d'Italie)
 - ✅ Air libre : Bel-Air (tranchée), viaduc Vincent-Auriol, **pont de Bercy**, stations aériennes (Quai de la Gare, Chevaleret, Nationale), Seine, immeubles, rues, voitures, arbres
 - ✅ Ciel, jour / nuit, pluie, neige, adhérence
+- ✅ Nation et toutes les stations souterraines corrigées (déc. 2026, agent Nation, voir `docs/ligne6/recherche_nation.md`) : exposition réduite (murs gris clair, plus de voûte blanche), adaptation de l'œil tunnel/station, sol de voie continu (plus de vide noir), voie sombre et fine (pistes, rails, barres, traverses), panneau ARRÊT mat hors gabarit, luminaires Mouton réalistes, quai de Nation à 6,5 m (OSM), escalier montant au bout est, panneaux à pictogrammes redessinés (M 1 2 9, RER A, Sortie), pas de heurtoir au bout en boucle
+- ⚠️ Nation : positions des trémies estimées sur photos (escaliers absents d'OSM) ; voie de raccordement vers les lignes 1/2 non dessinée au-delà de l'aiguille
 - ✅ Détails de vie : rats, affiches originales, objets (travaux : ⏳ vague 3)
 - ✅ Menu : ligne 6, sens, station de départ, heure, météo
 - ⏳ Rame MP89CC 5 voitures (extérieur, intérieur), cabine et pupitre fidèles en 3D
