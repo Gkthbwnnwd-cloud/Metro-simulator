@@ -35,6 +35,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 
 - ✅ Conduite libre : plus de déraillement (secousses fortes et chocs en courbe trop vite, aiguille talonnée = faute), bouton vert Ouvrir/Fermer, feux visibles de loin, réglage « Voix du jeu / VoiceOver / Aucune »
 - ✅ Bel-Air : plus de sol dans le gabarit devant les têtes de tunnel (test automatique)
+- ✅ Vidéos du joueur à Quai de la Gare (4/12/2026) : bande d'éveil beige sable à pastilles (et non jaune), bord de quai blanc, ballast de granit gris foncé ; rames du trafic en deux livrées (verte, rénovée blanc et bleu ciel), soufflets noirs entre voitures (test `test_livrees.gd`)
 - ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
 - ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
 
