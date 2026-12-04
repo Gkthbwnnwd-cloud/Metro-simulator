@@ -81,7 +81,7 @@ async function coucheVoiceOver(T) {
   verifier(vu.opacite === "0", orientation + " : la couche est invisible à l'œil");
   const arbre = await page.locator("#conduite-vo").ariaSnapshot();
   verifier(/slider "Manipulateur"/.test(arbre), orientation + " : manipulateur = slider « Manipulateur »");
-  ["Portes", "Urgence", "Aide", "Répéter", "État du train", "Klaxon", "Phares", "Caméra", "Bien reçu (radio)", "Pause"]
+  ["Portes", "Urgence", "Aide", "Répéter", "État du train", "Klaxon", "Phares", "Caméra", "Radio : appeler le PCC, ou répondre Bien reçu", "Pause"]
     .forEach(function (m) { verifier(arbre.indexOf('button "' + m + '"') >= 0, orientation + " : bouton « " + m + " » lu"); });
   await T.axe("conduite_voiceover");
   // Manipulateur : flèche haut = traction (comme un balayage vers le haut avec VoiceOver).
@@ -125,7 +125,7 @@ async function coucheVoiceOver(T) {
     window.MetroShell.fromGame(JSON.stringify({ type: "telemetrie", vitesse_kmh: 0, cran: 0, erreur: "survitesse", urgence: true }));
   });
   await page.waitForTimeout(80);
-  verifier(/Attention : survitesse/.test(await page.textContent("#vo-alerte")), orientation + " : erreur annoncée (assertive)");
+  verifier(/Attention : excès de vitesse/.test(await page.textContent("#vo-alerte")), orientation + " : erreur annoncée (assertive)");
   verifier((await page.getAttribute("#vo-alerte", "aria-live")) === "assertive", orientation + " : zone d'alerte assertive");
   (await T.journal()).filter(function (x) { return x.type === "conduite"; }).forEach(function (x) {
     A.erreursCommande(x).forEach(function (e) { verifier(false, orientation + " : commande conduite non conforme : " + e); });

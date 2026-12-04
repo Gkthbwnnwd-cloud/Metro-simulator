@@ -173,7 +173,7 @@ function erreursCommande(c) {
     case "reprendre_sauvegarde":
     case "reglages":
       return erreursReglages(c.reglages);
-    case "pause": case "continuer": case "recommencer": case "quitter_vers_menu":
+    case "pause": case "continuer": case "recommencer": case "quitter_vers_menu": case "test_son":
       return [];
     case "fin_parole":
       return typeof c.id === "number" ? [] : ["fin_parole sans id numérique"];

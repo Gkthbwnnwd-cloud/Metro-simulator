@@ -396,12 +396,34 @@
     return m;
   }
 
+  // Deux notes tenues (0,8 s en tout) : plus facile à entendre qu'un bip, et assez long
+  // pour être mesuré même quand la page est chargée.
+  function carillon() {
+    const ctx = obtenirContexte();
+    if (!ctx) return false;
+    try {
+      const g = ctx.createGain();
+      g.connect(ctx.destination);
+      [[660, 0], [880, 0.4]].forEach(function (n) {
+        const o = ctx.createOscillator(); const a = ctx.createGain();
+        const t0 = ctx.currentTime + 0.02 + n[1];
+        o.type = "triangle"; o.frequency.value = n[0];
+        a.gain.setValueAtTime(0.0001, t0);
+        a.gain.exponentialRampToValueAtTime(0.45, t0 + 0.02);
+        a.gain.setValueAtTime(0.45, t0 + 0.3);
+        a.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+        o.connect(a); a.connect(g); o.start(t0); o.stop(t0 + 0.4);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
   // À appeler dans un geste. Résout { etat, page, jeu, appareil, secours }.
   function tester() {
     deverrouiller();
-    bip(660, 1.2);
+    carillon();
     try {
-      if (window.MetroShell && window.MetroShell.envoyer) window.MetroShell.envoyer({ type: "test_son" });
+      if (window.MetroPont && window.MetroPont.envoyer) window.MetroPont.envoyer({ type: "test_son" });
     } catch (e) { /* jeu pas encore prêt */ }
     return new Promise(function (fini) {
       let page = 0; let jeu = 0; let n = 0;
