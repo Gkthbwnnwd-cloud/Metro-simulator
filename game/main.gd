@@ -150,6 +150,8 @@ func _creer_session(id: String) -> void:
 		ecran.camera_demandee.connect(CommandesExternes.changer_camera.bind(self))
 	if ecran.has_signal("bien_recu_donne"):
 		ecran.bien_recu_donne.connect(CommandesExternes.accuser_reception.bind(self))
+	if ecran.has_signal("sortie_demandee"):
+		ecran.sortie_demandee.connect(_sur_sortie_demandee)
 	_sur_reglages(Reglages.valeurs)
 
 	# Signalisation, cantons et rames du jeu (voir docs/contrats/trafic.md).
@@ -240,6 +242,16 @@ func _mettre_en_pause(oui: bool) -> void:
 		Voix.file.vider()
 	session.en_pause = oui
 	audio.regler_volume_general(0.0 if oui else 1.0)
+
+
+## Carré rouge « Sortir » de l'écran de conduite (conditions vérifiées par l'écran) : la
+## sortie elle-même est celle du piéton (game/branchement_pieton.gd).
+func _sur_sortie_demandee() -> void:
+	var p := CommandesExternes.pieton_de(self)
+	if p != null:
+		p.sortir()
+	else:
+		Voix.dire("La sortie de la cabine n'est pas encore disponible.", 1, "sortir")
 
 
 func _sur_pause_demandee() -> void:

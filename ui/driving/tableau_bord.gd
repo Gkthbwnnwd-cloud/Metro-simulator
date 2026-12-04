@@ -1,7 +1,7 @@
 class_name TableauBord
 extends Control
 ## Petit tableau de bord inspiré de la MP89CC, en bas contre la manette (hors du centre) :
-## 5 voyants (lettre + couleur + forme pleine quand allumé), horloge (heure du jeu) et
+## 6 voyants (lettre + couleur + forme pleine quand allumé), horloge (heure du jeu) et
 ## avance / retard (« +0:30 » = 30 s de retard). Le tachymètre à aiguille est dessiné dans
 ## le bandeau du haut, à côté des chiffres de la vitesse (dessiner_tachymetre).
 ## Ne capte aucun toucher.
@@ -15,6 +15,7 @@ const VOYANTS: Array[Dictionary] = [
 	{"cle": "urgence", "lettre": "U", "nom": "Urgence", "couleur": Color(0.45, 0.0, 0.0)},
 	{"cle": "traction_coupee", "lettre": "T", "nom": "Traction coupée", "couleur": Color(1, 1, 1)},
 	{"cle": "radio", "lettre": "R", "nom": "Radio", "couleur": Color(0.55, 0.8, 1.0)},
+	{"cle": "aiguille", "lettre": "A", "nom": "Aiguille en position, confirmée", "couleur": Color(1.0, 0.824, 0.0)},
 ]
 const ETEINT := Color(0.55, 0.55, 0.55)
 
@@ -30,15 +31,16 @@ func _init() -> void:
 	StyleConduite.nommer(self, "Tableau de bord")
 
 
-## Informations tirées de la session. radio : la radio attend une réponse.
-## heure_jeu_s et ecart_horaire_s sont lus sur la session s'ils existent.
-static func infos(s: SessionConduite, radio: bool) -> Dictionary:
+## Informations tirées de la session. radio : la radio attend une réponse ; aiguille :
+## l'aiguille devant est en position et confirmée. heure_jeu_s et ecart_horaire_s sont lus
+## sur la session s'ils existent.
+static func infos(s: SessionConduite, radio: bool, aiguille: bool = false) -> Dictionary:
 	var h: Variant = s.get("heure_jeu_s")
 	if h == null:
 		h = HEURE_DEPART + s.temps_total
 	return {"portes": s.portes.fermees(), "maintien": s.dyn.frein_maintien and s.dyn.est_arrete(),
 		"urgence": s.dyn.urgence, "traction_coupee": s.dyn.urgence or not s.dyn.traction_autorisee,
-		"radio": radio, "heure_s": float(h), "ecart_s": s.get("ecart_horaire_s")}
+		"radio": radio, "aiguille": aiguille, "heure_s": float(h), "ecart_s": s.get("ecart_horaire_s")}
 
 
 func mettre_a_jour(d: Dictionary) -> void:
@@ -91,8 +93,8 @@ func _draw() -> void:
 	S.texte_centre(self, ligne, texte, taille_police, couleur, S.CONTOUR_TEXTE)
 
 
-## Tachymètre à aiguille (demi-cadran) : graduations tous les 20 km/h, zone rouge au-delà
-## de la limite, aiguille jaune épaisse.
+## Tachymètre à aiguille (demi-cadran 0–80 km/h) : graduation tous les 10 km/h (plus longue
+## tous les 20), zone et trait rouges à la limite, aiguille jaune épaisse.
 static func dessiner_tachymetre(ci: CanvasItem, r: Rect2, vitesse: float, limite: float) -> void:
 	var S := StyleConduite
 	var rayon := minf(r.size.x * 0.5, r.size.y) - 3.0
@@ -102,10 +104,13 @@ static func dessiner_tachymetre(ci: CanvasItem, r: Rect2, vitesse: float, limite
 	var a_lim := PI + PI * clampf(limite / VITESSE_MAX, 0.0, 1.0)
 	ci.draw_arc(c, rayon, PI, a_lim, 24, S.BLANC, 2.0)
 	ci.draw_arc(c, rayon, a_lim, TAU, 12, S.ROUGE, 4.0)
-	for i in 5:
-		var a := PI + PI * i / 4.0
+	for i in 9:
+		var a := PI + PI * i / 8.0
 		var u := Vector2.RIGHT.rotated(a)
-		ci.draw_line(c + u * rayon * 0.7, c + u * rayon, S.BLANC, 2.0)
+		var grande := i % 2 == 0
+		ci.draw_line(c + u * rayon * (0.62 if grande else 0.8), c + u * rayon, S.BLANC, 2.0 if grande else 1.0)
+	var ul := Vector2.RIGHT.rotated(a_lim)
+	ci.draw_line(c + ul * rayon * 0.55, c + ul * (rayon + 2.0), S.ROUGE, 3.0)
 	var av := PI + PI * clampf(vitesse / VITESSE_MAX, 0.0, 1.0)
 	ci.draw_line(c, c + Vector2.RIGHT.rotated(av) * (rayon - 2.0), S.NOIR, 6.0)
 	ci.draw_line(c, c + Vector2.RIGHT.rotated(av) * (rayon - 2.0), S.JAUNE, 3.0)

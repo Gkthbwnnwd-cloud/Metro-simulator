@@ -68,6 +68,12 @@ static func appliquer(e: EcranConduite, d: Dictionary, opacite: float) -> void:
 		var rt: Rect2 = touches[i]
 		var rd: Rect2 = dessins[i]
 		_bouton(rangee[i], rt, rd, taille_mot, opacite)
+	# Gros boutons de couleur : zone de toucher, dessin un peu plus petit, mot plus grand.
+	var gros := e.gros_boutons()
+	var taille_gros: int = p["gros"]
+	for id in gros.keys():
+		var rg: Rect2 = d[id]
+		_bouton(gros[id], rg, DispositionConduite.dessin_gros(str(id), rg), taille_gros, opacite)
 	# Petit tableau de bord (voyants, horloge, retard), contre la manette.
 	var r_tab: Rect2 = d["tableau"]
 	_placer(e.tableau, r_tab)

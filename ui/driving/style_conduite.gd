@@ -11,9 +11,20 @@ const ROUGE_FONCE := Color(0.45, 0.0, 0.0)
 const VERT := Color(0.2, 0.95, 0.35)
 const VERT_FONCE := Color(0.0, 0.36, 0.12) # fond du bouton des portes
 const GRIS := Color(0.2, 0.2, 0.2)
+const ROUGE_CLAIR := Color(1.0, 0.3, 0.25) # contour des gros boutons rouges (visible sur le rouge foncé)
+const BLEU := Color(0.35, 0.7, 1.0) # contour du bouton Radio
+const BLEU_FONCE := Color(0.0, 0.17, 0.5) # fond du bouton Radio
+## Couleurs des gros boutons (DispositionConduite.GROS) : [fond, contour, texte].
+const COULEURS_GROS := {
+	"bleu": [BLEU_FONCE, BLEU, BLANC],
+	"vert": [VERT_FONCE, VERT, BLANC],
+	"jaune": [JAUNE, NOIR, NOIR],
+	"rouge": [ROUGE_FONCE, ROUGE_CLAIR, BLANC],
+}
 
 const CONTOUR := 4.0 # gros boutons des fenêtres d'erreur
 const CONTOUR_FIN := 2.0 # petits boutons de conduite
+const CONTOUR_GROS := 3.0 # gros boutons de couleur
 const CONTOUR_TEXTE := 3 # liseré noir autour du texte posé sur un fond transparent
 const TEXTE_MIN := 12
 const VITESSE_MIN := 20

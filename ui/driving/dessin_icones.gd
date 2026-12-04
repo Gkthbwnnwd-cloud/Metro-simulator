@@ -67,6 +67,20 @@ static func dessiner(ci: CanvasItem, nom: String, zone: Rect2, c: Color) -> void
 			for i in 2:
 				var rr := cote * (0.18 + 0.14 * i)
 				ci.draw_arc(Vector2(b.end.x, b.position.y + b.size.y * 0.1), rr, -PI * 0.45, -PI * 0.05, 8, c, e)
+		"aiguille":
+			# Aiguillage : une voie qui se sépare en deux (tracé simple, sans pictogramme officiel).
+			var bas := Vector2(centre.x, r.end.y)
+			var noeud := Vector2(centre.x, r.position.y + r.size.y * 0.55)
+			ci.draw_line(bas, noeud, c, e)
+			ci.draw_line(noeud, Vector2(centre.x, r.position.y), c, e)
+			ci.draw_line(noeud, Vector2(r.end.x - cote * 0.08, r.position.y + cote * 0.08), c, e)
+		"sortir":
+			# Porte ouverte et flèche vers l'extérieur.
+			var porte := Rect2(r.position + Vector2(r.size.x * 0.05, 0), Vector2(r.size.x * 0.42, r.size.y))
+			ci.draw_rect(porte, c, false, e)
+			var y := centre.y
+			ci.draw_line(Vector2(porte.end.x - cote * 0.1, y), Vector2(r.end.x - cote * 0.15, y), c, e)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(r.end.x, y), Vector2(r.end.x - cote * 0.3, y - cote * 0.2), Vector2(r.end.x - cote * 0.3, y + cote * 0.2)]), c)
 		"replacer":
 			ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.3), Vector2(r.size.x, r.size.y * 0.4)), c, false, e)
 			ci.draw_line(Vector2(centre.x, r.position.y), Vector2(centre.x, r.end.y), c, e)

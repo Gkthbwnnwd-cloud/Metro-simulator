@@ -25,6 +25,10 @@ var _lames: Array = [] # [{aiguille: id, noeud: LamesAiguille, pk}]
 var _pk_prec := NAN
 var _affiche := ""
 var _aiguilles_dites: Dictionary = {}
+var ecran_conduite: EcranConduite = null
+var _demandees: Dictionary = {} # id d'aiguille → vrai : demandée au PCC par le joueur
+var _confirmees: Dictionary = {} # id d'aiguille → vrai : confirmée (appui long sur le bouton jaune)
+var etat_bouton := "aucune" # état du bouton jaune (ReglesCommandes.ETATS_AIGUILLE)
 
 
 func _init() -> void:
@@ -56,6 +60,10 @@ func brancher(p_session: SessionConduite, p_audio: AudioDirector = null, p_monde
 		boutons = BoutonsContextuels.new()
 		boutons.attacher(ecran)
 		boutons.action.connect(executer)
+		# Bouton jaune fixe « Aiguille » : appui court = demander / commander, appui long = confirmer.
+		ecran_conduite = ecran
+		ecran.aiguille_demandee.connect(bouton_aiguille)
+		ecran.aiguille_confirmee.connect(confirmer_aiguille)
 	var wb: Node = get_node_or_null("/root/WebBridge") if is_inside_tree() else null
 	if wb != null and wb.has_signal("commande"):
 		wb.connect("commande", _sur_commande)
@@ -97,6 +105,8 @@ func executer(id: String) -> void:
 			terminus.terminer()
 		"aiguille":
 			demander_aiguille()
+		"confirmer_aiguille":
+			confirmer_aiguille()
 
 
 ## Commande de la page (couche VoiceOver) : {"type":"conduite","action":"terminus"|
@@ -110,7 +120,9 @@ func _sur_commande(c: Dictionary) -> void:
 		"terminer_service":
 			executer("terminer")
 		"demander_aiguille":
-			executer("aiguille")
+			bouton_aiguille()
+		"confirmer_aiguille":
+			executer("confirmer_aiguille")
 
 
 func _pk_tete() -> float:
@@ -127,13 +139,60 @@ func demander_aiguille() -> void:
 	session.dire("PCC, ici le conducteur : je demande l'aiguille %s." % a["id"], Terminus.PRIO_PCC, "radio")
 	var r := aiguilles.demander(str(a["id"]), "normale", session.dyn.est_arrete())
 	session.dire(str(r["texte"]), Terminus.PRIO_PCC, "radio")
+	if bool(r["ok"]):
+		_demandees[a["id"]] = true
+		_confirmees.erase(a["id"])
+
+
+## État du bouton jaune pour l'aiguille devant : aucune, demander, manoeuvre, confirmer, confirmee.
+func etat_aiguille_devant() -> String:
+	var a := aiguilles.aiguille_devant(session.trajet.sens, _pk_tete())
+	if a.is_empty():
+		return "aucune"
+	if float(a["minuterie"]) > 0.0:
+		return "manoeuvre"
+	if not Aiguilles.bien_placee(a):
+		return "demander"
+	if _confirmees.has(a["id"]):
+		return "confirmee"
+	if _demandees.has(a["id"]):
+		return "confirmer"
+	return "aucune"
+
+
+## Bouton jaune, appui court : demande au PCC, ou dit l'état de l'aiguille.
+func bouton_aiguille() -> void:
+	var a := aiguilles.aiguille_devant(session.trajet.sens, _pk_tete())
+	match etat_aiguille_devant():
+		"manoeuvre":
+			session.dire("Aiguille %s en manœuvre : patientez." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
+		"confirmer":
+			session.dire("Aiguille %s en position. Gardez le doigt appuyé sur le bouton jaune pour confirmer." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
+		"confirmee":
+			session.dire("Aiguille %s en position, confirmée. Partez au signal ouvert." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
+		_:
+			demander_aiguille()
+
+
+## Bouton jaune, appui long : le conducteur confirme au PCC l'aiguille en position.
+func confirmer_aiguille() -> void:
+	if etat_aiguille_devant() != "confirmer":
+		session.dire("Rien à confirmer : demandez d'abord l'aiguille, puis attendez qu'elle soit en position.", SessionConduite.PRIO_GUIDAGE, "aiguille")
+		return
+	var a := aiguilles.aiguille_devant(session.trajet.sens, _pk_tete())
+	_confirmees[a["id"]] = true
+	session.son.emit("radio_bip")
+	session.dire("PCC, ici le conducteur : aiguille %s en position normale, je confirme." % a["id"], Terminus.PRIO_PCC, "radio")
+	session.dire("PCC : bien reçu. Partez au signal ouvert.", Terminus.PRIO_PCC, "radio")
 
 
 func _sur_aiguille(id: String, position: String) -> void:
 	if position == "manoeuvre":
 		session.son.emit("chuintement_air")
 	elif position == "normale" and session.dyn.est_arrete():
-		session.dire("PCC : aiguille %s en position normale, contrôlée. Attendez le signal voie libre." % id, Terminus.PRIO_PCC, "radio")
+		session.son.emit("joint_rail") # claquement des lames qui se verrouillent
+		var suite := " Confirmez avec un appui long sur le bouton jaune." if _demandees.has(id) else ""
+		session.dire("PCC : aiguille %s en position normale, contrôlée. Attendez le signal voie libre.%s" % [id, suite], Terminus.PRIO_PCC, "radio")
 
 
 ## Sons de passage (pointe et cœur) ; aiguille mal placée : freinage d'urgence et erreur.
@@ -165,22 +224,30 @@ func _maj_boutons() -> void:
 		voulu = "terminus|" + terminus.libelle()
 	else:
 		var a := aiguilles.aiguille_devant(session.trajet.sens, _pk_tete())
-		if not a.is_empty() and not Aiguilles.bien_placee(a):
-			voulu = "aiguille|" + str(a["id"])
+		if not a.is_empty() and not Aiguilles.bien_placee(a) and float(a["minuterie"]) <= 0.0:
 			if not _aiguilles_dites.has(a["id"]):
 				_aiguilles_dites[a["id"]] = true
-				session.dire("Aiguille %s devant vous, pas en position. Arrêtez-vous, puis touchez Demander l'aiguille." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
-		elif not a.is_empty():
+				session.dire("Aiguille %s devant vous, pas en position. Arrêtez-vous, puis touchez le bouton jaune, à droite." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
+		elif not a.is_empty() and Aiguilles.bien_placee(a):
 			_aiguilles_dites.erase(a["id"])
+	_maj_bouton_jaune()
 	if voulu == _affiche:
 		return
 	_affiche = voulu
 	if voulu.begins_with("terminus|"):
 		boutons.montrer("terminus", terminus.libelle(), "terminer", "Terminer")
-	elif voulu.begins_with("aiguille|"):
-		boutons.montrer("aiguille", "Demander l'aiguille")
 	else:
 		boutons.cacher()
+
+
+## Mot et état du bouton jaune fixe de l'écran de conduite.
+func _maj_bouton_jaune() -> void:
+	var e := etat_aiguille_devant()
+	if e == etat_bouton:
+		return
+	etat_bouton = e
+	if ecran_conduite != null:
+		ecran_conduite.regler_aiguille(e)
 
 
 func _camera() -> CameraCabine:
@@ -206,6 +273,8 @@ func _sur_pupitre(allume: bool) -> void:
 func _sur_trajet_inverse(t: Trajet) -> void:
 	_pk_prec = NAN
 	_aiguilles_dites.clear()
+	_demandees.clear()
+	_confirmees.clear()
 	if monde != null:
 		if monde.has_method("changer_trajet"):
 			monde.call("changer_trajet", t)
@@ -228,7 +297,7 @@ func _sur_trajet_inverse(t: Trajet) -> void:
 	var a := aiguilles.aiguille_devant(t.sens, t.pk_de_r(0.0), DISTANCE_DEPART)
 	if not a.is_empty():
 		aiguilles.forcer(str(a["id"]), "deviee")
-		session.dire("L'aiguille de sortie %s est encore déviée par la manœuvre précédente : avant de partir, touchez Demander l'aiguille." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
+		session.dire("L'aiguille de sortie %s est encore déviée par la manœuvre précédente : avant de partir, touchez le bouton jaune Aiguille, à droite." % a["id"], SessionConduite.PRIO_GUIDAGE, "aiguille")
 
 
 ## Retire les rames du jeu qui chevauchent la place du joueur sur sa nouvelle voie.

@@ -11,7 +11,9 @@ extends Control
 ## glissement d'un pas (60 % de la hauteur d'un cran) vers le haut ajoute un cran de traction,
 ## vers le bas un cran de freinage, avec une petite hystérésis (pas de va-et-vient).
 ## Urgence protégée : il faut descendre d'au moins un pas et demi après Freinage 4.
-## Doigt levé = neutre (signal « relache »). Le son et la vibration de cran viennent de la session.
+## Doigt levé = neutre (signal « relache »), toujours (aucun réglage ne le change). Le son de
+## cran vient de la session ; chaque cran franchi vibre aussi (Input.vibrate_handheld : marche
+## sur Android ; Safari sur iPhone n'a pas de vibration commandable par une page web).
 
 signal cran_demande(index: int)
 signal relache
@@ -65,9 +67,17 @@ func cran_a(y: float) -> int:
 
 func _aller(i: int) -> void:
 	if i != _cran_doigt:
+		if _cran_doigt >= 0:
+			vibrer(i)
 		_cran_doigt = i
 		cran_demande.emit(i)
 	queue_redraw()
+
+
+## Vibration courte à chaque cran (plus longue au neutre et à l'urgence).
+static func vibrer(i: int) -> void:
+	var ms := 40 if i == Manipulateur.NEUTRE or i == Manipulateur.URGENCE else 18
+	Input.vibrate_handheld(ms)
 
 
 func toucher_debut(pos: Vector2) -> void:
@@ -85,6 +95,8 @@ func toucher_glisse(pos: Vector2) -> void:
 
 func toucher_fin(_pos: Vector2, _dedans: bool) -> void:
 	_doigt = false
+	if _cran_doigt != Manipulateur.NEUTRE:
+		vibrer(Manipulateur.NEUTRE)
 	_cran_doigt = -1
 	relache.emit()
 	queue_redraw()
