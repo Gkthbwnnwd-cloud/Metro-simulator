@@ -107,3 +107,29 @@ func _pk_station(plan: PlanLigne, id: String) -> float:
 		if str((s as Dictionary).get("id", "")) == id:
 			return float(s["pk"])
 	return 0.0
+
+
+## Voies déviées des aiguilles simples : leur bout passe derrière le piédroit (aucune
+## piste ni aucun rail coupé en l'air dans le tunnel ou la station).
+func test_voies_deviees_enfouies_dans_le_piedroit() -> void:
+	var plan := Aide.plan()
+	var n := 0
+	for e in plan.aiguillages:
+		var d: Dictionary = e
+		if str(d["type"]) != "simple":
+			continue
+		var pk: float = float(d["pk"])
+		var voie: float = -1.0 if int(d["voie"]) == 2 else 1.0
+		var vers: float = 1.0 if str(d["cote"]) == "droite" else -1.0
+		var sens: float = -1.0 if str(d["pointe"]) == "sens2" else 1.0
+		var pk_fin := pk + sens * Aiguillages.LONGUEUR_DEVIEE
+		if plan.ligne.air_libre(pk_fin):
+			continue
+		var x0 := voie * (plan.ligne.entraxe * 0.5 + plan.ecart(pk))
+		var bout := x0 * vers + Aiguillages.ecart_devie(plan, pk_fin, x0, vers)
+		var z := plan.zone_a(pk_fin)
+		var mur := SectionTunnel.DEMI_LARGEUR if z.is_empty() else SectionStation.demi_largeur(z, plan.ligne.entraxe)
+		var bord_interieur := bout - SectionVoie.X_PISTE - SectionVoie.DEMI_PISTE
+		verifier(bord_interieur > mur, "aiguille au PK %.1f : bout de la voie déviée derrière le piédroit (%.2f > %.2f)" % [pk, bord_interieur, mur])
+		n += 1
+	verifier(n >= 5, "aiguilles simples en souterrain vérifiées (%d)" % n)
