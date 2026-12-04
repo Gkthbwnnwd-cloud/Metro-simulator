@@ -65,8 +65,8 @@ const float AMB_TUNNEL = 0.015;
 // (≈ 0,45 linéaire, comme sur les photos) et non blanc pur. Vérifié par
 // tests/unit/test_eclairage_exposition.gd (mêmes formules, mêmes constantes).
 const float LUM_STATION = 0.62;
-const float HEMI_BAS = 0.6;  // facteur d'une face tournée vers le bas (voûte)
-const float HEMI_HAUT = 1.0; // facteur d'une face tournée vers le haut (sol)
+const float HEMI_BAS = 0.8;  // piédroits et voûte (éclairés par les luminaires suspendus)
+const float HEMI_HAUT = 1.0; // face tournée vers le haut (sol)
 const float K_REFLET_STATION = 0.35;
 const float EPAULE = 0.62;   // début de l'épaule douce (au-delà, la couleur se tasse)
 const float K_PHARE = 0.7; // éclairement = puissance (≈ 5) × K_PHARE dans le faisceau
@@ -200,7 +200,7 @@ void fragment() {
 	float zone = clamp(UV2.x, 0.0, 1.0);
 
 	// Ambiance : tunnel presque noir (jamais nul), station éclairée par le haut.
-	float hemi = mix(HEMI_BAS, HEMI_HAUT, 0.5 + 0.5 * np.y);
+	float hemi = mix(HEMI_BAS, HEMI_HAUT, max(np.y, 0.0));
 	float ambiance = (AMB_TUNNEL * metro_luminosite + LUM_STATION * zone) * hemi;
 	// Phares de la rame.
 	vec3 pg = phare(metro_phare_g, v_monde, np, vue);

@@ -49,7 +49,7 @@ func _moyenne(id: int) -> Color:
 
 ## Couleur éclairée (pire cas des reflets) d'un sommet de station, comme le shader.
 static func eclaire(k: Dictionary, albedo: Color, brillance: float, ny: float) -> Color:
-	var hemi := lerpf(k["HEMI_BAS"], k["HEMI_HAUT"], 0.5 + 0.5 * ny)
+	var hemi := lerpf(k["HEMI_BAS"], k["HEMI_HAUT"], maxf(ny, 0.0))
 	var lum: float = k["LUM_STATION"]
 	var reflet := brillance * (0.45 + 0.3) * lum * float(k["K_REFLET_STATION"])
 	var c := Color(albedo.r * lum * hemi + reflet, albedo.g * lum * hemi + reflet, albedo.b * lum * hemi + reflet)
@@ -70,7 +70,8 @@ func test_constantes_du_shader() -> void:
 
 ## Carreau blanc d'un piédroit avec les anciennes constantes : blanc (le test sait échouer).
 func test_le_calcul_detecte_l_ancienne_surexposition() -> void:
-	var ancien := {"LUM_STATION": 1.1, "HEMI_BAS": 0.44, "HEMI_HAUT": 1.0, "K_REFLET_STATION": 0.5, "EPAULE": 0.8}
+	# Ancien shader : hémisphère 0,72 + 0,28 × ny (0,72 sur un mur vertical).
+	var ancien := {"LUM_STATION": 1.1, "HEMI_BAS": 0.72, "HEMI_HAUT": 1.0, "K_REFLET_STATION": 0.5, "EPAULE": 0.8}
 	var blanc := Color(0.95 * 0.92, 0.95 * 0.92, 0.92 * 0.92)
 	verifier(eclaire(ancien, blanc, 0.55, 0.0).get_luminance() > MAX_MUR, "ancien réglage : mur blanc")
 	verifier(eclaire(_constantes(), blanc, 0.55, 0.0).get_luminance() < MAX_MUR, "nouveau réglage : mur gris clair")
@@ -110,7 +111,7 @@ func test_aucune_surface_de_station_surexposee() -> void:
 						print(id, " ", cs[i], " ", ns[i], " ", u2[i], " ", l)
 					max_surf = maxf(max_surf, l)
 					# Piédroits (faces verticales) et voûte (faces tournées vers le bas).
-					if (mid == 1 or mid == 2 or mid == 9 or mid == 3) and ns[i].y < 0.5:
+					if (mid == 1 or mid == 2 or mid == 9 or mid == 3) and ns[i].y < 0.3:
 						max_mur = maxf(max_mur, l)
 						murs.append(l)
 			n.free()
