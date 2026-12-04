@@ -24,10 +24,13 @@ CREDITS = ICI.parents[1] / "CREDITS.md"
 PONCTUELS = ["frein_fin_arret", "joint_rail", "portes_ouverture", "sonnerie_fermeture",
              "portes_fermeture", "klaxon", "cran", "cran_neutre", "bip_repere", "alerte",
              "urgence", "radio_bip", "carillon_annonce", "bouton", "test_son",
-             "chuintement_air", "rame_croisee_viaduc"]
+             "chuintement_air", "rame_croisee_viaduc", "frotteur_rampe", "croisement_tunnel"]
+PONCTUELS += [f"joint_piste_{l}" for l in ("tunnel", "station", "air_libre", "viaduc", "tranchee")]
+PONCTUELS += [f"aiguille_choc_{l}" for l in ("tunnel", "station", "air_libre")]
 BOUCLES = ["moteur_traction_haut", "freinage_electrique", "freinage", "compresseur",
            "crissement_courbe", "ventilation_cabine", "ambiance_quai", "ambiance_tunnel",
-           "ambiance_viaduc"]
+           "ambiance_viaduc", "roulement_fer", "vibration_viaduc", "rame_ext_air_libre",
+           "rame_ext_souterrain", "rame_ext_etouffee"]
 AVEC_VARIANTES = ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
                   "roulement_pneus_grave", "roues_guidage", "moteur_traction"]
 STEREO = ["ambiance_quai", "ambiance_tunnel", "ambiance_viaduc"]

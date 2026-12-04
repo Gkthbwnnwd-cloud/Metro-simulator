@@ -2,6 +2,8 @@
 """Régénère tous les sons du jeu dans audio/sons/, manifest.json et sources_sons.json.
 
 Usage : python3 tools/audio_synth/generer_tout.py
+        python3 tools/audio_synth/generer_tout.py --seulement nom1,nom2   (ces sons seulement,
+        manifest.json et sources_sons.json mis à jour pour eux ; les autres fichiers intacts)
 Dépendances : numpy, scipy, ffmpeg (avec libvorbis et soxr). Les enregistrements réels sont
 téléchargés dans data/raw/sons/ s'ils manquent (voir sources_reelles.py).
 Format : 44 100 Hz, 16 bits ; WAV mono pour la cabine et les sons ponctuels (boucles à
@@ -26,6 +28,7 @@ import sons_rame  # noqa: E402
 import sons_reels  # noqa: E402
 import sons_roulement  # noqa: E402
 import sons_traction  # noqa: E402
+import sons_voie  # noqa: E402
 from commun import CRETE_MAX, FREQ, fondu  # noqa: E402
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -35,7 +38,7 @@ CRETE_OGG = 10 ** (-2.5 / 20)     # marge : le codage avec pertes remonte un peu
 
 SONS = {}
 for module in (sons_traction, sons_mecanique, sons_interface, sons_musique, sons_roulement,
-               sons_rame, sons_reels):
+               sons_rame, sons_reels, sons_voie):
     SONS.update(module.SONS)
 
 
@@ -106,6 +109,35 @@ def generer_tout(dossier: Path = DOSSIER_SONS) -> dict:
     return manifeste
 
 
+def generer_seulement(noms, dossier: Path = DOSSIER_SONS) -> dict:
+    """Régénère seulement les sons `noms` (préfixes acceptés) et met leurs entrées à jour."""
+    choisis = sorted(n for n in SONS if any(n == x or n.startswith(x) for x in noms))
+    lire = lambda c: json.loads((dossier / c).read_text(encoding="utf-8"))  # noqa: E731
+    manifeste, origines = lire("manifest.json"), lire("sources_sons.json")
+    for nom in choisis:
+        echantillons, meta = rendre(nom)
+        stereo = echantillons.ndim == 2
+        fichier = nom + (".ogg" if stereo else ".wav")
+        (ecrire_ogg if stereo else ecrire_wav)(dossier / fichier, echantillons)
+        entree = {"boucle": bool(meta["boucle"]), "gain_db": float(meta["gain_db"])}
+        for cle in ("vitesse_ref_kmh", "lieu"):
+            if cle in meta:
+                entree[cle] = meta[cle]
+        entree["canaux"] = 2 if stereo else 1
+        entree["echantillons"] = int(len(echantillons))
+        entree["frequence"] = FREQ
+        entree["duree_s"] = round(len(echantillons) / FREQ, 4)
+        manifeste[fichier] = entree
+        origines[fichier] = _origine(meta)
+        print(f"  {fichier:36s} {entree['duree_s']:6.2f} s  {'boucle' if entree['boucle'] else ''}")
+    for chemin, donnees in (("manifest.json", manifeste), ("sources_sons.json", origines)):
+        with open(dossier / chemin, "w", encoding="utf-8") as f:
+            json.dump(donnees, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.write("\n")
+    ecrire_credits(origines)
+    return manifeste
+
+
 ENTETE_CREDITS = """## Sons
 
 Les sons sont produits par les scripts de `tools/audio_synth/` (`python3 tools/audio_synth/generer_tout.py`,
@@ -153,6 +185,9 @@ def _origine(meta: dict) -> dict:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--seulement":
+        generer_seulement(sys.argv[2].split(","))
+        sys.exit(0)
     print(f"Génération des sons dans {DOSSIER_SONS}")
     m = generer_tout()
     total = sum(p.stat().st_size for p in DOSSIER_SONS.iterdir() if p.suffix in (".wav", ".ogg"))
