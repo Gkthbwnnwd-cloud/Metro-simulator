@@ -32,6 +32,8 @@ func _initialize() -> void:
 	root.add_child(main)
 	_depart = [trajet if trajet != "" else "nation_denfert_rochereau",
 		{"heure_s": float(heure) if heure != "" else 43200.0}]
+	if OS.get_environment("FUMEE_PERTURBATION") != "":
+		(_depart[1] as Dictionary)["perturbation"] = OS.get_environment("FUMEE_PERTURBATION")
 
 
 func _releve(quoi: String) -> void:

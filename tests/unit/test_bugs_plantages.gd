@@ -32,9 +32,11 @@ func test_exploitation_trajet_tronque_sans_erreur() -> void:
 	s.trajet.arrets.resize(11) # terminus partiel à Corvisart (Perturbations.interrompre_a)
 	s.arrets.indice = 11 # portes fermées au terminus partiel : arrêt suivant inexistant
 	s.ecart_horaire_s = 0.0
+	var j: Object = load("res://tests/journal_erreurs.gd").installer()
 	e._mettre_a_jour_ecart() # ne doit plus lire trajet.arrets[11]
 	e._sur_ouverture(11)
-	verifier(true, "aucune lecture hors du trajet tronqué")
+	j.call("retirer")
+	verifier((j.get("erreurs") as Array).is_empty(), "aucune lecture hors du trajet tronqué : %s" % str(j.get("erreurs")))
 
 
 ## Une seule voix : un message suivant (même sans interrompre) coupe toujours la synthèse de
