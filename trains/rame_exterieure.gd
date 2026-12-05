@@ -204,9 +204,9 @@ static func maillage(type: String, amb: float, p_livree: String = "vert") -> Arr
 			"contour":
 				_contour(m)
 			"halo_tete":
-				_halo(m, -1.0, C_PHARE, 0.45)
+				_halo(m, -1.0, C_PHARE, 0.75)
 			"halo_queue":
-				_halo(m, 1.0, C_FEU_ROUGE, 0.55)
+				_halo(m, 1.0, C_FEU_ROUGE, 0.7)
 			"gyro":
 				_halo_point(m, Vector3(0.0, 2.35, 0.0), C_GYRO, 0.35)
 			"loco_tete", "loco_queue", "wagon":

@@ -299,9 +299,10 @@ func _arbres(liste: PackedInt32Array) -> void:
 		var h := a.y if a.y > 1.0 else 11.0 + float(ia % 7)
 		var y := _h(a.x, a.z)
 		var k_lib := EmpriseLigne.echelle_arbre(_d, a.x, a.z, y, 3.6 * h / 12.0)
-		if k_lib <= 0.0:
-			continue # pied dans l'emprise de la ligne (tranchée, viaduc)
-		var basis := Basis(Vector3.UP, float(ia) * 2.4).scaled(Vector3(h / 12.0 * k_lib, h / 12.0, h / 12.0 * k_lib))
+		if k_lib < 0.5:
+			continue # pied dans l'emprise de la ligne (tranchée, viaduc) ou trop serré contre elle
+		# Arbre serré : plus petit en entier (un houppier étiré en fuseau paraît suspendu).
+		var basis := Basis(Vector3.UP, float(ia) * 2.4).scaled(Vector3.ONE * (h / 12.0 * k_lib))
 		(par_modele[ia % 2] as Array).append(Transform3D(basis, Vector3(a.x, y, a.z)))
 	for k in 2:
 		var l: Array = par_modele[k]
