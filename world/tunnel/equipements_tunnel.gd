@@ -91,8 +91,11 @@ static func _panneaux_pk(b: Balayage) -> void:
 		var amb := b.plan.ambiance(pk)
 		for s in [-1.0, 1.0]:
 			var sg: float = s
-			var centre := tf.origin + tf.basis.x * (sg * (SectionTunnel.DEMI_LARGEUR - 0.06)) + Vector3.UP * 1.95
+			var centre := tf.origin + tf.basis.x * (sg * (SectionTunnel.DEMI_LARGEUR - 0.2)) + Vector3.UP * 1.95
 			var face := (tf.basis.z * sg - tf.basis.x * sg * 0.6).normalized() # vers le train qui arrive
+			# Plaque tournée vers le train : écartée du piédroit (sinon un coin entre dans le mur)
+			# et tenue par une patte.
+			_patte(b, tf, sg, centre, amb)
 			Signaletique.cartouche(b.ctx.racine, b.m, centre, face, txt, 0.13, C_PLAQUE_PK,
 					Color(0.05, 0.05, 0.05), amb, Vector2(0.4, 0.22))
 
@@ -109,9 +112,19 @@ static func _tiv(b: Balayage) -> void:
 			if pk < b.pk_a or pk >= b.pk_b or ligne.limite_kmh(pk - sens * 2.0) <= kmh:
 				continue
 			var tf := b.repere(pk)
-			var centre := tf.origin + tf.basis.x * (sens * (SectionTunnel.DEMI_LARGEUR - 0.08)) + Vector3.UP * 1.9
+			var centre := tf.origin + tf.basis.x * (sens * (SectionTunnel.DEMI_LARGEUR - 0.3)) + Vector3.UP * 2.15
+			_patte(b, tf, sens, centre, b.plan.ambiance(pk))
 			var face := (tf.basis.z * sens - tf.basis.x * sens * 0.5).normalized()
 			var base := Signaletique.base_face(face)
 			b.m.panneau(Transform3D(base, centre - base.z * 0.01), Vector2(0.27, 0.27), C_TIV_BORD, 0.0, 0.6)
 			Signaletique.cartouche(b.ctx.racine, b.m, centre, face, "%d" % int(kmh), 0.22, C_TIV,
 					Color(1, 1, 1), b.plan.ambiance(pk), Vector2(0.46, 0.46))
+
+
+## Patte de fixation (fer plat) entre le piédroit (côté sg) et un panneau centré en `centre`.
+static func _patte(b: Balayage, tf: Transform3D, sg: float, centre: Vector3, amb: float) -> void:
+	var mur := tf.origin + tf.basis.x * (sg * SectionTunnel.DEMI_LARGEUR)
+	mur.y = centre.y
+	var milieu := (mur + centre) * 0.5
+	var demi := mur.distance_to(centre) * 0.5 + 0.02
+	b.m.boite(Transform3D(Basis(tf.basis.x, Vector3.UP, tf.basis.z), milieu), Vector3(demi, 0.03, 0.02), C_BOITIER, amb, 0.0)

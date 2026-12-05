@@ -103,9 +103,9 @@ static func lanterne(m: MaillageMonde, mur_pt: Vector3, dehors: Vector3, amb: fl
 static func reverbere(m: MaillageMonde, pied: Vector3, vers: Vector3, hauteur: float, amb: float) -> void:
 	colonne(m, pied, hauteur, 0.09, 0.05, 6, C_FONTE, amb)
 	var haut := pied + Vector3.UP * hauteur
-	poutre(m, haut, haut + vers * 0.9, Vector2(0.03, 0.03), C_FONTE, amb)
+	poutre(m, haut, haut + vers * 1.05, Vector2(0.03, 0.03), C_FONTE, amb)
 	var base := Basis(Vector3.UP.cross(vers).normalized(), Vector3.UP, vers)
-	m.boite(Transform3D(base, haut + vers * 1.0 - Vector3.UP * 0.12), Vector3(0.16, 0.12, 0.25), C_LAMPE, amb, LAMPE_NUIT)
+	m.boite(Transform3D(base, haut + vers * 1.0 - Vector3.UP * 0.1), Vector3(0.16, 0.12, 0.25), C_LAMPE, amb, LAMPE_NUIT)
 
 
 ## Garde-corps à barreaux le long de la voie (x fixe, du côté `sg`) entre les hauteurs y0 et y1 :

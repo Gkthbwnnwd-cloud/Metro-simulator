@@ -136,7 +136,7 @@ static func _piliers_angle(b: Balayage, z: Dictionary, ae: float) -> void:
 			var base := Basis(tf.basis.x, Vector3.UP, tf.basis.z)
 			var c := tf.origin + tf.basis.x * (sg * (ae + 0.25)) + Vector3.UP * (sol + h * 0.5)
 			b.m.boite(Transform3D(base, c), Vector3(0.75, h * 0.5, 0.75), OutilsAirLibre.C_PIERRE, amb, 0.0)
-			var haut := c + Vector3.UP * (h * 0.5 + 0.35)
+			var haut := c + Vector3.UP * (h * 0.5 + 0.3)
 			b.m.boite(Transform3D(base, haut), Vector3(0.9, 0.35, 0.9), OutilsAirLibre.C_PIERRE_SOMBRE, amb, 0.0)
 			b.m.disque(Transform3D(Basis(tf.basis.z, Vector3.UP, tf.basis.x * sg), c + tf.basis.x * (sg * 0.77) + Vector3.UP * (h * 0.3)),
 					0.45, 12, OutilsAirLibre.C_PIERRE_SOMBRE, amb, 0.0)

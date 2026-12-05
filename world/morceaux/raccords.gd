@@ -53,6 +53,10 @@ static func heurtoir(m: MaillageMonde, tf: Transform3D, x_voie: float, vers_trai
 		m.boite(Transform3D(base, pos), Vector3(0.22, 0.25, 0.2), c, 0.3, 0.8)
 	for dx in [-1.0, 1.0]:
 		var d: float = dx
-		m.boite(Transform3D(base, _p(tf, Vector2(x_voie + d * 1.0, 0.4))), Vector3(0.08, 0.55, 0.15), C_POTEAU, 0.4, 0.0)
-		m.boite(Transform3D(base, centre + lateral * d * 0.66 + Vector3.UP * 0.55 + base.z * 0.05),
+		# Poteau du radier (Y_SOL) jusque sous la barre : posé, pas suspendu.
+		var y_bas := SectionTunnel.Y_SOL
+		var y_haut := 1.0
+		m.boite(Transform3D(base, _p(tf, Vector2(x_voie + d * 1.0, (y_bas + y_haut) * 0.5))),
+				Vector3(0.08, (y_haut - y_bas) * 0.5, 0.15), C_POTEAU, 0.4, 0.0)
+		m.boite(Transform3D(base, centre + lateral * d * 0.66 + Vector3.UP * 0.41 + base.z * 0.05),
 				Vector3(0.16, 0.16, 0.03), C_BLANC, 0.0, 1.8)
