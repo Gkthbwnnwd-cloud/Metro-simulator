@@ -274,6 +274,59 @@
     });
   }
 
+  // Analyse de la sortie du jeu pendant `duree` ms (test automatique du son seulement) :
+  // enregistrement continu après le limiteur, puis niveaux moyens (dB) sous 300 Hz, entre
+  // 300 Hz et 5 kHz (ce qu'un haut-parleur d'iPhone rend vraiment) et au-dessus, et nombre
+  // de chocs par seconde dans la bande 300 Hz - 5 kHz (montée de plus de 6 dB en 20 ms :
+  // les joints de rail, les aiguilles).
+  function biquad(x, type, f0, sr) {
+    const w = 2 * Math.PI * f0 / sr; const al = Math.sin(w) / (2 * Math.SQRT1_2); const c = Math.cos(w);
+    const b = type === "haut" ? [(1 + c) / 2, -(1 + c), (1 + c) / 2] : [(1 - c) / 2, 1 - c, (1 - c) / 2];
+    const a0 = 1 + al; const a1 = -2 * c; const a2 = 1 - al;
+    const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const v = (b[0] * x[i] + b[1] * x1 + b[2] * x2 - a1 * y1 - a2 * y2) / a0;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
+    return y;
+  }
+  function analyserBandes(duree) {
+    return new Promise(function (fini) {
+      const c = contextes.filter(function (k) { return k.__plafond && k !== contexte; })[0];
+      if (!c || !c.createScriptProcessor) { fini(null); return; }
+      const sp = c.createScriptProcessor(4096, 1, 1);
+      const morceaux = [];
+      sp.onaudioprocess = function (e) { morceaux.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+      c.__plafond.__brancher(sp);
+      sp.__brancher(c.destination); // sortie muette (tampon de sortie laissé à zéro)
+      setTimeout(function () {
+        try { c.__plafond.disconnect(sp); sp.disconnect(); } catch (e) { /* rien */ }
+        let n = 0; morceaux.forEach(function (m) { n += m.length; });
+        const x = new Float32Array(n); let o = 0;
+        morceaux.forEach(function (m) { x.set(m, o); o += m.length; });
+        const sr = c.sampleRate;
+        const grave = biquad(x, "bas", 300, sr);
+        const utile = biquad(biquad(x, "haut", 300, sr), "bas", 5000, sr);
+        const aigu = biquad(x, "haut", 5000, sr);
+        const db = function (y) { let e = 0; for (let i = 0; i < y.length; i++) e += y[i] * y[i]; return 10 * Math.log10(e / Math.max(1, y.length) + 1e-20); };
+        const tr = Math.round(sr * 0.005); const env = [];
+        for (let i = 0; i + tr <= utile.length; i += tr) {
+          let e = 0; for (let k = i; k < i + tr; k++) e += utile[k] * utile[k];
+          env.push(10 * Math.log10(e / tr + 1e-12));
+        }
+        let chocs = 0; let dernier = -99;
+        for (let i = 4; i < env.length; i++) {
+          const mini = Math.min(env[i - 4], env[i - 3], env[i - 2], env[i - 1]);
+          if (env[i] - mini > 6 && i - dernier > 6) { chocs += 1; dernier = i; }
+        }
+        const secondes = n / sr;
+        if (window.MetroSonGarder) window.MetroSonDernier = { sr: sr, x: Array.from(x) }; // tests
+        fini({ grave: db(grave), utile: db(utile), aigu: db(aigu),
+          chocs_par_s: secondes > 0 ? chocs / secondes : 0, secondes: secondes });
+      }, duree);
+    });
+  }
+
   function regleSessionAudio() {
     // iOS 17 et plus : « playback » joue le son même si le bouton silencieux est activé.
     try {
@@ -518,6 +571,7 @@
     etatGlobal: etatGlobal,
     relancerTout: relancerTout,
     mesurer: mesurer,
+    analyserBandes: analyserBandes,
     essaiSurcharge: essaiSurcharge,
     tester: tester,
     causeProbable: causeProbable,

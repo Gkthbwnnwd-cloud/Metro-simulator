@@ -106,7 +106,7 @@ func test_polyphonie_limitee() -> void:
 		m.calculer(_etat(95.0, 0.0, 0.5, 0.0), 1.0 / 60.0)
 		n += m.evenements.size()
 	verifier(n <= 10 * 8, "au plus 8 sons ponctuels par seconde (%d en 10 s)" % n)
-	verifier(AudioDirector.NB_LECTEURS_PONCTUELS <= 16, "16 lecteurs ponctuels au plus (joints jamais sautés : test_son_rails.gd)")
+	verifier(AudioDirector.NB_LECTEURS_PONCTUELS <= 12, "12 lecteurs ponctuels au plus (joints jamais sautés : test_son_rails.gd)")
 
 
 func test_signaux_de_securite_jamais_coupes() -> void:
