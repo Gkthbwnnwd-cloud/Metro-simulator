@@ -44,6 +44,13 @@ SELON_VITESSE = AVEC_VARIANTES + ["freinage_electrique"]
 REELS = ["roulement_pneus_moyen", "roues_guidage", "klaxon", "portes_ouverture",
          "portes_fermeture", "cran", "cran_neutre", "ambiance_quai", "ambiance_tunnel",
          "ambiance_viaduc", "ventilation_cabine", "freinage", "frein_fin_arret"]
+# Demande du joueur (12/2026) : de vrais sons aussi pour les joints, les aiguilles (par lieu),
+# le crissement en courbe, le roulement acier des aiguilles et le souffle du tunnel.
+REELS += [f"joint_piste_{l}" for l in ("tunnel", "station", "air_libre", "viaduc", "tranchee")]
+REELS += [f"aiguille_choc_{l}" for l in ("tunnel", "station", "air_libre")]
+REELS += ["crissement_courbe", "roulement_fer", "vent_tunnel"]
+EN_32_KHZ = [n for n in REELS if n.startswith(("joint_piste", "aiguille_choc"))]
+EN_32_KHZ += ["crissement_courbe", "roulement_fer"]
 LICENCES_ADMISES = {"CC0 1.0", "CC BY 3.0", "CC BY 4.0"}
 TAILLE_MAX = 25 * 1024 * 1024
 # Propreté des couches qui jouent en continu (seuils : l'ancienne version A1 échouait,
@@ -77,7 +84,9 @@ def test_fichiers_du_contrat_presents():
 def test_format_et_durees():
     for nom, boucle in CONTRAT.items():
         x, freq = _lire(nom)
-        assert freq == 44100, f"{nom} : fréquence {freq}"
+        # 44,1 kHz ; les courts extraits réels de la voie, mono, à 32 kHz (mémoire de l'iPhone).
+        attendue = 32000 if nom in EN_32_KHZ else 44100
+        assert freq == attendue, f"{nom} : fréquence {freq} (attendue {attendue})"
         assert x.shape[1] == (2 if nom in STEREO else 1), f"{nom} : {x.shape[1]} canaux"
         duree = len(x) / freq
         if boucle:
