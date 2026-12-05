@@ -1,7 +1,8 @@
 class_name ControleurPieton
 extends RefCounted
 ## Le conducteur à pied (docs/contrats/pieton.md) : position dans le repère de ligne
-## (GeometriePieton), regard (cap, tangage), marche à 1,3 m/s avec collisions simples :
+## (GeometriePieton), regard (cap, tangage), marche à 1,4 m/s (course à 3 m/s, joystick
+## poussé au bord) avec collisions simples :
 ## murs, bouts de quai, caisse de la rame (on n'y entre que par une porte ouverte),
 ## marches d'escalier (≤ 25 cm), pas de chute d'un escalier. Le passage du quai à la voie
 ## est soumis à `juge_descente` (DangersPieton) : aucun mur invisible au bord du quai.
@@ -11,15 +12,19 @@ signal pas(sol: String) # un pas posé : "quai", "escalier", "voie", "rame"
 signal lieu_change(lieu: String)
 signal bute(raison: String) # "mur", "bout_quai", "rame", "paroi", "cabine", "marche", "loin"
 
-const VITESSE := 1.3 # m/s : marche normale
-const LONGUEUR_PAS := 0.7
+const VITESSE := 1.4 # m/s : marche normale (piéton adulte, ≈ 5 km/h)
+const VITESSE_COURSE := 3.0 # m/s : petite course (joystick poussé jusqu'au bord)
+## Poussée « course » : le joystick renvoie jusqu'à POUSSEE_COURSE (> 1) quand le pouce
+## est tout au bord ; 1 = pleine marche (clavier, marche automatique, VoiceOver).
+const POUSSEE_COURSE := 1.5
+const LONGUEUR_PAS := 0.74 # m : foulée à 1,4 m/s (cadence ≈ 1,9 pas/s, 110-118 pas/min mesurés)
 const HAUTEUR_YEUX := 1.65
 const RAYON := 0.25
 const MARCHE_MAX := 0.25 # m : plus haut, c'est un mur (sauf pour remonter sur le quai)
 const CHUTE_MAX := 0.5 # m : plus bas, on ne descend pas (sauf du quai vers la voie)
 const DUREE_REMONTEE := 0.8 # s à pousser contre le quai pour y remonter
 const DISTANCE_MAX := 250.0 # m autour de la rame
-const TANGAGE_MAX := 1.1 # rad
+const TANGAGE_MAX := 1.45 # rad : on regarde partout, limité seulement près de la verticale
 
 var geo: GeometriePieton
 var pk := 0.0
@@ -32,6 +37,8 @@ var dans_rame := false
 var assis := false # sur un siège de quai : on ne marche pas (pousser le joystick relève)
 ## Appelé quand le piéton va passer du quai à la voie : vrai = il descend.
 var juge_descente: Callable = func() -> bool: return true
+var vitesse := 0.0 # m/s réellement parcourus au dernier pas de temps
+var cap_marche := 0.0 # direction de la marche (repère du monde, comme cap)
 var _distance_pas := 0.0
 var _pousse := 0.0
 var _dt := 0.0
@@ -96,17 +103,48 @@ func tourner(d_cap: float, d_tangage: float) -> void:
 	tangage = clampf(tangage + d_tangage, -TANGAGE_MAX, TANGAGE_MAX)
 
 
+## Vitesse (m/s) voulue pour une poussée m (0..POUSSEE_COURSE) : départ immédiat, pleine
+## marche dès la moitié de la course du joystick, course au-delà de 1 (pouce au bord).
+static func vitesse_voulue(m: float) -> float:
+	if m < 0.04:
+		return 0.0
+	if m < 0.5:
+		return VITESSE * (0.45 + 0.55 * m / 0.5)
+	if m <= 1.0:
+		return VITESSE
+	return lerpf(VITESSE, VITESSE_COURSE, clampf((m - 1.0) / (POUSSEE_COURSE - 1.0), 0.0, 1.0))
+
+
+## Longueur d'un pas (m) à la vitesse v : la cadence (v / foulée) vaut ≈ 1,8 pas/s en
+## marche, ≈ 2,6 pas/s en course, moins quand on avance doucement.
+static func foulee(v: float) -> float:
+	if v <= VITESSE:
+		return lerpf(0.5, LONGUEUR_PAS, clampf(v / VITESSE, 0.0, 1.0))
+	return lerpf(LONGUEUR_PAS, 1.15, clampf((v - VITESSE) / (VITESSE_COURSE - VITESSE), 0.0, 1.0))
+
+
+## Pas par seconde à la vitesse v.
+static func cadence(v: float) -> float:
+	return v / foulee(v) if v > 0.0 else 0.0
+
+
 ## Marche : avant / cote dans [-1, 1] (joystick), dt en s. Renvoie la distance parcourue.
+## Un pas (signal) est posé tous les foulee(v) m réellement parcourus : aucun à l'arrêt ni
+## contre un mur, cadence liée à la vitesse.
 func marcher(p_avant: float, p_cote: float, dt: float) -> float:
 	_dt = dt
 	_pousse_comptee = false
 	var v := Vector2(p_cote, p_avant)
-	if v.length() > 1.0:
-		v = v.normalized()
-	if v.length() < 0.05 or assis:
+	if v.length() > POUSSEE_COURSE:
+		v = v.normalized() * POUSSEE_COURSE
+	var voulue := vitesse_voulue(v.length())
+	if voulue <= 0.0 or assis:
 		_pousse = 0.0
+		vitesse = 0.0
+		_distance_pas = LONGUEUR_PAS * 0.55 # au départ, le premier pas vient vite
 		return 0.0
-	var dw := (avant() * v.y + droite() * v.x) * VITESSE * dt
+	var dw := (avant() * v.y + droite() * v.x).normalized() * voulue * dt
+	cap_marche = atan2(-dw.x, -dw.z)
 	var d := geo.vers_ligne(pk, dw)
 	var depart := Vector2(pk, x)
 	if not _essayer(pk + d.x, x + d.y):
@@ -114,9 +152,11 @@ func marcher(p_avant: float, p_cote: float, dt: float) -> float:
 			if absf(d.y) > 0.001:
 				_essayer(pk, x + d.y)
 	var fait := Vector2(pk, x).distance_to(depart)
+	vitesse = fait / dt if dt > 0.0 else 0.0
 	_distance_pas += fait
-	if _distance_pas >= LONGUEUR_PAS:
-		_distance_pas -= LONGUEUR_PAS
+	var f := foulee(maxf(vitesse, 0.3))
+	if _distance_pas >= f:
+		_distance_pas = fmod(_distance_pas, f)
 		pas.emit(lieu)
 	return fait
 

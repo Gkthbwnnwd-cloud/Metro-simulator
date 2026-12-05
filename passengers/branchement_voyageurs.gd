@@ -19,6 +19,8 @@ var vq: VoyageursQuai
 var vue := VueVoyageurs.new()
 ## Fournit le pk du piéton quand il est dehors (Callable -> float, NAN en cabine).
 var pk_pieton: Callable = func() -> float: return NAN
+## Position (pk, x) du piéton dehors (NAN en cabine) : zone libre autour de lui.
+var pos_pieton: Callable = func() -> Vector2: return Vector2(NAN, NAN)
 var jour := Foule.jour_actuel()
 var malvoyant_annonce := false
 var malvoyant_servi: Dictionary = {} # trajet id → vrai (une fois par passage)
@@ -69,6 +71,7 @@ func pas(delta: float) -> void:
 		session.arrets.voyageurs = self
 	_annoncer_malvoyant()
 	_choisir_station()
+	vq.pieton = pos_pieton.call()
 	vq.avancer(delta, rames())
 	_suivre_malvoyant()
 	if vue.is_inside_tree():

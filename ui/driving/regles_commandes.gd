@@ -34,18 +34,15 @@ static func a_quai(s: SessionConduite) -> bool:
 ## Raison du refus de « Sortir de la cabine » ("" si c'est possible). Le piéton
 ## (game/branchement_pieton.gd) garde ses propres vérifications en plus.
 static func raison_sortie(s: SessionConduite) -> String:
+	# Demande du joueur (déc. 2026) : on descend dès que la rame est arrêtée, quels que soient
+	# les portes, le manipulateur et le frein (le frein de maintien se serre tout seul), à
+	# quai comme en ligne (en tunnel, la coupure du courant est demandée d'office).
 	if s == null:
 		return "Aucun trajet en cours."
 	if s.bloquee():
 		return "Attendez : le jeu est en pause ou une explication est affichée."
 	if not s.dyn.est_arrete():
-		return "Pour sortir, arrêtez d'abord complètement le train à une station."
-	if not a_quai(s) and not bool(s.get_meta("aiguille_proche", false)):
-		return "Pour sortir, arrêtez-vous à une station, le long du quai, ou près d'une aiguille à manœuvrer."
-	if not s.portes.fermees():
-		return "Pour sortir, fermez d'abord les portes."
-	if not s.manip.est_neutre() or not s.dyn.frein_maintien:
-		return "Pour sortir, lâchez le manipulateur : le frein de maintien doit être serré."
+		return "Arrêtez la rame pour descendre."
 	return ""
 
 

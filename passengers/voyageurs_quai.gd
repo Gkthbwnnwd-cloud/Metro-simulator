@@ -37,6 +37,10 @@ var affluence := 0.0 # 0..1 : plus de monde = montée plus lente à chaque porte
 var _servis: Dictionary = {} # id de rame → vrai pendant que ses portes sont ouvertes
 var _portes_libres: Dictionary = {} # "id#n" → temps où la porte est libre
 var _retenues: Dictionary = {} # id de rame → porte déjà retenue à cet arrêt
+## Conducteur à pied (pk, x) ; NAN en cabine. Les voyageurs du quai lui laissent une zone
+## libre de ZONE_LIBRE m (ils s'écartent, comme des gens qui laissent passer).
+var pieton := Vector2(NAN, NAN)
+const ZONE_LIBRE := 1.3
 
 
 func _init(p_geo: GeometriePieton) -> void:
@@ -181,6 +185,7 @@ func avancer(dt: float, rames: Array) -> void:
 	_arrivees(dt)
 	for a in agents:
 		_bouger(a, dt, rames)
+		_laisser_passer(a)
 	agents = agents.filter(func(a: Dictionary) -> bool: return a["etat"] != "parti" and a["etat"] != "a_bord")
 	if malvoyant != null:
 		malvoyant.avancer(dt)
@@ -334,6 +339,29 @@ func _bouger(a: Dictionary, dt: float, rames: Array) -> void:
 					malvoyant_monte.emit(str(a["train"]), _voiture(t, int(a["porte"])) if not t.is_empty() else 1)
 			elif absf(float(a["x"]) - float(a["axe"])) < EmpriseRame.DEMI_CAISSE:
 				a["y"] = GeometriePieton.Y_PLANCHER
+
+
+## Écarte le voyageur `a` de la zone libre autour du conducteur à pied (sur le quai seulement :
+## jamais poussé vers la voie ; ceux qui montent ou descendent d'une rame ne sont pas gênés).
+func _laisser_passer(a: Dictionary) -> void:
+	if is_nan(pieton.x) or not (str(a["etat"]) in ["attend", "arrive", "sort", "vers_porte", "file"]):
+		return
+	var p := Vector2(float(a["pk"]), float(a["x"]))
+	var d := p - pieton
+	var l := d.length()
+	if l >= ZONE_LIBRE:
+		return
+	var dirn := d / l if l > 0.01 else Vector2(1.0, 0.0)
+	var cible := pieton + dirn * ZONE_LIBRE
+	if geo.sol(cible.x, cible.y)["type"] == "voie" or geo.bloque_par_mur(cible.x, cible.y, 0.25):
+		# Le long du quai plutôt que vers le bord ou le mur.
+		cible = Vector2(pieton.x + (ZONE_LIBRE if d.x >= 0.0 else -ZONE_LIBRE), p.y)
+		if geo.sol(cible.x, cible.y)["type"] == "voie":
+			return
+	a["pk"] = cible.x
+	a["x"] = cible.y
+	if a["etat"] == "attend":
+		a["cible"] = cible
 
 
 func _descendants_a_la_porte(id: String, porte: int) -> bool:

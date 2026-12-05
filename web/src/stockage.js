@@ -45,6 +45,8 @@
     // Difficulté (« Facile » / « Réaliste ») : regroupe danger_voie (à pied) et notation.
     difficulte: "facile",
     danger_voie: "facile",
+    // À pied : sensibilité de la vue au doigt (1 = normal, de 0,5 à 2).
+    sensibilite_vue: 1.0,
     // Accessibilité : commandes de conduite pour VoiceOver (couche HTML par-dessus le jeu),
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
@@ -93,6 +95,7 @@
   // Plage permise d'un réglage chiffré : { min, max }.
   function plage(cle) {
     if (/^volume_/.test(cle)) return { min: VOLUME_MIN, max: VOLUME_MAX };
+    if (cle === "sensibilite_vue") return { min: 0.5, max: 2.0 };
     return { min: CURSEUR_MIN, max: CURSEUR_MAX };
   }
 

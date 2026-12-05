@@ -483,6 +483,8 @@ window.MetroDepartDonnees = {"corvisart_denfert_rochereau": {"ligne": "M6", "nom
     // Difficulté (« Facile » / « Réaliste ») : regroupe danger_voie (à pied) et notation.
     difficulte: "facile",
     danger_voie: "facile",
+    // À pied : sensibilité de la vue au doigt (1 = normal, de 0,5 à 2).
+    sensibilite_vue: 1.0,
     // Accessibilité : commandes de conduite pour VoiceOver (couche HTML par-dessus le jeu),
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
@@ -531,6 +533,7 @@ window.MetroDepartDonnees = {"corvisart_denfert_rochereau": {"ligne": "M6", "nom
   // Plage permise d'un réglage chiffré : { min, max }.
   function plage(cle) {
     if (/^volume_/.test(cle)) return { min: VOLUME_MIN, max: VOLUME_MAX };
+    if (cle === "sensibilite_vue") return { min: 0.5, max: 2.0 };
     return { min: CURSEUR_MIN, max: CURSEUR_MAX };
   }
 
@@ -2330,6 +2333,7 @@ window.MetroDepartDonnees = {"corvisart_denfert_rochereau": {"ligne": "M6", "nom
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
     { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
     { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
+    { cle: "sensibilite_vue", titre: "Vitesse de la vue à pied", icone: "camera", section: "image", curseur: true },
     { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true },
     { cle: "voiceover_conduite", titre: "Désactiver VoiceOver pendant la conduite", icone: "lecture",
       section: "accessibilite", voCoupe: true,

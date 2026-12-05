@@ -46,7 +46,7 @@ func sol(pk: float, x: float) -> Dictionary:
 			var pq: Array = q
 			if x >= float(pq[0]) and x <= float(pq[1]):
 				var h := hauteur_escalier(z, pk, x)
-				if h > 0.0:
+				if h != 0.0:
 					return {"y": Y_QUAI + h, "type": "escalier"}
 				return {"y": Y_QUAI, "type": "quai"}
 	return {"y": Y_VOIE, "type": "voie"}
@@ -85,7 +85,8 @@ func mur(pk: float) -> float:
 
 ## Vrai si un piédroit (mur de station ou de tunnel) empêche d'être en (pk, x).
 func bloque_par_mur(pk: float, x: float, rayon: float) -> bool:
-	return absf(x) > NichesRefuge.mur_avec_niche(self, pk, x, mur(pk)) - rayon or palier(pk, x)
+	return absf(x) > NichesRefuge.mur_avec_niche(self, pk, x, mur(pk)) - rayon or palier(pk, x) \
+		or parapet_central(pk, x, rayon)
 
 
 ## Vrai si l'on passe le bout d'un quai (portillon fermé « Accès interdit »).
@@ -101,7 +102,7 @@ func passe_bout_de_quai(pk_avant: float, pk_apres: float) -> bool:
 ## Au-delà de la dernière marche : massif du palier (mur, -1).
 func hauteur_escalier(z: Dictionary, pk: float, x: float) -> float:
 	if bool(z["central"]):
-		return 0.0
+		return hauteur_central(z, pk, x)
 	var st := StyleStation.de_zone(ligne.id, z)
 	var a := SectionStation.demi_largeur(z, ligne.entraxe)
 	var x_ext := a - 0.45
@@ -127,6 +128,70 @@ func hauteur_escalier(z: Dictionary, pk: float, x: float) -> float:
 			return float(AccesStation.MARCHES) * AccesStation.HAUTEUR_MARCHE
 		return float(k + 1) * AccesStation.HAUTEUR_MARCHE
 	return 0.0
+
+
+# ---------- Quai central à trémies (Nation) : AccesStation / TremiesStation ----------
+
+## Hauteur du sol (m, par rapport au quai) dans une trémie descendante (< 0, marches de
+## TremiesStation, puis palier bas jusqu'au couloir) ou sur l'escalier montant de bout de quai
+## (> 0) ; 0 ailleurs sur le quai central.
+func hauteur_central(z: Dictionary, pk: float, x: float) -> float:
+	var st := StyleStation.de_zone(ligne.id, z)
+	if not AccesStation.a_des_tremies(z, st):
+		return 0.0
+	if absf(x) < AccesStation.DEMI_TREMIE:
+		for t in AccesStation.tremies(z, st):
+			var tr: Array = t
+			if pk >= float(tr[0]) and pk <= float(tr[1]):
+				var u := pk - float(tr[0]) # depuis l'entrée (la descente va vers les PK croissants)
+				var k := mini(floori(u / TremiesStation.GIRON) + 1, TremiesStation.MARCHES)
+				return -float(k) * TremiesStation.HAUTEUR_MARCHE
+	if absf(x) < TremiesStation.DEMI_L_BOUT:
+		for e in AccesStation.escaliers_bout(z, st):
+			var eb: Array = e
+			if pk < float(eb[0]) or pk > float(eb[1]):
+				continue
+			# Pied de la volée du côté du milieu du quai, montée vers le bout.
+			var d := 1.0 if float(eb[1]) > float(z["pk"]) + float(z["demi_quai"]) - 0.5 else -1.0
+			var pied := float(eb[0]) if d > 0.0 else float(eb[1])
+			var u := (pk - pied) * d
+			var k := mini(floori(u / TremiesStation.GIRON) + 1, TremiesStation.MARCHES_BOUT)
+			return float(k) * TremiesStation.H_MARCHE_BOUT
+	return 0.0
+
+
+## Vrai si (pk, x) heurte un parapet de trémie, le fond d'une trémie (couloir) ou un muret
+## d'escalier de bout de quai (murs bien visibles, carrelés : jamais de mur invisible).
+func parapet_central(pk: float, x: float, rayon: float) -> bool:
+	var z := plan.zone_a(pk)
+	if z.is_empty() or not bool(z["central"]) or absf(pk - float(z["pk"])) > float(z["demi_quai"]) + 1.0:
+		return false
+	var st := StyleStation.de_zone(ligne.id, z)
+	if not AccesStation.a_des_tremies(z, st):
+		return false
+	var ax := absf(x)
+	var w := AccesStation.DEMI_TREMIE
+	var we := w + TremiesStation.EP_PARAPET
+	for t in AccesStation.tremies(z, st):
+		var tr: Array = t
+		var t0 := float(tr[0])
+		var t1 := float(tr[1])
+		if pk < t0 - rayon or pk > t1 + TremiesStation.EP_PARAPET + rayon:
+			continue
+		if ax > we + rayon:
+			continue
+		if ax > w - rayon:
+			return true # parapet latéral
+		if pk > t1 - rayon:
+			return true # fond de la trémie (couloir) ou parapet de bout
+	for e in AccesStation.escaliers_bout(z, st):
+		var eb: Array = e
+		if pk < float(eb[0]) - rayon or pk > float(eb[1]) + rayon:
+			continue
+		var wb := TremiesStation.DEMI_L_BOUT
+		if ax > wb - rayon and ax < wb + TremiesStation.EP_PARAPET + rayon:
+			return true # murets de la volée
+	return false
 
 
 ## Vrai si (pk, x) est contre le massif du palier en haut d'un escalier (mur).

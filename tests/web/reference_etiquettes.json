@@ -65,7 +65,7 @@
       "button \"Conduite Difficulté, mode de commande, manette.\"",
       "button \"Affichage Taille du texte des menus, taille de l'interface de conduite, transparence des panneaux, contour lumineux des trains, formes sur les signaux.\"",
       "button \"Voix et son Voix pendant la conduite, lecture des menus, vitesse de la voix, sous-titres de la voix, moteurs, roulement, ambiance, voix, repères sonores, joints de rail, courbes, vent du tunnel, freins, rames croisées.\"",
-      "button \"Image Qualité graphique, lumière du tunnel, puissance des phares, secousses de l'image, économie de batterie.\"",
+      "button \"Image Qualité graphique, lumière du tunnel, puissance des phares, secousses de l'image, vitesse de la vue à pied, économie de batterie.\"",
       "button \"Accessibilité Désactiver VoiceOver pendant la conduite, baisser le son du jeu quand une voix parle.\"",
       "button \"Tester le son\"",
       "button \"Réinitialiser les réglages\"",
@@ -175,6 +175,9 @@
       "heading \"Secousses de l'image\" [level=2]",
       "button \"Oui\" [pressed]",
       "button \"Non\"",
+      "heading \"Vitesse de la vue à pied\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
       "heading \"Économie de batterie\" [level=2]",
       "button \"Oui\"",
       "button \"Non\" [pressed]"
@@ -455,6 +458,11 @@
       "heading \"Secousses de l'image\" [level=2]",
       "button \"Oui\" [pressed]",
       "button \"Non\""
+    ],
+    "sensibilite_vue": [
+      "heading \"Vitesse de la vue à pied\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
     ],
     "economie_batterie": [
       "heading \"Économie de batterie\" [level=2]",

@@ -5,6 +5,8 @@ extends RefCounted
 ## un doigt qui glisse sur un autre bouton ne l'active jamais par erreur.
 ## Appui long : un doigt immobile sur son widget pendant 0,5 s appelle appui_long() ;
 ## si le widget le prend en charge, le lever du doigt n'active plus rien.
+## Widgets à plusieurs doigts (zone de regard) : s'ils ont `doigt_debut(index, pos)`,
+## `doigt_glisse(index, pos)` et `doigt_fin(index)`, chaque doigt leur est donné avec son index.
 ## Vue dégagée (degage = vrai) : le premier toucher, n'importe où, émet « reveil » et
 ## ne déclenche rien d'autre (ce doigt est ignoré jusqu'à ce qu'il se lève).
 
@@ -31,7 +33,10 @@ func traiter(ev: InputEvent) -> bool:
 				var w := v as Control
 				var long_fait: bool = e["long"]
 				var dedans := w.get_global_rect().has_point(t.position) and not long_fait
-				w.call("toucher_fin", _local(w, t.position), dedans)
+				if w.has_method("doigt_fin"):
+					w.call("doigt_fin", t.index)
+				else:
+					w.call("toucher_fin", _local(w, t.position), dedans)
 			return true
 	elif ev is InputEventScreenDrag:
 		var d := ev as InputEventScreenDrag
@@ -41,7 +46,10 @@ func traiter(ev: InputEvent) -> bool:
 			var v2: Variant = e2["w"]
 			if is_instance_valid(v2):
 				var w2 := v2 as Control
-				w2.call("toucher_glisse", _local(w2, d.position))
+				if w2.has_method("doigt_glisse"):
+					w2.call("doigt_glisse", d.index, _local(w2, d.position))
+				else:
+					w2.call("toucher_glisse", _local(w2, d.position))
 			return true
 	return false
 
@@ -56,7 +64,10 @@ func _appui(index: int, pos: Vector2) -> bool:
 	if w == null:
 		return false
 	_doigts[index] = {"w": w, "duree": 0.0, "teste": false, "long": false, "pos": pos}
-	w.call("toucher_debut", _local(w, pos))
+	if w.has_method("doigt_debut"):
+		w.call("doigt_debut", index, _local(w, pos))
+	else:
+		w.call("toucher_debut", _local(w, pos))
 	return true
 
 
@@ -90,7 +101,10 @@ func tout_relacher() -> void:
 		var v: Variant = e["w"]
 		if is_instance_valid(v):
 			var w := v as Control
-			w.call("toucher_fin", Vector2(-1, -1), false)
+			if w.has_method("doigt_fin"):
+				w.call("doigt_fin", i)
+			else:
+				w.call("toucher_fin", Vector2(-1, -1), false)
 	_doigts.clear()
 
 
@@ -101,7 +115,8 @@ func doigts_poses() -> int:
 func _widget_sous(pos: Vector2) -> Control:
 	for i in range(widgets.size() - 1, -1, -1):
 		var w := widgets[i]
-		if w.is_visible_in_tree() and w.get_global_rect().has_point(pos):
+		var vu := w.is_visible_in_tree() if w.is_inside_tree() else w.visible # hors de l'arbre : tests
+		if vu and w.get_global_rect().has_point(pos):
 			return w
 	return null
 

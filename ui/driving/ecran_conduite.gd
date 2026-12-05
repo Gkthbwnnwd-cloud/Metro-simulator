@@ -235,8 +235,8 @@ func confirmer_aiguille() -> void:
 	aiguille_confirmee.emit()
 
 
-## Carré rouge : sortir de la cabine, seulement à une station, rame arrêtée, portes fermées
-## et frein serré (ReglesCommandes.raison_sortie) ; sinon la voix dit pourquoi.
+## Carré rouge : sortir de la cabine dès que la rame est arrêtée (ReglesCommandes.raison_sortie) ;
+## en marche, la voix dit seulement « Arrêtez la rame pour descendre » (aucun écran).
 func sortir() -> void:
 	_son()
 	var raison := ReglesCommandes.raison_sortie(session)
