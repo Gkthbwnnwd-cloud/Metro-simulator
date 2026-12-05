@@ -259,8 +259,6 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 	var c_baie := C_VITRE_SALLE if salle_eclairee else C_VITRE
 	var e_baie := EMI_SALLE if salle_eclairee else 0.0
 	var idfm := p_livree == "idfm"
-	var c_vitre := C_VITRE_ECLAIREE if eclairee else C_VITRE
-	var e_vitre := EMI_VITRE if eclairee else 0.0
 	var h := (Y_TOIT - Y_BAS) * 0.5
 	var lz := LONG_CAISSE * 0.5
 	m.boite(Transform3D(Basis(), Vector3(0.0, Y_BAS + h, 0.0)), Vector3(DEMI_LARGEUR, h, lz), C_CAISSE, amb, 0.0)
