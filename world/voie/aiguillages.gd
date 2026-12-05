@@ -12,6 +12,7 @@ extends RefCounted
 const TRONCONS := 4
 const LONGUEUR_DEVIEE := 22.0
 const ECART_DEVIEE := 0.9 # écart minimal
+const RETRAIT_BANQUETTE := 0.7 # m entre le piédroit et le bord de la banquette
 const ENFOUI := 1.35 # m entre le piédroit et l'axe de la voie déviée à son bout (pistes cachées)
 
 const C_MOTEUR := Color(0.2, 0.22, 0.2, 0.0) # UNI
@@ -43,7 +44,8 @@ static func construire(m: MaillageMonde, plan: PlanLigne, origine: Vector3, a: f
 			var sens: float = -1.0 if str(d["pointe"]) == "sens2" else 1.0
 			var x0 := voie * (demi_e + plan.ecart(pk))
 			var pk_fin := pk + sens * LONGUEUR_DEVIEE
-			_troncons(m, plan, origine, pk, x0, pk_fin, x0 + vers * ecart_devie(plan, pk_fin, x0, vers))
+			_troncons(m, plan, origine, pk, x0, pk_fin, x0 + vers * ecart_devie(plan, pk_fin, x0, vers),
+					_mur(plan, pk_fin))
 			_moteur(m, plan, origine, pk, voie)
 
 
@@ -59,9 +61,24 @@ static func ecart_devie(plan: PlanLigne, pk_fin: float, x0: float, vers: float) 
 	return maxf(ECART_DEVIEE, mur - x0 * vers + ENFOUI)
 
 
-## Voie droite approchée par TRONCONS boîtes entre (pk_a, x_a) et (pk_b, x_b).
+## Demi-largeur du piédroit au PK (INF à l'air libre : rien où s'enfoncer).
+static func _mur(plan: PlanLigne, pk: float) -> float:
+	if plan.ligne.air_libre(pk):
+		return INF
+	var z := plan.zone_a(pk)
+	if not z.is_empty():
+		if not bool(z["central"]):
+			# Quais latéraux : la voie déviée passe sous le quai, cachée dès son nez.
+			return plan.ligne.entraxe * 0.5 + plan.ecart(pk) + PlanLigne.DEGAGEMENT + RETRAIT_BANQUETTE
+		return SectionStation.demi_largeur(z, plan.ligne.entraxe)
+	return SectionTunnel.DEMI_LARGEUR
+
+
+## Voie droite approchée par TRONCONS boîtes entre (pk_a, x_a) et (pk_b, x_b). `mur` : ce qui
+## est entièrement derrière le piédroit (|x| au-delà) n'est pas construit (il flotterait
+## dans la terre, invisible).
 static func _troncons(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk_a: float, x_a: float,
-		pk_b: float, x_b: float) -> void:
+		pk_b: float, x_b: float, mur: float = INF) -> void:
 	var ligne := plan.ligne
 	var amb := plan.ambiance(pk_a)
 	for i in TRONCONS:
@@ -77,14 +94,24 @@ static func _troncons(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk_a:
 		var x := Vector3.UP.cross(z).normalized()
 		var base := Basis(x, Vector3.UP, z)
 		var milieu := (pa + pb) * 0.5
+		var xa := lerpf(x_a, x_b, t0)
+		var xb := lerpf(x_a, x_b, t1)
+		var s_x := signf(x.dot(ligne.droite(lerpf(pk_a, pk_b, t0))))
 		for c in [-1.0, 1.0]:
 			var cf: float = c
-			m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_PISTE) + Vector3.UP * -0.09),
-					Vector3(SectionVoie.DEMI_PISTE, 0.09, longueur * 0.5), SectionVoie.C_PISTE, amb, 0.0)
-			m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_RAIL) + Vector3.UP * -0.105),
-					Vector3(0.035, 0.075, longueur * 0.5), SectionVoie.C_RAIL, amb, 0.0)
+			# Piste ou rail qui commence déjà dans la banquette ou le piédroit : omis (il
+			# flotterait dans la masse, invisible) ; ceux qui y entrent restent.
+			if absf(xa + s_x * cf * SectionVoie.X_PISTE) - SectionVoie.DEMI_PISTE <= mur - RETRAIT_BANQUETTE:
+				m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_PISTE) + Vector3.UP * -0.09),
+						Vector3(SectionVoie.DEMI_PISTE, 0.09, longueur * 0.5), SectionVoie.C_PISTE, amb, 0.0)
+			if absf(xa + s_x * cf * SectionVoie.X_RAIL) - 0.035 <= mur - RETRAIT_BANQUETTE:
+				m.boite_vue(Transform3D(base, milieu + x * (cf * SectionVoie.X_RAIL) + Vector3.UP * -0.105),
+						Vector3(0.035, 0.075, longueur * 0.5), SectionVoie.C_RAIL, amb, 0.0)
 		var k := 0.75
 		while k < longueur:
+			var xk := lerpf(xa, xb, k / longueur)
+			if absf(xk) - 1.4 > mur - RETRAIT_BANQUETTE:
+				break # traverse entièrement sous la banquette ou dans la terre
 			var p := pa + z * k + Vector3.UP * (SectionVoie.Y_TRAVERSE - 0.03)
 			m.boite_vue(Transform3D(base, p), Vector3(1.4, 0.03, 0.11), SectionVoie.C_TRAVERSE, amb, 0.0)
 			k += 1.5
@@ -101,6 +128,9 @@ static func _moteur(m: MaillageMonde, plan: PlanLigne, origine: Vector3, pk: flo
 			Vector3(0.3, 0.16, 0.25), C_MOTEUR, amb, 0.0)
 	m.panneau(Transform3D(base, tf.origin + tf.basis.x * (xm + voie * 0.25) + Vector3.UP * 0.3),
 			Vector2(0.1, 0.1), C_PLAQUE, amb, 0.0)
+	# Tige de la plaque, plantée dans le moteur.
+	m.boite_vue(Transform3D(base, tf.origin + tf.basis.x * (xm + voie * 0.25) + Vector3.UP * 0.16 - base.z * 0.013),
+			Vector3(0.012, 0.19, 0.012), C_MOTEUR, amb, 0.0)
 
 
 static func _point(ligne: LineData, origine: Vector3, pk: float, x: float) -> Vector3:

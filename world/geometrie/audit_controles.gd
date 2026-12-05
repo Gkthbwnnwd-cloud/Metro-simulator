@@ -114,7 +114,8 @@ static func trous(a: AuditDecor, pas: float = 2.0, pk_a: float = -INF, pk_b: flo
 						if a.ligne.air_libre(pk_proche(a, h["position"], pk)):
 							h = {"exterieur": false} # vu à travers la tête de tunnel : normal
 					var quoi := ""
-					if h.is_empty() and not (tunnel and _sort_au_jour(a, o, d, longueur, pk)):
+					if h.is_empty() and not (tunnel and _sort_au_jour(a, o, d, longueur, pk)) \
+							and not _sort_par_le_bout(a, o, d, longueur, pk):
 						quoi = "rien sur %d m (lacet %d°, tangage %d°)" % [int(longueur), int(lacet), int(tangage)]
 					elif not h.is_empty() and tunnel and bool(h["exterieur"]):
 						quoi = "extérieur dans le tunnel : %s, %s" % [h["nom"], AuditDecor.decrire(h["couleur"])]
@@ -125,6 +126,19 @@ static func trous(a: AuditDecor, pas: float = 2.0, pk_a: float = -INF, pk_b: flo
 					break
 		pk += pas
 	return regrouper(defauts, "trou ou intrusion")
+
+
+## Vrai si le rayon quitte la ligne par un de ses bouts (boucle de Nation : les voies
+## continuent dans le noir, le tunnel n'y est pas fermé ; ailleurs un mur de fond l'arrête).
+static func _sort_par_le_bout(a: AuditDecor, o: Vector3, d: Vector3, longueur: float, pk0: float) -> bool:
+	var pk := pk0
+	var k := 0.5
+	while k <= longueur:
+		pk = pk_proche(a, o + d * k, pk)
+		if pk <= a.plan.pk_min + 0.3 or pk >= a.plan.pk_max - 0.3:
+			return true
+		k += 0.5
+	return false
 
 
 ## Vrai si le rayon sort à l'air libre par une tête de tunnel (au-dessus des pistes, sur une

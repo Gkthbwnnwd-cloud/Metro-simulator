@@ -98,5 +98,5 @@ static func poubelle(b: Balayage, pk: float, x: float, amb: float) -> void:
 	var base := Basis(tf.basis.z, Vector3.UP, -tf.basis.x * signf(x))
 	var pied := tf.origin + tf.basis.x * x + Vector3.UP * SectionStation.Y_QUAI
 	b.m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.45), Vector3(0.17, 0.3, 0.17), C_SAC, amb, 0.0)
-	b.m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.8), Vector3(0.2, 0.03, 0.2), C_ANNEAU, amb, 0.0)
-	b.m.panneau(Transform3D(base, pied + Vector3.UP * 0.4 - base.z * 0.21), Vector2(0.025, 0.4), C_ANNEAU, amb, 0.0)
+	b.m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.77), Vector3(0.2, 0.03, 0.2), C_ANNEAU, amb, 0.0)
+	b.m.panneau(Transform3D(base, pied + Vector3.UP * 0.41 - base.z * 0.19), Vector2(0.025, 0.41), C_ANNEAU, amb, 0.0)
