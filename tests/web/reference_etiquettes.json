@@ -62,11 +62,11 @@
     "reglages": [
       "button \"Retour\"",
       "heading \"Réglages\" [level=1]",
-      "button \"Conduite Main pour conduire, mode de commande, manette, notation des arrêts.\"",
+      "button \"Conduite Difficulté, mode de commande, manette.\"",
       "button \"Affichage Taille du texte des menus, taille de l'interface de conduite, transparence des panneaux, contour lumineux des trains, formes sur les signaux.\"",
-      "button \"Voix et son Voix pendant la conduite, lecture des menus, vitesse de la voix, sous-titres de la voix, moteurs, roulement, ambiance, voix, repères sonores.\"",
+      "button \"Voix et son Voix pendant la conduite, lecture des menus, vitesse de la voix, sous-titres de la voix, moteurs, roulement, ambiance, voix, repères sonores, joints de rail, courbes, vent du tunnel, freins, rames croisées.\"",
       "button \"Image Qualité graphique, lumière du tunnel, puissance des phares, secousses de l'image, économie de batterie.\"",
-      "button \"Accessibilité VoiceOver pendant la conduite, baisser le son du jeu quand une voix parle.\"",
+      "button \"Accessibilité Désactiver VoiceOver pendant la conduite, baisser le son du jeu quand une voix parle.\"",
       "button \"Tester le son\"",
       "button \"Réinitialiser les réglages\"",
       "button \"Crédits\""
@@ -74,18 +74,15 @@
     "reglages_conduite": [
       "button \"Retour\"",
       "heading \"Réglages de conduite\" [level=1]",
-      "heading \"Main pour conduire\" [level=2]",
-      "button \"Droitier\" [pressed]",
-      "button \"Gaucher\"",
+      "heading \"Difficulté\" [level=2]",
+      "button \"Facile\" [pressed]",
+      "button \"Réaliste\"",
       "heading \"Mode de commande\" [level=2]",
       "button \"Complet\"",
       "button \"Simple\" [pressed]",
       "heading \"Manette\" [level=2]",
       "button \"Comme le simulateur\" [pressed]",
-      "button \"Grande manette\"",
-      "heading \"Notation des arrêts\" [level=2]",
-      "button \"Indulgente\" [pressed]",
-      "button \"Stricte\""
+      "button \"Grande manette\""
     ],
     "reglages_affichage": [
       "button \"Retour\"",
@@ -144,6 +141,21 @@
       "heading \"Repères sonores\" [level=2]",
       "button \"Moins\"",
       "button \"Plus\"",
+      "heading \"Joints de rail\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Courbes\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Vent du tunnel\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Freins\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Rames croisées\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
       "button \"Écouter un exemple\""
     ],
     "reglages_image": [
@@ -170,9 +182,9 @@
     "reglages_accessibilite": [
       "button \"Retour\"",
       "heading \"Réglages d'accessibilité\" [level=1]",
-      "heading \"VoiceOver pendant la conduite\" [level=2]",
-      "button \"Oui\"",
-      "button \"Non\" [pressed]",
+      "heading \"Désactiver VoiceOver pendant la conduite\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\"",
       "heading \"Baisser le son du jeu quand une voix parle\" [level=2]",
       "button \"Oui\" [pressed]",
       "button \"Non\""
@@ -284,16 +296,17 @@
       "heading \"Sons\" [level=2]",
       "heading \"Sons tirés d'enregistrements réels\" [level=2]",
       "heading \"Sons créés par synthèse pour le projet (licence CC0)\" [level=2]",
+      "heading \"Enregistrements du joueur\" [level=2]",
       "heading \"Polices\" [level=2]",
       "heading \"Voix\" [level=2]",
       "heading \"Textures et modèles\" [level=2]"
     ]
   },
   "groupes": {
-    "main": [
-      "heading \"Main pour conduire\" [level=2]",
-      "button \"Droitier\" [pressed]",
-      "button \"Gaucher\""
+    "difficulte": [
+      "heading \"Difficulté\" [level=2]",
+      "button \"Facile\" [pressed]",
+      "button \"Réaliste\""
     ],
     "mode_commande": [
       "heading \"Mode de commande\" [level=2]",
@@ -304,11 +317,6 @@
       "heading \"Manette\" [level=2]",
       "button \"Comme le simulateur\" [pressed]",
       "button \"Grande manette\""
-    ],
-    "notation": [
-      "heading \"Notation des arrêts\" [level=2]",
-      "button \"Indulgente\" [pressed]",
-      "button \"Stricte\""
     ],
     "taille_menus": [
       "heading \"Taille du texte des menus\" [level=2]",
@@ -388,6 +396,31 @@
       "button \"Moins\"",
       "button \"Plus\""
     ],
+    "volume_joints": [
+      "heading \"Joints de rail\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_courbes": [
+      "heading \"Courbes\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_vent": [
+      "heading \"Vent du tunnel\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_freins": [
+      "heading \"Freins\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_rames_croisees": [
+      "heading \"Rames croisées\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
     "qualite_graphique": [
       "heading \"Qualité graphique\" [level=2]",
       "button \"Automatique\" [pressed]",
@@ -416,14 +449,24 @@
       "button \"Non\" [pressed]"
     ],
     "voiceover_conduite": [
-      "heading \"VoiceOver pendant la conduite\" [level=2]",
-      "button \"Oui\"",
-      "button \"Non\" [pressed]"
+      "heading \"Désactiver VoiceOver pendant la conduite\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\""
     ],
     "baisser_sons_voix": [
       "heading \"Baisser le son du jeu quand une voix parle\" [level=2]",
       "button \"Oui\" [pressed]",
       "button \"Non\""
+    ],
+    "main": [
+      "heading \"Main pour conduire\" [level=2]",
+      "button \"Droitier\" [pressed]",
+      "button \"Gaucher\""
+    ],
+    "notation": [
+      "heading \"Notation des arrêts\" [level=2]",
+      "button \"Indulgente\" [pressed]",
+      "button \"Stricte\""
     ]
   }
 }
