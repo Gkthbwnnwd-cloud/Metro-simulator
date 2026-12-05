@@ -167,3 +167,30 @@ func test_projecteurs_bleus_la_nuit() -> void:
 ## Couleurs de sommets stockées sur 8 bits : comparaison à 1/100 près.
 func _proche(a: Color, b: Color) -> bool:
 	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01 and absf(a.a - b.a) < 0.01
+
+
+## Nuit (22 h, 1 h) : quais sous verrière ou marquise éclairés presque comme en souterrain,
+## rame à quai éclairée par la station, ville et viaduc pas noirs (halo urbain, lampadaires).
+func test_nuit_quais_aeriens_et_viaduc_eclaires() -> void:
+	var k: Dictionary = Exposition.new()._constantes()
+	var lum: float = k["LUM_STATION"]
+	for amb in [PlanLigne.AMB_ABRI, PlanLigne.AMB_MARQUISE]:
+		var abri := clampf(amb - 2.0, 0.0, 1.0)
+		var nuit := lum * abri * 0.8 # monde.gdshader : l_abri, nuit = 1
+		verifier(nuit >= 0.4, "quai abrité la nuit : éclairement %.2f (souterrain %.2f)" % [nuit, lum])
+	verifier(RameExterieure.ambiance_rame(PlanLigne.AMB_ABRI) > 2.5, "rame à quai sous verrière : éclairée par la station")
+	verifier(RameExterieure.ambiance_rame(PlanLigne.AMB_MARQUISE) > 2.5, "rame à quai sous marquise : éclairée")
+	verifier_proche(RameExterieure.ambiance_rame(1.0), 1.0, 0.001, "station souterraine inchangée")
+	verifier_proche(RameExterieure.ambiance_rame(2.0), 2.0, 0.001, "plein air inchangé")
+	verifier_proche(RameExterieure.ambiance_rame(0.3), 0.0, 0.001, "tunnel inchangé")
+	for h in [22.0, 1.0]:
+		var p := MeteoMonde.calculer(h * 3600.0, "soleil")
+		verifier(float(p["nuit"]) > 0.9, "%d h : nuit" % int(h))
+		var ciel: Vector3 = p["ciel_couleur"]
+		var sol: Vector3 = p["sol_couleur"]
+		# Mur vertical (hémisphère 0,5) : lumière de ville minimale.
+		var l := (ciel + sol) * 0.5
+		verifier(l.x + l.y + l.z > 0.25, "%d h : viaduc et murs éclairés par la ville (%.3f)" % [int(h), l.x + l.y + l.z])
+		verifier(sol.x >= sol.z, "%d h : éclairage public blanc chaud renvoyé par la chaussée" % int(h))
+	var midi := MeteoMonde.calculer(12.0 * 3600.0, "soleil")
+	verifier(float(midi["nuit"]) < 0.1, "midi : jour")

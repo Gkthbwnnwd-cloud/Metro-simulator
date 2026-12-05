@@ -90,8 +90,11 @@ static func calculer(h_s: float, p_meteo: String) -> Dictionary:
 	var zenith := Color(0.012, 0.018, 0.04).lerp(Color(0.28, 0.45, 0.74), jour)
 	var horizon := Color(0.05, 0.05, 0.07).lerp(Color(0.72, 0.79, 0.9), jour)
 	horizon = horizon.lerp(Color(0.95, 0.6, 0.4), chaud * jour * 0.6)
-	var ambiant := Color(0.035, 0.04, 0.06).lerp(Color(0.4, 0.48, 0.6), jour)
-	var renvoi := Color(0.06, 0.045, 0.03).lerp(Color(0.2, 0.19, 0.17), jour)
+	# Nuit en ville : ciel orangé de Paris (halo urbain) et éclairage public des boulevards
+	# (LED blanc chaud ≈ 3000 K, 10 à 30 lux au sol) renvoyé par la chaussée : viaduc, voie et
+	# murs restent lisibles sans phares (avant : 0,035 / 0,06, structures noires la nuit).
+	var ambiant := Color(0.075, 0.072, 0.075).lerp(Color(0.4, 0.48, 0.6), jour)
+	var renvoi := Color(0.13, 0.1, 0.065).lerp(Color(0.2, 0.19, 0.17), jour)
 	var brume := 0.0013
 	var nuages := 0.22
 	var k_soleil := 1.0

@@ -51,12 +51,12 @@ func placer(r: EmpriseRame) -> void:
 	for i in EmpriseRame.NB_VOITURES:
 		var pk := r.pk_tete - float(r.sens) * (i * EmpriseRame.PAS_VOITURE + LZ)
 		_voitures[i].transform = r.plan.ligne.transform_voie(pk, r.sens, r.plan.ecart(pk))
-		var amb := roundf(clampf(r.plan.ambiance(pk), 0.0, 2.0))
+		var amb := RameExterieure.ambiance_rame(r.plan.ambiance(pk))
 		_voitures[i].mesh = maillage(_types[i], ouvert_local, amb, i)
 
 
 static func maillage(type: String, ouvert: int, amb: float, graine: int) -> ArrayMesh:
-	var cle := "%s_%d_%d_%d" % [type, ouvert, int(amb), graine]
+	var cle := "%s_%d_%d_%d" % [type, ouvert, roundi(amb * 4.0), graine]
 	if not _maillages.has(cle):
 		var m := MaillageMonde.new()
 		for s in [-1, 1]:

@@ -55,6 +55,7 @@ const PAS_OUVERTURE := 4 # maillages de portes : ouverture 1/4, 2/4, 3/4, 4/4
 const PORTES_Z: Array[float] = [-4.7, 0.0, 4.7]
 const GYRO_HZ := 1.0 # clignotement du gyrophare (charte : < 3 Hz)
 
+const AMB_PLEIN_AIR := 2.0
 const SUFFIXE_ETEINT := "_eteint" # type de voiture d'une rame hors service (intérieur éteint)
 
 static var _maillages: Dictionary = {}
@@ -191,12 +192,22 @@ func placer(ligne: LineData, pk_tete: float, sens: int, plan: PlanLigne = null) 
 		var ecart := plan.ecart(pk) if plan != null else 0.0
 		_voitures[i].transform = ligne.transform_voie(pk, sens, ecart)
 		var amb := plan.ambiance(pk) if plan != null else (2.0 if ligne.air_libre(pk) else 0.0)
-		var a := roundf(clampf(amb, 0.0, 2.0))
+		var a := ambiance_rame(amb)
 		_voitures[i].mesh = maillage(_types[i], a, livree)
 		var pas := pas_ouverture(_ouverture) if type_rame == "voyageurs" else 0
 		_portes[i].visible = pas > 0
 		if pas > 0:
 			_portes[i].mesh = maillage("portes_%d_%s" % [pas, _cote], a, livree)
+
+
+## Ambiance des maillages d'une voiture : arrondie (0 tunnel, 1 station, 2 air libre) pour
+## partager les maillages, sauf sous un abri (verrière, marquise : 2 → 3) où elle est gardée au
+## quart près : la rame à quai d'une station aérienne est éclairée par la station la nuit
+## (avant : arrondie à 2, plein air, la rame sortait noire sur le quai de nuit).
+static func ambiance_rame(amb: float) -> float:
+	if amb > AMB_PLEIN_AIR + 0.05:
+		return clampf(snappedf(amb, 0.25), AMB_PLEIN_AIR, 3.0)
+	return roundf(clampf(amb, 0.0, AMB_PLEIN_AIR))
 
 
 ## Position du milieu de la rame (son spatial).
@@ -206,7 +217,7 @@ func centre() -> Vector3:
 
 ## Maillage partagé d'un type de voiture (tete, milieu, queue, contour, halo_tete, halo_queue).
 static func maillage(type: String, amb: float, p_livree: String = "vert") -> ArrayMesh:
-	var cle := "%s_%d_%s" % [type, int(amb), p_livree]
+	var cle := "%s_%d_%s" % [type, roundi(amb * 4.0), p_livree]
 	if not _maillages.has(cle):
 		var m := MaillageMonde.new()
 		match type:
