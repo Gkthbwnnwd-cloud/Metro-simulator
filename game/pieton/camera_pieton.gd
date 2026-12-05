@@ -22,6 +22,11 @@ const PLONGEE := 0.3
 const MARGE := 0.25
 const RETOUR := 3.0 # 1/s : vitesse de recul quand la place revient (le rapprochement est immédiat)
 const PAS_RAYON := 0.15 # m entre deux points testés
+## Derrière le personnage bouché (rame à quai, mur) : la caméra monte et plonge davantage
+## plutôt que de se coller à la tête (le personnage reste visible, vu d'un peu au-dessus).
+const PLONGEES_EXTRA := [0.0, 0.35, 0.7]
+const DISTANCE_CONFORT := 2.2 # m : en dessous, on essaie de monter
+const LISSAGE_PLONGEE := 6.0 # 1/s
 
 static var premiere_personne := false # réglage de la vue (bouton Vue de l'écran à pied)
 
@@ -32,6 +37,7 @@ var rames: Array = []
 var _y := 0.0
 var _phase := 0.0
 var _pret := false
+var plongee_extra := 0.0
 
 
 func _init() -> void:
@@ -66,8 +72,12 @@ func calculer(c: ControleurPieton, distance_marchee: float, delta: float) -> Tra
 			bal = absf(sin(_phase)) * BALANCEMENT - BALANCEMENT * 0.5
 		var base := Basis(Vector3.UP, c.cap) * Basis(Vector3.RIGHT, c.tangage)
 		return Transform3D(base, pivot + Vector3.UP * bal)
-	var tangage := clampf(c.tangage - PLONGEE, -1.2, 0.6)
-	var base3 := Basis(Vector3.UP, c.cap) * Basis(Vector3.RIGHT, tangage)
+	var voulu := plongee_voulue(c, pivot)
+	if not _pret or delta <= 0.0:
+		plongee_extra = voulu
+	else:
+		plongee_extra = lerpf(plongee_extra, voulu, 1.0 - exp(-delta * LISSAGE_PLONGEE))
+	var base3 := _base(c, plongee_extra)
 	var arriere := base3.z # la caméra regarde vers -z : elle se place vers +z
 	var libre := distance_libre(c, pivot, arriere, DISTANCE)
 	if not _pret or delta <= 0.0 or libre < distance_actuelle:
@@ -76,6 +86,26 @@ func calculer(c: ControleurPieton, distance_marchee: float, delta: float) -> Tra
 		distance_actuelle = lerpf(distance_actuelle, libre, 1.0 - exp(-delta * RETOUR))
 	_pret = true
 	return Transform3D(base3, pivot + arriere * distance_actuelle)
+
+
+func _base(c: ControleurPieton, extra: float) -> Basis:
+	var tangage := clampf(c.tangage - PLONGEE - extra, -1.2, 0.6)
+	return Basis(Vector3.UP, c.cap) * Basis(Vector3.RIGHT, tangage)
+
+
+## Plongée supplémentaire voulue : la plus petite qui laisse DISTANCE_CONFORT derrière le
+## personnage, sinon celle qui laisse le plus de place.
+func plongee_voulue(c: ControleurPieton, pivot: Vector3) -> float:
+	var meilleure := 0.0
+	var d_max := -1.0
+	for e in PLONGEES_EXTRA:
+		var d := distance_libre(c, pivot, _base(c, float(e)).z, DISTANCE)
+		if d >= DISTANCE_CONFORT:
+			return float(e)
+		if d > d_max + 0.3:
+			d_max = d
+			meilleure = float(e)
+	return meilleure
 
 
 ## Plus grande distance (≤ maxi) le long de `dir` depuis `pivot` sans obstacle (mur, voûte,

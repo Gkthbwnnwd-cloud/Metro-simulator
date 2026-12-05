@@ -87,6 +87,34 @@ func test_camera_recule_derriere_le_personnage_quand_il_y_a_la_place() -> void:
 	cam.free()
 
 
+## Face au mur, la rame à quai juste derrière : la caméra monte au-dessus du toit et plonge,
+## au lieu de se coller à la tête (le personnage reste visible). Toutes les stations.
+func test_camera_monte_quand_la_rame_bouche_l_arriere() -> void:
+	var n := 0
+	for z in Aide.plan().zones:
+		var zd: Dictionary = z
+		var geo := _geo_a_quai(zd)
+		var c := ControleurPieton.new(geo)
+		var pt := Vector2(NAN, NAN)
+		for p in _points_quai(geo, zd):
+			var q: Vector2 = p
+			if absf(q.x - float(zd["pk"])) < 1.0 and absf(q.y - geo.rame.x_voie(1, q.x)) < 3.6 and (is_nan(pt.y) or absf(q.y) < absf(pt.y)):
+				pt = q
+		if is_nan(pt.y):
+			continue
+		c.placer(pt.x, pt.y)
+		_regarder(c, -signf(geo.rame.x_voie(1, pt.x) - pt.y)) # dos à la rame
+		var cam := CameraPieton.new()
+		cam.recaler()
+		var tf := cam.calculer(c, 0.0, 0.0)
+		verifier(cam.distance_actuelle > 1.2, "%s : dos à la rame, caméra pas collée à la tête (%.2f m, plongée +%.2f)" % [
+			Aide.id_de(zd), cam.distance_actuelle, cam.plongee_extra])
+		verifier(not cam.obstacle(c, tf.origin), "%s : caméra hors de la rame" % Aide.id_de(zd))
+		cam.free()
+		n += 1
+	verifier(n >= 10, "stations essayées (%d)" % n)
+
+
 func test_transition_cabine_quai_continue() -> void:
 	var depart := Transform3D(Basis(), Vector3(0, 2.0, 0))
 	var porte := Vector3(1.6, 2.5, 2.0)
