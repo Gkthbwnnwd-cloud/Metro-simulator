@@ -1,18 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Audit du décor de la ligne 6 : pas de trou dans les tunnels (tout rayon partant d'une voie
-## touche une paroi, jamais la ville), pas d'objet flottant, sur tout le parcours.
-##
-## Défauts connus hors de mon domaine (stations souterraines et mobilier de quai, agent
-## NATION), signalés et tolérés ici pour que le test reste utile sur le reste de la ligne :
-##  - sol absent à côté des voies juste avant et juste après les quais de Nation (PK < 200) ;
-##  - afficheurs, poubelles et plaques d'aiguillage décollés de 1 à 2 cm.
-
-const PK_NATION := 200.0
-const FLOTTANTS_CONNUS: Array[String] = [
-	"couleur (0.03, 0.03, 0.03) matériau 0.000", # afficheurs de quai (mobilier_station)
-	"couleur (0.16, 0.32, 0.22) matériau 0.498", # anneau des poubelles (details_station)
-	"couleur (0.90, 0.90, 0.86) matériau 0.000", # plaques d'aiguillage (voie/aiguillages)
-]
+## touche une paroi, jamais la ville), pas d'objet flottant, sur tout le parcours (Nation compris).
 
 
 func _audit() -> AuditDecor:
@@ -20,20 +8,13 @@ func _audit() -> AuditDecor:
 
 
 func test_pas_de_trou_dans_les_tunnels() -> void:
-	var d := AuditControles.trous(_audit(), 2.0, PK_NATION)
+	var d := AuditControles.trous(_audit(), 2.0)
 	verifier(d.is_empty(), "trous :\n" + "\n".join(d))
 
 
 func test_rien_ne_flotte() -> void:
-	var nouveaux: Array[String] = []
-	for ligne_d in AuditControles.flottants(_audit()):
-		var connu := false
-		for c in FLOTTANTS_CONNUS:
-			if c in ligne_d and ligne_d.count("objet de") == ligne_d.count(c):
-				connu = true
-		if not connu:
-			nouveaux.append(ligne_d)
-	verifier(nouveaux.is_empty(), "objets flottants :\n" + "\n".join(nouveaux))
+	var d := AuditControles.flottants(_audit())
+	verifier(d.is_empty(), "objets flottants :\n" + "\n".join(d))
 
 
 ## Le contrôle sait voir un vrai défaut : une boîte suspendue en l'air dans un morceau.

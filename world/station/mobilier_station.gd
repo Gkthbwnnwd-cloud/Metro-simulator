@@ -142,7 +142,12 @@ static func _afficheurs(b: Balayage, z: Dictionary, st: Dictionary) -> void:
 		var txt := _texte_ecran(ligne, sens, st, nom)
 		Signaletique.cartouche(b.ctx.racine, b.m, p, face, txt, 0.11, C_AFFICHEUR,
 				Color(1.0, 0.7, 0.2), PlanLigne.AMB_STATION)
-		b.m.panneau(Transform3D(Basis(tf.basis.x, Vector3.UP, tf.basis.z), p + Vector3.UP * 0.55), Vector2(0.015, 0.4),
+		# Boîtier de l'écran (épaisseur) derrière la face, et sa tige plantée dedans.
+		var t := Vector2(Signaletique.largeur_texte(txt, 0.11) + 0.088, 0.11 * (0.5 + 1.1 * float(txt.split("\n").size())))
+		var dos := p - face * 0.035
+		b.m.boite_vue(Transform3D(Signaletique.base_face(face), dos), Vector3(t.x * 0.5, t.y * 0.5, 0.03),
+				C_AFFICHEUR, PlanLigne.AMB_STATION, 0.0)
+		b.m.panneau(Transform3D(Basis(tf.basis.x, Vector3.UP, tf.basis.z), dos + Vector3.UP * 0.5), Vector2(0.015, 0.45),
 				C_PIED, PlanLigne.AMB_STATION, 0.0)
 		if bool(st["horloges"]):
 			Signaletique.horloge(b.m, p + Vector3.UP * 0.62 + tf.basis.z * (sens * 0.03), face, 0.2, PlanLigne.AMB_STATION)
