@@ -246,7 +246,7 @@ Créées par `BranchementExploitation` (`exploitation.perturbations`). Mode lu d
 |---|---|
 | `normal` (défaut, anciens départs) | 5 % de chances par départ de station, 1 incident au plus |
 | `hasard` | 35 % par départ, 3 incidents au plus |
-| `interruption`, `signal_panne`, `rame_panne`, `malaise`, `alarme`, `colis`, `coupure` | cet incident au premier départ |
+| `interruption`, `signal_panne`, `rame_panne`, `malaise`, `signal_alarme`, `colis_suspect`, `coupure_courant` | cet incident au premier départ |
 
 API : `declencher(type) -> bool`, `actif()`, `avancer(dt)`, `sur_depart(i)`, `sur_ouverture(i)`,
 `limites_r()` (ajoutées aux limites temporaires), `texte_ecran(id_station)` (écrans de quai),
