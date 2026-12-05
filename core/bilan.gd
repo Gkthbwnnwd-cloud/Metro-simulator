@@ -42,6 +42,14 @@ static func lignes(s: SessionConduite) -> Array:
 	var l: Array = []
 	if not s.accident.is_empty():
 		l.append({"titre": "ACCIDENT : " + str(s.accident["titre"]), "elements": [str(s.accident["texte"])]})
+	if s.has_meta("mode_depot"): # mode Garage et dépôt (agent Aiguilles) : pas de note d'arrêts
+		var d: Dictionary = s.get_meta("mode_depot")
+		l.append_array([
+			{"titre": "Manœuvre réussie" if bool(d.get("reussi", false)) else "Manœuvre non terminée", "elements": []},
+			{"titre": "Fautes : aucune, bravo !" if erreurs.is_empty() else "Fautes :", "elements": erreurs},
+			{"titre": "Durée : %d min %02d s" % [minutes, secondes], "elements": []},
+		])
+		return l
 	l.append_array([
 		{"titre": "Note des arrêts : %d sur 100" % s.arrets.note_moyenne(), "elements": []},
 		{"titre": "Arrêts :", "elements": arrets},

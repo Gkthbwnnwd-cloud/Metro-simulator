@@ -53,6 +53,10 @@ func test_atelier_d_italie() -> void:
 	verifier(s.trajet.itineraire.hors_ligne(s.trajet.pk_de_r(s.dyn.position)), "la rame a quitté la ligne par la voie déviée")
 	verifier(bool(s.get_meta("mode_depot")["reussi"]), "réussite publiée")
 	verifier(not s.erreurs.has("aiguille_deviee_vite"), "pas d'excès de vitesse sur l'aiguille")
+	var bilan := Bilan.lignes(s)
+	verifier_egal(str(bilan[0]["titre"]), "Manœuvre réussie", "bilan propre au mode dépôt")
+	verifier(not bilan.any(func(l): return str(l["titre"]).begins_with("Note des arrêts")), "pas de note d'arrêts en manœuvre")
+	verifier_egal(s.trajet.voyageurs, 0, "rame vide : personne ne monte")
 	bt.free()
 
 
