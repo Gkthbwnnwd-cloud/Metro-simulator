@@ -134,3 +134,36 @@ func test_vitres_des_rames_eclairees() -> void:
 	var hs := RameExterieure.new("vert", "hors_service")
 	verifier(hs._types[0].ends_with(RameExterieure.SUFFIXE_ETEINT), "rame hors service : voitures éteintes")
 	hs.free()
+
+
+## Stations sous verrière : projecteurs bleus sur la charpente, allumés la nuit seulement.
+func test_projecteurs_bleus_la_nuit() -> void:
+	const Aide := preload("res://tests/unit/aide_stations_l6.gd")
+	var plan := Aide.plan()
+	var mat := EclairageMonde.materiau()
+	for id in ["quai_de_la_gare", "chevaleret", "nationale", "corvisart", "glaciere"]:
+		var nuit := 0
+		var jour := 0
+		for z in plan.zones:
+			if Aide.id_de(z) != id:
+				continue
+			for kk in Aide.morceaux(z):
+				var n := ConstructeurMorceau.construire(plan, kk, mat)
+				var t := Aide.tableaux(n)
+				if not t.is_empty():
+					var cs: PackedColorArray = t[Mesh.ARRAY_COLOR]
+					var u2: PackedVector2Array = t[Mesh.ARRAY_TEX_UV2]
+					for i in cs.size():
+						if _proche(cs[i], VerriereStation.C_PROJECTEUR):
+							if u2[i].y < 0.0:
+								nuit += 1
+							else:
+								jour += 1
+				n.free()
+		verifier(nuit > 0, "%s : projecteurs bleus sur la charpente (%d sommets)" % [id, nuit])
+		verifier_egal(jour, 0, "%s : projecteurs éteints le jour" % id)
+
+
+## Couleurs de sommets stockées sur 8 bits : comparaison à 1/100 près.
+func _proche(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01 and absf(a.a - b.a) < 0.01
