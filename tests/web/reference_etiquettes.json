@@ -68,15 +68,63 @@
     "reglages": [
       "button \"Retour\"",
       "heading \"Réglages\" [level=1]",
+      "button \"Conduite Main pour conduire, mode de commande, manette, notation des arrêts.\"",
+      "button \"Affichage Taille du texte des menus, taille de l'interface de conduite, transparence des panneaux, contour lumineux des trains, formes sur les signaux.\"",
+      "button \"Voix et son Voix pendant la conduite, lecture des menus, vitesse de la voix, sous-titres de la voix, moteurs, roulement, ambiance, voix, repères sonores.\"",
+      "button \"Image Qualité graphique, lumière du tunnel, puissance des phares, secousses de l'image, économie de batterie.\"",
+      "button \"Accessibilité VoiceOver pendant la conduite, baisser le son du jeu quand une voix parle.\"",
+      "button \"Tester le son\"",
+      "button \"Réinitialiser les réglages\"",
+      "button \"Crédits\""
+    ],
+    "reglages_conduite": [
+      "button \"Retour\"",
+      "heading \"Réglages de conduite\" [level=1]",
       "heading \"Main pour conduire\" [level=2]",
       "button \"Droitier\" [pressed]",
       "button \"Gaucher\"",
       "heading \"Mode de commande\" [level=2]",
       "button \"Complet\"",
       "button \"Simple\" [pressed]",
-      "heading \"Taille du texte\" [level=2]",
-      "button \"Grand\" [pressed]",
-      "button \"Très grand\"",
+      "heading \"Manette\" [level=2]",
+      "button \"Comme le simulateur\" [pressed]",
+      "button \"Grande manette\"",
+      "heading \"Notation des arrêts\" [level=2]",
+      "button \"Indulgente\" [pressed]",
+      "button \"Stricte\""
+    ],
+    "reglages_affichage": [
+      "button \"Retour\"",
+      "heading \"Réglages d'affichage\" [level=1]",
+      "heading \"Taille du texte des menus\" [level=2]",
+      "button \"Petite\"",
+      "button \"Normale\" [pressed]",
+      "button \"Grande\"",
+      "button \"Très grande\"",
+      "heading \"Taille de l'interface de conduite\" [level=2]",
+      "button \"Très petite\"",
+      "button \"Petite\" [pressed]",
+      "button \"Moyenne\"",
+      "button \"Grande\"",
+      "heading \"Transparence des panneaux\" [level=2]",
+      "button \"Opaque\"",
+      "button \"Légère\" [pressed]",
+      "button \"Moyenne\"",
+      "button \"Forte\"",
+      "heading \"Contour lumineux des trains\" [level=2]",
+      "button \"Oui\"",
+      "button \"Non\" [pressed]",
+      "heading \"Formes sur les signaux\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\""
+    ],
+    "reglages_voix": [
+      "button \"Retour\"",
+      "heading \"Réglages de la voix et du son\" [level=1]",
+      "heading \"Voix pendant la conduite\" [level=2]",
+      "button \"Voix du jeu\" [pressed]",
+      "button \"VoiceOver\"",
+      "button \"Aucune\"",
       "heading \"Lecture des menus\" [level=2]",
       "button \"Lire chaque écran\" [pressed]",
       "button \"Lire le bouton touché\"",
@@ -84,60 +132,62 @@
       "heading \"Vitesse de la voix\" [level=2]",
       "button \"Moins\"",
       "button \"Plus\"",
+      "heading \"Sous-titres de la voix\" [level=2]",
+      "button \"Oui\"",
+      "button \"Non\" [pressed]",
+      "heading \"Moteurs\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Roulement\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Ambiance\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Voix\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "heading \"Repères sonores\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\"",
+      "button \"Écouter un exemple\""
+    ],
+    "reglages_image": [
+      "button \"Retour\"",
+      "heading \"Réglages de l'image\" [level=1]",
+      "heading \"Qualité graphique\" [level=2]",
+      "button \"Automatique\" [pressed]",
+      "button \"Économie\"",
+      "button \"Normale\"",
+      "button \"Belle\"",
       "heading \"Lumière du tunnel\" [level=2]",
       "button \"Moins\"",
       "button \"Plus\"",
       "heading \"Puissance des phares\" [level=2]",
       "button \"Moins\"",
       "button \"Plus\"",
-      "heading \"Contour lumineux des trains\" [level=2]",
-      "button \"Oui\"",
-      "button \"Non\" [pressed]",
-      "heading \"Formes sur les signaux\" [level=2]",
-      "button \"Oui\" [pressed]",
-      "button \"Non\"",
       "heading \"Secousses de l'image\" [level=2]",
       "button \"Oui\" [pressed]",
       "button \"Non\"",
       "heading \"Économie de batterie\" [level=2]",
       "button \"Oui\"",
+      "button \"Non\" [pressed]"
+    ],
+    "reglages_accessibilite": [
+      "button \"Retour\"",
+      "heading \"Réglages d'accessibilité\" [level=1]",
+      "heading \"VoiceOver pendant la conduite\" [level=2]",
+      "button \"Oui\"",
       "button \"Non\" [pressed]",
-      "heading \"Notation des arrêts\" [level=2]",
-      "button \"Indulgente\" [pressed]",
-      "button \"Stricte\"",
-      "button \"Tester le son\"",
-      "button \"Réinitialiser les réglages\""
+      "heading \"Baisser le son du jeu quand une voix parle\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\""
     ],
     "confirmation": [
       "button \"Retour\"",
       "heading \"Remettre tous les réglages comme au début ?\" [level=1]",
       "button \"Oui\"",
       "button \"Non\""
-    ],
-    "conduire": [
-      "button \"Retour\"",
-      "heading \"Choisissez un trajet\" [level=1]",
-      "button \"Château de Vincennes vers Saint-Mandé Départ : Château de Vincennes. Arrêt à Bérault. Arrivée : Saint-Mandé.\"",
-      "button \"Saint-Mandé vers Château de Vincennes Départ : Saint-Mandé. Arrêt à Bérault. Arrivée : Château de Vincennes.\""
-    ],
-    "pause": [
-      "button \"Retour au jeu\"",
-      "heading \"Pause\" [level=1]",
-      "button \"Continuer\"",
-      "button \"Réglages\"",
-      "button \"Recommencer le trajet\"",
-      "button \"Menu principal\""
-    ],
-    "bilan": [
-      "button \"Menu principal\"",
-      "heading \"Trajet terminé\" [level=1]",
-      "heading \"Trajet : Château de Vincennes vers Saint-Mandé\" [level=2]",
-      "heading \"Note générale : Bien\" [level=2]",
-      "heading \"Arrêts :\" [level=2]",
-      "heading \"Erreurs :\" [level=2]",
-      "heading \"Durée (secondes) : 184\" [level=2]",
-      "button \"Rejouer\"",
-      "button \"Menu principal\""
     ],
     "choix_ligne": [
       "button \"Retour\"",
@@ -193,7 +243,56 @@
     "depart_resume": [
       "button \"Retour\"",
       "heading \"Prêt à partir\" [level=1]",
-      "button \"Commencer\""
+      "button \"Commencer\"",
+      "button \"Incidents : Service normal Choisir un incident à vivre pendant le trajet.\""
+    ],
+    "depart_incidents": [
+      "button \"Retour\"",
+      "heading \"Quels incidents ?\" [level=1]",
+      "button \"Service normal Comme dans la vraie vie : rarement, un incident au hasard. Votre dernier choix.\"",
+      "button \"Incidents fréquents Un à trois incidents au hasard pendant le trajet.\"",
+      "button \"Ligne coupée : terminus partiel La ligne est coupée plus loin. Votre rame devient terminus à Place d'Italie ou à Corvisart, les seules stations du jeu où le demi-tour est possible : les voyageurs descendent, puis vous faites demi-tour. À Denfert-Rochereau, le demi-tour est impossible.\"",
+      "button \"Signal en panne Arrêt au signal, appel du PCC, puis marche à vue à 15 kilomètres heure.\"",
+      "button \"Rame en panne devant vous Attente au signal derrière une rame immobilisée.\"",
+      "button \"Malaise d'un voyageur À quai : prévenir le PCC, garder la rame, attendre les secours.\"",
+      "button \"Signal d'alarme Continuer jusqu'à la station, aller voir, réarmer, rendre compte.\"",
+      "button \"Colis suspect Une station est fermée : la traverser sans s'arrêter, à 30 kilomètres heure.\"",
+      "button \"Coupure de courant Plus de traction : arrêter le train et attendre le retour du courant.\""
+    ],
+    "conduire": [
+      "button \"Retour\"",
+      "heading \"Choisissez un trajet\" [level=1]",
+      "button \"Château de Vincennes vers Saint-Mandé Départ : Château de Vincennes. Arrêt à Bérault. Arrivée : Saint-Mandé.\"",
+      "button \"Saint-Mandé vers Château de Vincennes Départ : Saint-Mandé. Arrêt à Bérault. Arrivée : Château de Vincennes.\""
+    ],
+    "pause": [
+      "button \"Retour au jeu\"",
+      "heading \"Pause\" [level=1]",
+      "button \"Continuer\"",
+      "button \"Réglages\"",
+      "button \"Recommencer le trajet\"",
+      "button \"Menu principal\""
+    ],
+    "bilan": [
+      "button \"Menu principal\"",
+      "heading \"Trajet terminé\" [level=1]",
+      "heading \"Trajet : Château de Vincennes vers Saint-Mandé\" [level=2]",
+      "heading \"Note générale : Bien\" [level=2]",
+      "heading \"Arrêts :\" [level=2]",
+      "heading \"Erreurs :\" [level=2]",
+      "heading \"Durée (secondes) : 184\" [level=2]",
+      "button \"Rejouer\"",
+      "button \"Menu principal\""
+    ],
+    "credits": [
+      "button \"Retour\"",
+      "heading \"Crédits\" [level=1]",
+      "heading \"Sons\" [level=2]",
+      "heading \"Sons tirés d'enregistrements réels\" [level=2]",
+      "heading \"Sons créés par synthèse pour le projet (licence CC0)\" [level=2]",
+      "heading \"Polices\" [level=2]",
+      "heading \"Voix\" [level=2]",
+      "heading \"Textures et modèles\" [level=2]"
     ]
   },
   "groupes": {
@@ -207,10 +306,52 @@
       "button \"Complet\"",
       "button \"Simple\" [pressed]"
     ],
-    "taille_texte": [
-      "heading \"Taille du texte\" [level=2]",
-      "button \"Grand\" [pressed]",
-      "button \"Très grand\""
+    "manette_style": [
+      "heading \"Manette\" [level=2]",
+      "button \"Comme le simulateur\" [pressed]",
+      "button \"Grande manette\""
+    ],
+    "notation": [
+      "heading \"Notation des arrêts\" [level=2]",
+      "button \"Indulgente\" [pressed]",
+      "button \"Stricte\""
+    ],
+    "taille_menus": [
+      "heading \"Taille du texte des menus\" [level=2]",
+      "button \"Petite\"",
+      "button \"Normale\" [pressed]",
+      "button \"Grande\"",
+      "button \"Très grande\""
+    ],
+    "taille_interface": [
+      "heading \"Taille de l'interface de conduite\" [level=2]",
+      "button \"Très petite\"",
+      "button \"Petite\" [pressed]",
+      "button \"Moyenne\"",
+      "button \"Grande\""
+    ],
+    "transparence_panneaux": [
+      "heading \"Transparence des panneaux\" [level=2]",
+      "button \"Opaque\"",
+      "button \"Légère\" [pressed]",
+      "button \"Moyenne\"",
+      "button \"Forte\""
+    ],
+    "contour_trains": [
+      "heading \"Contour lumineux des trains\" [level=2]",
+      "button \"Oui\"",
+      "button \"Non\" [pressed]"
+    ],
+    "formes_signaux": [
+      "heading \"Formes sur les signaux\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\""
+    ],
+    "source_voix": [
+      "heading \"Voix pendant la conduite\" [level=2]",
+      "button \"Voix du jeu\" [pressed]",
+      "button \"VoiceOver\"",
+      "button \"Aucune\""
     ],
     "lecture_menus": [
       "heading \"Lecture des menus\" [level=2]",
@@ -223,6 +364,43 @@
       "button \"Moins\"",
       "button \"Plus\""
     ],
+    "sous_titres": [
+      "heading \"Sous-titres de la voix\" [level=2]",
+      "button \"Oui\"",
+      "button \"Non\" [pressed]"
+    ],
+    "volume_moteurs": [
+      "heading \"Moteurs\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_roulement": [
+      "heading \"Roulement\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_ambiance": [
+      "heading \"Ambiance\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_voix": [
+      "heading \"Voix\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "volume_reperes": [
+      "heading \"Repères sonores\" [level=2]",
+      "button \"Moins\"",
+      "button \"Plus\""
+    ],
+    "qualite_graphique": [
+      "heading \"Qualité graphique\" [level=2]",
+      "button \"Automatique\" [pressed]",
+      "button \"Économie\"",
+      "button \"Normale\"",
+      "button \"Belle\""
+    ],
     "luminosite_tunnel": [
       "heading \"Lumière du tunnel\" [level=2]",
       "button \"Moins\"",
@@ -232,16 +410,6 @@
       "heading \"Puissance des phares\" [level=2]",
       "button \"Moins\"",
       "button \"Plus\""
-    ],
-    "contour_trains": [
-      "heading \"Contour lumineux des trains\" [level=2]",
-      "button \"Oui\"",
-      "button \"Non\" [pressed]"
-    ],
-    "formes_signaux": [
-      "heading \"Formes sur les signaux\" [level=2]",
-      "button \"Oui\" [pressed]",
-      "button \"Non\""
     ],
     "secousses_camera": [
       "heading \"Secousses de l'image\" [level=2]",
@@ -253,10 +421,15 @@
       "button \"Oui\"",
       "button \"Non\" [pressed]"
     ],
-    "notation": [
-      "heading \"Notation des arrêts\" [level=2]",
-      "button \"Indulgente\" [pressed]",
-      "button \"Stricte\""
+    "voiceover_conduite": [
+      "heading \"VoiceOver pendant la conduite\" [level=2]",
+      "button \"Oui\"",
+      "button \"Non\" [pressed]"
+    ],
+    "baisser_sons_voix": [
+      "heading \"Baisser le son du jeu quand une voix parle\" [level=2]",
+      "button \"Oui\" [pressed]",
+      "button \"Non\""
     ]
   }
 }
