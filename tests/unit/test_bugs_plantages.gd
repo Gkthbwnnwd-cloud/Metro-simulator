@@ -87,3 +87,23 @@ func test_aucun_texte_dit_deux_fois() -> void:
 	f.fin(f.en_cours["id"])
 	f.demander("Traction 1", 1, "cran")
 	verifier_egal(dits.size(), 6, "les crans sont toujours dits")
+
+
+## Plantage pendant la conduite (iPhone : page rechargée = retour au menu) : chaque clip de
+## voix joué en mode « échantillon » restait décodé en PCM dans le navigateur (Godot 4.7,
+## godotengine/godot#106098). La voix joue en flux, et 6 clips au plus restent chargés.
+func test_voix_en_flux_et_clips_limites() -> void:
+	var v: Node = (load("res://accessibility/guide_vocal.gd") as GDScript).new()
+	v.call("_preparer_lecteur")
+	var lecteur: AudioStreamPlayer = v.get("_lecteur")
+	verifier_egal(lecteur.playback_type, AudioServer.PLAYBACK_TYPE_STREAM, "voix lue en flux")
+	var cat := CatalogueVoix.new()
+	var n := 0
+	for id in cat.messages.keys():
+		if v.call("_flux_de", id) != null:
+			n += 1
+		if n >= 40:
+			break
+	verifier(n >= 20, "des clips existent (%d)" % n)
+	verifier(int(v.call("clips_en_memoire")) <= 6, "au plus 6 clips en mémoire (%d)" % int(v.call("clips_en_memoire")))
+	v.free()

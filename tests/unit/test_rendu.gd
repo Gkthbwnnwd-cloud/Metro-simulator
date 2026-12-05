@@ -144,6 +144,20 @@ func test_auto_descend_en_economie() -> void:
 	vp.free()
 
 
+## Sur téléphone, le mode auto ne monte jamais en « beau » (mémoire graphique de Safari).
+func test_auto_plafond_telephone() -> void:
+	var q := QualiteGraphique.new()
+	q.appliquer("auto", null, null)
+	q.palier_max_auto = "normal"
+	for i in 60 * 30:
+		q.surveiller(1.0 / 60.0, 60.0)
+	verifier_egal(q.palier, "normal", "auto plafonné à normal sur téléphone")
+	q.palier_max_auto = "beau"
+	for i in 60 * 15:
+		q.surveiller(1.0 / 60.0, 60.0)
+	verifier_egal(q.palier, "beau", "ordinateur : peut monter en beau")
+
+
 func test_niveau_fixe_ne_bouge_pas() -> void:
 	var q := QualiteGraphique.new()
 	q.appliquer("beau", null, null)

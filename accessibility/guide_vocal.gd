@@ -26,9 +26,7 @@ var _sans_son := false
 var _ticks_prec := -1
 ## Message confié à la synthèse (page ou bureau) qui peut encore parler : coupé avant tout clip.
 var _id_synthese := -1
-## Clips gardés en mémoire (les plus récents). Sur le web, chaque clip joué est décodé en PCM
-## par le navigateur et le reste tant que le flux existe : garder les 390 clips faisait grossir
-## la mémoire à chaque nouvelle phrase jusqu'au plantage de Safari (rechargement de la page).
+## Clips gardés en mémoire (les plus récents) : le reste est rechargé à la demande.
 const CLIPS_EN_MEMOIRE := 6
 var _ordre_flux: Array[String] = []
 
@@ -151,6 +149,12 @@ func _preparer_lecteur() -> void:
 	_lecteur = AudioStreamPlayer.new()
 	_lecteur.name = "LecteurVoix"
 	_lecteur.bus = BUS
+	# Lecture en flux, pas en « échantillon » (défaut du web) : en mode échantillon, Godot 4.7
+	# décode CHAQUE clip joué en PCM dans le navigateur et ne le libère jamais, même quand le
+	# flux est libéré (bogue godotengine/godot#106098, corrigé en 4.8). Avec 390 phrases
+	# (1 687 s), la mémoire montait à chaque nouvelle phrase pendant la conduite jusqu'au
+	# plantage de Safari sur iPhone (page rechargée : retour au menu d'accueil).
+	_lecteur.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	_lecteur.finished.connect(_clip_suivant)
 	add_child(_lecteur)
 

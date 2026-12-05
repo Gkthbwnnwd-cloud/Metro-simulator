@@ -243,11 +243,14 @@ func _telemetrie_essai() -> Dictionary:
 		"memoire_objets": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"memoire_statique_mo": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
 		"memoire_video_mo": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
-		"voix_clip": Voix.clip_en_cours(), "voix_clip_texte": str(Voix.file.en_cours.get("texte", "")) if Voix.clip_en_cours() else ""}
+		"voix_clip": Voix.clip_en_cours(), "voix_clip_texte": str(Voix.file.en_cours.get("texte", "")) if Voix.clip_en_cours() else "",
+		"signal_devant_m": minf(session.arret_impose_r - session.dyn.position, 99999.0) if session != null else 99999.0,
+		"voix_clips_memoire": Voix.clips_en_memoire()}
 	if terminus != null and terminus.terminus != null:
 		t["terminus_actif"] = terminus.terminus.actif()
 		t["terminus_etape"] = terminus.terminus.etape
 		t["terminus_attente"] = terminus.terminus.attente > 0.0 or terminus.terminus.boucle.en_cours
+		t["aiguille"] = terminus.etat_bouton
 	return t
 
 

@@ -22,6 +22,10 @@ var palier := "normal"
 
 var _viewport: Viewport = null
 var _monde: Object = null
+## Palier le plus haut du mode automatique. Sur téléphone (iPhone, Android), « beau » (MSAA 4×
+## sur un écran de densité 3) prend ~100 Mo de mémoire graphique en plus, comptés par Safari
+## dans la mémoire de la page : le mode auto s'arrête à « normal » (« beau » reste au choix).
+var palier_max_auto := "normal" if OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile") else "beau"
 var _temps_bas := 0.0
 var _temps_haut := 0.0
 var _attente := 0.0
@@ -69,7 +73,7 @@ func surveiller(delta: float, fps: float = -1.0) -> bool:
 	if _temps_bas >= DUREE_BAS and i > 0:
 		_appliquer_palier(PALIERS[i - 1])
 		return true
-	if _temps_haut >= DUREE_HAUT and i < PALIERS.size() - 1:
+	if _temps_haut >= DUREE_HAUT and i < PALIERS.find(palier_max_auto):
 		_appliquer_palier(PALIERS[i + 1])
 		return true
 	return false
