@@ -32,6 +32,8 @@ var arret_impose_r := INF
 ## Terminus (core/terminus.gd) : cabine_active faux = clé retirée (pas de traction) ;
 ## intercepteur_fin vrai = la session continue à l'arrivée (terminer(true) force la fin).
 var cabine_active := true
+## Perturbation « coupure du courant » (core/exploitation_perturbation.gd) : faux = pas de traction.
+var courant_traction := true
 var intercepteur_fin: Callable
 var terminus: RefCounted = null
 var trajets_faits: Array[String] = []
@@ -169,7 +171,7 @@ func avancer(dt: float) -> void:
 		_attentes[cle] -= dt
 	portes.avancer(dt)
 	arrets.avancer_temps(dt)
-	dyn.traction_autorisee = portes.fermees() and cabine_active
+	dyn.traction_autorisee = portes.fermees() and cabine_active and courant_traction
 	dyn.consigne_traction = manip.traction()
 	dyn.consigne_frein = manip.frein()
 	if manip.traction() > 0.0 and not portes.fermees():

@@ -32,6 +32,8 @@ var _attente_entree := {1: 0.0, -1: 0.0}
 var _numero := 0
 ## Courant traction coupé (perturbation) : aucune rame ne roule ni n'entre.
 var courant_coupe := false
+## Stations fermées (colis suspect) : les rames les traversent sans s'arrêter. id → vrai.
+var stations_fermees: Dictionary = {}
 
 
 func _init(p_ligne: LineData, p_signalisation: Signalisation, p_spec: TrainSpec) -> void:
@@ -154,6 +156,7 @@ func avancer(dt: float, joueur: Dictionary) -> void:
 	var tous := occupants(joueur)
 	for r in rames:
 		r.heure_h = heure_h
+		r.stations_fermees = stations_fermees
 		if courant_coupe and r.etat != RameTrafic.Etat.QUAI:
 			r.dyn.consigne_traction = 0.0
 			r.dyn.consigne_frein = 1.0
@@ -249,6 +252,14 @@ func bloquer_rame(id_rame: String, minutes: float) -> void:
 		return
 	r.bloquer(minutes * 60.0)
 	annonce.emit("Information du PCC : une rame est immobilisée devant vous pour environ %d minutes. Respectez les signaux et attendez." % int(ceil(minutes)), PRIO_PCC, "pcc_trafic")
+
+
+## Ferme (ou rouvre) une station : les rames du jeu la traversent sans s'arrêter, à 30 km/h.
+func fermer_station(id_station: String, oui: bool = true) -> void:
+	if oui:
+		stations_fermees[id_station] = true
+	else:
+		stations_fermees.erase(id_station)
 
 
 ## Coupure du courant traction (perturbation) : les rames qui roulent freinent et

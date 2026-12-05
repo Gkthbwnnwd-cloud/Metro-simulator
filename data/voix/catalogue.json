@@ -39,6 +39,204 @@
   }
  },
  "messages": {
+  "ann_colis_bel_air": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Bel-Air.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.192,
+   "empreinte": "de84c5f2d3ec8dcc"
+  },
+  "ann_colis_bercy": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Bercy.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.092,
+   "empreinte": "d435e2a8f69d28d8"
+  },
+  "ann_colis_chevaleret": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Chevaleret.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.302,
+   "empreinte": "083b45fe9ad053bd"
+  },
+  "ann_colis_corvisart": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Corvisart.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.292,
+   "empreinte": "adffd19052386dac"
+  },
+  "ann_colis_daumesnil": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Daumesnil.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.292,
+   "empreinte": "c8de05fa6f4de717"
+  },
+  "ann_colis_dugommier": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Dugommier.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.322,
+   "empreinte": "b4ce268a77a65fbb"
+  },
+  "ann_colis_glaciere": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Glacière.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.512,
+   "empreinte": "0a75e3e8ff805603"
+  },
+  "ann_colis_nationale": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Nationale.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.382,
+   "empreinte": "d1d5ec4d129d1af5"
+  },
+  "ann_colis_picpus": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Picpus.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.062,
+   "empreinte": "7ead9ad78c73279d"
+  },
+  "ann_colis_place_d_italie": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Place d'Italie.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.722,
+   "empreinte": "7a1bf41832c84a50"
+  },
+  "ann_colis_quai_de_la_gare": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Quai de la Gare.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.612,
+   "empreinte": "c0f76603494e88be"
+  },
+  "ann_colis_saint_jacques": {
+   "texte": "Mesdames et messieurs, en raison d'un colis suspect, ce train ne marquera pas l'arrêt à la station Saint-Jacques.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 6.462,
+   "empreinte": "cfb845311f25d0d4"
+  },
+  "ann_coupure_courant": {
+   "texte": "Mesdames et messieurs, suite à une coupure de courant, le trafic est momentanément interrompu. Restez à l'intérieur du train, merci de votre patience.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 9.982,
+   "empreinte": "cb00d4d78361584b"
+  },
+  "ann_interruption_v1_corvisart": {
+   "texte": "Mesdames et messieurs, en raison d'un incident, le trafic est interrompu entre Corvisart et Charles de Gaulle Étoile. Ce train sera terminus à Corvisart.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 10.852,
+   "empreinte": "f18f04a30a962d3d"
+  },
+  "ann_interruption_v1_place_d_italie": {
+   "texte": "Mesdames et messieurs, en raison d'un incident, le trafic est interrompu entre Place d'Italie et Charles de Gaulle Étoile. Ce train sera terminus à Place d'Italie.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 10.892,
+   "empreinte": "4149315163946a72"
+  },
+  "ann_interruption_v2_corvisart": {
+   "texte": "Mesdames et messieurs, en raison d'un incident, le trafic est interrompu entre Corvisart et Nation. Ce train sera terminus à Corvisart.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 9.492,
+   "empreinte": "aa1855803303f60c"
+  },
+  "ann_interruption_v2_place_d_italie": {
+   "texte": "Mesdames et messieurs, en raison d'un incident, le trafic est interrompu entre Place d'Italie et Nation. Ce train sera terminus à Place d'Italie.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 10.222,
+   "empreinte": "fa10648d774bd8c7"
+  },
+  "ann_panne_signal": {
+   "texte": "Mesdames et messieurs, en raison d'une panne de signalisation, notre train circule à vitesse réduite. Merci de votre compréhension.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 8.472,
+   "empreinte": "4e719dbee4c988da"
+  },
+  "ann_terminus_partiel_corvisart": {
+   "texte": "Corvisart. Ce train est terminus. Tout le monde descend, s'il vous plaît.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 5.432,
+   "empreinte": "e0a289ce56d51aa6"
+  },
+  "ann_terminus_partiel_place_d_italie": {
+   "texte": "Place d'Italie. Ce train est terminus. Tout le monde descend, s'il vous plaît.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 5.542,
+   "empreinte": "0debf059b5708a00"
+  },
+  "ann_train_panne": {
+   "texte": "Mesdames et messieurs, en raison d'un train en panne devant nous, notre train va rester quelques instants à l'arrêt. Merci de votre patience.",
+   "voix": "annonce",
+   "effet": "rame",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 8.212,
+   "empreinte": "b3826d9071b9b809"
+  },
+  "conducteur_alarme": {
+   "texte": "PCC, ici train 6 12, signal d'alarme réarmé, pas de blessé. Je demande à repartir.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 1,
+   "cle": "",
+   "duree_s": 6.69,
+   "empreinte": "abcf48d232ecd6bd"
+  },
   "conducteur_appel": {
    "texte": "PCC, ici train 6 12, à vous.",
    "voix": "guidage",
@@ -56,6 +254,24 @@
    "cle": "",
    "duree_s": 0.83,
    "empreinte": "7bde08c87f54e600"
+  },
+  "conducteur_demande_franchissement": {
+   "texte": "PCC, ici train 6 12, arrêté au signal fermé en panne. Je demande l'autorisation de franchir.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 1,
+   "cle": "",
+   "duree_s": 6.31,
+   "empreinte": "b69e4ef4c516ec39"
+  },
+  "conducteur_malaise": {
+   "texte": "PCC, ici train 6 12, malaise voyageur à quai, voiture 3. Je demande les secours.",
+   "voix": "guidage",
+   "effet": "aucun",
+   "priorite": 1,
+   "cle": "",
+   "duree_s": 5.97,
+   "empreinte": "7106364e7f6cade2"
   },
   "conducteur_recul": {
    "texte": "PCC, ici train 6 12. J'ai dépassé le repère, je demande à revenir en arrière.",
@@ -1065,6 +1281,15 @@
    "duree_s": 4.99,
    "empreinte": "b8d335c6138fb71e"
   },
+  "pcc_arriere_gare_arret": {
+   "texte": "Train 6 12, vous avez dégagé la communication. Changez de cabine, l'itinéraire de retour est tracé.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.9,
+   "empreinte": "7f56f37303b18179"
+  },
   "pcc_autorise_repartir": {
    "texte": "Train 6 12, vous êtes autorisé à repartir.",
    "voix": "pcc",
@@ -1110,6 +1335,24 @@
    "duree_s": 5.25,
    "empreinte": "74ce7db01a215f6b"
   },
+  "pcc_cause_v1": {
+   "texte": "Train 6 12, ici le PCC. Incident à Raspail : ligne coupée au-delà de Denfert-Rochereau, où le demi-tour est impossible.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 10.08,
+   "empreinte": "0b04529cec9c9f57"
+  },
+  "pcc_cause_v2": {
+   "texte": "Train 6 12, ici le PCC. Personne sur les voies à Bercy.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.3,
+   "empreinte": "37b2454bacf31721"
+  },
   "pcc_changement_cabine": {
    "texte": "Train 6 12, prenez la cabine opposée et annoncez-vous.",
    "voix": "pcc",
@@ -1118,6 +1361,132 @@
    "cle": "pcc",
    "duree_s": 4.48,
    "empreinte": "0e06d4f52bb5f0da"
+  },
+  "pcc_colis_bel_air": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Bel-Air, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.0,
+   "empreinte": "84aca3db705e6513"
+  },
+  "pcc_colis_bercy": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Bercy, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.92,
+   "empreinte": "f5bd8798cbefb96c"
+  },
+  "pcc_colis_chevaleret": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Chevaleret, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.94,
+   "empreinte": "1a1ba2ce22d8663b"
+  },
+  "pcc_colis_consigne": {
+   "texte": "Ne marquez pas l'arrêt, traversez la station à trente kilomètres heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 4.55,
+   "empreinte": "c29c679a02ab2acf"
+  },
+  "pcc_colis_corvisart": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Corvisart, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.95,
+   "empreinte": "37513f7bef6882f3"
+  },
+  "pcc_colis_daumesnil": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Daumesnil, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.03,
+   "empreinte": "a461df82810bd003"
+  },
+  "pcc_colis_dugommier": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Dugommier, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.93,
+   "empreinte": "a9a8d4941316ba07"
+  },
+  "pcc_colis_fin": {
+   "texte": "Train 6 12, la levée de doute est terminée. La station est rouverte.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.63,
+   "empreinte": "2ad734ca5d5e4a8e"
+  },
+  "pcc_colis_glaciere": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Glacière, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.83,
+   "empreinte": "dae02f6bffcb5a19"
+  },
+  "pcc_colis_nationale": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Nationale, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.79,
+   "empreinte": "7c7e672148013da1"
+  },
+  "pcc_colis_picpus": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Picpus, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.78,
+   "empreinte": "44641c42038576a6"
+  },
+  "pcc_colis_place_d_italie": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Place d'Italie, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.06,
+   "empreinte": "d6c4d7eb456284c4"
+  },
+  "pcc_colis_quai_de_la_gare": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Quai de la Gare, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.1,
+   "empreinte": "d1fec2a54783f0f4"
+  },
+  "pcc_colis_saint_jacques": {
+   "texte": "Train 6 12, ici le PCC. Colis suspect à Saint-Jacques, la station est fermée.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.83,
+   "empreinte": "ed2b4faed377733c"
   },
   "pcc_cri_cabine": {
    "texte": "Train 6 12 ! Ne quittez pas la cabine sans autorisation !",
@@ -1200,6 +1569,24 @@
    "duree_s": 5.81,
    "empreinte": "ca9af67860ac714f"
   },
+  "pcc_duree_30": {
+   "texte": "Reprise du trafic estimée dans trente minutes.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 3.33,
+   "empreinte": "5f3b4fe7a2d29967"
+  },
+  "pcc_duree_60": {
+   "texte": "Reprise du trafic estimée dans une heure.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 3.04,
+   "empreinte": "3b7de707749d584e"
+  },
   "pcc_fauteuil": {
    "texte": "Train 6 12, voyageur en fauteuil roulant à la prochaine station. Laissez-lui le temps, sortez la palette si besoin.",
    "voix": "pcc",
@@ -1245,6 +1632,51 @@
    "duree_s": 5.56,
    "empreinte": "80d350b2e4b108bd"
   },
+  "pcc_franchissement_vue": {
+   "texte": "Train 6 12, je vous autorise à franchir le signal fermé. Marche à vue jusqu'au signal suivant, quinze kilomètres heure au plus.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 8.98,
+   "empreinte": "11edf419910fd691"
+  },
+  "pcc_interruption_v1_corvisart": {
+   "texte": "Trafic interrompu entre Corvisart et Charles de Gaulle Étoile. Votre train sera terminus Corvisart.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.98,
+   "empreinte": "9c8bf10da700980f"
+  },
+  "pcc_interruption_v1_place_d_italie": {
+   "texte": "Trafic interrompu entre Place d'Italie et Charles de Gaulle Étoile. Votre train sera terminus Place d'Italie.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.39,
+   "empreinte": "6e82f8fb82e5b908"
+  },
+  "pcc_interruption_v2_corvisart": {
+   "texte": "Trafic interrompu entre Corvisart et Nation. Votre train sera terminus Corvisart.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.02,
+   "empreinte": "5ec734223d971c52"
+  },
+  "pcc_interruption_v2_place_d_italie": {
+   "texte": "Trafic interrompu entre Place d'Italie et Nation. Votre train sera terminus Place d'Italie.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.66,
+   "empreinte": "4c2531f324ba7b96"
+  },
   "pcc_intervalle": {
    "texte": "Train 6 12, intervalle réduit. Gardez vos distances.",
    "voix": "pcc",
@@ -1271,6 +1703,15 @@
    "cle": "pcc",
    "duree_s": 7.09,
    "empreinte": "8a35a9392f55151b"
+  },
+  "pcc_malaise_signale": {
+   "texte": "Train 6 12, on me signale un malaise voyageur dans votre train. Restez à quai, les secours arrivent.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.61,
+   "empreinte": "a463e91bcf7c71e2"
   },
   "pcc_marche_vue": {
    "texte": "Train 6 12, marche à vue jusqu'au prochain signal. Prudence.",
@@ -1316,6 +1757,15 @@
    "cle": "pcc",
    "duree_s": 6.89,
    "empreinte": "2ad4fd88056d249a"
+  },
+  "pcc_panne_signal_annonce": {
+   "texte": "Train 6 12, ici le PCC. Panne de signalisation devant vous. Arrêtez-vous au signal fermé, puis appelez-moi pour l'autorisation de franchissement.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 10.63,
+   "empreinte": "4227caef014cc4d5"
   },
   "pcc_personne_voie": {
    "texte": "Train 6 12, personne signalée sur les voies. Arrêtez-vous immédiatement.",
@@ -1397,6 +1847,24 @@
    "cle": "pcc",
    "duree_s": 4.66,
    "empreinte": "20c62669f4c58663"
+  },
+  "pcc_rame_panne": {
+   "texte": "Train 6 12, ici le PCC. La rame qui vous précède est en panne. Arrêtez-vous au signal et attendez mes instructions.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 9.62,
+   "empreinte": "8c19f9c4b87bda40"
+  },
+  "pcc_rame_panne_fin": {
+   "texte": "Train 6 12, la rame en panne est repartie. Reprise normale, respectez les signaux.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 6.87,
+   "empreinte": "b982d65718064b6c"
   },
   "pcc_rappel_klaxon": {
    "texte": "Train 6 12, klaxon à l'approche des travaux, c'est obligatoire.",
@@ -1569,6 +2037,24 @@
    "duree_s": 5.15,
    "empreinte": "97992ead347b015f"
   },
+  "pcc_retournement_arriere_gare": {
+   "texte": "Faites descendre tous les voyageurs, puis partez à vide en arrière-gare, vingt kilomètres heure au plus. Arrêtez-vous après la communication et changez de cabine.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 10.45,
+   "empreinte": "5b2d3357d745990e"
+  },
+  "pcc_retournement_avant_gare": {
+   "texte": "Faites descendre tous les voyageurs, puis changez de cabine à quai et repartez en sens inverse par la communication.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 7.1,
+   "empreinte": "8bbc03e0cfd52f15"
+  },
   "pcc_signal_alarme": {
    "texte": "Train 6 12, signal d'alarme tiré dans votre train. Arrêtez-vous à la prochaine station et allez voir.",
    "voix": "pcc",
@@ -1586,6 +2072,15 @@
    "cle": "pcc",
    "duree_s": 6.88,
    "empreinte": "4d98731079be4ab0"
+  },
+  "pcc_signal_repare": {
+   "texte": "Train 6 12, la signalisation est réparée. Reprise normale.",
+   "voix": "pcc",
+   "effet": "radio",
+   "priorite": 2,
+   "cle": "pcc",
+   "duree_s": 5.35,
+   "empreinte": "6b5a8b02a809f4e2"
   },
   "pcc_terminus": {
    "texte": "Train 6 12, terminus Place d'Italie. Changez de cabine, départ voie 2.",
@@ -2441,6 +2936,42 @@
    "cle": "annonce",
    "duree_s": 3.228,
    "empreinte": "5e76092d0297a9f3"
+  },
+  "quai_interruption_v1_corvisart": {
+   "texte": "Votre attention, s'il vous plaît. Le trafic est interrompu entre Corvisart et Charles de Gaulle Étoile. Un service partiel est assuré.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 10.108,
+   "empreinte": "e7c7b48de2c6a472"
+  },
+  "quai_interruption_v1_place_d_italie": {
+   "texte": "Votre attention, s'il vous plaît. Le trafic est interrompu entre Place d'Italie et Charles de Gaulle Étoile. Un service partiel est assuré.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 10.428,
+   "empreinte": "4a99b6460d59c085"
+  },
+  "quai_interruption_v2_corvisart": {
+   "texte": "Votre attention, s'il vous plaît. Le trafic est interrompu entre Corvisart et Nation. Un service partiel est assuré.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 9.018,
+   "empreinte": "328570c049b7999a"
+  },
+  "quai_interruption_v2_place_d_italie": {
+   "texte": "Votre attention, s'il vous plaît. Le trafic est interrompu entre Place d'Italie et Nation. Un service partiel est assuré.",
+   "voix": "annonce",
+   "effet": "quai",
+   "priorite": 3,
+   "cle": "annonce",
+   "duree_s": 9.378,
+   "empreinte": "17feea3097b07cdd"
   },
   "quai_laissez_descendre": {
    "texte": "Laissez descendre les voyageurs avant de monter, s'il vous plaît.",

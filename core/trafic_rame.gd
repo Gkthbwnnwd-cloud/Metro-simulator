@@ -57,6 +57,9 @@ var phase_portes := "fermees"
 var _t_phase := 0.0
 var _duree_echange := TEMPS_ARRET
 var station_quai := "" # id de la station où la rame est à quai
+## Stations fermées (colis suspect, partagé avec Trafic) : traversées sans arrêt à 30 km/h.
+var stations_fermees: Dictionary = {}
+const KMH_STATION_FERMEE := 30.0
 
 
 func _init(p_id: String, p_ligne: LineData, spec: TrainSpec, p_sens: int, pk_tete_initial: float,
@@ -214,8 +217,8 @@ func _point_arret(signalisation: Signalisation, d_devant: float) -> Array:
 	var station := false
 	while indice_arret < arrets.size():
 		var ds := float(arrets[indice_arret]["pk"]) * sens - a
-		if ds < -TOLERANCE_REPERE * 2.0:
-			indice_arret += 1 # repère dépassé : on ne recule pas
+		if ds < -TOLERANCE_REPERE * 2.0 or stations_fermees.has(str(arrets[indice_arret]["id"])):
+			indice_arret += 1 # repère dépassé (on ne recule pas) ou station fermée
 			continue
 		d = ds
 		station = true
@@ -285,7 +288,16 @@ func _limite_pk(pk: float) -> float:
 		l = minf(l, KMH_TRAVAUX)
 	elif type == "hors_service" and _en_station(pk):
 		l = minf(l, KMH_HS_EN_STATION)
+	if not stations_fermees.is_empty() and stations_fermees.has(_station_a(pk)):
+		l = minf(l, KMH_STATION_FERMEE)
 	return l
+
+
+func _station_a(pk: float) -> String:
+	for st in ligne.stations:
+		if absf(pk - float(st["pk"])) <= float(st.get("longueur_quai_m", 76.0)) * 0.5 + 5.0:
+			return str(st.get("id", ""))
+	return ""
 
 
 func _en_station(pk: float) -> bool:
