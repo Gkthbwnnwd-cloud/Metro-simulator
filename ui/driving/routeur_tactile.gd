@@ -115,7 +115,8 @@ func doigts_poses() -> int:
 func _widget_sous(pos: Vector2) -> Control:
 	for i in range(widgets.size() - 1, -1, -1):
 		var w := widgets[i]
-		if w.is_visible_in_tree() and w.get_global_rect().has_point(pos):
+		var vu := w.is_visible_in_tree() if w.is_inside_tree() else w.visible # hors de l'arbre : tests
+		if vu and w.get_global_rect().has_point(pos):
 			return w
 	return null
 

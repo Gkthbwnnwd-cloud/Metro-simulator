@@ -11,6 +11,14 @@ const C_POINTE := Color(0.8, 0.1, 0.1, 0.0)
 const C_MANTEAU_MV := Color(0.55, 0.6, 0.66, 0.0)
 
 var _mm: Array[MultiMeshInstance3D] = []
+## Vue à pied (BranchementPieton) : œil de la caméra et point visé (le personnage). Un voyageur
+## posé entre les deux, ou à moins de PRES_CAMERA m de l'œil, n'est pas dessiné : il ne cache
+## jamais le personnage ni ne bouche la vue. oeil = NAN en cabine.
+var oeil := Vector3(NAN, NAN, NAN)
+var vise := Vector3.ZERO
+const PRES_CAMERA := 1.2
+const LARGEUR_VUE := 0.55
+var caches := 0 # voyageurs cachés à la dernière image (tests)
 var _malvoyant: Node3D
 var _canne: Node3D
 
@@ -74,9 +82,13 @@ func mettre_a_jour(vq: VoyageursQuai) -> void:
 	for v in _mm.size():
 		listes.append([])
 	_malvoyant.visible = false
+	caches = 0
 	if vq != null:
 		for a in vq.agents:
 			var tf := _transform(vq.geo, a)
+			if gene_la_vue(tf.origin):
+				caches += 1
+				continue
 			if bool(a["malvoyant"]):
 				_malvoyant.visible = true
 				_malvoyant.transform = tf
@@ -91,6 +103,26 @@ func mettre_a_jour(vq: VoyageursQuai) -> void:
 		for i in n:
 			mm.set_instance_transform(i, l[i])
 		mm.visible_instance_count = n
+
+
+## Vrai si un voyageur aux pieds en p gêne la vue à pied (trop près de l'œil, ou sur la ligne
+## œil → personnage).
+func gene_la_vue(p: Vector3) -> bool:
+	if is_nan(oeil.x):
+		return false
+	var milieu := p + Vector3.UP * 1.0
+	if Vector2(milieu.x - oeil.x, milieu.z - oeil.z).length() < PRES_CAMERA:
+		return true
+	var seg := vise - oeil
+	var l2 := seg.length_squared()
+	if l2 < 0.01:
+		return false
+	var t := clampf((milieu - oeil).dot(seg) / l2, 0.0, 1.0)
+	if t <= 0.0 or t >= 0.95:
+		return false
+	var proche := oeil + seg * t
+	var e := milieu - proche
+	return Vector2(e.x, e.z).length() < LARGEUR_VUE and absf(e.y) < 1.1
 
 
 ## Position et orientation d'un voyageur (repère du monde), petit rebond quand il marche.

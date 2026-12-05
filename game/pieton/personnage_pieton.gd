@@ -17,7 +17,8 @@ const C_CHEVEUX := Color(0.12, 0.08, 0.06, 0.0)
 const AMB := PlanLigne.AMB_STATION
 const Y_HANCHE := 0.92
 const Y_EPAULE := 1.45
-const EMI_GILET := 0.18 # le gilet ressort même à l'ombre
+const EMI_GILET := 0.18
+const ECHELLE := 0.92 # silhouette un peu menue (1,65 m), lisible sans boucher la vue # le gilet ressort même à l'ombre
 
 static var _maillages: Dictionary = {}
 
@@ -88,7 +89,7 @@ func poser(pieds: Vector3, cap_vise: float, distance: float, vitesse: float, del
 	bras[0].rotation.x = -a * 0.8
 	bras[1].rotation.x = a * 0.8
 	var rebond := absf(sin(_phase)) * 0.03 * _amplitude
-	var tf := Transform3D(Basis(Vector3.UP, cap_corps), pieds + Vector3.UP * rebond)
+	var tf := Transform3D(Basis(Vector3.UP, cap_corps).scaled(Vector3.ONE * ECHELLE), pieds + Vector3.UP * rebond)
 	if is_inside_tree() and get_parent() is Node3D:
 		global_transform = tf
 	else:

@@ -10,14 +10,15 @@ extends Camera3D
 
 const FOV_HORIZONTAL := 65.0
 const FOV_PORTRAIT := 60.0
+const FOV_TROISIEME := 80.0 # 3e personne : champ plus large, le personnage reste petit à l'écran
 const BALANCEMENT := 0.025 # m (1re personne)
 const LISSAGE_HAUTEUR := 10.0 # 1/s
 ## 3e personne : distance au pivot (épaules), hauteur du pivot au-dessus des pieds, plongée
 ## de base (rad, ajoutée au tangage du doigt), marge aux obstacles.
-const DISTANCE := 3.6
+const DISTANCE := 5.0
 const DISTANCE_MIN := 0.35
 const H_PIVOT := 1.45
-const PLONGEE := 0.32
+const PLONGEE := 0.3
 const MARGE := 0.25
 const RETOUR := 3.0 # 1/s : vitesse de recul quand la place revient (le rapprochement est immédiat)
 const PAS_RAYON := 0.15 # m entre deux points testés
@@ -155,7 +156,7 @@ func _ajuster_champ() -> void:
 		return
 	if taille.x >= taille.y:
 		keep_aspect = Camera3D.KEEP_WIDTH
-		fov = FOV_HORIZONTAL
+		fov = FOV_HORIZONTAL if premiere_personne else FOV_TROISIEME
 	else:
 		keep_aspect = Camera3D.KEEP_HEIGHT
 		fov = FOV_PORTRAIT

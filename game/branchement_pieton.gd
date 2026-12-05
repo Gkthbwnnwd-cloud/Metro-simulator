@@ -112,6 +112,7 @@ func brancher(p_principal: Node) -> void:
 	add_child(voyageurs)
 	voyageurs.brancher(principal, geo)
 	voyageurs.pk_pieton = func() -> float: return pieton.pk if dehors else NAN
+	voyageurs.pos_pieton = func() -> Vector2: return Vector2(pieton.pk, pieton.x) if dehors else Vector2(NAN, NAN)
 	boutons.courant.active.connect(bouton_courant)
 	get_viewport().size_changed.connect(boutons.disposer)
 	Reglages.change.connect(_sur_reglages)
@@ -168,6 +169,9 @@ func sortir() -> bool:
 	session.dyn.frein_maintien = true # serré d'office : la rame reste immobile
 	sons.jouer_bruit("porte_cabine")
 	get_tree().create_timer(0.7).timeout.connect(sons.jouer_bruit.bind("verrou"))
+	# La descente s'entend : marchepied en tôle, puis le pied sur le quai (ou la voie).
+	get_tree().create_timer(0.3).timeout.connect(sons.jouer_pas.bind("marchepied"))
+	get_tree().create_timer(0.62).timeout.connect(func() -> void: _sur_pas(pieton.lieu))
 	activites.debut_sortie()
 	var debut := "Vous descendez sur la voie. " if bool(p["voie"]) else ReglesPieton.phrase_lieu(pieton).replace("Vous êtes sur", "Vous descendez sur") + " "
 	var texte := debut + ReglesPieton.phrase_cabine(pieton)
@@ -190,7 +194,7 @@ func _placer_joystick() -> void:
 func _sur_pas(sol: String) -> void:
 	if sol == "quai" and geo.ligne.air_libre(pieton.pk):
 		sol = "quai_exterieur"
-	sons.jouer_pas(sol)
+	sons.jouer_pas(sol, pieton.vitesse)
 
 
 ## Retour au poste de conduite (avant = vrai) ou dans la cabine arrière.
@@ -199,6 +203,7 @@ func entrer(avant: bool = true) -> void:
 		return
 	sons.jouer_bruit("porte_cabine")
 	get_tree().create_timer(DUREE_ENTREE).timeout.connect(sons.jouer_bruit.bind("verrou"))
+	get_tree().create_timer(DUREE_ENTREE * 0.45).timeout.connect(sons.jouer_pas.bind("marchepied"))
 	# Glissement de la vue jusqu'à la place du conducteur, par la porte la plus proche.
 	var pp := ReglesPieton.porte_proche(pieton)
 	_pieds_retour = pieton.pieds()
@@ -239,6 +244,11 @@ func _regler_dehors(oui: bool) -> void:
 	rame.visible = oui
 	personnage.visible = oui and not CameraPieton.premiere_personne
 	EclairageMonde.regler_appoint(EclairageMonde.APPOINT_PIETON if oui else 0.0)
+	if not oui:
+		voyageurs.vue.oeil = Vector3(NAN, NAN, NAN)
+	# Flâneurs immobiles du décor (world/station/voyageurs.gd, sans collision) : cachés à pied,
+	# la foule animée (qui s'écarte) les remplace ; ils ne bouchent plus la vue.
+	Voyageurs.montrer_flaneurs(monde, not oui)
 	var cab := monde.camera_cabine() as CameraCabine
 	if cab != null:
 		cab.cabine.visible = not oui
@@ -354,6 +364,9 @@ func _suivre_camera(fait: float, delta: float) -> void:
 		pieds.y = lerpf(_pieds_porte.y, pieton.pieds().y, smoothstep(0.3, 1.0, kp)) # la marche, puis le quai
 	personnage.poser(pieds, pieton.cap_marche if pieton.vitesse > 0.05 else personnage.cap_corps, fait, pieton.vitesse, delta)
 	personnage.visible = not CameraPieton.premiere_personne and camera.distance_actuelle > 0.6
+	if camera.is_inside_tree():
+		voyageurs.vue.oeil = camera.global_position
+		voyageurs.vue.vise = pieton.pieds() + Vector3.UP * 1.0
 
 
 ## Bouton Vue : 3e personne (personnage vu de dos, par défaut) ou 1re personne (yeux).

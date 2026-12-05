@@ -16,20 +16,42 @@ const JAMBES := [Color(0.1, 0.1, 0.11, 0.0), Color(0.18, 0.24, 0.38, 0.0), Color
 static var _maillages: Array[ArrayMesh] = []
 
 
-## Silhouette n° v (pieds à l'origine, regard vers +Z).
+## Silhouette n° v (pieds à l'origine, regard vers +Z) : deux jambes et des chaussures,
+## manteau un peu évasé (épaules, buste, bas), bras le long du corps avec les mains, cou,
+## tête et cheveux, parfois un sac. Une quinzaine de boîtes : forme humaine lisible, coût faible.
 static func maillage(v: int) -> ArrayMesh:
 	if _maillages.is_empty():
 		for i in PEAUX.size():
 			var m := MaillageMonde.new()
 			var id := Basis.IDENTITY
 			var a := PlanLigne.AMB_STATION
-			m.boite(Transform3D(id, Vector3(0, 0.42, 0)), Vector3(0.16, 0.42, 0.1), JAMBES[i] as Color, a, 0.0)
-			m.boite(Transform3D(id, Vector3(0, 1.15, 0)), Vector3(0.22, 0.32, 0.13), MANTEAUX[i] as Color, a, 0.0)
-			m.boite(Transform3D(id, Vector3(0, 1.6, 0.01)), Vector3(0.09, 0.12, 0.1), PEAUX[i] as Color, a, 0.0)
+			var jambe: Color = JAMBES[i]
+			var manteau: Color = MANTEAUX[i]
+			var peau: Color = PEAUX[i]
+			var cheveux := Color(0.1, 0.08, 0.06, 0.0) if i % 3 != 2 else Color(0.55, 0.45, 0.3, 0.0)
+			for s in [-1.0, 1.0]:
+				m.boite(Transform3D(id, Vector3(s * 0.085, 0.4, 0)), Vector3(0.07, 0.4, 0.08), jambe, a, 0.0)
+				m.boite(Transform3D(id, Vector3(s * 0.085, 0.04, 0.03)), Vector3(0.065, 0.04, 0.12), Color(0.05, 0.05, 0.05, 0.0), a, 0.0)
+				m.boite(Transform3D(id, Vector3(s * 0.25, 1.18, 0)), Vector3(0.05, 0.27, 0.06), manteau, a, 0.0)
+				m.boite(Transform3D(id, Vector3(s * 0.25, 0.86, 0)), Vector3(0.04, 0.05, 0.04), peau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 0.88, 0)), Vector3(0.19, 0.14, 0.12), manteau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 1.2, 0)), Vector3(0.2, 0.2, 0.12), manteau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 1.42, 0)), Vector3(0.21, 0.04, 0.12), manteau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 1.5, 0)), Vector3(0.045, 0.04, 0.045), peau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 1.63, 0.01)), Vector3(0.085, 0.1, 0.095), peau, a, 0.0)
+			m.boite(Transform3D(id, Vector3(0, 1.72, -0.005)), Vector3(0.09, 0.03, 0.1), cheveux, a, 0.0)
 			if i % 2 == 1:
-				m.boite(Transform3D(id, Vector3(0.27, 0.85, 0.0)), Vector3(0.05, 0.16, 0.15), Color(0.2, 0.15, 0.1, 0.0), a, 0.0)
+				m.boite(Transform3D(id, Vector3(0.3, 0.85, 0.0)), Vector3(0.05, 0.16, 0.15), Color(0.2, 0.15, 0.1, 0.0), a, 0.0)
 			_maillages.append(m.vers_mesh())
 	return _maillages[v % _maillages.size()]
+
+
+## Montre ou cache les flâneurs immobiles déjà construits sous `racine` (nœuds « Voyageurs_n »).
+static func montrer_flaneurs(racine: Node, oui: bool) -> void:
+	if racine == null:
+		return
+	for n in racine.find_children("Voyageurs_*", "MultiMeshInstance3D", true, false):
+		(n as Node3D).visible = oui
 
 
 static func construire(b: Balayage, z: Dictionary, entraxe: float) -> void:

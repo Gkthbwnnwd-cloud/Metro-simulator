@@ -1,18 +1,26 @@
 class_name SonsPieton
 extends Node
-## Bruits de pas selon le sol, fabriqués par code (aucun fichier, aucun grésillement :
-## enveloppe douce, bruit filtré, fondu de sortie) : quai (dalles, claqué net), escalier
-## (plus sourd, un peu plus fort), voie (pistes et ballast, crissement), rame (plancher
-## caoutchouc, mat). Légère variation de hauteur à chaque pas.
+## Bruits de pas fabriqués par code (aucun fichier) : un pas = talon (choc sourd, grave)
+## puis semelle (bruit filtré selon le sol). Sols : carrelage / dalles des quais souterrains
+## (claqué net), béton des quais aériens et des escaliers (plus mat), ballast et pistes de la
+## voie (crissement de petits grains), tôle (marchepied de cabine, résonance métallique),
+## caoutchouc (plancher de la rame, très mat). Quatre variantes par sol jouées en alternance
+## (pied gauche / droit, jamais deux fois la même à la suite), volume fixe par sol (pas de
+## saut), un peu plus fort en courant ; aucun pas à l'arrêt (le contrôleur ne les pose
+## qu'en avançant, cadence liée à la vitesse).
 
 const FREQ := 22050
+const VARIANTES := 4
+## Lieu du contrôleur (ControleurPieton.lieu, + quai_exterieur) → sol sonore.
+const SOL_DU_LIEU := {"quai": "carrelage", "quai_exterieur": "beton", "escalier": "beton",
+	"voie": "ballast", "rame": "caoutchouc", "marchepied": "tole"}
 const SOLS := {
-	# durée (s), filtre passe-bas (0..1, 1 = brillant), volume (dB), « crissement »
-	"quai": [0.07, 0.55, -9.0, 0.0],
-	"escalier": [0.09, 0.35, -7.0, 0.0],
-	"voie": [0.16, 0.7, -8.0, 0.6],
-	"rame": [0.06, 0.18, -12.0, 0.0],
-	"quai_exterieur": [0.08, 0.75, -10.0, 0.15], # dalles à l'air libre : plus clair, un peu de sable
+	# durée (s), filtre passe-bas de la semelle (0..1), volume (dB), grains (ballast), talon (0..1), résonance (Hz, 0 = aucune)
+	"carrelage": [0.11, 0.5, -10.0, 0, 0.7, 0.0],
+	"beton": [0.12, 0.3, -10.0, 0, 0.9, 0.0],
+	"ballast": [0.2, 0.75, -11.0, 14, 0.5, 0.0],
+	"tole": [0.28, 0.45, -12.0, 0, 0.8, 410.0],
+	"caoutchouc": [0.09, 0.15, -13.0, 0, 1.0, 0.0],
 }
 ## Bruits ponctuels : [durée (s), filtre, volume (dB), ton (Hz, 0 = aucun), nombre de chocs]
 const BRUITS := {
@@ -32,6 +40,9 @@ var _bruit: AudioStreamPlayer
 var _souffle: AudioStreamPlayer
 var souffle_volume := 0.0 # 0..1 : courant d'air d'une rame qui arrive (lu par les tests)
 var derniers_bruits: Array[String] = [] # journal (tests)
+var derniers_pas: Array[String] = [] # sols des derniers pas (tests)
+var _variante := 0
+var _pied := 0
 
 
 func _ready() -> void:
@@ -71,50 +82,94 @@ func regler_souffle(v: float) -> void:
 		_souffle.play()
 
 
-func jouer_pas(sol: String) -> void:
+## Joue un pas sur le lieu `sol` (lieu du contrôleur ou nom de sol), à la vitesse v (m/s).
+func jouer_pas(sol: String, v: float = ControleurPieton.VITESSE) -> void:
+	var cle := sol_sonore(sol)
+	derniers_pas.append(cle)
+	if derniers_pas.size() > 16:
+		derniers_pas.remove_at(0)
+	# Variante suivante (jamais la même deux fois de suite), pied gauche / droit.
+	_variante = (_variante + 1 + _rng.randi() % (VARIANTES - 1)) % VARIANTES
+	_pied = 1 - _pied
 	if _lecteurs.is_empty():
 		return
-	var cle := sol if SOLS.has(sol) else "quai"
 	var l := _lecteurs[_suivant]
 	_suivant = (_suivant + 1) % _lecteurs.size()
-	l.stream = flux(cle)
-	l.volume_db = float(SOLS[cle][2]) + _rng.randf_range(-1.5, 1.0)
-	l.pitch_scale = _rng.randf_range(0.9, 1.1)
+	l.stream = flux(cle, _variante)
+	var course := clampf((v - ControleurPieton.VITESSE) / (ControleurPieton.VITESSE_COURSE - ControleurPieton.VITESSE), 0.0, 1.0)
+	l.volume_db = volume_pas(cle, v)
+	l.pitch_scale = (0.98 if _pied == 0 else 1.02) * (1.0 + 0.04 * course)
 	l.play()
 
 
-## Son d'un pas (mis en cache) : bruit filtré, attaque de 3 ms, décroissance exponentielle.
-static func flux(sol: String) -> AudioStreamWAV:
-	if _flux.has(sol):
-		return _flux[sol]
-	var p: Array = SOLS.get(sol, SOLS["quai"])
-	var duree: float = p[0]
+## Volume (dB) d'un pas : fixe pour un sol, +2,5 dB en pleine course, -3 dB à pas lents.
+static func volume_pas(cle: String, v: float) -> float:
+	var base := float((SOLS.get(cle, SOLS["carrelage"]) as Array)[2])
+	var course := clampf((v - ControleurPieton.VITESSE) / (ControleurPieton.VITESSE_COURSE - ControleurPieton.VITESSE), 0.0, 1.0)
+	var lent := clampf(1.0 - v / ControleurPieton.VITESSE, 0.0, 1.0)
+	return base + 2.5 * course - 3.0 * lent
+
+
+static func sol_sonore(sol: String) -> String:
+	if SOLS.has(sol):
+		return sol
+	return str(SOL_DU_LIEU.get(sol, "carrelage"))
+
+
+## Son d'un pas (mis en cache) : talon (choc grave amorti) puis semelle (bruit filtré),
+## grains (ballast) ou résonance (tôle) ; attaque douce, fondu final : aucun clic.
+static func flux(sol: String, variante: int = 0) -> AudioStreamWAV:
+	var cle_cache := "pas_%s_%d" % [sol, variante]
+	if _flux.has(cle_cache):
+		return _flux[cle_cache]
+	var p: Array = SOLS.get(sol, SOLS["carrelage"])
+	var duree: float = float(p[0]) * (0.92 + 0.05 * variante)
 	var k: float = p[1]
-	var crisse: float = p[3]
+	var grains: int = p[3]
+	var talon: float = p[4]
+	var reso: float = p[5]
 	var n := int(duree * FREQ)
-	var donnees := PackedByteArray()
-	donnees.resize(n * 2)
+	var brut := PackedFloat32Array()
+	brut.resize(n)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(sol)
+	rng.seed = hash(sol) + 7919 * variante
 	var bas := 0.0
 	var bas2 := 0.0
+	var f_talon := 70.0 + 12.0 * variante
+	var t_semelle := 0.018 + 0.004 * variante # la semelle suit le talon
+	var instants: Array[float] = []
+	for g in grains:
+		instants.append(rng.randf_range(0.01, duree * 0.8))
+	var crete := 0.0
 	for i in n:
 		var t := float(i) / FREQ
-		var env := minf(1.0, t / 0.003) * exp(-t / (duree * 0.28))
-		env *= clampf((duree - t) / 0.01, 0.0, 1.0) # fondu final : pas de clic
 		var b := rng.randf_range(-1.0, 1.0)
 		bas += (b - bas) * k
 		bas2 += (bas - bas2) * k
-		var v := bas2 * env
-		if crisse > 0.0:
-			v += b * crisse * 0.25 * exp(-t / (duree * 0.6)) * clampf((duree - t) / 0.01, 0.0, 1.0)
-		donnees.encode_s16(i * 2, int(clampf(v * 0.8, -1.0, 1.0) * 32000.0))
+		var v := talon * sin(TAU * f_talon * t) * exp(-t / 0.025) * minf(1.0, t / 0.002)
+		if t >= t_semelle:
+			var ts := t - t_semelle
+			v += bas2 * 1.6 * exp(-ts / (duree * 0.25)) * minf(1.0, ts / 0.003)
+		for t0 in instants:
+			if t >= t0 and t - t0 < 0.012:
+				v += b * 0.5 * exp(-(t - t0) / 0.003)
+		if reso > 0.0:
+			v += (sin(TAU * reso * t) * 0.5 + sin(TAU * reso * 2.71 * t) * 0.3) * exp(-t / (duree * 0.35)) * minf(1.0, t / 0.002)
+		v *= clampf((duree - t) / 0.012, 0.0, 1.0)
+		brut[i] = v
+		crete = maxf(crete, absf(v))
+	# Normalisé : toutes les variantes d'un sol ont la même force.
+	var donnees := PackedByteArray()
+	donnees.resize(n * 2)
+	var gain := 0.8 / maxf(crete, 1e-4)
+	for i in n:
+		donnees.encode_s16(i * 2, int(clampf(brut[i] * gain, -1.0, 1.0) * 32000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
 	w.mix_rate = FREQ
 	w.stereo = false
 	w.data = donnees
-	_flux[sol] = w
+	_flux[cle_cache] = w
 	return w
 
 
