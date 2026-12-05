@@ -153,14 +153,14 @@ func _piloter(s) -> void:
 		if v < 0.6 and d > 0.4:
 			_cran(s, 1)
 	elif v < minf(lim, sqrt(maxf(d, 0.0)) * 1.2 + 1.0):
-		_cran(s, 4 if v < lim - 3.0 else 1)
+		_cran(s, 4 if v < lim - 3.0 or v < 1.0 else 1) # plein cran au démarrage (rampe du viaduc)
 	else:
 		_cran(s, 0)
 	# Garde-fou : train immobile trop longtemps hors station.
 	if absf(s.dyn.position - _derniere_r) < 0.01:
 		_stagne += 1.0 / 60.0 * Engine.time_scale
 		if _stagne > 30.0:
-			print("FUMEE bloqué à r=", s.dyn.position, " pk=", s.trajet.pk_de_r(s.dyn.position), " d=", d, " portes=", p.etat, " signal_r=", s.arret_impose_r)
+			print("FUMEE bloqué à r=", s.dyn.position, " pk=", s.trajet.pk_de_r(s.dyn.position), " d=", d, " portes=", p.etat, " signal_r=", s.arret_impose_r, " v=", s.dyn.vitesse, " cran=", s.manip.cran().get("code", ""), " pente=", s.trajet.pente(s.dyn.position), " limite=", s.limite_kmh(), " urgence=", s.dyn.urgence, " erreur=", s.erreur_en_cours.get("code", ""))
 			var tb = main.get("trafic")
 			if tb != null and tb.get("trafic") != null:
 				for r in tb.get("trafic").rames:

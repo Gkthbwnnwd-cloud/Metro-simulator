@@ -142,3 +142,26 @@ func test_une_seule_voix_clip_et_synthese() -> void:
 	v.call("dire_id", ids[1], 0) # sécurité : interrompt
 	verifier_egal(int(v.get("_id_synthese")), -1, "la synthèse est coupée avant le clip")
 	v.free()
+
+
+## Rampe de 39 ‰ (Bercy → Quai de la Gare, vers le viaduc) : au cran T1, la rame ne peut pas
+## démarrer et restait immobile sans un mot (« blocage » vu de nuit à l'essai fumée). Le jeu dit
+## maintenant de prendre un cran plus fort, une seule fois ; au cran T4, elle repart.
+func test_rampe_cran_trop_faible_annonce() -> void:
+	var s := _session("nation_denfert_rochereau")
+	s.portes.etat = Portes.Etat.FERMEES
+	s.dyn.position = 2980.16
+	s.dyn.vitesse = 0.0
+	var dits: Array[String] = []
+	s.message.connect(func(t, _p, cle): if cle == "rampe": dits.append(t))
+	s.placer_cran(CommandesExternes.index_pour(1))
+	var r0 := s.dyn.position
+	for i in 6 * 60:
+		s.avancer(1.0 / 60.0)
+	verifier_proche(s.dyn.position, r0, 0.01, "T1 ne fait pas partir la rame dans la rampe")
+	verifier_egal(dits.size(), 1, "conseil de cran plus fort dit une fois")
+	s.placer_cran(CommandesExternes.index_pour(4))
+	for i in 5 * 60:
+		s.avancer(1.0 / 60.0)
+	verifier(s.dyn.position - r0 > 5.0, "au cran T4 la rame repart")
+	verifier_egal(dits.size(), 1, "plus rien une fois partie")
