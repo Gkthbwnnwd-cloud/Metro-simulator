@@ -41,6 +41,9 @@ const DEFAUTS := {
 	"radio_frequence": "normale", # radio PCC : "rare", "normale", "frequente" (à documenter dans pont_web.md)
 	"retournement_nation": "changement_cabine", # terminus Nation : "changement_cabine" ou "boucle" (core/terminus.gd)
 	"danger_voie": "facile", # à pied : "facile" (avertissement, confirmation) ou "realiste" (voie sous tension = accident)
+	# Difficulté choisie dans le menu (« facile » ou « realiste ») : la page règle en même temps
+	# danger_voie et notation (facile = facile + indulgente, realiste = realiste + stricte).
+	"difficulte": "facile",
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()
@@ -63,8 +66,10 @@ func get_val(cle: String) -> Variant:
 	return valeurs.get(cle, DEFAUTS.get(cle))
 
 
+## La manette est TOUJOURS à gauche (décision du joueur du 04/12/2026) : le réglage « main »
+## reste enregistré mais ne déplace plus rien. Gardé pour les appelants (boutons à pied…).
 func gaucher() -> bool:
-	return valeurs["main"] == "gauche"
+	return false
 
 
 func mode_simple() -> bool:

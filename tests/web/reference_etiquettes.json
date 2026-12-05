@@ -5,10 +5,7 @@
     ],
     "accueil": [
       "heading \"Simulateur de métro\" [level=1]",
-      "button \"Commencer\"",
-      "heading \"Main pour conduire\" [level=2]",
-      "button \"Droitier Levier à droite\" [pressed]",
-      "button \"Gaucher Levier à gauche\""
+      "button \"Commencer\""
     ],
     "test_son": [
       "button \"Retour\"",
@@ -48,10 +45,7 @@
       "button \"Conduire Choisir un trajet.\"",
       "button \"Mode de commande : complet\"",
       "button \"Réglages\"",
-      "button \"Comment jouer\"",
-      "heading \"Main pour conduire\" [level=2]",
-      "button \"Droitier Levier à droite\" [pressed]",
-      "button \"Gaucher Levier à gauche\""
+      "button \"Comment jouer\""
     ],
     "comment_jouer": [
       "button \"Retour\"",

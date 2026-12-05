@@ -244,12 +244,15 @@ p, li { margin: 0 0 var(--espace) 0; max-width: 40em; }
 .vo-boutons {
   grid-row: 2;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8em, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7em, 1fr));
+  grid-auto-rows: minmax(44px, auto);
+  overflow-y: auto; /* 15 boutons : en portrait avec de grands menus, on peut faire défiler */
   gap: 8px;
   align-content: stretch;
   min-height: 0;
 }
-.vo-boutons .btn { min-height: 44px; height: 100%; }
+.vo-boutons .btn { min-height: 44px; height: 100%; overflow: hidden; }
+.vo-boutons .btn .mot { white-space: normal; overflow-wrap: anywhere; }
 .vo-zone {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
@@ -459,6 +462,16 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     volume_ambiance: 1.0,
     volume_voix: 1.0,
     volume_reperes: 1.0,
+    // Couches ajoutées le 04/12/2026 (convenues avec l'agent SON) : joints de rail, crissement
+    // en courbe, vent du tunnel, freins, rames croisées.
+    volume_joints: 1.0,
+    volume_courbes: 1.0,
+    volume_vent: 1.0,
+    volume_freins: 1.0,
+    volume_rames_croisees: 1.0,
+    // Difficulté (« Facile » / « Réaliste ») : regroupe danger_voie (à pied) et notation.
+    difficulte: "facile",
+    danger_voie: "facile",
     // Accessibilité : commandes de conduite pour VoiceOver (couche HTML par-dessus le jeu),
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
@@ -481,8 +494,23 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     notation: ["indulgente", "stricte"],
     lecture_menus: ["non", "annonce", "toucher_pour_lire"],
     manette_style: ["simulateur", "grande"],
-    source_voix: ["jeu", "voiceover", "aucune"]
+    source_voix: ["jeu", "voiceover", "aucune"],
+    difficulte: ["facile", "realiste"],
+    danger_voie: ["facile", "realiste"]
   });
+  // Difficulté → valeurs des réglages qu'elle regroupe (sans changer leur sens).
+  const DIFFICULTES = Object.freeze({
+    facile: Object.freeze({ danger_voie: "facile", notation: "indulgente" }),
+    realiste: Object.freeze({ danger_voie: "realiste", notation: "stricte" })
+  });
+
+  // « Désactiver VoiceOver pendant la conduite » (affiché Oui par défaut) : ni la couche
+  // VoiceOver (voiceover_conduite = false) ni les messages du jeu lus par VoiceOver
+  // (source_voix différent de "voiceover"). Pendant la conduite, la page ne donne alors rien
+  // à lire à VoiceOver : seule la voix du jeu parle.
+  function voiceOverCoupe(r) {
+    return !r.voiceover_conduite && r.source_voix !== "voiceover";
+  }
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;
   // Plages des volumes (les autres curseurs vont de CURSEUR_MIN à CURSEUR_MAX).
@@ -544,6 +572,11 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
       if (obj && !Object.prototype.hasOwnProperty.call(obj, "taille_menus") && r.taille_texte === "tres_grand") {
         r.taille_menus = "grande";
       }
+      // Migration : anciens réglages sans « difficulte » : déduite de notation et danger_voie
+      // (rien n'est réécrit ; ces deux clés gardent leur valeur).
+      if (obj && !Object.prototype.hasOwnProperty.call(obj, "difficulte")) {
+        r.difficulte = (r.notation === "stricte" || r.danger_voie === "realiste") ? "realiste" : "facile";
+      }
     } catch (e) { /* réglages illisibles : valeurs par défaut */ }
     return r;
   }
@@ -564,6 +597,17 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
   window.MetroStockage = {
     DEFAUTS: DEFAUTS,
     CHOIX: CHOIX,
+    DIFFICULTES: DIFFICULTES,
+    voiceOverCoupe: voiceOverCoupe,
+    // Règle plusieurs réglages d'un coup (ex. difficulté), en une seule écriture.
+    changerReglages: function (obj) {
+      const r = reglages();
+      Object.keys(obj || {}).forEach(function (cle) {
+        if (Object.prototype.hasOwnProperty.call(DEFAUTS, cle)) r[cle] = valider(cle, obj[cle]);
+      });
+      ecrire(CLE_REGLAGES, JSON.stringify(r));
+      return r;
+    },
     CURSEUR_MIN: CURSEUR_MIN,
     CURSEUR_MAX: CURSEUR_MAX,
     plage: plage,
@@ -1541,7 +1585,8 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
 
   const PHRASE_TEST = "Bonjour ! Ceci est la voix du jeu. Entendez-vous cette voix ?";
 
-  // Réglage Main droitier / gaucher (visible dès l'accueil et dans le menu principal).
+  // Réglage Main droitier / gaucher : plus affiché depuis le 04/12/2026 (manette toujours à
+  // gauche, décision du joueur). La clé « main » reste enregistrée. Fonction gardée (non appelée).
   M.groupeMain = function () {
     return E.groupeChoix("Main pour conduire", [
       { valeur: "droite", mot: "Droitier", icone: "main", desc: "Levier à droite" },
@@ -1584,8 +1629,7 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
             } else {
               M.testSon(true);
             }
-          } })]),
-        M.groupeMain()
+          } })])
       ]
     });
   };
@@ -1732,7 +1776,7 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
       E.bouton({ icone: "aide", mot: "Comment jouer", action: M.commentJouer })
     );
     E.afficher({ id: "principal", titre: "Menu principal", retour: M.accueil,
-      contenu: [E.grille(boutons), M.groupeMain()] });
+      contenu: [E.grille(boutons)] });
   };
 
   // Trajets de la ligne 1 (prototype). Le choix de la ligne est dans menus_depart.js (M.conduire).
@@ -1764,10 +1808,15 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
       "et sa distance. Le bouton Pause est à droite du bandeau.",
     "Pour voir la vitesse et la distance en très gros, gardez le doigt une demi-seconde sur le bandeau du haut. " +
       "Cette loupe reste trois secondes.",
-    "Sur le côté, le manipulateur compact : traction en haut, neutre au milieu, freinage en dessous, urgence tout en bas. " +
-      "Il est à droite pour un droitier, à gauche pour un gaucher. Si vous lâchez le manipulateur, le train ne tire plus.",
+    "À gauche, le manipulateur : posez le doigt, glissez vers le haut pour la traction, vers le bas pour freiner. " +
+      "Chaque cran fait un petit bruit. Si vous levez le doigt, il revient au neutre : le train ne tire plus.",
+    "Au-dessus du manipulateur, le gros bouton rond rouge : freinage d'urgence. " +
+      "À côté du manipulateur, en bas, le bouton bleu Radio : appeler le PCC, ou répondre Bien reçu.",
+    "À droite, de bas en haut : le bouton vert des portes, qui ouvre puis referme ; le bouton jaune Aiguille, " +
+      "pour demander l'aiguille au PCC, puis la confirmer en gardant le doigt appuyé ; le carré rouge Sortir, " +
+      "pour descendre de la cabine à une station, train arrêté, portes fermées.",
     "En mode simple, le manipulateur est remplacé par deux boutons : Avancer et Freiner.",
-    "En bas, une rangée de petits boutons : Portes, Urgence, Aide, Répéter, Vue dégagée et Menu. " +
+    "En bas, le tableau de bord (voyants, heure, retard) et une rangée de petits boutons : Aide, Répéter, Caméra et Menu. " +
       "Gardez le doigt sur un bouton : son nom s'affiche en grand et il est dit à voix haute.",
     "Vue dégagée cache tous les boutons pour bien voir la voie. Touchez l'écran n'importe où pour les faire revenir.",
     "Arrêtez le train au repère, au bout du quai. Puis ouvrez et fermez les portes.",
@@ -1777,16 +1826,17 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
 
   // Conduire avec VoiceOver (réglage « VoiceOver pendant la conduite », web/src/conduite_vo.js).
   const AIDE_VO = [
-    "Conduire avec VoiceOver : dans Réglages, section Accessibilité, mettez « VoiceOver pendant la conduite » " +
-      "sur Oui. Pendant le trajet, l'écran du jeu est alors couvert de commandes invisibles que VoiceOver lit.",
+    "Par défaut, VoiceOver est désactivé pendant la conduite : vous n'entendez que la voix du jeu et la radio. " +
+      "Conduire avec VoiceOver : dans Réglages, section Accessibilité, mettez « Désactiver VoiceOver pendant la conduite » " +
+      "sur Non. Pendant le trajet, l'écran du jeu est alors couvert de commandes invisibles que VoiceOver lit.",
     "Le manipulateur est un curseur, sur toute la hauteur du côté gauche de l'écran. Touchez-le une fois, puis " +
       "balayez un doigt vers le haut pour plus de traction, vers le bas pour freiner. VoiceOver dit le cran : " +
       "Traction 2, Neutre, Freinage 1.",
     "Balayez vers la droite pour passer aux boutons : Portes, Urgence, Aide, Répéter, État du train, Klaxon, " +
-      "Phares, Caméra, Bien reçu et Pause. Touchez deux fois pour activer un bouton.",
+      "Phares, Caméra, Radio, Aiguille, Sortir et Pause. Touchez deux fois pour activer un bouton.",
     "État du train lit la vitesse, la limite, la prochaine station et sa distance. Les alertes importantes " +
       "sont lues toutes seules. Bien reçu répond à la radio ou à un message d'erreur.",
-    "Sans VoiceOver, laissez ce réglage sur Non : l'écran du jeu répond alors directement au doigt."
+    "Sans VoiceOver, laissez ce réglage sur Oui : l'écran du jeu répond alors directement au doigt."
   ];
 
   M.commentJouer = function () {
@@ -2080,15 +2130,15 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
 
   // Description des réglages, rangés en petites sections (un écran chacune).
   const LISTE = [
-    { cle: "main", titre: "Main pour conduire", icone: "main", section: "conduite",
-      choix: [["droite", "Droitier"], ["gauche", "Gaucher"]] },
+    { cle: "difficulte", titre: "Difficulté", icone: "etoile", section: "conduite",
+      choix: [["facile", "Facile"], ["realiste", "Réaliste"]],
+      aide: "Facile : notation indulgente, et à pied le jeu avertit avant un danger. Réaliste : notation stricte, " +
+        "et à pied la voie sous tension ne pardonne pas. Dans les deux cas : aucune aide automatique pendant la conduite." },
     { cle: "mode_commande", titre: "Mode de commande", icone: "commande", section: "conduite",
       choix: [["complet", "Complet"], ["simple", "Simple"]] },
     { cle: "manette_style", titre: "Manette", icone: "commande", section: "conduite",
       choix: [["simulateur", "Comme le simulateur"], ["grande", "Grande manette"]],
       aide: "Grande manette : plus facile à toucher." },
-    { cle: "notation", titre: "Notation des arrêts", icone: "etoile", section: "conduite",
-      choix: [["indulgente", "Indulgente"], ["stricte", "Stricte"]] },
     { cle: "taille_menus", titre: "Taille du texte des menus", icone: "texte", section: "affichage",
       choix: [["petite", "Petite"], ["normale", "Normale"], ["grande", "Grande"], ["tres_grande", "Très grande"]] },
     { cle: "taille_interface", titre: "Taille de l'interface de conduite", icone: "interface", section: "affichage",
@@ -2109,15 +2159,22 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     { cle: "volume_ambiance", titre: "Ambiance", icone: "son", section: "voix", curseur: true },
     { cle: "volume_voix", titre: "Voix", icone: "son", section: "voix", curseur: true },
     { cle: "volume_reperes", titre: "Repères sonores", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_joints", titre: "Joints de rail", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_courbes", titre: "Courbes", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_vent", titre: "Vent du tunnel", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_freins", titre: "Freins", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_rames_croisees", titre: "Rames croisées", icone: "son", section: "voix", curseur: true },
     { cle: "qualite_graphique", titre: "Qualité graphique", icone: "image", section: "image",
       choix: [["auto", "Automatique"], ["economie", "Économie"], ["normal", "Normale"], ["beau", "Belle"]] },
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
     { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
     { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
     { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true },
-    { cle: "voiceover_conduite", titre: "VoiceOver pendant la conduite", icone: "lecture", section: "accessibilite",
-      bascule: true, aide: "Oui : les commandes de conduite deviennent des boutons lus par VoiceOver, par-dessus " +
-        "le jeu. Sans VoiceOver, laissez Non : l'écran du jeu répond alors directement au doigt." },
+    { cle: "voiceover_conduite", titre: "Désactiver VoiceOver pendant la conduite", icone: "lecture",
+      section: "accessibilite", voCoupe: true,
+      aide: "Oui (conseillé) : pendant la conduite, VoiceOver n'a rien à lire ; vous n'entendez que la voix du jeu " +
+        "et la radio. Non : les commandes de conduite deviennent des boutons lus par VoiceOver, par-dessus le jeu. " +
+        "Pour que l'écran réponde directement au doigt, coupez aussi VoiceOver sur l'iPhone (triple clic sur le bouton latéral)." },
     { cle: "baisser_sons_voix", titre: "Baisser le son du jeu quand une voix parle", icone: "son",
       section: "accessibilite", bascule: true }
   ];
@@ -2173,7 +2230,43 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     ]);
   }
 
+  // « Désactiver VoiceOver pendant la conduite » : Oui = voiceover_conduite faux (et la voix du
+  // jeu si les messages allaient à VoiceOver) ; Non = voiceover_conduite vrai (couche VoiceOver).
+  function blocVoiceOver(d, r) {
+    const options = [{ valeur: true, mot: "Oui", icone: "oui" }, { valeur: false, mot: "Non", icone: "non" }];
+    const groupe = E.groupeChoix(d.titre, options, S.voiceOverCoupe(r), function (coupe, op) {
+      const avant = S.reglages();
+      const changements = { voiceover_conduite: !coupe };
+      if (coupe && avant.source_voix === "voiceover") changements.source_voix = "jeu";
+      S.changerReglages(changements);
+      E.appliquerApparence();
+      window.MetroPont.envoyerReglages();
+      E.annoncer(d.titre + " : " + op.mot + "." + (coupe ? " Pendant la conduite, seule la voix du jeu parle." :
+        " Les commandes de conduite seront lues par VoiceOver."));
+    }, "r-" + d.cle);
+    groupe.className = "reglage";
+    groupe.setAttribute("data-cle", d.cle);
+    groupe.insertBefore(E.para(d.aide, "petit"), groupe.lastChild);
+    return groupe;
+  }
+
+  // Difficulté : règle aussi danger_voie et notation (S.DIFFICULTES).
+  function blocDifficulte(d, r) {
+    const options = d.choix.map(function (c) { return { valeur: c[0], mot: c[1], icone: d.icone }; });
+    const groupe = E.groupeChoix(d.titre, options, r.difficulte, function (v, op) {
+      S.changerReglages(Object.assign({ difficulte: v }, S.DIFFICULTES[v]));
+      window.MetroPont.envoyerReglages();
+      E.annoncer(d.titre + " : " + op.mot + ".");
+    }, "r-" + d.cle);
+    groupe.className = "reglage";
+    groupe.setAttribute("data-cle", d.cle);
+    groupe.insertBefore(E.para(d.aide, "petit"), groupe.lastChild);
+    return groupe;
+  }
+
   function blocChoix(d, r) {
+    if (d.voCoupe) return blocVoiceOver(d, r);
+    if (d.cle === "difficulte") return blocDifficulte(d, r);
     const options = d.bascule
       ? [{ valeur: true, mot: "Oui", icone: "oui" }, { valeur: false, mot: "Non", icone: "non" }]
       : d.choix.map(function (c) { return { valeur: c[0], mot: c[1], icone: d.icone }; });
@@ -2300,7 +2393,8 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     ["portes", "Portes", "ok"], ["urgence", "Urgence", "non"], ["aide", "Aide", "aide"],
     ["repeter", "Répéter", "recommencer"], ["etat", "État du train", "lecture"], ["klaxon", "Klaxon", "son"],
     ["phares", "Phares", "phare"], ["camera", "Caméra", "camera"], ["bien_recu", "Radio : appeler le PCC, ou répondre Bien reçu", "telephone"],
-    ["pause", "Pause", "pause"]
+    ["demander_aiguille", "Aiguille : demander au PCC", "sens"], ["confirmer_aiguille", "Aiguille : confirmer", "ok"],
+    ["sortir", "Sortir de la cabine", "retour"], ["pause", "Pause", "pause"]
   ];
   // Codes d'erreur du jeu → phrase courte (les autres sont lus tels quels, sans « _ »).
   const ERREURS = { survitesse: "excès de vitesse", depassement_repere: "repère dépassé",
@@ -2412,13 +2506,16 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     if (typeof m.cran === "number" && Date.now() - etat.dernierGeste > DELAI_SUIVI && Number(c.value) !== m.cran) {
       regler(m.cran, false);
     }
+    // Une seule voix, aucun texte deux fois : les alertes ne passent par VoiceOver que si les
+    // messages du jeu lui sont confiés (source_voix = "voiceover") ; sinon la voix du jeu les dit.
+    const parVoiceOver = S.reglages().source_voix === "voiceover";
     const err = String(m.erreur || "");
-    if (err && err !== etat.erreur) {
+    if (err && err !== etat.erreur && parVoiceOver) {
       dire(etat.zoneAlerte, "Attention : " + (ERREURS[err] || err.replace(/_/g, " ")) +
         ". Touchez Aide pour savoir quoi faire, puis Bien reçu.");
     }
     etat.erreur = err;
-    if (m.urgence && !etat.urgence && !err) dire(etat.zoneAlerte, "Freinage d'urgence.");
+    if (m.urgence && !etat.urgence && !err && parVoiceOver) dire(etat.zoneAlerte, "Freinage d'urgence.");
     etat.urgence = !!m.urgence;
   }
 
@@ -2615,6 +2712,22 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     liste.forEach(versJeu);
   }
 
+  // « Désactiver VoiceOver pendant la conduite » (réglage par défaut, S.voiceOverCoupe) : la page
+  // ne donne plus rien à lire à VoiceOver pendant la partie (menus cachés et inertes, canvas
+  // caché, zone d'annonce vidée, aucun focus automatique, titre inchangé). Seule la voix du jeu parle.
+  function silenceVoiceOver(oui) {
+    const ui = document.getElementById("ui");
+    if (ui) {
+      if (oui) { ui.setAttribute("aria-hidden", "true"); ui.setAttribute("inert", ""); }
+      else { ui.removeAttribute("aria-hidden"); ui.removeAttribute("inert"); }
+    }
+    const zone = document.getElementById("annonce");
+    if (zone && oui) zone.textContent = "";
+    const zc = document.getElementById("annonce-conduite");
+    if (zc) zc.textContent = "";
+    document.body.classList.toggle("vo-silence", !!oui);
+  }
+
   function entrerEnPartie() {
     etat.enPartie = true;
     document.body.classList.add("en-partie");
@@ -2622,6 +2735,12 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     // Le canvas reste alors caché à VoiceOver ; sinon il reçoit les touchers comme avant.
     if (window.MetroConduiteVO && window.MetroConduiteVO.montrer()) return;
     const c = document.getElementById("canvas");
+    if (S.voiceOverCoupe(S.reglages())) {
+      // Canvas toujours caché à VoiceOver et pas de focus automatique (rien ne serait lu).
+      silenceVoiceOver(true);
+      if (c) c.setAttribute("aria-hidden", "true");
+      return;
+    }
     if (c) {
       c.removeAttribute("aria-hidden");
       try { c.focus(); } catch (e) { /* rien */ }
@@ -2631,6 +2750,7 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
   function sortirDePartie() {
     etat.enPartie = false;
     if (window.MetroConduiteVO) window.MetroConduiteVO.cacher();
+    silenceVoiceOver(false);
     document.body.classList.remove("en-partie");
     const c = document.getElementById("canvas");
     if (c) c.setAttribute("aria-hidden", "true");
@@ -2658,8 +2778,23 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     recommencer: function () { V.couper(); envoyer({ type: "recommencer" }); entrerEnPartie(); },
     quitterVersMenu: function () { envoyer({ type: "quitter_vers_menu" }); sortirDePartie(); },
     entrerEnPartie: entrerEnPartie,
-    sortirDePartie: sortirDePartie
+    sortirDePartie: sortirDePartie,
+    silenceVoiceOver: silenceVoiceOver
   };
+
+  // Zone lue par VoiceOver pendant la partie (source_voix = "voiceover"), hors de #ui.
+  function zoneConduite() {
+    let z = document.getElementById("annonce-conduite");
+    if (!z) {
+      z = document.createElement("div");
+      z.id = "annonce-conduite";
+      z.className = "vh";
+      z.setAttribute("role", "status");
+      z.setAttribute("aria-live", "polite");
+      document.body.appendChild(z);
+    }
+    return z;
+  }
 
   function lireJson(x) {
     if (typeof x !== "string") return x || {};
@@ -2671,12 +2806,16 @@ window.MetroDepartDonnees = {"denfert_rochereau_nation": {"ligne": "M6", "nom": 
     speak: function (json) {
       const m = lireJson(json);
       const id = m.id;
-      const source = S.reglages().source_voix || "jeu";
+      const r = S.reglages();
+      // Une seule voix : VoiceOver ne lit jamais les messages quand il est désactivé pendant la conduite.
+      const source = S.voiceOverCoupe(r) && r.source_voix === "voiceover" ? "jeu" : (r.source_voix || "jeu");
       if (source !== "jeu") {
         // Une seule voix : VoiceOver lit le message (zone aria-live), ou rien (« Aucune ») ;
         // la fin est signalée au jeu après une durée de lecture estimée (file d'attente).
         if (source === "voiceover") {
-          const zone = document.getElementById("annonce");
+          // Pendant la partie, #ui est caché (visibility: hidden) : sa zone #annonce n'y serait
+          // pas lue. Les messages vont alors dans une zone à part, hors de #ui.
+          const zone = etat.enPartie ? zoneConduite() : document.getElementById("annonce");
           if (zone) { zone.textContent = ""; setTimeout(function () { zone.textContent = m.texte; }, 30); }
         }
         const duree = Math.min(12000, 600 + String(m.texte || "").length * 65 / (m.debit || 1));

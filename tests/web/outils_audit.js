@@ -123,12 +123,15 @@ const CLES_REGLAGES = {
   contour_trains: "bool", formes_signaux: "bool", economie_batterie: "bool", secousses_camera: "bool",
   volume_moteurs: "volume", volume_roulement: "volume", volume_ambiance: "volume", volume_voix: "volume",
   volume_reperes: "volume", voiceover_conduite: "bool", baisser_sons_voix: "bool",
+  volume_joints: "volume", volume_courbes: "volume", volume_vent: "volume", volume_freins: "volume",
+  volume_rames_croisees: "volume", difficulte: ["facile", "realiste"], danger_voie: ["facile", "realiste"],
   manette_style: ["simulateur", "grande"],
   source_voix: ["jeu", "voiceover", "aucune"]
 };
-const NB_CLES = Object.keys(CLES_REGLAGES).length; // 26
+const NB_CLES = Object.keys(CLES_REGLAGES).length; // 33
 // Actions de la couche VoiceOver ({"type":"conduite"}, docs/contrats/pont_web.md).
-const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause"];
+const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause",
+  "demander_aiguille", "confirmer_aiguille", "sortir"];
 const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes", "nation_place_italie", "place_italie_nation",
   "nation_denfert_rochereau", "denfert_rochereau_nation"];
 // Stations de départ possibles (data/trajets.json, sans le terminus d'arrivée) et météos permises.

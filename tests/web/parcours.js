@@ -18,14 +18,9 @@ async function premierLancement(T) {
     await T.toucherId("orientation-ok");
     verifier(!(await page.isVisible("#bandeau-orientation")), "portrait : OK cache le message d'orientation");
   }
-  // Réglage Main dès l'accueil.
-  await T.toucher("Gaucher");
-  await page.waitForTimeout(700); // la commande part quand le faux jeu est prêt
-  let r = await T.derniere("reglages");
-  verifier(r && r.reglages.main === "gauche", orientation + " : Gaucher envoie reglages.main = gauche");
-  await T.toucher("Droitier");
-  r = await T.derniere("reglages");
-  verifier(r && r.reglages.main === "droite", orientation + " : Droitier envoie reglages.main = droite");
+  // Manette toujours à gauche (04/12/2026) : plus de choix Droitier / Gaucher à l'accueil.
+  verifier((await page.locator("#ecran button", { hasText: "Gaucher" }).count()) === 0,
+    orientation + " : plus de choix Droitier / Gaucher à l'accueil");
 
   await T.toucherId("bouton-commencer");
   await T.attendreEcran("test_son");
@@ -161,7 +156,7 @@ async function pont(T) {
     s.clearSave();
     return { nb: Object.keys(r).length, lu: lu, apres: s.loadSave() };
   });
-  verifier(res.nb === 26 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
+  verifier(res.nb === 33 && res.lu === '{"x":1}' && res.apres === "", orientation + " : getSettings / writeSave / loadSave / clearSave");
 }
 
 async function toucherPourLire(T) {

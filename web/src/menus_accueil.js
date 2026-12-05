@@ -10,7 +10,8 @@
 
   const PHRASE_TEST = "Bonjour ! Ceci est la voix du jeu. Entendez-vous cette voix ?";
 
-  // Réglage Main droitier / gaucher (visible dès l'accueil et dans le menu principal).
+  // Réglage Main droitier / gaucher : plus affiché depuis le 04/12/2026 (manette toujours à
+  // gauche, décision du joueur). La clé « main » reste enregistrée. Fonction gardée (non appelée).
   M.groupeMain = function () {
     return E.groupeChoix("Main pour conduire", [
       { valeur: "droite", mot: "Droitier", icone: "main", desc: "Levier à droite" },
@@ -53,8 +54,7 @@
             } else {
               M.testSon(true);
             }
-          } })]),
-        M.groupeMain()
+          } })])
       ]
     });
   };

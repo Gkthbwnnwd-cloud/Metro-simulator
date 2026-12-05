@@ -1,7 +1,9 @@
 class_name BoutonsContextuels
 extends Control
-## Boutons contextuels de l'écran de conduite (terminus, aiguilles) : deux gros boutons
-## empilés, du côté opposé à la manette, hors du rectangle central (le centre reste libre).
+## Boutons contextuels de l'écran de conduite (terminus) : deux gros boutons empilés, à
+## droite, à la place prévue par DispositionConduite (« contexte » : au-dessus de la colonne
+## Portes / Aiguille / Sortir), hors du rectangle central (le centre reste libre).
+## L'aiguille a désormais son bouton jaune fixe (EcranConduite.b_aiguille).
 ## Ils n'apparaissent que lorsqu'une action est possible et ne bougent pas pendant qu'ils
 ## sont affichés. Charte : fond noir, contour épais (jaune pour l'action principale),
 ## icône + mot, zone de toucher ≥ 44 pt ; chaque apparition est annoncée par la voix
@@ -45,6 +47,9 @@ func attacher(p_ecran: EcranConduite) -> void:
 	ecran.routeur.widgets.append(principal)
 	ecran.routeur.widgets.append(secondaire)
 	get_viewport().size_changed.connect(disposer)
+	var reg := get_node_or_null("/root/Reglages")
+	if reg != null:
+		reg.connect("change", func(_v: Dictionary) -> void: disposer.call_deferred())
 	disposer()
 
 
@@ -74,21 +79,30 @@ func libelles() -> Array[String]:
 	return l
 
 
-## Côté opposé à la manette (réglage main), sous le bandeau, au-dessus de la rangée du bas.
+## Place prévue par la disposition de l'écran de conduite (« contexte ») ; sans elle,
+## l'ancien calcul (à droite, sous le bandeau).
 func disposer() -> void:
 	if not is_inside_tree():
 		return
 	var t := get_viewport_rect().size
 	position = Vector2.ZERO
 	size = t
+	var places: Array = ecran.disposition.get("contexte", []) if ecran != null else []
+	if places.size() >= 2:
+		var r0: Rect2 = places[0]
+		var r1: Rect2 = places[1]
+		principal.position = r0.position
+		principal.size = r0.size
+		secondaire.position = r1.position
+		secondaire.size = r1.size
+		return
 	var k := 1.0
 	var reg := get_node_or_null("/root/Reglages")
 	if reg != null:
 		k = float(reg.call("echelle_texte"))
 	var w := maxf(t.x * LARGEUR, 120.0)
 	var h := clampf(t.y * HAUTEUR * k, 56.0, t.y * 0.24)
-	var a_gauche := reg != null and bool(reg.call("gaucher"))
-	var x := t.x * MARGE if a_gauche else t.x * (1.0 - MARGE) - w
+	var x := t.x * (1.0 - MARGE) - w
 	var y := t.y * HAUT
 	principal.position = Vector2(x, y)
 	principal.size = Vector2(w, h)

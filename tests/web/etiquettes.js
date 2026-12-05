@@ -44,8 +44,9 @@ function enregistrer() {
 
 // Écrans dont le contenu a changé exprès (comparés réglage par réglage, voir groupes).
 const ECRANS_MODIFIES = ["reglages"];
-// Ancien réglage gardé pour compatibilité mais plus affiché.
-const GROUPES_RETIRES = ["taille_texte"];
+// Anciens réglages gardés pour compatibilité mais plus affichés (main : manette toujours à gauche ;
+// notation : regroupée dans « Difficulté », 04/12/2026).
+const GROUPES_RETIRES = ["taille_texte", "main", "notation"];
 // Boutons de l'écran Réglages qui doivent rester, dans cet ordre.
 const BOUTONS_REGLAGES_GARDES = ['button "Retour"', 'button "Tester le son"', 'button "Réinitialiser les réglages"'];
 

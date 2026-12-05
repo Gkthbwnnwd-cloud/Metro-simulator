@@ -39,6 +39,9 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Conduite libre : plus de déraillement (secousses fortes et chocs en courbe trop vite, aiguille talonnée = faute), bouton vert Ouvrir/Fermer, feux visibles de loin, réglage « Voix du jeu / VoiceOver / Aucune »
 - ✅ Bel-Air : plus de sol dans le gabarit devant les têtes de tunnel (test automatique)
 - ✅ Vidéos du joueur à Quai de la Gare (4/12/2026) : bande d'éveil beige sable à pastilles (et non jaune), bord de quai blanc, ballast de granit gris foncé ; rames du trafic en deux livrées (verte, rénovée blanc et bleu ciel), soufflets noirs entre voitures (test `test_livrees.gd`)
+- ✅ Commandes de cabine (agent COMMANDES, 04/12/2026) : manipulateur toujours à gauche (son et vibration de cran, neutre au doigt levé), Radio bleue à côté, colonne de droite Portes vert / Aiguille jaune (demander, appui long = confirmer) / Sortir carré rouge, Urgence rond rouge séparée ; tableau de bord à 6 voyants et tachymètre gradué
+- ✅ Réglages web : « Désactiver VoiceOver pendant la conduite » (Oui par défaut, une seule voix), difficulté Facile / Réaliste, 5 nouveaux volumes (joints, courbes, vent, freins, rames croisées) ; radio et sécurité prioritaires dans la file des voix
+- ⏳ Sortir de la cabine : le carré rouge appelle la sortie piéton, à brancher quand `BranchementPieton` sera dans `main.gd` (bouton « Sortir » de `boutons_cabine.gd` à retirer)
 - ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
 - ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
 

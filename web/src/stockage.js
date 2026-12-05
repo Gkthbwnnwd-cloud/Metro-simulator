@@ -35,6 +35,16 @@
     volume_ambiance: 1.0,
     volume_voix: 1.0,
     volume_reperes: 1.0,
+    // Couches ajoutées le 04/12/2026 (convenues avec l'agent SON) : joints de rail, crissement
+    // en courbe, vent du tunnel, freins, rames croisées.
+    volume_joints: 1.0,
+    volume_courbes: 1.0,
+    volume_vent: 1.0,
+    volume_freins: 1.0,
+    volume_rames_croisees: 1.0,
+    // Difficulté (« Facile » / « Réaliste ») : regroupe danger_voie (à pied) et notation.
+    difficulte: "facile",
+    danger_voie: "facile",
     // Accessibilité : commandes de conduite pour VoiceOver (couche HTML par-dessus le jeu),
     // et baisse du son du jeu pendant que la voix parle.
     voiceover_conduite: false,
@@ -57,8 +67,23 @@
     notation: ["indulgente", "stricte"],
     lecture_menus: ["non", "annonce", "toucher_pour_lire"],
     manette_style: ["simulateur", "grande"],
-    source_voix: ["jeu", "voiceover", "aucune"]
+    source_voix: ["jeu", "voiceover", "aucune"],
+    difficulte: ["facile", "realiste"],
+    danger_voie: ["facile", "realiste"]
   });
+  // Difficulté → valeurs des réglages qu'elle regroupe (sans changer leur sens).
+  const DIFFICULTES = Object.freeze({
+    facile: Object.freeze({ danger_voie: "facile", notation: "indulgente" }),
+    realiste: Object.freeze({ danger_voie: "realiste", notation: "stricte" })
+  });
+
+  // « Désactiver VoiceOver pendant la conduite » (affiché Oui par défaut) : ni la couche
+  // VoiceOver (voiceover_conduite = false) ni les messages du jeu lus par VoiceOver
+  // (source_voix différent de "voiceover"). Pendant la conduite, la page ne donne alors rien
+  // à lire à VoiceOver : seule la voix du jeu parle.
+  function voiceOverCoupe(r) {
+    return !r.voiceover_conduite && r.source_voix !== "voiceover";
+  }
   const CURSEUR_MIN = 0.5;
   const CURSEUR_MAX = 2.0;
   // Plages des volumes (les autres curseurs vont de CURSEUR_MIN à CURSEUR_MAX).
@@ -120,6 +145,11 @@
       if (obj && !Object.prototype.hasOwnProperty.call(obj, "taille_menus") && r.taille_texte === "tres_grand") {
         r.taille_menus = "grande";
       }
+      // Migration : anciens réglages sans « difficulte » : déduite de notation et danger_voie
+      // (rien n'est réécrit ; ces deux clés gardent leur valeur).
+      if (obj && !Object.prototype.hasOwnProperty.call(obj, "difficulte")) {
+        r.difficulte = (r.notation === "stricte" || r.danger_voie === "realiste") ? "realiste" : "facile";
+      }
     } catch (e) { /* réglages illisibles : valeurs par défaut */ }
     return r;
   }
@@ -140,6 +170,17 @@
   window.MetroStockage = {
     DEFAUTS: DEFAUTS,
     CHOIX: CHOIX,
+    DIFFICULTES: DIFFICULTES,
+    voiceOverCoupe: voiceOverCoupe,
+    // Règle plusieurs réglages d'un coup (ex. difficulté), en une seule écriture.
+    changerReglages: function (obj) {
+      const r = reglages();
+      Object.keys(obj || {}).forEach(function (cle) {
+        if (Object.prototype.hasOwnProperty.call(DEFAUTS, cle)) r[cle] = valider(cle, obj[cle]);
+      });
+      ecrire(CLE_REGLAGES, JSON.stringify(r));
+      return r;
+    },
     CURSEUR_MIN: CURSEUR_MIN,
     CURSEUR_MAX: CURSEUR_MAX,
     plage: plage,
