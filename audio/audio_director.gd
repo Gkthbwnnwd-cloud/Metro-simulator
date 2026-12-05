@@ -27,10 +27,11 @@ const LISSAGE_AMBIANCE: float = 1.2       # fondu lent entre ambiances
 const LISSAGE_LIEU: float = 1.5           # fondu entre lieux (tunnel ↔ air libre ≈ 1,5 s)
 const LISSAGE_VOIX: float = 5.0
 const LISSAGE_EXTERIEUR: float = 4.0      # rames du trafic
-const NB_LECTEURS_PONCTUELS: int = 10
+const NB_LECTEURS_PONCTUELS: int = 12    # joints (4 chocs par joint, jamais sautés : reprise du plus ancien) + signaux
 const MAX_SONS_SIMULTANES: int = 32       # tous lecteurs confondus (iPhone : pas de surcharge)
 const LIEUX: Array = ["tunnel", "station", "air_libre"]
 const VOLUME_MAX_COUCHE: float = 1.5
+const MARGE_BRUITS_DB: float = -4.0       # marge des bruits sous le limiteur (voir _en_db)
 
 ## Couches en boucle (noms logiques, sans extension).
 const COUCHES: Array = [
@@ -38,7 +39,7 @@ const COUCHES: Array = [
 	"roulement_pneus_grave", "roues_guidage", "moteur_traction",
 	"moteur_traction_haut", "freinage_electrique", "freinage", "crissement_courbe",
 	"compresseur", "ventilation_cabine", "ambiance_quai", "ambiance_tunnel", "ambiance_viaduc",
-	"vent_tunnel", "roulement_fer", "vibration_viaduc",
+	"vent_tunnel", "roulement_fer", "vibration_viaduc", "grondement_survitesse",
 ]
 ## Couches pré-calculées par lieu : « nom » (tunnel), « nom_station », « nom_air_libre ».
 const COUCHES_LIEU: Array = [
@@ -52,7 +53,7 @@ const POIDS_LIEUX: Dictionary = {
 	"tunnel": {"tunnel": 1.0},
 	"station": {"station": 1.0},
 	"station_aerienne": {"air_libre": 0.7, "station": 0.3},  # quai sous verrière, ouvert
-	"tranchee": {"air_libre": 0.55, "tunnel": 0.45},          # deux murs proches
+	"tranchee": {"air_libre": 0.85, "tunnel": 0.15},          # deux murs proches, ciel ouvert
 	"rampe": {"air_libre": 0.75, "tunnel": 0.25},
 	"viaduc": {"air_libre": 1.0},
 	"air_libre": {"air_libre": 1.0},
@@ -89,7 +90,8 @@ const CATEGORIES: Dictionary = {
 	"roulement": ["roulement_pneus_lent", "roulement_pneus_moyen", "roulement_pneus_rapide",
 			"roulement_pneus_grave", "roues_guidage", "freinage",
 			"crissement_courbe", "joint_rail", "frein_fin_arret", "roulement_fer",
-			"vibration_viaduc", "frotteur_rampe", "joint_piste", "aiguille_choc"],
+			"vibration_viaduc", "frotteur_rampe", "joint_piste", "aiguille_choc",
+			"grondement_survitesse"],
 	"ambiance": ["ambiance_quai", "ambiance_tunnel", "ambiance_viaduc", "ventilation_cabine", "vent_tunnel",
 			"chuintement_air", "rame_croisee_viaduc", "croisement_tunnel", "rame_ext",
 			"rame_depart_quai_aerien", "rame_arrivee_quai_aerien",
@@ -104,6 +106,9 @@ const SOUS_CATEGORIES: Dictionary = {
 	"rames_croisees": ["rame_croisee_viaduc", "croisement_tunnel", "rame_ext",
 			"rame_depart_quai_aerien", "rame_arrivee_quai_aerien"],
 }
+## Chocs de la voie : JAMAIS sautés (le joueur doit entendre chaque joint et chaque aiguille) ;
+## sans lecteur libre, ils reprennent le lecteur du choc de voie le plus ancien (dans sa traîne).
+const CHOCS_VOIE: Array = ["joint_piste", "aiguille_choc"]
 ## Sons ponctuels secondaires : sautés plutôt que de couper un autre son (polyphonie).
 const SECONDAIRES: Array = ["joint_rail", "chuintement_air", "frein_fin_arret", "frotteur_rampe",
 	"joint_piste_tunnel", "joint_piste_station", "joint_piste_air_libre", "joint_piste_viaduc",
@@ -128,6 +133,7 @@ var _lieu: String = "tunnel"        # variante dominante (compatibilité)
 var lieu_son: String = "tunnel"     # lieu du son (voir POIDS_LIEUX)
 var _ponctuels: Array[AudioStreamPlayer] = []
 var _prochain_ponctuel: int = 0
+var _lancements: int = 0            # compteur des sons ponctuels lancés (le plus ancien est repris)
 var _volume_general: float = 1.0
 var _volumes: Dictionary = {"moteurs": 1.0, "roulement": 1.0, "ambiance": 1.0, "reperes": 1.0,
 	"joints": 1.0, "courbes": 1.0, "vent": 1.0, "freins": 1.0, "rames_croisees": 1.0}
@@ -539,9 +545,17 @@ func _jouer_ponctuel(nom: String, volume: float, hauteur: float) -> void:
 	var flux: AudioStream = _charger_flux(nom)
 	if flux == null:
 		return
-	if SECONDAIRES.has(nom) and nb_sons_actifs() >= MAX_SONS_SIMULTANES:
+	var choc := est_choc_voie(nom)
+	if SECONDAIRES.has(nom) and not choc and nb_sons_actifs() >= MAX_SONS_SIMULTANES:
 		return
 	var lecteur: AudioStreamPlayer = _lecteur_libre(nom)
+	if lecteur == null and choc:
+		lecteur = _plus_ancien_choc()
+	elif choc and nb_sons_actifs() >= MAX_SONS_SIMULTANES and not _joue(lecteur):
+		# Polyphonie totale atteinte : on reprend un choc ancien plutôt que d'en ajouter un.
+		var ancien := _plus_ancien_choc()
+		if ancien != null:
+			lecteur = ancien
 	if lecteur == null:
 		return # polyphonie atteinte : un son secondaire est sauté plutôt que d'en couper un
 	var facteur: float = volume * _facteur(nom)
@@ -552,7 +566,26 @@ func _jouer_ponctuel(nom: String, volume: float, hauteur: float) -> void:
 	lecteur.stream = flux
 	lecteur.pitch_scale = clampf(hauteur, 0.5, 2.0)
 	lecteur.volume_db = _en_db(facteur, nom)
+	_lancements += 1
+	lecteur.set_meta("ordre", _lancements)
 	_lancer(lecteur)
+
+
+## Vrai pour un choc de la voie (joint, aiguille), quelle que soit sa version de lieu.
+static func est_choc_voie(nom: String) -> bool:
+	return CHOCS_VOIE.has(famille(nom))
+
+
+## Lecteur ponctuel du choc de voie lancé il y a le plus longtemps (null s'il n'y en a pas).
+func _plus_ancien_choc() -> AudioStreamPlayer:
+	var meilleur: AudioStreamPlayer = null
+	var ordre := 0
+	for p in _ponctuels:
+		var joue: String = p.stream.resource_path.get_file().get_basename() if p.stream != null else ""
+		if est_choc_voie(joue) and (meilleur == null or int(p.get_meta("ordre", 0)) < ordre):
+			meilleur = p
+			ordre = int(p.get_meta("ordre", 0))
+	return meilleur
 
 
 ## Lecteur libre ; sinon (polyphonie de NB_LECTEURS_PONCTUELS atteinte) : un son secondaire
@@ -573,8 +606,12 @@ func _lecteur_libre(nom: String = "") -> AudioStreamPlayer:
 	return null
 
 
+## Volume (dB) d'un lecteur : réglages × gain du manifeste ; tous les bruits (pas les signaux)
+## gardent une marge de MARGE_BRUITS_DB pour que le limiteur de la page (seuil -3 dBFS) reste
+## au repos et n'écrase pas les chocs des joints.
 func _en_db(lineaire: float, fichier: String) -> float:
-	return linear_to_db(maxf(lineaire, 0.00001)) + float(_info(fichier).get("gain_db", 0.0))
+	var marge: float = 0.0 if NON_ATTENUES.has(fichier) else MARGE_BRUITS_DB
+	return linear_to_db(maxf(lineaire, 0.00001)) + float(_info(fichier).get("gain_db", 0.0)) + marge
 
 
 ## Entrée du manifeste d'un son (clé « nom.wav » ou « nom.ogg ») ; celle du joueur d'abord.

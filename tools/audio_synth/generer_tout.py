@@ -2,6 +2,8 @@
 """Régénère tous les sons du jeu dans audio/sons/, manifest.json et sources_sons.json.
 
 Usage : python3 tools/audio_synth/generer_tout.py
+        python3 tools/audio_synth/generer_tout.py --niveaux   (niveau dans la bande d'un
+        haut-parleur de téléphone, « niveau_tel_dbfs », recalculé dans manifest.json)
         python3 tools/audio_synth/generer_tout.py --seulement nom1,nom2   (ces sons seulement,
         manifest.json et sources_sons.json mis à jour pour eux ; les autres fichiers intacts)
 Dépendances : numpy, scipy, ffmpeg (avec libvorbis et soxr). Les enregistrements réels sont
@@ -61,6 +63,34 @@ def rendre(nom: str):
     return np.round(x * 32767).astype("<i2"), meta
 
 
+def niveau_telephone(echantillons: np.ndarray, boucle: bool) -> float:
+    """Niveau (dBFS) du fichier dans la bande qu'un haut-parleur de téléphone restitue
+    (300 Hz - 5 kHz) : RMS pour une boucle, RMS maximal sur 25 ms pour un son ponctuel (un
+    choc s'entend par sa pointe). Sert au directeur et aux tests de mixage (manifeste)."""
+    from scipy.signal import butter, sosfilt
+    x = echantillons.astype(np.float64) / 32768.0
+    if x.ndim == 2:
+        x = x.mean(axis=1)
+    b = sosfilt(butter(4, [300, 5000], btype="band", fs=FREQ, output="sos"), x)
+    if boucle:
+        return round(float(10 * np.log10(np.mean(b * b) + 1e-20)), 2)
+    w = int(0.025 * FREQ)
+    e = np.convolve(b * b, np.ones(w) / w, "same")
+    return round(float(10 * np.log10(np.max(e) + 1e-20)), 2)
+
+
+def mettre_a_jour_niveaux(dossier: Path = DOSSIER_SONS) -> None:
+    """Ajoute « niveau_tel_dbfs » à chaque entrée du manifeste d'après les fichiers présents."""
+    import subprocess as sp
+    m = json.loads((dossier / "manifest.json").read_text(encoding="utf-8"))
+    for fichier, e in m.items():
+        brut = sp.run(["ffmpeg", "-v", "quiet", "-i", str(dossier / fichier), "-f", "s16le",
+                       "-ac", "1", "-ar", str(FREQ), "-"], capture_output=True, check=True).stdout
+        e["niveau_tel_dbfs"] = niveau_telephone(np.frombuffer(brut, dtype="<i2"), e["boucle"])
+    (dossier / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2, sort_keys=True)
+                                           + "\n", encoding="utf-8")
+
+
 def ecrire_wav(chemin: Path, echantillons: np.ndarray) -> None:
     with wave.open(str(chemin), "wb") as f:
         f.setnchannels(1 if echantillons.ndim == 1 else echantillons.shape[1])
@@ -96,6 +126,7 @@ def generer_tout(dossier: Path = DOSSIER_SONS) -> dict:
         entree["echantillons"] = int(len(echantillons))
         entree["frequence"] = FREQ
         entree["duree_s"] = round(len(echantillons) / FREQ, 4)
+        entree["niveau_tel_dbfs"] = niveau_telephone(echantillons, entree["boucle"])
         manifeste[fichier] = entree
         origines[fichier] = _origine(meta)
         taille = (dossier / fichier).stat().st_size / 1024
@@ -127,6 +158,7 @@ def generer_seulement(noms, dossier: Path = DOSSIER_SONS) -> dict:
         entree["echantillons"] = int(len(echantillons))
         entree["frequence"] = FREQ
         entree["duree_s"] = round(len(echantillons) / FREQ, 4)
+        entree["niveau_tel_dbfs"] = niveau_telephone(echantillons, entree["boucle"])
         manifeste[fichier] = entree
         origines[fichier] = _origine(meta)
         print(f"  {fichier:36s} {entree['duree_s']:6.2f} s  {'boucle' if entree['boucle'] else ''}")
@@ -192,6 +224,9 @@ def _origine(meta: dict) -> dict:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--niveaux":
+        mettre_a_jour_niveaux()
+        sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--seulement":
         generer_seulement(sys.argv[2].split(","))
         sys.exit(0)

@@ -27,7 +27,7 @@ import numpy as np
 
 from commun import (DEUX_PI, bruit, bruit_lent, convoluer, convoluer_circulaire, filtrer, fondu,
                     frequence_bouclable, modes, nb,
-                    norm_rms, passe_bande, phase_bouclable, produit, reponse_impulsionnelle,
+                    norm_rms, passe_bande, phase_bouclable, placer, produit, reponse_impulsionnelle,
                     resonance, rng_pour, somme, temps)
 from lieux import ri_station, ri_tunnel
 from sons_rame import _couche
@@ -100,22 +100,38 @@ def _lieu_ponctuel(sec: np.ndarray, nom: str, lieu: str) -> np.ndarray:
 # ------------------------------------------------------------ joints de piste (pneus)
 
 def _joint_sec() -> np.ndarray:
-    """Pneu sur un joint de piste : « toum » sourd (caoutchouc, suspension) et léger clic du
-    galet de guidage sur le joint de la barre, 12 ms après (même bogie)."""
-    rng = rng_pour("joint_piste")
-    n = nb(0.32)
-    x = modes(n, [(72, 0.06, 1.0), (118, 0.045, 0.7), (240, 0.025, 0.35), (520, 0.012, 0.15)])
-    x = x * (1 - np.exp(-temps(n) / 0.0018))            # attaque arrondie par le pneu
-    clic = filtrer(bruit(n, rng), produit(passe_bande(900, 3500, 2), resonance(1700, 3.0)))
-    clic *= np.exp(-np.maximum(temps(n) - 0.012, 0) / 0.004) * (temps(n) >= 0.012)
-    x = norm_rms(x) + 0.05 * norm_rms(clic)
-    return filtrer(x, passe_bande(40, 4000, 2))
+    """Pneu sur un joint de piste, entendu de la cabine (MP89CC) : quatre parties.
+
+    1. « toum » du pneu (78 / 125 Hz) : le poids du choc, pour des écouteurs ;
+    2. « tok » de la caisse et du bogie (340 à 1 450 Hz) : la partie qu'un HAUT-PARLEUR DE
+       TÉLÉPHONE rend (il ne restitue presque rien sous 300 Hz) ; c'est elle qui manquait
+       (avant 12/2026, 99 % de l'énergie du choc était sous 300 Hz : joints inaudibles) ;
+    3. « clic » métallique du galet de guidage sur l'éclisse de la barre de guidage, 7 ms
+       après (modes 1,9 / 2,75 / 3,6 kHz, très bref) ;
+    4. petit rebond de la suspension 45 ms plus tard.
+    Le directeur règle la hauteur (0,8 → 1,5) et la force selon la vitesse : doux et sourd à
+    basse vitesse, sec et aigu à grande vitesse."""
+    rng = rng_pour("joint_piste_v2")
+    n = nb(0.30)
+    t = temps(n)
+    toum = modes(n, [(78, 0.05, 1.0), (125, 0.035, 0.6)]) * (1 - np.exp(-t / 0.0015))
+    tok = modes(n, [(340, 0.045, 1.0), (520, 0.034, 0.8), (760, 0.025, 0.6),
+                    (1080, 0.018, 0.45), (1450, 0.012, 0.3)]) * (1 - np.exp(-t / 0.0015))
+    clic = modes(n, [(1900, 0.010, 1.0), (2750, 0.007, 0.6), (3600, 0.005, 0.35)], debut=0.007)
+    frappe = filtrer(bruit(n, rng), passe_bande(1200, 4500, 2))
+    frappe *= np.exp(-np.maximum(t - 0.007, 0) / 0.0025) * (t >= 0.007)
+    rebond = np.zeros(n)
+    k = nb(0.045)
+    rebond[k:] = tok[:n - k]
+    x = (0.25 * norm_rms(toum) + norm_rms(tok) + 0.5 * norm_rms(clic) + 0.2 * norm_rms(frappe)
+         + 0.3 * norm_rms(rebond))
+    return filtrer(x, passe_bande(45, 6000, 2))
 
 
 def _joint(lieu):
     def fabrique():
         y = _lieu_ponctuel(_joint_sec(), "joint_piste", lieu)
-        return fondu(y, 0.0005, 0.03), {"boucle": False, "gain_db": -6.0}
+        return fondu(y, 0.0005, 0.03), {"boucle": False, "gain_db": 0.0}
     return fabrique
 
 
@@ -138,7 +154,7 @@ def _aiguille_sec() -> np.ndarray:
 def _aiguille(lieu):
     def fabrique():
         y = _lieu_ponctuel(_aiguille_sec(), "aiguille_choc", lieu)
-        return fondu(y, 0.0003, 0.04), {"boucle": False, "gain_db": -5.0}
+        return fondu(y, 0.0003, 0.04), {"boucle": False, "gain_db": -1.0}
     return fabrique
 
 
@@ -179,19 +195,60 @@ def roulement_fer():
 
 
 def vibration_viaduc():
-    """Grondement du tablier métallique d'un viaduc au passage de la rame : modes graves
-    entretenus par le roulement, sans souffle (boucle de 3 s, raies bouclables)."""
+    """Tablier métallique du viaduc au passage de la rame : grondement grave (modes 47-196 Hz)
+    ET résonance de la tôle et des poutres (310-940 Hz) avec de petits claquements de rivets,
+    pour que le viaduc s'entende aussi sur un haut-parleur de téléphone (boucle de 3 s)."""
     rng = rng_pour("vibration_viaduc")
     n = nb(3.0)
     x = np.zeros(n)
-    for f0, a in [(47.0, 0.6), (58.0, 1.0), (83.0, 0.8), (127.0, 0.5), (196.0, 0.3), (415.0, 0.1)]:
+    for f0, a in [(47.0, 0.6), (58.0, 1.0), (83.0, 0.8), (127.0, 0.5), (196.0, 0.3)]:
         amp = np.clip(0.7 + 0.4 * bruit_lent(n, rng, 1.5), 0.2, None)
         x += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.004 * bruit_lent(n, rng, 0.8))))
+    tole = np.zeros(n)
+    for f0, a in [(310.0, 1.0), (470.0, 0.8), (690.0, 0.55), (940.0, 0.35)]:
+        amp = np.clip(0.6 + 0.5 * bruit_lent(n, rng, 2.5), 0.05, None)
+        tole += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.003 * bruit_lent(n, rng, 1.0))))
+    tole += 0.6 * filtrer(bruit(n, rng), produit(passe_bande(250, 1200, 2), resonance(470, 3.0, 1.0)), True)
+    rivets = np.zeros(n)
+    coup = modes(nb(0.08), [(820, 0.012, 1.0), (1330, 0.008, 0.6), (2100, 0.005, 0.3)])
+    for _ in range(14):
+        placer(rivets, coup, float(rng.uniform(0, 3.0)), float(rng.uniform(0.3, 1.0)))
     sourd = filtrer(bruit(n, rng), produit(passe_bande(40, 300, 2), resonance(70, 1.5, 1.0)), True)
-    y = norm_rms(x) + 0.35 * norm_rms(sourd)
-    return filtrer(y, passe_bande(35, None, 2), True), {"boucle": True, "gain_db": -8.0,
+    y = norm_rms(x) + 0.3 * norm_rms(sourd) + 0.9 * norm_rms(tole) + 0.35 * norm_rms(rivets)
+    return filtrer(y, passe_bande(35, 5000, 2), True), {"boucle": True, "gain_db": -8.0,
                                                          "niveau_rms_dbfs": -19.0,
                                                          "vitesse_ref_kmh": 50.0}
+
+
+def grondement_survitesse():
+    """Rame trop rapide : grondement fort du roulement réel le plus rapide (MP 89 CA, ≈ 57 km/h,
+    bande 90-2 500 Hz, caisse 180 / 420 Hz renforcée) et vibrations de la caisse : claquements
+    des panneaux, des portes et des sièges (modes 280 à 2 300 Hz, ≈ 30 par seconde au hasard),
+    le tout battu par le lacet du bogie (4,3 et 7,1 Hz). Boucle de 4 s, sans bruit large
+    bande (pas de grésillement)."""
+    x, meta = _couche("rapide", (90, 2500), 4.0, -18.0)
+    n = len(x)
+    rng = rng_pour("grondement_survitesse")
+    caisse = filtrer(x, somme(resonance(180, 1.5, 1.0), resonance(420, 2.0, 0.8)), True)
+    vib = np.zeros(n)
+    panneaux = [[(280, 0.018, 1.0), (450, 0.012, 0.7), (640, 0.009, 0.5)],
+                [(980, 0.008, 1.0), (1500, 0.006, 0.6), (2300, 0.004, 0.3)],
+                [(370, 0.015, 1.0), (820, 0.010, 0.6), (1250, 0.007, 0.4)]]
+    for _ in range(int(30 * n / 44100)):
+        p = panneaux[int(rng.integers(len(panneaux)))]
+        coup = modes(nb(0.1), p) * (1 - np.exp(-temps(nb(0.1)) / 0.0006))
+        placer(vib, coup, float(rng.uniform(0, n / 44100)), float(rng.uniform(0.2, 1.0)))
+    t = temps(n)
+    lacet = (1 + 0.35 * np.sin(DEUX_PI * frequence_bouclable(4.3, n) * t)
+             + 0.2 * np.sin(DEUX_PI * frequence_bouclable(7.1, n) * t))
+    y = (0.8 * norm_rms(x) + 0.7 * norm_rms(caisse) + 0.6 * norm_rms(vib)) * lacet
+    y = filtrer(y, passe_bande(70, 5000, 2), True)
+    meta = dict(meta)
+    meta.update({"gain_db": -6.0, "niveau_rms_dbfs": -9.0})
+    meta["sources"] = [dict(s, modifications=s["modifications"] + " ; caisse renforcée (180 / "
+                            "420 Hz), claquements de panneaux de synthèse ajoutés, battement du "
+                            "lacet (survitesse)") for s in meta["sources"]]
+    return y, meta
 
 
 # ------------------------------------------------------------ rames vues de l'extérieur
@@ -259,7 +316,8 @@ def croisement_tunnel():
 
 
 SONS = {"frotteur_rampe": frotteur_rampe, "roulement_fer": roulement_fer,
-        "vibration_viaduc": vibration_viaduc, "rame_ext_air_libre": rame_ext_air_libre,
+        "vibration_viaduc": vibration_viaduc, "grondement_survitesse": grondement_survitesse,
+        "rame_ext_air_libre": rame_ext_air_libre,
         "rame_ext_souterrain": rame_ext_souterrain, "rame_ext_etouffee": rame_ext_etouffee,
         "croisement_tunnel": croisement_tunnel}
 SONS.update({f"joint_piste_{lieu}": _joint(lieu) for lieu in LIEUX_JOINT})

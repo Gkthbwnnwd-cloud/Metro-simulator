@@ -27,6 +27,19 @@ const COMPRESSEUR_MARCHE_S: float = 9.0
 const RAYON_CRISSEMENT_M: float = 400.0   # crissement en dessous de ce rayon
 const RAYON_CRISSEMENT_MAX_M: float = 80.0  # crissement maximal à ce rayon
 const DELAI_AIR_ARRET_S: float = 1.2      # détente d'air après l'immobilisation
+## Roulement : niveau qui monte avec la vitesse (bruit de roulement ≈ 25-30 dB de 10 à 70 km/h
+## sur rail ; sur pneus un peu moins) : amplitude = BASE + (1 - BASE) × (v / V_PLEIN)^EXPOSANT.
+const ROULEMENT_BASE: float = 0.18
+const ROULEMENT_V_PLEIN_KMH: float = 70.0
+const ROULEMENT_EXPOSANT: float = 1.15
+const ROULEMENT_MAX: float = 0.65          # marge : joints au-dessus du roulement, limiteur au repos
+## Grave de caisse et de bogie (30-260 Hz) : un haut-parleur de téléphone ne le rend pas ; on
+## le garde discret pour laisser la place (et la marge du limiteur) aux joints et au roulement.
+const GRAVE_FACTEUR: float = 0.45
+## Survitesse : au-delà de la limite (+ marge), grondement, vibrations, rails qui hurlent.
+const SURVITESSE_DEBUT_KMH: float = 2.0   # km/h au-dessus de la limite où ça commence
+const SURVITESSE_PLEINE_KMH: float = 15.0 # km/h au-dessus de la limite où c'est au maximum
+const LIMITE_DEFAUT_KMH: float = 80.0     # sans limite connue : vitesse maximale de la MP89
 const HAUTEUR_MIN: float = 0.6            # étirement maximal d'un enregistrement (pitch_scale)
 const HAUTEUR_MAX: float = 1.6
 ## Enregistrements du roulement, du plus lent au plus rapide (vitesse_ref_kmh croissante).
@@ -48,6 +61,8 @@ var _urgence_prec: bool = false
 var _pk_prec: float = NAN
 ## Aiguilles de la voie parcourue : [{pk (pointe), pk_coeur}] (BranchementTrafic, via le directeur).
 var aiguilles: Array = []
+## 0..1 : la rame roule trop vite (au-delà de la limite) ; lu par les tests et la caméra.
+var survitesse: float = 0.0
 var _hasard: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -72,15 +87,21 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	var f_haut: float = smoothstep(45.0, 85.0, kmh)
 	var roule: float = 0.0 if arret else 1.0
 	var c: Dictionary = {}
+	var limite: float = float(etat.get("limite_kmh", LIMITE_DEFAUT_KMH))
+	survitesse = 0.0 if arret else smoothstep(SURVITESSE_DEBUT_KMH, SURVITESSE_PLEINE_KMH, kmh - limite)
 
 	# Roulement des pneus : trois enregistrements (lent, moyen, rapide) en fondu selon la
 	# vitesse ; chacun n'est étiré qu'entre 0,6 et 1,6 (au-delà, un son « grogne »).
-	var roulement: float = roule * smoothstep(1.5, 18.0, kmh) * (0.45 + 0.55 * f_vitesse)
+	# Le niveau monte avec la vitesse sur toute la plage (doux à 10 km/h, fort à 70).
+	var roulement: float = roule * smoothstep(1.5, 12.0, kmh) * niveau_roulement(kmh)
 	var poids: Dictionary = _poids_vitesse(kmh, ROULEMENTS)
 	for nom in ROULEMENTS:
 		c[nom] = [roulement * float(poids[nom]), _hauteur(kmh, nom)]
-	c["roulement_pneus_grave"] = [roule * smoothstep(2.0, 20.0, kmh)
+	c["roulement_pneus_grave"] = [roule * GRAVE_FACTEUR * smoothstep(2.0, 20.0, kmh)
 			* (1.0 - 0.35 * smoothstep(45.0, 70.0, kmh)), _hauteur(kmh, "roulement_pneus_grave")]
+	# Survitesse : grondement fort et vibrations de la caisse (claquements des panneaux).
+	c["grondement_survitesse"] = [roule * survitesse * smoothstep(10.0, 30.0, kmh),
+			clampf(0.9 + 0.012 * (kmh - limite), 0.9, 1.35)]
 
 	# Courbe : crissement ; « rails » (roues de guidage sur les barres) toujours bien présents.
 	var courbe: float = 0.0
@@ -91,10 +112,17 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	var exces_courbe: float = 0.0
 	if rayon > 0.0:
 		exces_courbe = clampf((v * v / rayon - 0.65) / 1.5, 0.0, 1.0)
+	# Rails (roues de guidage sur les barres, contact pneu-piste) : montent avec la vitesse,
+	# hurlent en survitesse.
 	c["roues_guidage"] = [roule * smoothstep(4.0, 22.0, kmh)
-			* minf(1.0, 0.7 + 0.15 * courbe + 0.3 * f_haut), _hauteur(kmh, "roues_guidage")]
-	c["crissement_courbe"] = [maxf(courbe * smoothstep(8.0, 30.0, kmh) * (0.7 + 0.3 * f_haut),
-			exces_courbe), 0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0) + 0.12 * exces_courbe]
+			* minf(1.0, 0.35 + 0.5 * f_vitesse + 0.15 * courbe + 0.3 * f_haut + 0.3 * survitesse),
+			_hauteur(kmh, "roues_guidage")]
+	# Courbe : crissement selon le rayon ; grincements violents si la courbe est prise trop
+	# vite (accélération latérale) ou en survitesse dans une courbe.
+	var crisse: float = maxf(courbe * smoothstep(8.0, 30.0, kmh) * (0.4 + 0.6 * f_haut), exces_courbe)
+	crisse = maxf(crisse, survitesse * minf(1.0, courbe * 1.5))
+	c["crissement_courbe"] = [crisse, 0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0)
+			+ 0.12 * exces_courbe + 0.08 * survitesse]
 	c["vent_tunnel"] = [roule * smoothstep(25.0, 80.0, kmh), 0.85 + 0.35 * f_haut]
 	# Viaduc : le tablier métallique gronde (le directeur ne le laisse passer que sur un viaduc).
 	c["vibration_viaduc"] = [roule * smoothstep(5.0, 45.0, kmh), clampf(0.8 + 0.4 * f_vitesse, 0.6, 1.6)]
@@ -170,9 +198,20 @@ func _compresseur(delta: float) -> float:
 
 
 ## Hauteur (pitch_scale) d'un choc de joint : plus la rame va vite, plus le choc est sec et
-## aigu (le pneu frappe plus fort, temps de contact plus court).
+## aigu (le pneu frappe plus fort, temps de contact plus court) ; encore plus en survitesse.
 static func hauteur_joint(kmh: float) -> float:
-	return clampf(0.82 + 0.5 * kmh / 70.0, 0.82, 1.4)
+	return clampf(0.8 + 0.5 * kmh / 70.0, 0.8, 1.5)
+
+
+## Force (volume) d'un choc de joint : doux à basse vitesse, fort à grande vitesse.
+static func force_joint(kmh: float) -> float:
+	return clampf(0.22 + 0.78 * kmh / 70.0, 0.22, 1.0)
+
+
+## Amplitude du roulement (0..1) selon la vitesse : monte sur toute la plage 0-70 km/h.
+static func niveau_roulement(kmh: float) -> float:
+	var k: float = clampf(kmh / ROULEMENT_V_PLEIN_KMH, 0.0, 1.0)
+	return ROULEMENT_MAX * (ROULEMENT_BASE + (1.0 - ROULEMENT_BASE) * pow(k, ROULEMENT_EXPOSANT))
 
 
 ## Intervalle (s) entre deux joints : il raccourcit avec la vitesse (rythme ∝ vitesse).
@@ -189,7 +228,7 @@ func _joints(v: float, kmh: float, delta: float) -> void:
 	if _distance_joint < ESPACEMENT_JOINTS_M:
 		return
 	_distance_joint -= ESPACEMENT_JOINTS_M
-	_motif("joint_piste", clampf(0.15 + kmh / 110.0, 0.15, 0.9), v, kmh)
+	_motif("joint_piste", force_joint(kmh) * (1.0 + 0.25 * survitesse), v, kmh)
 
 
 ## Un choc répété par les essieux du bogie avant puis du bogie arrière de la voiture de tête.
@@ -220,7 +259,8 @@ func _aiguilles(pk: float, v: float, kmh: float) -> void:
 	if is_nan(pk) or is_nan(_pk_prec) or kmh < 1.0 or absf(pk - _pk_prec) > 50.0:
 		_pk_prec = pk
 		return
-	var force: float = clampf(0.35 + kmh / 60.0, 0.35, 1.0)
+	# Aiguilles franchies souvent lentement (30 km/h) : choc métallique bien audible même là.
+	var force: float = clampf(0.55 + 0.9 * kmh / 70.0, 0.55, 1.6)
 	for a in aiguilles:
 		var p: float = float(a["pk"])
 		var c: float = float(a.get("pk_coeur", p))

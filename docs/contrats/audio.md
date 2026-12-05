@@ -53,7 +53,8 @@ Aucune saturation ni clic de boucle mesuré dans A1 (les clics n'étaient pas la
 | `freinage.wav` | oui | Frottement de fin de freinage (réel) |
 | `ventilation_cabine.wav` | oui | Ventilation et convertisseur à l'arrêt (réel) |
 | `compresseur.wav` | oui | Compresseur (synthèse) |
-| `crissement_courbe.wav` | oui | Crissement en courbe serrée (synthèse) |
+| `crissement_courbe.wav` | oui | Crissement et grincements en courbe : roues de guidage par à-coups, pneu qui ripe, frotteur (synthèse) |
+| `grondement_survitesse.wav` | oui | Survitesse : roulement réel le plus rapide + claquements de caisse (réel modifié + synthèse) |
 | `ambiance_tunnel.ogg` | oui | Souffle d'une voiture en tunnel, écho de tunnel (réel, stéréo) |
 | `ambiance_quai.ogg` | oui | Brouhaha de foule sous une voûte de station (réel, stéréo) |
 | `ambiance_viaduc.ogg` | oui | Rue de Paris + vent, sec et ouvert (réel, stéréo) |
@@ -77,6 +78,9 @@ fait un fondu (≈ 1,5 s) selon `zone` et choisit l'ambiance du lieu.
 `manifest.json` : clé = nom de fichier avec extension, `{"boucle": true, "gain_db": -6,
 "vitesse_ref_kmh": 46.3, "lieu": "station", "canaux": 1, "echantillons": …, "frequence": 44100}`.
 `vitesse_ref_kmh` (estimée à ±20 % d'après la raie de roulement) sert à `pitch_scale = v / v_ref`.
+`niveau_tel_dbfs` : niveau du fichier dans la bande 300 Hz - 5 kHz (ce que rend un haut-parleur de
+téléphone ; RMS pour une boucle, pointe sur 25 ms pour un choc), recalculé par
+`generer_tout.py --niveaux` ; les tests de mixage (`tests/unit/test_son_rails.gd`) s.en servent.
 `gain_db` est corrigé à la génération pour le niveau RMS visé par couche.
 
 ## Interface `audio/audio_director.gd` (`class_name AudioDirector`, `extends Node`)
@@ -85,7 +89,8 @@ fait un fondu (≈ 1,5 s) selon `zone` et choisit l'ambiance du lieu.
 func mettre_a_jour(etat: Dictionary, delta: float) -> void
 # etat : vitesse_ms, effort_traction (0..1), effort_frein (0..1), urgence (bool),
 #        zone ("tunnel" | "station" | "air_libre" | "viaduc" ; autre valeur = tunnel),
-#        rayon_courbe_m (0 = droit), arret (bool)
+#        rayon_courbe_m (0 = droit), arret (bool), limite_kmh (limite de la voie ; défaut 80 :
+#        au-delà de limite + 2 km/h, survitesse : grondement, vibrations, tremblement de la vue)
 func jouer(evenement: String) -> void
 # evenement : nom d'un fichier sans extension, ex. "sonnerie_fermeture"
 func baisser_pour_voix(actif: bool) -> void   # bruits -12 dB pendant la voix
@@ -156,7 +161,8 @@ aérien. À pied, la rame du joueur s'entend aussi de l'extérieur (`facteur_ram
 `volume_vent`, `volume_freins` (électrique, mécanique, fin d'arrêt, air),
 `volume_rames_croisees` (rames du trafic, croisements, départs vus du quai).
 
-**Polyphonie** : 10 lecteurs ponctuels, 3 voix × 2 pour les rames du trafic,
+**Polyphonie** : 12 lecteurs ponctuels (les chocs de voie ne sont JAMAIS sautés : sans lecteur libre,
+ils reprennent celui du plus ancien choc), 3 voix × 2 pour les rames du trafic,
 `MAX_SONS_SIMULTANES = 32` (les sons secondaires sont sautés au-delà ; jamais un signal).
 
 **Sons du joueur** : `audio/sons/joueur/<nom>.wav|.ogg` remplace `<nom>` ; réglages dans
@@ -164,3 +170,18 @@ aérien. À pied, la rame du joueur s'entend aussi de l'extérieur (`facteur_ram
 `docs/ligne6/ajouter_mes_sons.md`).
 
 `jouer_spatial` reste pour compatibilité (plus utilisé par le trafic).
+
+## Bruits des rails audibles sur téléphone (agent SON 2, 05/12/2026)
+
+Mesures avant / après et tableau vrai / synthétisé : `docs/ligne6/recherche_son.md` (fin).
+Règles vérifiées par `tests/unit/test_son_rails.gd` (niveau « téléphone » = `volume_db` du
+lecteur + `niveau_tel_dbfs`) :
+- pointe des joints ≥ roulement + 3 dB, ≥ moteurs et ambiance + 6 dB, de 10 à 85 km/h, dans
+  chaque lieu ; aiguilles ≥ roulement + 4 dB ; roulement et joints qui montent avec la vitesse
+  (roulement +15 dB au moins de 10 à 70 km/h) ;
+- `MixageRame.force_joint` (0,22 → 1), `hauteur_joint` (0,8 → 1,5), `intervalle_joints`
+  (15 m / v), `niveau_roulement`, `survitesse` (0..1, d'après `limite_kmh`) ;
+- `MARGE_BRUITS_DB = -4` : tous les bruits (pas les signaux) restent sous le limiteur de la page ;
+- `CameraCabine.facteur_survitesse` : même courbe pour le léger tremblement de la vue.
+- `MetroSon.analyserBandes(ms)` (web, tests seulement) : niveaux sous 300 Hz / 300-5 000 Hz /
+  au-dessus et chocs par seconde de la sortie réelle.

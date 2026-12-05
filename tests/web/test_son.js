@@ -14,6 +14,7 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
   const page = await ctx.newPage();
   const erreurs = [];
   if (process.env.SANS_LISSAGE) await page.addInitScript(() => { window.MetroSonSansLissage = true; });
+  if (process.env.SON_WAV) await page.addInitScript(() => { window.MetroSonGarder = true; });
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto(URL);
   const tap = async (t) => {
@@ -69,6 +70,38 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
     await page.waitForTimeout(500);
   }
   const vite = await mesurer("grande vitesse", 4000);
+  // Bruits des rails sur un haut-parleur de téléphone : l'essentiel du son doit être entre
+  // 300 Hz et 5 kHz (un iPhone ne rend presque rien en dessous), et les joints s'entendre
+  // comme des chocs : on compare la part des prises qui contiennent un choc avec les joints,
+  // puis avec les joints coupés (réglage volume_joints), à la même vitesse.
+  const envoyerJoints = (v) => page.evaluate((x) => window.MetroPont.envoyer({ type: "reglages", reglages: { volume_joints: x } }), v);
+  const bandes = await page.evaluate(() => window.MetroSon.analyserBandes(5000));
+  const tv = await tele();
+  if (process.env.SON_WAV) { // SON_WAV=fichier.wav : garde l'enregistrement pour l'écouter
+    const enr = await page.evaluate(() => window.MetroSonDernier);
+    if (enr) {
+      const n = enr.x.length; const b = Buffer.alloc(44 + 2 * n);
+      b.write("RIFF", 0); b.writeUInt32LE(36 + 2 * n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16);
+      b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(enr.sr, 24); b.writeUInt32LE(2 * enr.sr, 28);
+      b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(2 * n, 40);
+      for (let i = 0; i < n; i++) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(enr.x[i] * 32767))), 44 + 2 * i);
+      require("fs").writeFileSync(process.env.SON_WAV, b);
+    }
+  }
+  await envoyerJoints(0.0);
+  await page.waitForTimeout(800);
+  const sansJoints = await page.evaluate(() => window.MetroSon.analyserBandes(5000));
+  await envoyerJoints(1.0);
+  console.log("bandes à", Math.round(tv.vitesse_kmh || 0), "km/h", tv.zone || "", JSON.stringify(bandes));
+  console.log("sans les joints", JSON.stringify(sansJoints));
+  verifier(bandes && bandes.utile > bandes.grave - 3, "grande vitesse : son surtout dans la bande d'un haut-parleur de téléphone (300-5 000 Hz " +
+    (bandes ? bandes.utile.toFixed(1) + " dB, grave " + bandes.grave.toFixed(1) + " dB" : "?") + ")");
+  // Les chocs comptés dans la sortie complète mélangent joints, voix du jeu (« trop vite… »),
+  // rames croisées et claquements de la survitesse : donnés pour information. Le niveau et le
+  // rythme des joints sont vérifiés pas à pas par tests/unit/test_son_rails.gd ; SON_WAV=x.wav
+  // garde l'enregistrement pour l'écouter.
+  resultats.push("INFO  chocs par seconde dans la bande 300-5 000 Hz : " + (bandes ? bandes.chocs_par_s.toFixed(1) : "?") +
+    " (joints coupés : " + (sansJoints ? sansJoints.chocs_par_s.toFixed(1) : "?") + ")");
   await page.keyboard.press("KeyH").catch(() => {}); // klaxon (si raccourci présent)
   await placer(8); // Freinage 4
   const frein = await mesurer("freinage", 5000);
