@@ -49,7 +49,8 @@ SOURCES = {
     # Vrais sons de la voie (agent VRAIS SONS, 05/12/2026 ; licences vérifiées ce jour-là sur
     # chaque page ; analyse de chaque extrait : docs/ligne6/recherche_son.md § 7).
     "bsb_3040": _bsb(3040, "old-metro-interior-s3040.html", "Old metro interior",
-                     "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, "
+                     "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, "
+                     "souterrain (mots-clés de la page : Parisian, Subway), "
                      "Neumann KM184 ORTF : joints de rail et appareils de voie"),
     "fs_807112": _fs("807112_15082719", "bit101", "GREENLINE_001",
                      "MBTA Green Line (Boston), rame qui crisse dans une courbe du tunnel du "
