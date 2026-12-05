@@ -40,3 +40,39 @@
 - Voyageurs : maillages rigides qui oscillent en marchant, pas de vraie animation de squelette.
 - Bruits (porte de cabine, verrou, café, chasse d'eau, sonnerie de départ) et annonces de quai :
   créés par le code, textes originaux, aucune voix ni aucun son officiel.
+
+## Deuxième vague (agent PIÉTON 2, décembre 2026)
+
+Demandes du joueur (test sur iPhone 13) : sortie de cabine simple et fluide à tout moment une
+fois la rame arrêtée, vue claire à pied (rame d'en face et bas du décor noirs à Corvisart),
+déplacement « façon Roblox » (petit personnage vu de dos, joystick réactif, vue au doigt),
+pas réguliers, voyageurs qui ne cachent pas la vue, Nation : aller à pied sur l'autre voie.
+
+### Fidèle (source)
+| Point | Valeur retenue | Source |
+|---|---|---|
+| Vitesse de marche | 1,4 m/s (≈ 5 km/h) | [Wikipédia — Preferred walking speed](https://en.wikipedia.org/wiki/Preferred_walking_speed) (≈ 1,42 m/s) |
+| Cadence de marche | ≈ 1,9 pas/s à 1,4 m/s (foulée 0,74 m) | 112–118 pas/min à 1,32 m/s : [PMC10884095](https://pmc.ncbi.nlm.nih.gov/articles/PMC10884095), [PMC3689417](https://pmc.ncbi.nlm.nih.gov/articles/PMC3689417/table/T2), [PMC1866234](https://pmc.ncbi.nlm.nih.gov/articles/PMC1866234/table/T1) |
+| La cadence monte avec la vitesse | marche lente moins de pas, course ≈ 2,6 pas/s | mêmes études (95–101 pas/min lent, 126–141 rapide) |
+| Nation : quai central entre les deux voies de la boucle | traversée du quai vers l'autre voie, deux trémies au milieu, escalier montant au bout est | [Wikipédia Nation](https://fr.wikipedia.org/wiki/Nation_(m%C3%A9tro_de_Paris)), OSM way 616555532 (voir `recherche_nation.md`) |
+| Rail de guidage sous 750 V, rame qui arrive | dangers gardés à pied | [Wikipédia — Métro sur pneumatiques](https://fr.wikipedia.org/wiki/M%C3%A9tro_sur_pneumatiques) |
+| Salle d'une MP89 éclairée en service | baies latérales claires vues du quai (plus de bande noire) | photos Commons des MP89CC à quai (aucune image copiée) |
+| Gilet orange haute visibilité du personnel sur les voies | personnage en gilet orange à bandes réfléchissantes | règle générale des EPI ferroviaires (EN ISO 20471) |
+
+### Seulement ressemblant / estimé
+- Course à 3 m/s (joystick au bord), foulée 1,15 m : ordre de grandeur, pas de source précise.
+- Caméra à la 3e personne (5 m derrière, 1,45 m de pivot, plongée 0,3 rad, champ 80°) : réglage de jeu, choisi pour que le personnage reste petit (≈ 40 % de la hauteur de l'écran).
+- Sons de pas recréés par code (talon + semelle, grains de ballast, résonance de tôle) : ressemblants, aucune prise de son réelle.
+- Lumière d'appoint à pied (0,22, portée 30 m) : choix de lisibilité pour un joueur malvoyant (pas une mesure en lux).
+- Trémies de Nation : marches (12 × 18 cm) et couloir du bas suivent le décor existant ; le couloir s'arrête à une baie sombre (correspondance non dessinée).
+- Sortie en ligne (sans quai) : la coupure du courant est demandée d'office et l'on descend à la confirmation (règle de sécurité réelle, délai du PCC simulé).
+
+### Causes communes corrigées
+| Défaut vu | Cause | Correction |
+|---|---|---|
+| Côté des rames noir la nuit à Corvisart (et aux autres stations aériennes) | `RameExterieure` / `RamePieton` arrondissaient l'ambiance à 0 / 1 / 2 : l'abri éclairé (2,75) était perdu | `RameExterieure.ambiance_maillage` : quarts de 0 à 3 (abri, marquise, portails gardés) |
+| Grande bande noire le long des rames (toutes stations) | baies latérales en `C_VITRE` presque noire, à 1 m de l'œil | baies « salle éclairée » (`C_VITRE_SALLE` + émission), jupe gris anthracite |
+| Bas du décor presque noir à pied | éclairage pensé pour la cabine | lumière d'appoint douce autour de l'œil quand on est à pied (`appoint`, monde.gdshader), 0 en cabine |
+| Vue bizarre, voyageurs dans la caméra | 1re personne à 1,65 m, flâneurs immobiles sans collision | 3e personne qui suit sans traverser les murs ; voyageurs qui s'écartent (1,3 m) et cachés s'ils sont entre caméra et personnage ; flâneurs immobiles cachés à pied |
+| Pas bizarres | un seul échantillon par sol, hauteur et volume tirés au hasard, pas posés à la distance (même en glissant) | 4 variantes alternées, volume fixe par sol, cadence liée à la vitesse réelle |
+| Trou au milieu du quai de Nation | le sol du piéton ignorait les trémies du quai central | parapets (murs visibles), escaliers praticables |

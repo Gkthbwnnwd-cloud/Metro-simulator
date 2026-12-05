@@ -17,7 +17,7 @@ const VITESSE_COURSE := 3.0 # m/s : petite course (joystick poussé jusqu'au bor
 ## Poussée « course » : le joystick renvoie jusqu'à POUSSEE_COURSE (> 1) quand le pouce
 ## est tout au bord ; 1 = pleine marche (clavier, marche automatique, VoiceOver).
 const POUSSEE_COURSE := 1.5
-const LONGUEUR_PAS := 0.78 # m : foulée à la vitesse de marche (cadence ≈ 1,8 pas/s)
+const LONGUEUR_PAS := 0.74 # m : foulée à 1,4 m/s (cadence ≈ 1,9 pas/s, 110-118 pas/min mesurés)
 const HAUTEUR_YEUX := 1.65
 const RAYON := 0.25
 const MARCHE_MAX := 0.25 # m : plus haut, c'est un mur (sauf pour remonter sur le quai)
