@@ -474,7 +474,9 @@ func _proximite_cabine() -> void:
 		"cabine_distance": roundi(d), "cabine_direction": ReglesPieton.phrase_cabine(pieton),
 		"pieton_assis": pieton.assis, "lampe": activites.lampe, "retard_pieton_s": roundi(activites.retard.retard_s),
 		"pause_restant_s": roundi(activites.pause.restant) if activites.pause.actif else -1,
-		"voyageurs_quai": voyageurs.vq.agents.size(), "niche": dangers.dans_niche})
+		"voyageurs_quai": voyageurs.vq.agents.size(), "niche": dangers.dans_niche,
+		"pieton_pos": [snappedf(pieton.pk, 0.01), snappedf(pieton.x, 0.01)],
+		"pieton_cap": snappedf(pieton.cap, 0.01)})
 
 
 func _sur_lieu(lieu: String) -> void:

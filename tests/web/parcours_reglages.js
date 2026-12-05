@@ -159,7 +159,8 @@ async function migration(T) {
       return { r: JSON.parse(window.MetroShell.getSettings()), attr: document.documentElement.getAttribute("data-taille-menus") };
     });
     const r = res.r;
-    verifier(Object.keys(r).length === 33, orientation + " : migration : 33 clés (" + Object.keys(r).length + ")");
+    verifier(Object.keys(r).length === 34, orientation + " : migration : 34 clés (" + Object.keys(r).length + ")");
+    verifier(r.sensibilite_vue === 1, orientation + " : migration : sensibilite_vue = 1 par défaut (" + r.sensibilite_vue + ")");
     V.VOLUMES.forEach(function (v) {
       const attendu = c.volumes && v[0] in c.volumes ? c.volumes[v[0]] : 1;
       verifier(r[v[0]] === attendu, orientation + " : migration : " + v[0] + " = " + attendu + " (" + r[v[0]] + ")");

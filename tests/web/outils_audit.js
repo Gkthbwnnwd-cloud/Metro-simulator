@@ -126,9 +126,9 @@ const CLES_REGLAGES = {
   volume_joints: "volume", volume_courbes: "volume", volume_vent: "volume", volume_freins: "volume",
   volume_rames_croisees: "volume", difficulte: ["facile", "realiste"], danger_voie: ["facile", "realiste"],
   manette_style: ["simulateur", "grande"],
-  source_voix: ["jeu", "voiceover", "aucune"]
+  source_voix: ["jeu", "voiceover", "aucune"], sensibilite_vue: "curseur"
 };
-const NB_CLES = Object.keys(CLES_REGLAGES).length; // 33
+const NB_CLES = Object.keys(CLES_REGLAGES).length; // 34
 // Actions de la couche VoiceOver ({"type":"conduite"}, docs/contrats/pont_web.md).
 const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause",
   "demander_aiguille", "confirmer_aiguille", "sortir"];
