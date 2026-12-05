@@ -3,6 +3,12 @@ extends Node
 ## Sortir de la cabine et marcher (docs/contrats/pieton.md). Crée le piéton (contrôleur,
 ## caméra à 1,65 m, rame vue à pied, sons de pas), les dangers et le courant de traction,
 ## l'écran à pied, et deux boutons sur l'écran de conduite (Sortir, Courant).
+## Sortie : porte de cabine (bruit), descente sur le quai, cabine verrouillée (traction
+## coupée : la rame ne part pas sans le conducteur ; le retard est compté, RetardPieton).
+## Le joystick prend la place du manipulateur. Activités à pied : ActivitesPieton.
+## Voyageurs animés de la station : passengers/branchement_voyageurs.gd (créé ici).
+## Bouton « carré rouge » de l'agent Commandes : si l'écran de conduite a un signal
+## `sortie_demandee` (game/main.gd le relie à sortir()), le petit bouton Sortir est caché.
 ## Utilisation (game/main.gd, fin de _creer_session) :
 ##   pieton = BranchementPieton.new()
 ##   add_child(pieton)
@@ -32,6 +38,9 @@ var _porte_annoncee := false
 var auto_restant := 0.0
 var auto_sens := 1.0
 var incidents: IncidentsPieton # confirmations, accident, fautes (radio)
+var activites: ActivitesPieton
+var voyageurs := BranchementVoyageurs.new()
+var _cabine_active_avant := true
 
 
 func _init() -> void:
@@ -46,7 +55,7 @@ func brancher(p_principal: Node) -> void:
 	geo = GeometriePieton.new(monde.plan)
 	pieton = ControleurPieton.new(geo)
 	pieton.juge_descente = dangers.juger_descente
-	pieton.pas.connect(sons.jouer_pas)
+	pieton.pas.connect(_sur_pas)
 	pieton.lieu_change.connect(_sur_lieu)
 	add_child(sons)
 	monde.add_child(camera)
@@ -72,6 +81,13 @@ func brancher(p_principal: Node) -> void:
 	dangers.faute.connect(incidents.faute)
 	boutons = BoutonsCabine.new(principal.get("ecran"))
 	boutons.sortir.active.connect(sortir)
+	var ec: Node = principal.get("ecran")
+	if ec != null and ec.has_signal("sortie_demandee"): # carré rouge (agent Commandes)
+		boutons.sortir_externe = true
+	activites = ActivitesPieton.new(self)
+	add_child(voyageurs)
+	voyageurs.brancher(principal, geo)
+	voyageurs.pk_pieton = func() -> float: return pieton.pk if dehors else NAN
 	boutons.courant.active.connect(bouton_courant)
 	get_viewport().size_changed.connect(boutons.disposer)
 	Reglages.change.connect(_sur_reglages)
@@ -102,17 +118,47 @@ func sortir() -> bool:
 		return false
 	point_sauvegarde = session.vers_dict()
 	pieton.placer(float(p["pk"]), float(p["x"]), false, session.trajet.sens < 0)
+	_placer_joystick()
 	_regler_dehors(true)
+	# La cabine est verrouillée derrière le conducteur : pas de traction sans lui.
+	_cabine_active_avant = session.cabine_active
+	session.cabine_active = false
+	session.manip.placer(Manipulateur.NEUTRE)
+	sons.jouer_bruit("porte_cabine")
+	get_tree().create_timer(0.9).timeout.connect(sons.jouer_bruit.bind("verrou"))
+	activites.debut_sortie()
 	var debut := "Vous êtes sur la voie. " if bool(p["voie"]) else ReglesPieton.phrase_lieu(pieton) + " "
-	Voix.dire(debut + ReglesPieton.phrase_cabine(pieton)
-			+ " Pour marcher, poussez le joystick en bas de l'écran. Pour regarder autour de vous, faites glisser le doigt ailleurs.", 1, "pieton")
+	Voix.dire("Vous ouvrez la porte de cabine, descendez et verrouillez la cabine derrière vous. Gilet orange, badge et lampe sur vous. "
+			+ debut + ReglesPieton.phrase_cabine(pieton)
+			+ " Pour marcher, poussez le joystick à gauche, à la place du manipulateur. Pour regarder autour de vous, faites glisser le doigt ailleurs.", 1, "pieton")
 	return true
+
+
+## Le joystick prend la place du manipulateur de l'écran de conduite.
+func _placer_joystick() -> void:
+	var ec: Variant = principal.get("ecran")
+	var m: Variant = (ec as Object).get("manip") if ec is Object and "manip" in (ec as Object) else null
+	if m is Control and (m as Control).is_inside_tree() and (m as Control).is_visible_in_tree():
+		ecran.place_joystick = (m as Control).get_global_rect()
+	ecran.disposer()
+
+
+func _sur_pas(sol: String) -> void:
+	if sol == "quai" and geo.ligne.air_libre(pieton.pk):
+		sol = "quai_exterieur"
+	sons.jouer_pas(sol)
 
 
 ## Retour au poste de conduite (avant = vrai) ou dans la cabine arrière.
 func entrer(avant: bool = true) -> void:
 	if not dehors:
 		return
+	sons.jouer_bruit("verrou")
+	get_tree().create_timer(0.5).timeout.connect(sons.jouer_bruit.bind("porte_cabine"))
+	activites.fin_sortie()
+	session.cabine_active = _cabine_active_avant if not LiaisonsPieton.terminus_attend_marche(principal) else session.cabine_active
+	if activites.retard.retard_sortie > 1.0:
+		session.set_meta("retard_pieton_s", activites.retard.retard_s)
 	if not avant and LiaisonsPieton.changer_de_cabine(session, principal):
 		_regler_dehors(false)
 		return
@@ -180,6 +226,15 @@ func _sur_courant(coupe: bool) -> void:
 	courant_change.emit(coupe)
 
 
+## Message du PCC (retard, pause) : par la radio PCC si elle existe, sinon voix + bip.
+func dire_radio_pcc(texte: String) -> void:
+	var r := LiaisonsPieton.radio(principal, session)
+	if r != null and r.has_method("dire"):
+		r.call("dire", [], texte, CourantTraction.PRIO_PCC, false)
+		return
+	dire_radio(texte, CourantTraction.PRIO_PCC, "radio_pieton")
+
+
 func dire_radio(texte: String, prio: int, cle: String) -> void:
 	if prio >= CourantTraction.PRIO_PCC:
 		LiaisonsPieton.jouer(principal, "radio_bip")
@@ -197,6 +252,7 @@ func _physics_process(delta: float) -> void:
 		session.dyn.effort_traction = 0.0 # pas de traction sans courant
 	_maj_rame()
 	_terminus()
+	activites.avancer(delta)
 	if not dehors:
 		boutons.mettre_a_jour(session, geo, courant)
 		session.set_meta("pieton_etat", {"pieton": false, "courant_coupe": courant.coupe})
@@ -220,6 +276,7 @@ func _maj_rame() -> void:
 	if monde.plan != geo.plan: # trajet inverse (terminus) : nouveau plan
 		geo = GeometriePieton.new(monde.plan)
 		pieton.geo = geo
+		voyageurs.regler_geo(geo)
 	var t := session.trajet
 	geo.rame.regler(t.pk_de_r(session.dyn.position), t.sens, t.longueur_train, ReglesPieton.cote_ouvert(session))
 	if dehors:
@@ -256,9 +313,15 @@ func _proximite_cabine() -> void:
 	var pres_voie := pieton.lieu == "voie" or geo.distance_bord(pieton.pk, pieton.x) < 3.0
 	var mot := "Rétablir le courant" if courant.coupe or courant.en_attente() else ("Couper le courant" if pres_voie else "")
 	ecran.regler_courant(mot)
-	ecran.bandeau.montrer(ReglesPieton.phrase_lieu(pieton).trim_suffix(".") + " · " + ReglesPieton.phrase_cabine(pieton).trim_suffix("."))
+	var ligne_bandeau := ReglesPieton.phrase_lieu(pieton).trim_suffix(".") + " · " + ReglesPieton.phrase_cabine(pieton).trim_suffix(".")
+	if activites.pause.actif:
+		ligne_bandeau = activites.pause.bandeau() + " · " + ligne_bandeau
+	ecran.bandeau.montrer(ligne_bandeau)
 	session.set_meta("pieton_etat", {"pieton": true, "pieton_lieu": pieton.lieu, "courant_coupe": courant.coupe,
-		"cabine_distance": roundi(d), "cabine_direction": ReglesPieton.phrase_cabine(pieton)})
+		"cabine_distance": roundi(d), "cabine_direction": ReglesPieton.phrase_cabine(pieton),
+		"pieton_assis": pieton.assis, "lampe": activites.lampe, "retard_pieton_s": roundi(activites.retard.retard_s),
+		"pause_restant_s": roundi(activites.pause.restant) if activites.pause.actif else -1,
+		"voyageurs_quai": voyageurs.vq.agents.size(), "niche": dangers.dans_niche})
 
 
 func _sur_lieu(lieu: String) -> void:
