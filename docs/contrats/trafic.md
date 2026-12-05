@@ -237,6 +237,46 @@ pour le monde 3D (barrières, panneaux) :
   stations: [id_a, id_b], entre: [nom_a, nom_b]}]
 ```
 
+### Perturbations (`Perturbations`, `core/exploitation_perturbation.gd`)
+
+Créées par `BranchementExploitation` (`exploitation.perturbations`). Mode lu dans
+`main.options_depart["perturbation"]` (champ facultatif ajouté par le menu web ; absent = `"normal"`) :
+
+| mode | effet |
+|---|---|
+| `normal` (défaut, anciens départs) | 5 % de chances par départ de station, 1 incident au plus |
+| `hasard` | 35 % par départ, 3 incidents au plus |
+| `interruption`, `signal_panne`, `rame_panne`, `malaise`, `alarme`, `colis`, `coupure` | cet incident au premier départ |
+
+API : `declencher(type) -> bool`, `actif()`, `avancer(dt)`, `sur_depart(i)`, `sur_ouverture(i)`,
+`limites_r()` (ajoutées aux limites temporaires), `texte_ecran(id_station)` (écrans de quai),
+`lignes_bilan()` (partie « Incidents : N sur M bien gérés »), `historique`, `journal`,
+signal `annonce(ids, priorite)` (relayé à la file des voix ; clip manquant → `Voix.dire(texte_clip(id))`).
+
+Procédures : voir `docs/ligne6/recherche_trafic.md`. Points d'accroche ajoutés (minimes) :
+`RadioPcc.intercepteur_appel` (le bouton Radio répond à l'incident en cours),
+`SessionConduite.courant_traction` (coupure : plus de traction),
+`Signalisation.autoriser_franchissement(id)` / `consommer_autorisation(id)` (franchissement
+d'un signal fermé sur autorisation du PCC, sans faute), `Trafic.couper_courant(oui)`,
+`Trafic.fermer_station(id, oui)` (les rames du jeu ne s'arrêtent plus).
+
+### Retournements (`Retournements`, `core/trafic_retournement.gd`)
+
+Seules stations où une rame peut faire demi-tour entre Nation et Denfert-Rochereau, d'après
+les communications de voie de `data/lines/M6.json` (OSM) : **Place d'Italie** (bretelle pk
+4727,5) et **Corvisart** (communication pk 5178,2). Denfert-Rochereau n'a aucune aiguille de
+la ligne 6 à moins de 600 m : le jeu le dit à la radio et coupe la ligne à Corvisart.
+Avant-gare : le trajet s'arrête à la station (`dernier`, `terminus_partiel`), le `Terminus`
+existant fait le changement de cabine. Arrière-gare : arrêt virtuel après la communication
+(`arriere_gare: true`, 20 km/h), puis `session.terminer()`. Trajets retour ajoutés dans
+`data/trajets.json` : `place_italie_denfert_rochereau`, `corvisart_nation`,
+`corvisart_denfert_rochereau`.
+
+### Écrans de quai (`BranchementExploitation.EcransQuai`)
+
+Panneaux des deux prochaines stations : « Direction … », temps d'attente (ou « À quai »)
+et, pendant un incident, le message de `texte_ecran()` (ex. « STATION FERMÉE »).
+
 ## Limites connues
 
 - Les rames du jeu disparaissent au bout de l'axe (boucle de Nation, après Place d'Italie).
@@ -245,6 +285,8 @@ pour le monde 3D (barrières, panneaux) :
   `aspect_change` / `liste_affichage()` par l'agent Environnement 3D.
 - Les zones de travaux ne sont pas encore dessinées (panneaux, barrières) : à brancher sur
   `zones_travaux()` par l'agent Environnement 3D. Radio et horaires ne sont pas sauvegardés.
+- Perturbations non sauvegardées ; les autres rames du jeu ne sont pas touchées par une
+  interruption ; le retour à quai après l'arrière-gare est instantané (limite du `Terminus`).
 
 ## Terminus, cabines et aiguilles (agent Terminus)
 
