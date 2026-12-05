@@ -35,7 +35,7 @@ static func construire(ctx: ContexteMorceau, plan: PlanLigne, a: float, b: float
 		var base := Basis(tf.basis.x, Vector3.UP, normale)
 		ctx.m.boite(Transform3D(base, face + Vector3.UP * (SectionTunnel.H_CLE + 0.45)),
 				Vector3(2.2, 0.25, 0.15), C_BANDEAU, amb, 0.0)
-		ctx.m.boite(Transform3D(base, face + Vector3.UP * (haut + 0.12)),
+		ctx.m.boite(Transform3D(base, face + Vector3.UP * (haut - 0.03)),
 				Vector3(demi + 0.2, 0.12, 0.3), C_BANDEAU, amb, 0.0)
 
 

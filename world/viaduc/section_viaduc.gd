@@ -141,6 +141,9 @@ static func dessous(b: Balayage, demi: float, xs: Array, hs: PackedFloat32Array)
 ## Colonne en fonte cannelée (12 pans) évasée vers le bas, socle et chapiteau moulurés.
 static func _colonne_fonte(m: MaillageMonde, pied: Vector3, hauteur: float, base: Basis, amb: float) -> void:
 	m.boite_vue(Transform3D(base, pied + Vector3.UP * 0.45), Vector3(0.42, 0.45, 0.42), OutilsAirLibre.C_FONTE, amb, 0.0)
+	# Massif de fondation en pierre : le sol de la ville (grille IGN de 12,5 m) peut passer
+	# jusqu'à 1,5 m plus bas que le profil de la ligne ; la colonne ne flotte jamais.
+	m.boite_vue(Transform3D(base, pied - Vector3.UP * 0.75), Vector3(0.6, 0.75, 0.6), OutilsAirLibre.C_PIERRE_SOMBRE, amb, 0.0)
 	m.boite_vue(Transform3D(base, pied + Vector3.UP * 1.0), Vector3(0.34, 0.1, 0.34), OutilsAirLibre.C_FONTE, amb, 0.0)
 	var fut := maxf(hauteur - 1.75, 0.5)
 	OutilsAirLibre.colonne(m, pied + Vector3.UP * 1.1, fut, 0.3, 0.24, 12, OutilsAirLibre.C_FONTE, amb)

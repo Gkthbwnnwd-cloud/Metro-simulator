@@ -8,6 +8,10 @@ const PAR_IMAGE := 2
 const BUDGET_US := 8000 # au-delà de 8 ms, on garde le second morceau pour l'image suivante
 
 var distance := 300.0
+## Portée supplémentaire devant le train (m, dans le sens `sens` : +1 PK croissants, -1
+## décroissants, 0 inconnu) : à l'air libre on voit loin devant, presque rien derrière.
+var bonus_devant := 0.0
+var sens := 0.0
 var formes_visibles := true # pictogrammes et mots des signaux (réglage formes_signaux)
 var _plan: PlanLigne
 var _materiau: Material
@@ -51,13 +55,15 @@ func charge(k: int) -> bool:
 func mettre_a_jour(pk: float, budget: int = PAR_IMAGE) -> void:
 	if _plan == null:
 		return
+	var lo := pk - _portee(-1.0)
+	var hi := pk + _portee(1.0)
 	for cle in _charges.keys():
 		var k := int(cle)
-		if _ecart(k, pk) > distance + TAILLE * 0.5:
+		if float(k + 1) * TAILLE < lo - TAILLE * 0.5 or float(k) * TAILLE > hi + TAILLE * 0.5:
 			_liberer(k)
 	var debut := Time.get_ticks_usec()
 	var faits := 0
-	for k in _voulus(pk, distance):
+	for k in _voulus_entre(pk, lo, hi):
 		if faits >= budget:
 			break
 		if faits > 0 and Time.get_ticks_usec() - debut > BUDGET_US:
@@ -74,10 +80,19 @@ func charger_autour(pk: float, rayon: float) -> void:
 		_construire(k)
 
 
+## Portée de chargement d'un côté (cote +1 : PK croissants) : `distance`, plus le bonus devant.
+func _portee(cote: float) -> float:
+	return distance + (bonus_devant if sens * cote > 0.0 else 0.0)
+
+
 func _voulus(pk: float, rayon: float) -> Array[int]:
+	return _voulus_entre(pk, pk - rayon, pk + rayon)
+
+
+func _voulus_entre(pk: float, pk_lo: float, pk_hi: float) -> Array[int]:
 	var liste: Array[int] = []
-	var lo := maxf(pk - rayon, _plan.pk_min)
-	var hi := minf(pk + rayon, _plan.pk_max)
+	var lo := maxf(pk_lo, _plan.pk_min)
+	var hi := minf(pk_hi, _plan.pk_max)
 	if hi <= lo:
 		return liste
 	for k in range(floori(lo / TAILLE), floori((hi - 0.001) / TAILLE) + 1):

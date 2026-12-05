@@ -48,7 +48,8 @@ static func _signal(ctx: ContexteMorceau, plan: PlanLigne, pk: float, sens: floa
 	var x_voie := sens * (ligne.entraxe * 0.5 + plan.ecart(pk))
 	var x := x_voie + sens * X_SIGNAL
 	var en_station := not plan.zone_a(pk).is_empty()
-	var y_pied := SectionTunnel.Y_SOL if en_station else SectionTunnel.Y_BANQUETTE
+	# Pied sur la banquette du tunnel ; sur le sol de voie en station et à l'air libre (ballast).
+	var y_pied := SectionTunnel.Y_SOL if en_station or ligne.air_libre(pk) else SectionTunnel.Y_BANQUETTE
 	var amb := plan.ambiance(pk)
 	var face := tf.basis.z * sens # vers le train qui arrive
 	var base := Signaletique.base_face(face)

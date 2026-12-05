@@ -82,7 +82,10 @@ func etape(budget_us: int) -> bool:
 				var bl: PackedInt32Array = t.get("bat", PackedInt32Array())
 				var fin := mini(_i + PAR_ETAPE, bl.size())
 				while _i < fin:
-					BatimentsExterieur.ajouter(_facades, _d.batiments[bl[_i]])
+					var bat: Dictionary = _d.batiments[bl[_i]]
+					if not bat.has("bas_min"):
+						bat["bas_min"] = EmpriseLigne.bas_batiment(_d, bat, -INF)
+					BatimentsExterieur.ajouter(_facades, bat)
 					batiments_construits += 1
 					_i += 1
 				if _i >= bl.size():
@@ -187,7 +190,7 @@ func _sol_pres_de_la_ligne(x: float, z: float, y: float) -> float:
 		return y
 	_dernier_genre = 1 # au-dessus d'un tunnel (relevé ou non) : voir _a_cheval()
 	if float(ax["d"]) < RAYON_TUNNEL:
-		return maxf(y, rail + SectionTunnel.H_CLE + COUVERTURE_MIN)
+		return maxf(y, rail + EmpriseLigne.hauteur_ouvrage(_d.ligne, float(ax["pk"])) + COUVERTURE_MIN)
 	return y
 
 
@@ -214,11 +217,12 @@ func _segment(ir: int, s: int) -> void:
 		l = maxf(l, 2.0)
 	elif t == "cycleway":
 		c = C_CYCLABLE
-	_bande(_sol, a, b, ys[s] + dy, ys[s + 1] + dy, -l * 0.5, l * 0.5, c)
+	# Emprise de la ligne : rues remontées au-dessus des tunnels, omises dans la tranchée.
+	EmpriseLigne.bande(_sol, _d, a, b, ys[s] + dy, ys[s + 1] + dy, -l * 0.5, l * 0.5, c)
 	if voitures and not bool(r["pont"]):
 		for sg in [-1.0, 1.0]:
 			var g: float = sg
-			_bande(_proche, a, b, ys[s] + dy + 0.12, ys[s + 1] + dy + 0.12, g * l * 0.5, g * (l * 0.5 + 2.6), C_TROTTOIR)
+			EmpriseLigne.bande(_proche, _d, a, b, ys[s] + dy + 0.12, ys[s + 1] + dy + 0.12, g * l * 0.5, g * (l * 0.5 + 2.6), C_TROTTOIR)
 		# Réverbères tous les ≈ 25 m (un côté sur deux).
 		var lg := a.distance_to(b)
 		var d := (b - a) / maxf(lg, 0.01)
@@ -228,6 +232,10 @@ func _segment(ir: int, s: int) -> void:
 			var sg := 1.0 if int(k / 25.0 + float(s)) % 2 == 0 else -1.0
 			var pt := a + d * k + nrm * sg * (l * 0.5 + 0.6)
 			var y := lerpf(ys[s], ys[s + 1], k / lg) + dy + 0.12
+			y = maxf(y, EmpriseLigne.dessus_souterrain(_d, pt.x, pt.y))
+			if EmpriseLigne.conflit_air_libre(_d, pt.x, pt.y, y, 1.5) != 0:
+				k += 25.0
+				continue
 			OutilsAirLibre.reverbere(_proche, Vector3(pt.x, y, pt.y), -Vector3(nrm.x, 0, nrm.y) * sg, 6.0, AMB)
 			k += 25.0
 
@@ -290,7 +298,10 @@ func _arbres(liste: PackedInt32Array) -> void:
 		var a := _d.arbres[ia]
 		var h := a.y if a.y > 1.0 else 11.0 + float(ia % 7)
 		var y := _h(a.x, a.z)
-		var basis := Basis(Vector3.UP, float(ia) * 2.4).scaled(Vector3.ONE * (h / 12.0))
+		var k_lib := EmpriseLigne.echelle_arbre(_d, a.x, a.z, y, 3.6 * h / 12.0)
+		if k_lib <= 0.0:
+			continue # pied dans l'emprise de la ligne (tranchée, viaduc)
+		var basis := Basis(Vector3.UP, float(ia) * 2.4).scaled(Vector3(h / 12.0 * k_lib, h / 12.0, h / 12.0 * k_lib))
 		(par_modele[ia % 2] as Array).append(Transform3D(basis, Vector3(a.x, y, a.z)))
 	for k in 2:
 		var l: Array = par_modele[k]

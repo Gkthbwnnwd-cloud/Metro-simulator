@@ -17,7 +17,7 @@ const C_HERBE_VOIE := Color(0.42, 0.47, 0.3, 0.375) # BETON teinté : ballast en
 
 
 static func construire(b: Balayage, type: String) -> void:
-	var hs := OutilsAirLibre.hauteurs_sol(b)
+	var hs := OutilsAirLibre.hauteurs_sol_lisses(b)
 	var fond := C_HERBE_VOIE if type == "tranchee" else OutilsAirLibre.C_BALLAST
 	b.ruban(Vector2(-DEMI_LARGEUR, SectionVoie.Y_SOL), Vector2(DEMI_LARGEUR, SectionVoie.Y_SOL), Vector2(0, 1), fond)
 	SectionVoie.voies(b)
@@ -75,14 +75,25 @@ static func _garde_corps(b: Balayage, x: float, haut: PackedFloat32Array, sg: fl
 		main_b.append(Vector2(x, haut[i] + 1.14))
 	OutilsAirLibre.ruban_var(b, lisse_a, lisse_b, Vector2(-sg, 0), c)
 	OutilsAirLibre.ruban_var(b, main_a, main_b, Vector2(-sg, 0), c)
-	var ligne := b.plan.ligne
 	for pk in b.multiples(0.2):
-		var h := clampf(ligne.sol(pk) - ligne.position_axe(pk).y, H_MIN, H_MAX)
+		# Haut du mur interpolé entre les tranches (comme la lisse et la main courante) :
+		# les barreaux ne flottent pas au-dessus du mur ni ne s'y enfoncent.
+		var h := _entre_tranches(b, haut, pk)
 		var tf := b.repere(pk)
 		var centre := tf.origin + tf.basis.x * x + Vector3.UP * (h + 0.64)
 		var epais := Vector2(0.05, 0.5) if fmod(pk, 2.0) < 0.1 else Vector2(0.01, 0.46)
 		b.m.panneau(Transform3D(Basis(tf.basis.z, Vector3.UP, -tf.basis.x * sg), centre), epais, c,
 				b.plan.ambiance(pk), 0.0)
+
+
+## Valeur d'un tableau par tranche (b.pks) interpolée au PK.
+static func _entre_tranches(b: Balayage, v: PackedFloat32Array, pk: float) -> float:
+	var n := b.pks.size()
+	for i in n - 1:
+		if pk <= b.pks[i + 1] or i == n - 2:
+			var t := clampf((pk - b.pks[i]) / maxf(b.pks[i + 1] - b.pks[i], 0.001), 0.0, 1.0)
+			return lerpf(v[i], v[i + 1], t)
+	return v[0]
 
 
 ## Réverbères des contre-allées, tous les 25 m en quinconce, allumés la nuit.

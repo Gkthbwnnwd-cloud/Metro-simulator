@@ -31,6 +31,26 @@ static func hauteurs_sol(b: Balayage) -> PackedFloat32Array:
 	return h
 
 
+## Comme hauteurs_sol, mais le relief est lissé sur ±`rayon` m (moyenne glissante, jamais
+## plus de 0,15 m sous le sol réel) : haut des murs de tranchée et garde-corps sans vagues
+## dues au bruit des altitudes IGN.
+static func hauteurs_sol_lisses(b: Balayage, rayon: float = 10.0) -> PackedFloat32Array:
+	var h := PackedFloat32Array()
+	var ligne := b.plan.ligne
+	for i in b.pks.size():
+		var pk: float = b.pks[i]
+		var somme := 0.0
+		var n := 0
+		var d := -rayon
+		while d <= rayon + 0.001:
+			somme += ligne.sol(pk + d)
+			n += 1
+			d += 2.5
+		var y := maxf(somme / float(n), ligne.sol(pk) - 0.15)
+		h.append(y - ligne.position_axe(pk).y)
+	return h
+
+
 ## Bande entre deux points de profil qui changent à chaque tranche (pa[i] → pb[i]).
 ## `uv_k` : échelle des coordonnées de texture (ECHELLE_BRIQUE pour la brique).
 static func ruban_var(b: Balayage, pa: PackedVector2Array, pb: PackedVector2Array, n2: Vector2, c: Color,
@@ -103,9 +123,9 @@ static func lanterne(m: MaillageMonde, mur_pt: Vector3, dehors: Vector3, amb: fl
 static func reverbere(m: MaillageMonde, pied: Vector3, vers: Vector3, hauteur: float, amb: float) -> void:
 	colonne(m, pied, hauteur, 0.09, 0.05, 6, C_FONTE, amb)
 	var haut := pied + Vector3.UP * hauteur
-	poutre(m, haut, haut + vers * 0.9, Vector2(0.03, 0.03), C_FONTE, amb)
+	poutre(m, haut, haut + vers * 1.05, Vector2(0.03, 0.03), C_FONTE, amb)
 	var base := Basis(Vector3.UP.cross(vers).normalized(), Vector3.UP, vers)
-	m.boite(Transform3D(base, haut + vers * 1.0 - Vector3.UP * 0.12), Vector3(0.16, 0.12, 0.25), C_LAMPE, amb, LAMPE_NUIT)
+	m.boite(Transform3D(base, haut + vers * 1.0 - Vector3.UP * 0.1), Vector3(0.16, 0.12, 0.25), C_LAMPE, amb, LAMPE_NUIT)
 
 
 ## Garde-corps à barreaux le long de la voie (x fixe, du côté `sg`) entre les hauteurs y0 et y1 :

@@ -52,6 +52,8 @@ static func ajouter(m: MaillageMonde, b: Dictionary) -> int:
 	var sol: float = b["sol"]
 	var h: float = maxf(float(b["h"]), 3.0)
 	var bas := sol - 3.0 + float(b["h_min"])
+	# Jamais dans un tunnel ou une station souterraine (EmpriseLigne.bas_batiment).
+	bas = maxf(bas, float(b.get("bas_min", -INF)))
 	var arena := str(b["nom"]) == "Accor Arena"
 	if arena:
 		h = 30.0 # ~30 m : grandes pentes gazonnées presque depuis le sol, sommet vitré et métal

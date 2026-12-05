@@ -8,6 +8,9 @@ extends Node3D
 const DISTANCE_NORMALE := 300.0 # qualité « normal » (QualiteGraphique peut la changer)
 const DISTANCE_MIN := 100.0
 const DISTANCE_MAX := 600.0
+const NEAR_CABINE := 0.2
+## À l'air libre, on charge plus loin devant le train (viaducs, tranchées : vue dégagée).
+const BONUS_AIR_LIBRE := 300.0
 const RAYON_INITIAL := 120.0
 const PUISSANCE_PHARES := 5.0 # calibrée par l'agent Rendu (metro_phare_puissance ≈ 5)
 const FACTEUR_PHARES_FORTS := 1.6
@@ -46,6 +49,9 @@ func _init() -> void:
 	add_child(_morceaux)
 	_camera = CameraCabine.new()
 	_camera.regler_portee(DISTANCE_NORMALE)
+	# Plan proche à 0,2 m (la cabine la plus proche est à 0,7 m des yeux) : précision de
+	# profondeur ×4 au loin, moins de scintillement entre surfaces voisines (z-fighting).
+	_camera.near = NEAR_CABINE
 	add_child(_camera)
 	_ciel = ShaderMaterial.new()
 	_ciel.shader = load("res://world/environment/ciel.gdshader") as Shader
@@ -182,6 +188,8 @@ func _air_libre(r_tete: float, delta: float) -> void:
 		_ciel.set_shader_parameter("ouverture", ouv)
 		_env.environment.background_mode = Environment.BG_SKY if ouv > 0.0 else Environment.BG_COLOR
 	_camera.far = 1900.0 if ouv > 0.0 else maxf(portee + 60.0, 150.0)
+	_morceaux.sens = float(trajet.sens)
+	_morceaux.bonus_devant = BONUS_AIR_LIBRE if ouv > 0.0 else 0.0
 	_minuterie_ciel -= delta
 	if _minuterie_ciel <= 0.0 and ouv > 0.0:
 		_minuterie_ciel = 1.0

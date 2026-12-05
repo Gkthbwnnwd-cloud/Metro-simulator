@@ -81,7 +81,7 @@ static func verriere(b0: Balayage, z: Dictionary, ae: float, y_mur: float) -> vo
 		var sg: float = s
 		b.ruban(Vector2(sg * 0.9, y_faite - 0.6 * PENTE + 0.25), Vector2(0.0, y_faite + 0.45),
 				Vector2(sg * 0.5, 1.0).normalized(), C_TOLE)
-		b.ruban(Vector2(sg * 0.6, y_faite - 0.6 * PENTE), Vector2(sg * 0.6, y_faite - 0.6 * PENTE + 0.3),
+		b.ruban(Vector2(sg * 0.6, y_faite - 0.6 * PENTE), Vector2(sg * 0.6, y_faite - 0.6 * PENTE + 0.27 + (0.2 + 0.6 * PENTE) / 3.0),
 				Vector2(sg, 0), OutilsAirLibre.C_FONTE_CLAIRE)
 	_fermes(b, pk0, ae, y_mur, y_faite)
 	_suspensions(b, z)
