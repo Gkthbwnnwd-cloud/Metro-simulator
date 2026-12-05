@@ -1,0 +1,34 @@
+{
+  "lames_aiguille.wav": {
+    "auteur": "créé par synthèse pour le projet",
+    "boucle": false,
+    "description": "Lames d'aiguille qui glissent sur les coussinets puis viennent contre le rail",
+    "duree_s": 2.6,
+    "licence": "CC0 1.0",
+    "script": "tools/audio_synth/sons_levier_aiguille.py"
+  },
+  "levier_aiguille.wav": {
+    "auteur": "créé par synthèse pour le projet",
+    "boucle": false,
+    "description": "Levier de manœuvre à main : cliquet, effort sur l'axe, butée",
+    "duree_s": 1.6,
+    "licence": "CC0 1.0",
+    "script": "tools/audio_synth/sons_levier_aiguille.py"
+  },
+  "moteur_aiguille.wav": {
+    "auteur": "créé par synthèse pour le projet",
+    "boucle": false,
+    "description": "Moteur électrique d'aiguille commandé à distance (relais, moteur, lames, verrouillage)",
+    "duree_s": 4.2,
+    "licence": "CC0 1.0",
+    "script": "tools/audio_synth/sons_levier_aiguille.py"
+  },
+  "verrou_aiguille.wav": {
+    "auteur": "créé par synthèse pour le projet",
+    "boucle": false,
+    "description": "Verrou et cale d'aiguille posés ou retirés (claquement d'acier)",
+    "duree_s": 0.7,
+    "licence": "CC0 1.0",
+    "script": "tools/audio_synth/sons_levier_aiguille.py"
+  }
+}

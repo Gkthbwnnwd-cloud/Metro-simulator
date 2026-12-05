@@ -95,6 +95,16 @@
    ]
   },
   {
+   "titre": "Sons des aiguilles",
+   "lignes": [
+    "Créés par synthèse pour le projet (sons_levier_aiguille.py), licence CC0 ; aucun son officiel ni enregistrement protégé.",
+    "moteur_aiguille.wav : moteur électrique d'aiguille commandé à distance (relais, moteur, lames, verrouillage)",
+    "verrou_aiguille.wav : verrou et cale d'aiguille posés ou retirés",
+    "levier_aiguille.wav : levier de manœuvre à main (cliquet, effort, butée)",
+    "lames_aiguille.wav : lames qui glissent sur les coussinets puis viennent contre le rail"
+   ]
+  },
+  {
    "titre": "Voix",
    "lignes": [
     "Toutes les voix du jeu sont des voix de synthèse libres, fabriquées par generer_voix.py (Piper, https://github.com/rhasspy/piper, licence MIT) puis traitées pour le projet (haut-parleur de quai, rame, radio). Liste des phrases : catalogue.json. Aucune voix ni annonce RATP / IDFM n'est utilisée ou imitée. Licences vérifiées dans le MODEL_CARD de chaque modèle le 2026-11-28 (https://huggingface.co/rhasspy/piper-voices).",
