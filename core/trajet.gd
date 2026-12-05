@@ -15,6 +15,9 @@ var arrets: Array[Dictionary] = []
 var voyageurs := 0
 var temps_arret_s := 15.0
 var longueur_train := 90.0
+## Voie réellement suivie (contre-voie, voie déviée d'une aiguille) : core/terminus_itineraire.gd.
+## null : toujours la voie du sens.
+var itineraire: ItineraireVoie = null
 
 
 ## p_station_depart (facultatif) : id d'une station du trajet ; les arrêts commencent alors à
@@ -108,4 +111,7 @@ func rayon(r_tete: float) -> float:
 
 ## Transform 3D d'un point du trajet (tête du train si r = r_tete).
 func transform(r: float, decalage_lateral: float = 0.0) -> Transform3D:
-	return ligne.transform_voie(pk_de_r(r), sens, decalage_lateral)
+	var pk := pk_de_r(r)
+	if itineraire != null:
+		decalage_lateral = itineraire.decalage(pk, decalage_lateral)
+	return ligne.transform_voie(pk, sens, decalage_lateral)

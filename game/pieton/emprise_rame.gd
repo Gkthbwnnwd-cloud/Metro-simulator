@@ -17,6 +17,9 @@ var pk_tete := 0.0
 var sens := 1
 var longueur := 75.4
 var cote_ouvert := 0 # côté des portes ouvertes en x (+1, -1) ; 0 = portes fermées
+## Voie réellement suivie par la rame du joueur (contre-voie, voie déviée) : agent AIGUILLES,
+## core/terminus_itineraire.gd ; null = voie du sens.
+var itineraire: ItineraireVoie = null
 
 
 func _init(p_plan: PlanLigne) -> void:
@@ -40,6 +43,13 @@ func x_voie(s: int, pk: float) -> float:
 	return float(s) * (plan.ligne.entraxe * 0.5 + plan.ecart(pk))
 
 
+## Axe de la rame du joueur au pk (tient compte de l'itinéraire : contre-voie, voie déviée).
+func x_rame(pk: float) -> float:
+	if itineraire == null:
+		return x_voie(sens, pk)
+	return (plan.ligne.entraxe * 0.5 + itineraire.decalage(pk, plan.ecart(pk))) * float(sens)
+
+
 func pk_queue() -> float:
 	return pk_tete - float(sens) * longueur
 
@@ -56,7 +66,7 @@ func le_long_de_la_rame(pk: float, marge: float = 0.0) -> bool:
 
 ## Écart latéral à l'axe de la rame du joueur.
 func ecart_rame(pk: float, x: float) -> float:
-	return x - x_voie(sens, pk)
+	return x - x_rame(pk)
 
 
 ## Vrai si (pk, x) est dans l'emprise de la caisse (avec un rayon).
@@ -87,11 +97,11 @@ func voiture(pk: float) -> int:
 func porte_cabine(avant: bool, cote: int) -> Vector2:
 	var u := 1.1 if avant else longueur - 1.1
 	var pk := pk_tete - float(sens) * u
-	return Vector2(pk, x_voie(sens, pk) + float(cote) * (DEMI_CAISSE + 0.35))
+	return Vector2(pk, x_rame(pk) + float(cote) * (DEMI_CAISSE + 0.35))
 
 
 ## Porte de communication cabine → salle (dedans), à l'avant ou à l'arrière.
 func porte_cabine_interieure(avant: bool) -> Vector2:
 	var u := LONG_CABINE + 0.3 if avant else longueur - LONG_CABINE - 0.3
 	var pk := pk_tete - float(sens) * u
-	return Vector2(pk, x_voie(sens, pk))
+	return Vector2(pk, x_rame(pk))

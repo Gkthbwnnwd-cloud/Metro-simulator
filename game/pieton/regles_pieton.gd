@@ -40,13 +40,13 @@ static func point_sortie(geo: GeometriePieton, courant_coupe: bool) -> Dictionar
 	for c in [r.cote_ouvert if r.cote_ouvert != 0 else 1, -1 if r.cote_ouvert == 0 else -r.cote_ouvert]:
 		var porte := r.porte_cabine(true, int(c))
 		var pk := porte.x - float(r.sens) * RECUL_SORTIE
-		var x := r.x_voie(r.sens, pk) + float(c) * (EmpriseRame.DEMI_CAISSE + 0.45)
+		var x := r.x_rame(pk) + float(c) * (EmpriseRame.DEMI_CAISSE + 0.45)
 		if str(geo.sol(pk, x)["type"]) != "voie":
 			return {"pk": pk, "x": x, "voie": false}
 	if courant_coupe:
 		var cote := r.sens # côté extérieur (opposé à l'autre voie)
 		var pk2 := r.porte_cabine(true, cote).x - float(r.sens) * RECUL_SORTIE
-		return {"pk": pk2, "x": r.x_voie(r.sens, pk2) + float(cote) * (EmpriseRame.DEMI_CAISSE + 0.45), "voie": true}
+		return {"pk": pk2, "x": r.x_rame(pk2) + float(cote) * (EmpriseRame.DEMI_CAISSE + 0.45), "voie": true}
 	return {}
 
 

@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Commandes de cabine (disposition définitive du 04/12/2026) : conditions du carré rouge
-## « Sortir », états du bouton jaune « Aiguille » (demander, manœuvre, confirmer par appui
-## long), priorité de la radio dans la file des voix, retour au neutre au lever du doigt.
+## « Sortir », bouton jaune « Aiguille » qui agit tout de suite (Dévier / Normale, appui long =
+## état), priorité de la radio dans la file des voix, retour au neutre au lever du doigt.
 
 const Fab := preload("res://tests/fixtures/fabrique.gd")
 
@@ -42,55 +42,84 @@ func test_sortir_conditions() -> void:
 	verifier_egal(ReglesCommandes.raison_sortie(null), "Aucun trajet en cours.", "sans session")
 
 
-## Bouton jaune : demander au PCC (train arrêté), manœuvre, puis confirmer par appui long.
+## Bouton jaune (décision du joueur du 05/12/2026) : il agit tout de suite à l'appui, sans
+## confirmation ni écran bloquant : voix courte, moteur et lames, position contrôlée.
 func test_bouton_aiguille() -> void:
 	var s := _session_portes_fermees()
 	_ecouter(s)
 	var b := BranchementTerminus.new()
-	b.session = s
+	b.brancher(s, null, null, null, {}, null, null)
 	var pk := s.trajet.pk_de_r(s.dyn.position) + 60.0 * s.trajet.sens
 	b.aiguilles = Aiguilles.creer([{"type": "simple", "voie": 1, "pk": pk}])
-	verifier_egal(b.etat_aiguille_devant(), "aucune", "aiguille en position, rien demandé : rien à faire")
-	b.aiguilles.forcer("A1", "deviee")
-	verifier_egal(b.etat_aiguille_devant(), "demander", "aiguille mal placée : Demander")
-	b.confirmer_aiguille()
-	verifier(messages.back().contains("Rien à confirmer"), "appui long trop tôt : expliqué, rien ne change")
+	b.aiguilles.position_changee.connect(b._sur_aiguille)
+	verifier_egal(b.etat_aiguille_devant(), "devier", "aiguille normale devant : le bouton propose Dévier")
 	b.bouton_aiguille()
-	verifier(sons.has("radio_bip"), "la demande passe par la radio (bip)")
-	verifier(messages.any(func(m): return m.contains("je demande l'aiguille A1")), "le conducteur demande au PCC")
-	verifier_egal(b.etat_aiguille_devant(), "manoeuvre", "PCC d'accord : manœuvre")
+	verifier(Aiguilles.en_mouvement(b.aiguilles.aiguille("A1")), "un seul appui : l'aiguille bouge tout de suite")
+	verifier(messages.back().contains("position déviée"), "voix courte : la position visée")
+	verifier(sons.has("chuintement_air"), "son du moteur d'aiguille")
+	verifier_egal(b.etat_aiguille_devant(), "manoeuvre", "pendant le mouvement : Manœuvre")
+	b.bouton_aiguille()
+	verifier(messages.back().contains("en mouvement"), "appui pendant le mouvement : expliqué")
 	b.aiguilles.avancer(Aiguilles.DUREE_MANOEUVRE + 0.1)
-	verifier_egal(b.etat_aiguille_devant(), "confirmer", "en position : à confirmer")
-	b.bouton_aiguille()
-	verifier(messages.back().contains("Gardez le doigt appuyé"), "appui court : comment confirmer")
+	verifier_egal(b.aiguilles.aiguille("A1")["position"], "deviee", "position déviée atteinte, sans confirmation")
+	verifier(messages.back().contains("contrôlée"), "voix courte : aiguille contrôlée")
+	verifier_egal(b.etat_aiguille_devant(), "remettre", "le bouton propose maintenant Normale")
 	b.confirmer_aiguille()
-	verifier_egal(b.etat_aiguille_devant(), "confirmee", "confirmée par l'appui long")
-	verifier(messages.any(func(m): return m.contains("je confirme")), "confirmation dite à la radio")
+	verifier(messages.back().contains("déviée"), "appui long : l'état est dit")
+	b.bouton_aiguille()
+	b.aiguilles.avancer(Aiguilles.DUREE_MANOEUVRE + 0.1)
+	verifier_egal(b.aiguilles.aiguille("A1")["position"], "normale", "deuxième appui : retour en position normale")
 	b.free()
 
 
-func test_bouton_aiguille_refus_en_marche() -> void:
+## Itinéraire prévu (demi-tour, dépôt) : le bouton lance la manœuvre prévue.
+func test_bouton_aiguille_itineraire_prevu() -> void:
+	var s := _session_portes_fermees()
+	var b := BranchementTerminus.new()
+	b.brancher(s, null, null, null, {}, null, null)
+	var pk := s.trajet.pk_de_r(s.dyn.position) + 60.0 * s.trajet.sens
+	b.aiguilles = Aiguilles.creer([{"type": "simple", "voie": 1, "pk": pk}])
+	b.voulu["A1"] = "deviee"
+	verifier_egal(b.cible_bouton(b.aiguilles.aiguille("A1")), "deviee", "position prévue")
+	b.aiguilles.forcer("A1", "deviee")
+	verifier_egal(b.cible_bouton(b.aiguilles.aiguille("A1")), "normale", "déjà en place : bascule")
+	b.free()
+
+
+## En marche tout près de l'aiguille : enclenchée, refus (les lames ne bougent pas sous la rame).
+func test_bouton_aiguille_refus_trop_pres() -> void:
 	var s := _session_portes_fermees()
 	_ecouter(s)
 	var b := BranchementTerminus.new()
-	b.session = s
-	var pk := s.trajet.pk_de_r(s.dyn.position) + 80.0 * s.trajet.sens
+	b.brancher(s, null, null, null, {}, null, null)
+	var pk := s.trajet.pk_de_r(s.dyn.position) + 15.0 * s.trajet.sens
 	b.aiguilles = Aiguilles.creer([{"type": "simple", "voie": 1, "pk": pk}])
-	b.aiguilles.forcer("A1", "deviee")
 	s.dyn.vitesse = 4.0
 	b.bouton_aiguille()
-	verifier(messages.any(func(m): return m.contains("Arrêtez d'abord")), "le PCC refuse si le train roule")
-	verifier_egal(b.etat_aiguille_devant(), "demander", "rien n'a bougé")
+	verifier(messages.back().contains("Trop près"), "refus expliqué")
+	verifier(not Aiguilles.en_mouvement(b.aiguilles.aiguille("A1")), "rien n'a bougé")
+	b.aiguilles = Aiguilles.creer([{"type": "simple", "voie": 1, "pk": pk + 100.0}])
+	b.bouton_aiguille()
+	verifier(Aiguilles.en_mouvement(b.aiguilles.aiguille("A1")), "en marche, aiguille encore loin : elle bouge")
 	b.free()
 
 
 func test_etats_du_bouton_jaune() -> void:
-	for e in ["aucune", "demander", "manoeuvre", "confirmer", "confirmee"]:
+	for e in ["aucune", "devier", "remettre", "manoeuvre", "locale"]:
 		var d := ReglesCommandes.etat_aiguille(e)
 		verifier(str(d["mot"]) != "" and str(d["libelle"]) != "", "%s : mot et étiquette" % e)
-	verifier(not bool(ReglesCommandes.etat_aiguille("demander")["inactif"]), "Demander : actif")
-	verifier(not bool(ReglesCommandes.etat_aiguille("confirmer")["inactif"]), "Confirmer : actif")
+	verifier(not bool(ReglesCommandes.etat_aiguille("devier")["inactif"]), "Dévier : actif")
+	verifier(not bool(ReglesCommandes.etat_aiguille("remettre")["inactif"]), "Normale : actif")
 	verifier_egal(ReglesCommandes.etat_aiguille("inconnu")["mot"], "Aiguille", "état inconnu = aucune")
+
+
+## Sortie de cabine permise rame arrêtée près d'une aiguille (manœuvre au levier).
+func test_sortie_pres_d_une_aiguille() -> void:
+	var s := _session_portes_fermees()
+	s.dyn.position += 400.0
+	verifier(ReglesCommandes.raison_sortie(s).contains("station"), "hors station, loin d'une aiguille : refus")
+	s.set_meta("aiguille_proche", true)
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "près d'une aiguille : sortie possible")
 
 
 ## Une seule voix : la radio du PCC passe avant le guidage, la sécurité avant tout.

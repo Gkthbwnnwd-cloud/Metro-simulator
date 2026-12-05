@@ -2,7 +2,8 @@ class_name ReglesCommandes
 extends RefCounted
 ## Règles des gros boutons de cabine (testées sans affichage par tests/unit/test_commandes_cabine.gd) :
 ## - carré rouge « Sortir » : à une station, rame arrêtée, portes fermées, frein serré ;
-## - bouton jaune « Aiguille » : mot et état selon l'aiguille devant (game/branchement_terminus.gd).
+## - bouton jaune « Aiguille » : mot et état selon l'aiguille devant (game/branchement_terminus.gd) ;
+##   sortie aussi permise rame arrêtée près d'une aiguille (manœuvre au levier).
 ## Aucune aide automatique : ces règles disent seulement si l'action est possible et pourquoi.
 
 ## Fenêtre autour du repère d'arrêt où la rame est « à quai » (m) : de 15 m après le repère
@@ -10,13 +11,14 @@ extends RefCounted
 const QUAI_AVANT_M := 75.0
 const QUAI_APRES_M := 15.0
 
-## États du bouton Aiguille (posés par le branchement du terminus).
+## États du bouton Aiguille (posés par le branchement du terminus). Le mot dit ce que fera
+## l'appui, tout de suite (décision du joueur du 05/12/2026) : « Dévier » ou « Normale ».
 const ETATS_AIGUILLE := {
 	"aucune": {"mot": "Aiguille", "libelle": "Aiguille : aucune aiguille devant", "inactif": true},
-	"demander": {"mot": "Demander", "libelle": "Aiguille : demander l'aiguille au PCC", "inactif": false},
-	"manoeuvre": {"mot": "Manœuvre", "libelle": "Aiguille en manœuvre : attendez", "inactif": true},
-	"confirmer": {"mot": "Confirmer", "libelle": "Aiguille en position : gardez le doigt appuyé pour confirmer", "inactif": false},
-	"confirmee": {"mot": "Confirmée", "libelle": "Aiguille en position, confirmée", "inactif": true},
+	"devier": {"mot": "Dévier", "libelle": "Aiguille : la mettre en position déviée", "inactif": false},
+	"remettre": {"mot": "Normale", "libelle": "Aiguille : la remettre en position normale", "inactif": false},
+	"manoeuvre": {"mot": "Manœuvre", "libelle": "Aiguille en mouvement : attendez", "inactif": true},
+	"locale": {"mot": "À pied", "libelle": "Aiguille en commande locale : manœuvre au levier", "inactif": true},
 }
 
 
@@ -38,8 +40,8 @@ static func raison_sortie(s: SessionConduite) -> String:
 		return "Attendez : le jeu est en pause ou une explication est affichée."
 	if not s.dyn.est_arrete():
 		return "Pour sortir, arrêtez d'abord complètement le train à une station."
-	if not a_quai(s):
-		return "Pour sortir, arrêtez-vous à une station, le long du quai."
+	if not a_quai(s) and not bool(s.get_meta("aiguille_proche", false)):
+		return "Pour sortir, arrêtez-vous à une station, le long du quai, ou près d'une aiguille à manœuvrer."
 	if not s.portes.fermees():
 		return "Pour sortir, fermez d'abord les portes."
 	if not s.manip.est_neutre() or not s.dyn.frein_maintien:

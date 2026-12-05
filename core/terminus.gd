@@ -67,6 +67,8 @@ static func trouver_inverse(p_trajets: Dictionary, t: Trajet) -> String:
 	for id in p_trajets.keys():
 		var d: Dictionary = p_trajets[id]
 		var st: Array = d.get("stations", [])
+		if d.has("manoeuvre"):
+			continue # trajets du mode Garage et dépôt : jamais un retour de service
 		if int(d.get("sens", 1)) == -t.sens and not st.is_empty() and str(st[0]) == arrivee \
 				and (t.ligne.id == "" or str(d.get("ligne", t.ligne.id)) == t.ligne.id):
 			if str(st[st.size() - 1]) == depart:

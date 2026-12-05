@@ -279,6 +279,7 @@ func _maj_rame() -> void:
 		voyageurs.regler_geo(geo)
 	var t := session.trajet
 	geo.rame.regler(t.pk_de_r(session.dyn.position), t.sens, t.longueur_train, ReglesPieton.cote_ouvert(session))
+	geo.rame.itineraire = t.itineraire # contre-voie, voie déviée (agent AIGUILLES)
 	if dehors:
 		rame.placer(geo.rame)
 
