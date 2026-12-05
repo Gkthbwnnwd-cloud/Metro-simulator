@@ -118,7 +118,9 @@ func test_etats_du_bouton_jaune() -> void:
 func test_sortie_pres_d_une_aiguille() -> void:
 	var s := _session_portes_fermees()
 	s.dyn.position += 400.0
-	verifier(ReglesCommandes.raison_sortie(s).contains("station"), "hors station, loin d'une aiguille : refus")
+	# Consigne du joueur : sortir à tout moment une fois arrêté, même hors station (les dangers
+	# du tunnel restent ceux du mode à pied).
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "hors station, arrêté : sortie possible")
 	s.set_meta("aiguille_proche", true)
 	verifier_egal(ReglesCommandes.raison_sortie(s), "", "près d'une aiguille : sortie possible")
 
