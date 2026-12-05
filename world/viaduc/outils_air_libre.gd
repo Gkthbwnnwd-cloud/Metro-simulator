@@ -31,6 +31,26 @@ static func hauteurs_sol(b: Balayage) -> PackedFloat32Array:
 	return h
 
 
+## Comme hauteurs_sol, mais le relief est lissé sur ±`rayon` m (moyenne glissante, jamais
+## plus de 0,15 m sous le sol réel) : haut des murs de tranchée et garde-corps sans vagues
+## dues au bruit des altitudes IGN.
+static func hauteurs_sol_lisses(b: Balayage, rayon: float = 10.0) -> PackedFloat32Array:
+	var h := PackedFloat32Array()
+	var ligne := b.plan.ligne
+	for i in b.pks.size():
+		var pk: float = b.pks[i]
+		var somme := 0.0
+		var n := 0
+		var d := -rayon
+		while d <= rayon + 0.001:
+			somme += ligne.sol(pk + d)
+			n += 1
+			d += 2.5
+		var y := maxf(somme / float(n), ligne.sol(pk) - 0.15)
+		h.append(y - ligne.position_axe(pk).y)
+	return h
+
+
 ## Bande entre deux points de profil qui changent à chaque tranche (pa[i] → pb[i]).
 ## `uv_k` : échelle des coordonnées de texture (ECHELLE_BRIQUE pour la brique).
 static func ruban_var(b: Balayage, pa: PackedVector2Array, pb: PackedVector2Array, n2: Vector2, c: Color,

@@ -17,7 +17,7 @@ const C_HERBE_VOIE := Color(0.42, 0.47, 0.3, 0.375) # BETON teinté : ballast en
 
 
 static func construire(b: Balayage, type: String) -> void:
-	var hs := OutilsAirLibre.hauteurs_sol(b)
+	var hs := OutilsAirLibre.hauteurs_sol_lisses(b)
 	var fond := C_HERBE_VOIE if type == "tranchee" else OutilsAirLibre.C_BALLAST
 	b.ruban(Vector2(-DEMI_LARGEUR, SectionVoie.Y_SOL), Vector2(DEMI_LARGEUR, SectionVoie.Y_SOL), Vector2(0, 1), fond)
 	SectionVoie.voies(b)
