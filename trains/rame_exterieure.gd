@@ -26,7 +26,12 @@ const C_CAISSE := Color(0.92, 0.93, 0.92, 0.0)
 const C_VERT := Color(0.0, 0.52, 0.42, 0.0)
 const C_BAS := Color(0.12, 0.13, 0.13, 0.0)
 const C_TOIT := Color(0.62, 0.64, 0.64, 0.5)
-const C_VITRE := Color(0.05, 0.07, 0.09, 0.0)
+const C_VITRE := Color(0.05, 0.07, 0.09, 0.0) # pare-brise (cabine sombre) et vitres d'une rame éteinte
+## Vitres latérales d'une rame en service : l'intérieur, éclairé jour et nuit (parois claires,
+## sièges), se voit à travers le verre teinté. Avant : bandeau noir (0,05) qui sortait en noir pur
+## sur le quai (captures de décembre 2026). Faiblement émissif : même teinte partout.
+const C_VITRE_ECLAIREE := Color(0.62, 0.66, 0.66, 1.0) # EMISSIF
+const EMI_VITRE := 0.42
 const C_PORTE := Color(0.32, 0.5, 0.46, 0.0)
 const C_PHARE := Color(1.0, 0.97, 0.88, 1.0)
 const C_FEU_ROUGE := Color(1.0, 0.08, 0.05, 1.0)
@@ -49,6 +54,8 @@ const C_GIROUETTE := Color(1.0, 0.55, 0.0)
 const PAS_OUVERTURE := 4 # maillages de portes : ouverture 1/4, 2/4, 3/4, 4/4
 const PORTES_Z: Array[float] = [-4.7, 0.0, 4.7]
 const GYRO_HZ := 1.0 # clignotement du gyrophare (charte : < 3 Hz)
+
+const SUFFIXE_ETEINT := "_eteint" # type de voiture d'une rame hors service (intérieur éteint)
 
 static var _maillages: Dictionary = {}
 
@@ -82,6 +89,8 @@ func _init(p_livree: String = "vert", p_type: String = "voyageurs") -> void:
 		var t := "tete" if i == 0 else ("queue" if i == NB_VOITURES - 1 else "milieu")
 		if type_rame == "travaux":
 			t = "loco_tete" if i == 0 else ("loco_queue" if i == NB_VOITURES - 1 else "wagon")
+		elif type_rame == "hors_service":
+			t += SUFFIXE_ETEINT
 		_types.append(t)
 		var v := MeshInstance3D.new()
 		v.material_override = EclairageMonde.materiau()
@@ -215,14 +224,18 @@ static func maillage(type: String, amb: float, p_livree: String = "vert") -> Arr
 				if type.begins_with("portes_"):
 					var morceaux := type.split("_")
 					_portes_ouvertes(m, int(morceaux[1]), morceaux[2], amb, p_livree)
+				elif type.ends_with(SUFFIXE_ETEINT):
+					_caisse(m, type.trim_suffix(SUFFIXE_ETEINT), amb, p_livree, false)
 				else:
 					_caisse(m, type, amb, p_livree)
 		_maillages[cle] = m.vers_mesh()
 	return _maillages[cle]
 
 
-static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String = "vert") -> void:
+static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String = "vert", eclairee: bool = true) -> void:
 	var idfm := p_livree == "idfm"
+	var c_vitre := C_VITRE_ECLAIREE if eclairee else C_VITRE
+	var e_vitre := EMI_VITRE if eclairee else 0.0
 	var h := (Y_TOIT - Y_BAS) * 0.5
 	var lz := LONG_CAISSE * 0.5
 	m.boite(Transform3D(Basis(), Vector3(0.0, Y_BAS + h, 0.0)), Vector3(DEMI_LARGEUR, h, lz), C_CAISSE, amb, 0.0)
@@ -237,7 +250,7 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 		else:
 			_bande(m, base, x, 0.5, 0.95, lz, C_BAS, amb)
 			_bande(m, base, x, 1.0, 1.3, lz, C_VERT, amb)
-		_bande(m, base, x, 1.6, 2.45, lz - 0.4, C_VITRE, amb)
+		_bande(m, base, x, 1.6, 2.45, lz - 0.4, c_vitre, amb, e_vitre)
 		for zp in [-4.7, 0.0, 4.7]:
 			var z: float = zp
 			var p := Vector3(x + cote * 0.004, 1.85, z)
@@ -249,7 +262,7 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 				m.panneau(Transform3D(base, pf), Vector2(0.06, 0.45), C_BLEU_CIEL, amb, 0.0)
 			else:
 				m.panneau(Transform3D(base, p), Vector2(0.65, 0.95), C_PORTE, amb, 0.0)
-			m.panneau(Transform3D(base, p + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.5, 0.45), C_VITRE, amb, 0.0)
+			m.panneau(Transform3D(base, p + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.5, 0.45), c_vitre, amb, e_vitre)
 	# Soufflets noirs d'intercirculation entre voitures (deux livrées).
 	for bout in [-1.0, 1.0]:
 		var b: float = bout
@@ -279,7 +292,7 @@ static func _portes_ouvertes(m: MaillageMonde, pas: int, cote_txt: String, amb: 
 			var sv: float = s
 			var pv := Vector3(x + cote * 0.04, 1.85, z + sv * (0.325 + 0.65 * f))
 			m.panneau(Transform3D(base, pv), Vector2(0.325, 0.95), c_vantail, amb, 0.0)
-			m.panneau(Transform3D(base, pv + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.24, 0.45), C_VITRE, amb, 0.0)
+			m.panneau(Transform3D(base, pv + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.24, 0.45), C_VITRE_ECLAIREE, amb, EMI_VITRE)
 
 
 ## Train de travaux : locotracteur jaune (cabine vitrée, chevrons noirs et jaunes à
@@ -317,8 +330,9 @@ static func _halo_point(m: MaillageMonde, centre: Vector3, couleur: Color, taill
 
 
 ## Bande horizontale sur une face latérale (de y0 à y1, sur ± demi_l le long de la caisse).
-static func _bande(m: MaillageMonde, base: Basis, x: float, y0: float, y1: float, demi_l: float, c: Color, amb: float) -> void:
-	m.panneau(Transform3D(base, Vector3(x, (y0 + y1) * 0.5, 0.0)), Vector2(demi_l, (y1 - y0) * 0.5), c, amb, 0.0)
+static func _bande(m: MaillageMonde, base: Basis, x: float, y0: float, y1: float, demi_l: float, c: Color, amb: float,
+		emi: float = 0.0) -> void:
+	m.panneau(Transform3D(base, Vector3(x, (y0 + y1) * 0.5, 0.0)), Vector2(demi_l, (y1 - y0) * 0.5), c, amb, emi)
 
 
 ## Face d'extrémité (avant : bout = -1, arrière : +1) : pare-brise et deux feux.

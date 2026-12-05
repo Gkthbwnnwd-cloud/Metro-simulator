@@ -16,7 +16,7 @@ const Y_HAUT_PORTE := 2.95
 const C_CAISSE := RameExterieure.C_CAISSE
 const C_VERT := RameExterieure.C_VERT
 const C_BAS := RameExterieure.C_BAS
-const C_VITRE := RameExterieure.C_VITRE
+const C_VITRE := RameExterieure.C_VITRE_ECLAIREE # vitres latérales : intérieur éclairé (pas de bandeau noir)
 const C_PORTE := RameExterieure.C_PORTE
 const C_INT := Color(0.86, 0.87, 0.85, 0.0) # parois intérieures
 const C_PLANCHER := Color(0.25, 0.26, 0.27, 0.0)
@@ -108,6 +108,8 @@ static func _plaque(m: MaillageMonde, x: float, z0: float, z1: float, y0: float,
 		z1 += largeur * 0.5
 	var n := Vector3(signf(x), 0.0, 0.0)
 	var emi := 1.0 if c.a >= 1.0 else 0.0
+	if c == C_VITRE:
+		emi = RameExterieure.EMI_VITRE
 	m.quad(Vector3(x, y0, z0), Vector3(x, y0, z1), Vector3(x, y1, z1), Vector3(x, y1, z0), n, c, amb, emi)
 
 
@@ -129,7 +131,7 @@ static func _salle(m: MaillageMonde, type: String, amb: float) -> void:
 			m.boite(Transform3D(Basis(), Vector3(0.0, (Y_BAS + Y_TOIT) * 0.5, b * LZ)),
 					Vector3(EmpriseRame.DEMI_CAISSE, (Y_TOIT - Y_BAS) * 0.5, 0.02), C_CAISSE, amb, 0.0)
 			m.panneau(Transform3D(Basis(), Vector3(0.0, 2.15, b * (LZ + 0.03))),
-					Vector2(0.95, 0.45), C_VITRE, amb, 0.0)
+					Vector2(0.95, 0.45), RameExterieure.C_VITRE, amb, 0.0)
 			var zc := b * (LZ - EmpriseRame.LONG_CABINE)
 			for s in [-1.0, 1.0]:
 				m.boite(Transform3D(Basis(), Vector3(float(s) * 0.75, (Y_SOL + Y_PLAFOND) * 0.5, zc)),
