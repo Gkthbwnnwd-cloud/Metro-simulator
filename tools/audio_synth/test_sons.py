@@ -48,9 +48,9 @@ REELS = ["roulement_pneus_moyen", "roues_guidage", "klaxon", "portes_ouverture",
 # le crissement en courbe, le roulement acier des aiguilles et le souffle du tunnel.
 REELS += [f"joint_piste_{l}" for l in ("tunnel", "station", "air_libre", "viaduc", "tranchee")]
 REELS += [f"aiguille_choc_{l}" for l in ("tunnel", "station", "air_libre")]
-REELS += ["crissement_courbe", "roulement_fer", "vent_tunnel"]
+REELS += ["crissement_courbe", "roulement_fer", "vent_tunnel", "compresseur", "vibration_viaduc"]
 EN_32_KHZ = [n for n in REELS if n.startswith(("joint_piste", "aiguille_choc"))]
-EN_32_KHZ += ["crissement_courbe", "roulement_fer"]
+EN_32_KHZ += ["crissement_courbe", "roulement_fer", "compresseur"]
 LICENCES_ADMISES = {"CC0 1.0", "CC BY 3.0", "CC BY 4.0"}
 TAILLE_MAX = 25 * 1024 * 1024
 # Propreté des couches qui jouent en continu (seuils : l'ancienne version A1 échouait,
@@ -227,9 +227,13 @@ def test_signaux_distincts():
 
 def test_deterministe():
     from generer_tout import rendre
-    noms = ["bip_repere", "joint_rail", "compresseur"]
-    if any((ICI.parents[1] / "data" / "raw" / "sons").glob("bsb_0026.*")):
-        noms.append("cran")                     # son réel : seulement si la source est là
+    noms = ["bip_repere", "joint_rail", "frotteur_rampe"]
+    brut = ICI.parents[1] / "data" / "raw" / "sons"
+    # Sons réels : seulement si la source est là (pas de téléchargement pendant les tests).
+    for nom, source in (("cran", "bsb_0026"), ("compresseur", "fs_349145"),
+                        ("joint_piste_tunnel", "bsb_3040")):
+        if any(brut.glob(source + ".*")):
+            noms.append(nom)
     for nom in noms:
         a, _ = rendre(nom)
         b, _ = rendre(nom)

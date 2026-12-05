@@ -110,11 +110,11 @@
   "compresseur.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 4.0,
-    "echantillons": 176400,
-    "frequence": 44100,
-    "gain_db": -21.25,
-    "niveau_tel_dbfs": -27.82
+    "duree_s": 6.0248,
+    "echantillons": 192793,
+    "frequence": 32000,
+    "gain_db": -22.81,
+    "niveau_tel_dbfs": -13.82
   },
   "cran.wav": {
     "boucle": false,
@@ -594,11 +594,11 @@
   "vibration_viaduc.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 3.0,
-    "echantillons": 132300,
+    "duree_s": 1.976,
+    "echantillons": 87143,
     "frequence": 44100,
-    "gain_db": -10.64,
-    "niveau_tel_dbfs": -20.34,
-    "vitesse_ref_kmh": 50.0
+    "gain_db": -13.41,
+    "niveau_tel_dbfs": -15.09,
+    "vitesse_ref_kmh": 40.0
   }
 }

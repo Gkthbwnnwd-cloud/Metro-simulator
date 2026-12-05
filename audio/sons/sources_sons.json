@@ -179,9 +179,24 @@
     "type": "enregistrement_traite"
   },
   "compresseur.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Yoyodaman234 (Freesound)",
+        "extrait_s": [
+          6.0,
+          28.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "compresseur d'air sous la caisse d'un train pendulaire, enregistré de l'extérieur, Zoom H6",
+        "modifications": "régime stable, mono, souffle réduit, passe-bas doux 2 500 Hz (entendu à travers le plancher), boucle de 6 s en fondu long",
+        "titre": "Tilt Train Compressor",
+        "url": "https://freesound.org/people/Yoyodaman234/sounds/349145/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "cran.wav": {
     "licence": "CC0 1.0",
@@ -1054,8 +1069,23 @@
     "type": "enregistrement_traite"
   },
   "vibration_viaduc.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          2.0,
+          4.45
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy, vue de la rue, Zoom H4e",
+        "modifications": "plateau du passage, mono, seulement la bande 45-1 100 Hz (grondement du tablier métallique), boucle",
+        "titre": "Subway underpass #1",
+        "url": "https://bigsoundbank.com/subway-underpass-1-s3595.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   }
 }

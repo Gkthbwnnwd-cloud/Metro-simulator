@@ -57,6 +57,9 @@ SOURCES = {
     "fs_698204": _fs("698204_10586310", "alexdarek", "Tram passing through the switch",
                      "tramway qui part du terminus et franchit lentement une aiguille, à l'air "
                      "libre, Tascam DR100 Mk3"),
+    "fs_349145": _fs("349145_2792951", "Yoyodaman234", "Tilt Train Compressor",
+                     "compresseur d'air sous la caisse d'un train pendulaire, enregistré de "
+                     "l'extérieur, Zoom H6"),
     "bsb_3042": _bsb(3042, "recent-metro-interior-s3042.html", "Recent metro, interior",
                      "rame parisienne récente (modèle non précisé), intérieur, Neumann KM184 ORTF"),
     "bsb_3595": _bsb(3595, "subway-underpass-1-s3595.html", "Subway underpass #1",

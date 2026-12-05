@@ -25,9 +25,8 @@ Les sons de synthèse sont CC0 (projet) ; les autres héritent du CC0 de leur so
 """
 import numpy as np
 
-from commun import (DEUX_PI, bruit, bruit_lent, convoluer, convoluer_circulaire, filtrer, fondu,
-                    frequence_bouclable, modes, nb,
-                    norm_rms, passe_bande, phase_bouclable, placer, produit, reponse_impulsionnelle,
+from commun import (DEUX_PI, bruit, convoluer, convoluer_circulaire, filtrer, fondu,
+                    frequence_bouclable, modes, nb, norm_rms, passe_bande, placer, produit,
                     resonance, rng_pour, somme, temps)
 from lieux import ri_station, ri_tunnel
 from sons_rame import _couche
@@ -200,29 +199,15 @@ def roulement_fer():
 
 
 def vibration_viaduc():
-    """Tablier métallique du viaduc au passage de la rame : grondement grave (modes 47-196 Hz)
-    ET résonance de la tôle et des poutres (310-940 Hz) avec de petits claquements de rivets,
-    pour que le viaduc s'entende aussi sur un haut-parleur de téléphone (boucle de 3 s)."""
-    rng = rng_pour("vibration_viaduc")
-    n = nb(3.0)
-    x = np.zeros(n)
-    for f0, a in [(47.0, 0.6), (58.0, 1.0), (83.0, 0.8), (127.0, 0.5), (196.0, 0.3)]:
-        amp = np.clip(0.7 + 0.4 * bruit_lent(n, rng, 1.5), 0.2, None)
-        x += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.004 * bruit_lent(n, rng, 0.8))))
-    tole = np.zeros(n)
-    for f0, a in [(310.0, 1.0), (470.0, 0.8), (690.0, 0.55), (940.0, 0.35)]:
-        amp = np.clip(0.6 + 0.5 * bruit_lent(n, rng, 2.5), 0.05, None)
-        tole += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.003 * bruit_lent(n, rng, 1.0))))
-    tole += 0.6 * filtrer(bruit(n, rng), produit(passe_bande(250, 1200, 2), resonance(470, 3.0, 1.0)), True)
-    rivets = np.zeros(n)
-    coup = modes(nb(0.08), [(820, 0.012, 1.0), (1330, 0.008, 0.6), (2100, 0.005, 0.3)])
-    for _ in range(14):
-        placer(rivets, coup, float(rng.uniform(0, 3.0)), float(rng.uniform(0.3, 1.0)))
-    sourd = filtrer(bruit(n, rng), produit(passe_bande(40, 300, 2), resonance(70, 1.5, 1.0)), True)
-    y = norm_rms(x) + 0.3 * norm_rms(sourd) + 0.9 * norm_rms(tole) + 0.35 * norm_rms(rivets)
-    return filtrer(y, passe_bande(35, 5000, 2), True), {"boucle": True, "gain_db": -8.0,
-                                                         "niveau_rms_dbfs": -19.0,
-                                                         "vitesse_ref_kmh": 50.0}
+    """Tablier métallique du viaduc au passage de la rame : VRAI son du viaduc de la ligne 6 à
+    Bercy (BigSoundBank 3595, CC0 : une rame MP 89 CC qui passe sur le viaduc), seulement la
+    bande 45-1 100 Hz (grondement et résonance de la structure métallique ; la tôle et les
+    poutres 300-1 000 Hz s'entendent sur un haut-parleur de téléphone). Boucle de 2 s.
+    Différence honnête : enregistré de la rue, sous le viaduc, pas depuis la cabine."""
+    x = boucler(filtrer(_passage_brut(), passe_bande(45, 1100, 4)), 2.0, 0.3)
+    return x, {"boucle": True, "gain_db": -8.0, "niveau_rms_dbfs": -19.0, "vitesse_ref_kmh": 40.0,
+               "sources": _ref_passage("plateau du passage, mono, seulement la bande 45-1 100 Hz "
+                                       "(grondement du tablier métallique), boucle")}
 
 
 def grondement_survitesse():

@@ -24,6 +24,7 @@ sons de la voie (joints, aiguilles, crissement en courbe, roulement acier) : tou
 - `audio/sons/ambiance_viaduc.ogg` : « Little Parisian Street », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/little-parisian-street-s1713.html, licence CC0 1.0 — extrait 55.0-81.0 s ; modifications : passe-bande doux 60-11 000 Hz, mêlé au vent, boucle 24 s, aucun écho (air libre)
 - `audio/sons/ambiance_viaduc.ogg` : « Wind from inside #1 », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/wind-from-inside-1-s1714.html, licence CC0 1.0 — extrait 20.0-46.0 s ; modifications : vent, passe-bas doux 2 500 Hz, -7 dB sous la ville
 - `audio/sons/chuintement_air.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 98.2-99.75 s ; modifications : passe-bande 500-10 000 Hz, souffle de fond réduit, fondus
+- `audio/sons/compresseur.wav` : « Tilt Train Compressor », Yoyodaman234 (Freesound), https://freesound.org/people/Yoyodaman234/sounds/349145/, licence CC0 1.0 — extrait 6.0-28.0 s ; modifications : régime stable, mono, souffle réduit, passe-bas doux 2 500 Hz (entendu à travers le plancher), boucle de 6 s en fondu long
 - `audio/sons/cran.wav` : « Electric switch », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/electric-switch-s0026.html, licence CC0 1.0 — extrait 0.3-0.42 s ; modifications : un clic isolé, passe-bande 150-14 000 Hz (bande parasite du MP3 vers 19 kHz retirée), fondus
 - `audio/sons/cran_neutre.wav` : « Industrial switch #1 », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/industrial-switch-1-s3061.html, licence CC0 1.0 — extrait 0.0-0.3 s ; modifications : attaque du clic seule (traîne coupée), passe-bande 80-12 000 Hz
 - `audio/sons/crissement_courbe.wav` : « GREENLINE_001 », bit101 (Freesound), https://freesound.org/people/bit101/sounds/807112/, licence CC0 1.0 — extrait 2.9-6.45 s ; modifications : chant de crissement le plus régulier, mono, passe-bande 600-4 800 Hz, boucle en fondu de 0,6 s
@@ -66,6 +67,7 @@ sons de la voie (joints, aiguilles, crissement en courbe, roulement acier) : tou
 - `audio/sons/roulement_pneus_rapide_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 131.0-148.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 40-7000 Hz ; variante « station » pré-calculée
 - `audio/sons/vent_tunnel.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 131.0-148.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 60-900 Hz ; seulement le grondement de l'air et du tunnel (60-900 Hz)
 - `audio/sons/ventilation_cabine.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 33.0-46.5 s ; modifications : souffle réduit, passe-bas doux 6 kHz, boucle
+- `audio/sons/vibration_viaduc.wav` : « Subway underpass #1 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-1-s3595.html, licence CC0 1.0 — extrait 2.0-4.45 s ; modifications : plateau du passage, mono, seulement la bande 45-1 100 Hz (grondement du tablier métallique), boucle
 
 ### Sons créés par synthèse pour le projet (licence CC0)
 
@@ -74,14 +76,12 @@ sons de la voie (joints, aiguilles, crissement en courbe, roulement acier) : tou
 - `audio/sons/bouton.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/carillon_annonce.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/choc.wav` : créé par synthèse pour le projet — licence CC0
-- `audio/sons/compresseur.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/frotteur_rampe.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/joint_rail.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/radio_bip.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/sonnerie_fermeture.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/test_son.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/urgence.wav` : créé par synthèse pour le projet — licence CC0
-- `audio/sons/vibration_viaduc.wav` : créé par synthèse pour le projet — licence CC0
 
 ### Enregistrements du joueur
 
