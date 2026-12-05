@@ -109,3 +109,36 @@ func test_voix_en_flux_et_clips_limites() -> void:
 	verifier(n >= 20, "des clips existent (%d)" % n)
 	verifier(int(v.call("clips_en_memoire")) <= 6, "au plus 6 clips en mémoire (%d)" % int(v.call("clips_en_memoire")))
 	v.free()
+
+
+## Une seule voix : le message suivant coupe toujours le clip (même s'il n'interrompt pas), et
+## un clip qui suit une phrase de synthèse coupe la synthèse.
+func test_une_seule_voix_clip_et_synthese() -> void:
+	var v: Node = (load("res://accessibility/guide_vocal.gd") as GDScript).new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(v)
+	v.set("_sans_son", false)
+	var file: FileVoix = v.get("file")
+	if v.get("_lecteur") == null: # _ready pas encore appelé (lanceur de tests)
+		v.call("_preparer_lecteur")
+	if not file.parler.is_connected(Callable(v, "_parler")):
+		file.parler.connect(Callable(v, "_parler"))
+		file.couper.connect(Callable(v, "_couper"))
+	var cat: CatalogueVoix = v.get("catalogue")
+	var ids: Array = []
+	for id in cat.messages.keys():
+		if ResourceLoader.exists(cat.chemin_clip(id)):
+			ids.append(id)
+		if ids.size() >= 2:
+			break
+	verifier_egal(ids.size(), 2, "des clips existent")
+	var id_clip: String = ids[0]
+	v.call("dire_id", id_clip, 3)
+	verifier(int(v.get("_id_clip")) >= 0, "le clip joue")
+	file.demander("Phrase sans clip numéro un, assez longue.", 3, "x")
+	file.avancer(FileVoix.duree_maximale(file.en_cours) + 0.1) # chien de garde : message suivant
+	verifier_egal(int(v.get("_id_clip")), -1, "le clip est coupé avant la synthèse")
+	verifier(not bool(v.call("clip_en_cours")), "plus de clip")
+	verifier(int(v.get("_id_synthese")) >= 0, "la synthèse parle")
+	v.call("dire_id", ids[1], 0) # sécurité : interrompt
+	verifier_egal(int(v.get("_id_synthese")), -1, "la synthèse est coupée avant le clip")
+	v.free()

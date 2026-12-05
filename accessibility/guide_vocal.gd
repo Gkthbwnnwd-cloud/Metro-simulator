@@ -198,7 +198,8 @@ func _clip_suivant() -> void:
 		if flux != null:
 			_lecteur.stream = flux
 			_lecteur.volume_db = linear_to_db(maxf(_volume(), 0.001))
-			_lecteur.play()
+			if _lecteur.is_inside_tree(): # hors de l'arbre (tests) : le chien de garde finit le message
+				_lecteur.play()
 			return
 	var fini := _id_clip
 	_id_clip = -1
@@ -206,8 +207,9 @@ func _clip_suivant() -> void:
 
 
 ## Vrai pendant qu'un clip pré-enregistré joue (essais : voix simultanées).
+## (_lecteur.playing peut rester vrai jusqu'au mixage suivant après stop() : on suit aussi _id_clip.)
 func clip_en_cours() -> bool:
-	return _lecteur != null and _lecteur.playing
+	return _id_clip >= 0 and _lecteur != null and _lecteur.playing
 
 
 func _arreter_clip() -> void:
@@ -219,5 +221,5 @@ func _arreter_clip() -> void:
 
 ## Réglage « volume_voix » (0 .. 1.5) ; la voix reste au-dessus du reste du jeu.
 func _volume() -> float:
-	var r := get_node_or_null("/root/Reglages")
+	var r := get_node_or_null("/root/Reglages") if is_inside_tree() else null
 	return float(r.get_val("volume_voix")) if r != null else 1.0

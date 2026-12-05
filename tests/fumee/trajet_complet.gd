@@ -86,6 +86,15 @@ func _piloter_terminus(s, term) -> void:
 		if not retour or demi_tours >= 1:
 			term.executer("terminer")
 			return
+	_cran(s, 0) # manipulateur au neutre : la sortie de cabine est possible
+	var pt = main.get("pieton")
+	if term.terminus.etape == "marche" and term.terminus.attente == INF and pt != null and pt.dehors:
+		# Le joueur marche lui-même jusqu'à la cabine arrière (agent Piéton), puis touche Entrer.
+		if t_etape > 3.0:
+			print("FUMEE piéton : entrée dans la cabine arrière")
+			pt.entrer(false)
+			t_etape = 0.0
+		return
 	if t_etape > 1.0 and term.terminus.attente <= 0.0:
 		t_etape = 0.0
 		var avant: String = term.terminus.etape
@@ -151,7 +160,11 @@ func _piloter(s) -> void:
 	if absf(s.dyn.position - _derniere_r) < 0.01:
 		_stagne += 1.0 / 60.0 * Engine.time_scale
 		if _stagne > 30.0:
-			print("FUMEE bloqué à r=", s.dyn.position, " d=", d, " portes=", p.etat)
+			print("FUMEE bloqué à r=", s.dyn.position, " pk=", s.trajet.pk_de_r(s.dyn.position), " d=", d, " portes=", p.etat, " signal_r=", s.arret_impose_r)
+			var tb = main.get("trafic")
+			if tb != null and tb.get("trafic") != null:
+				for r in tb.get("trafic").rames:
+					print("   rame ", r.id, " sens ", r.sens, " pk ", snappedf(r.pk_tete(), 1.0), " etat ", r.etat, " fini ", r.fini, " type ", r.get("type"))
 			_stagne = 0.0
 	else:
 		_stagne = 0.0
