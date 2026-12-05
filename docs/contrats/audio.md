@@ -9,8 +9,13 @@ Agent Audio. Tous les sons sont produits par des scripts Python reproductibles
   croisée sur le viaduc de Bercy viennent de **BigSoundBank** (CC0, FLAC 24 bits) ;
 - restent **créés par synthèse** (CC0, auteurs du projet) : les signaux d'interface (bip,
   alerte, urgence, radio, bouton, test), la sonnerie de fermeture et le carillon (compositions
-  originales, le carillon passe par un « haut-parleur de quai » pré-calculé), le compresseur,
-  le crissement en courbe et le choc de joint (aucun enregistrement libre trouvé).
+  originales, le carillon passe par un « haut-parleur de quai » pré-calculé), le frotteur qui
+  quitte la barre de guidage et le verrouillage des lames au terminus (`joint_rail`) : aucun
+  enregistrement libre convenable trouvé ;
+- depuis le 05/12/2026, les **joints, chocs d'aiguille, crissement en courbe, roulement acier,
+  compresseur, souffle du tunnel et grondement du viaduc** sont aussi de **vrais
+  enregistrements** (BigSoundBank 3040 et 3595, Freesound 807112, 698204, 349145, 141591 ;
+  `docs/ligne6/recherche_son.md` § 7) ; l'écho des lieux y est calculé.
 
 Aucune annonce, voix, sonnerie ni jingle RATP / IDFM. Bruts dans `data/raw/sons/` (non versionnés,
 téléchargés s'ils manquent, `sources.json`) ; catalogue et licences dans
@@ -37,7 +42,9 @@ Aucune saturation ni clic de boucle mesuré dans A1 (les clics n'étaient pas la
   des lieux est **pré-calculée** dans les fichiers.
 - Réglables en temps réel : `volume_db` et `pitch_scale` (borné à **0,6..1,6** par le directeur).
 - Format : **44 100 Hz, 16 bits** ; WAV **mono** pour la cabine et les sons ponctuels (boucles
-  à l'échantillon près) ; **OGG Vorbis stéréo** (qualité 7) pour les trois ambiances de lieu.
+  à l'échantillon près) ; les courts extraits réels de la voie (joints, aiguilles, crissement,
+  roulement acier, compresseur) en WAV mono **32 000 Hz** (moins de mémoire sur l'iPhone ; la
+  fréquence de chaque fichier est dans `manifest.json`) ; **OGG Vorbis stéréo** (qualité 7) pour les trois ambiances de lieu.
 - Taille totale : moins de 25 Mo (≈ 18 Mo). Crête vraie < -1 dBFS.
 
 ## Fichiers (`audio/sons/`) et `audio/sons/manifest.json`
@@ -52,8 +59,8 @@ Aucune saturation ni clic de boucle mesuré dans A1 (les clics n'étaient pas la
 | `freinage_electrique.wav` | oui | Freinage électrique, > 18 km/h (réel) |
 | `freinage.wav` | oui | Frottement de fin de freinage (réel) |
 | `ventilation_cabine.wav` | oui | Ventilation et convertisseur à l'arrêt (réel) |
-| `compresseur.wav` | oui | Compresseur (synthèse) |
-| `crissement_courbe.wav` | oui | Crissement et grincements en courbe : roues de guidage par à-coups, pneu qui ripe, frotteur (synthèse) |
+| `compresseur.wav` | oui | Compresseur d'air sous la caisse d'un train (réel, Freesound 349145) |
+| `crissement_courbe.wav` | oui | Crissement de roues dans une courbe serrée de tunnel (réel, Freesound 807112) |
 | `grondement_survitesse.wav` | oui | Survitesse : roulement réel le plus rapide + claquements de caisse (réel modifié + synthèse) |
 | `ambiance_tunnel.ogg` | oui | Souffle d'une voiture en tunnel, écho de tunnel (réel, stéréo) |
 | `ambiance_quai.ogg` | oui | Brouhaha de foule sous une voûte de station (réel, stéréo) |
@@ -121,11 +128,11 @@ Recherche et part fidèle / estimée : `docs/ligne6/recherche_son.md`. Nouveaux 
 
 | Fichier | Boucle | Rôle |
 |---|---|---|
-| `joint_piste_{tunnel,station,air_libre,viaduc,tranchee}.wav` | non | Choc sourd d'un joint de piste sous le pneu, avec la réponse du lieu (viaduc : tablier + échos 0,14 / 0,31 s) |
-| `aiguille_choc_{tunnel,station,air_libre}.wav` | non | Roues de sécurité en acier sur les lames / le cœur |
+| `joint_piste_{tunnel,station,air_libre,viaduc,tranchee}.wav` | non | Vrai choc de joint (métro de Paris en tunnel, adouci pour le pneu), avec la réponse du lieu (viaduc : tablier + échos 0,14 / 0,31 s) ; 32 kHz |
+| `aiguille_choc_{tunnel,station,air_libre}.wav` | non | Vrai choc acier sur appareil de voie (souterrain : métro de Paris ; air libre : tramway), roues de sécurité sur les lames / le cœur ; 32 kHz |
 | `frotteur_rampe.wav` | non | Frotteur qui quitte / retrouve la barre de guidage |
-| `roulement_fer.wav` | oui | Acier sur rail dans la zone d'aiguille (réel retraité) |
-| `vibration_viaduc.wav` | oui | Grondement du tablier métallique |
+| `roulement_fer.wav` | oui | Acier sur rail dans la zone d'aiguille (vrai roulement d'une rame de Paris en tunnel) ; 32 kHz |
+| `vibration_viaduc.wav` | oui | Grondement du tablier métallique (vrai viaduc de Bercy, ligne 6, bande 45-1 100 Hz) |
 | `rame_ext_air_libre / _souterrain / _etouffee.wav` | oui | Rame du trafic vue de l'extérieur (claire / voûte / à travers un mur) |
 | `croisement_tunnel.wav` | non | Croisement en tunnel (coup de pression) |
 | `joueur/rame_depart_quai_aerien.wav`, `joueur/rame_arrivee_quai_aerien.wav` | non | Enregistrements du joueur (Quai de la Gare) |

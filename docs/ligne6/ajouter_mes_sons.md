@@ -28,6 +28,14 @@ Gare : elles sont déjà dans le jeu (départ et arrivée d'une rame entendus du
 | `ambiance_quai` | quai souterrain sans rame, peu de monde | 30 s |
 | `ventilation_cabine` | dans la rame à l'arrêt, portes fermées | 20 s |
 
+Depuis le 05/12/2026, les joints, les chocs d'aiguille, le crissement en courbe, le roulement
+acier des aiguilles, le compresseur et le grondement du viaduc sont de **vrais enregistrements**
+(métro de Paris à roues en acier, tramway, métro de Boston, viaduc de Bercy : détail dans
+`docs/ligne6/recherche_son.md` § 7). Aucun ne vient d'une MP 89 de la ligne 6 : **tes
+enregistrements des joints, des aiguillages (avant Nation, Place d'Italie, Denfert) et des
+courbes serrées en tunnel seraient les plus fidèles** (`joint_piste_*`, `aiguille_choc_*`,
+`crissement_courbe`).
+
 Les sons « en roulant » doivent être **à vitesse constante** (pas d'accélération ni de
 freinage), car le jeu les fait boucler et les accélère ou ralentit lui-même.
 
