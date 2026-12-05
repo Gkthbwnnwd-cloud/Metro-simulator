@@ -9,6 +9,10 @@ extends Node3D
 ## Géométrie encodée pour le shader commun (docs/contrats/rendu.md) ; maillages partagés
 ## entre toutes les rames (un par type de voiture et par ambiance : tunnel, station, air libre).
 ## Chaque voiture suit la voie : placée par ligne.transform_voie(pk, sens) en son milieu.
+## Portes animées (côté quai, ouverture 0..1 donnée par RameTrafic : intérieur éclairé
+## visible, vantaux écartés), rame hors service (girouette « HORS SERVICE » orange à
+## l'avant et à l'arrière, intérieur éteint) et train de travaux (deux locotracteurs jaunes,
+## trois wagons plats chargés, gyrophares orange à 1 Hz, sous la limite de 3 Hz de la charte).
 
 const NB_VOITURES := 5
 const PAS_VOITURE := 15.08 # m (75,4 m / 5)
@@ -33,6 +37,18 @@ const C_GRIS_BAS := Color(0.7, 0.72, 0.73, 0.0)
 const C_CADRE := Color(0.08, 0.09, 0.1, 0.0)
 const C_SOUFFLET := Color(0.06, 0.06, 0.07, 0.0)
 const LIVREES: Array[String] = ["vert", "idfm"]
+# Portes ouvertes et types particuliers.
+const C_INTERIEUR := Color(0.86, 0.82, 0.68, 0.0) # intérieur éclairé vu par la porte ouverte
+const C_INTERIEUR_ETEINT := Color(0.06, 0.06, 0.07, 0.0)
+const C_JAUNE_TRAVAUX := Color(0.95, 0.72, 0.05, 0.0)
+const C_NOIR := Color(0.03, 0.03, 0.03, 0.0)
+const C_PLATEAU := Color(0.28, 0.27, 0.25, 0.5)
+const C_CHARGE := Color(0.45, 0.43, 0.4, 0.5)
+const C_GYRO := Color(1.0, 0.45, 0.0, 1.0)
+const C_GIROUETTE := Color(1.0, 0.55, 0.0)
+const PAS_OUVERTURE := 4 # maillages de portes : ouverture 1/4, 2/4, 3/4, 4/4
+const PORTES_Z: Array[float] = [-4.7, 0.0, 4.7]
+const GYRO_HZ := 1.0 # clignotement du gyrophare (charte : < 3 Hz)
 
 static var _maillages: Dictionary = {}
 
@@ -47,14 +63,25 @@ var _halos: Array[MeshInstance3D] = []
 var _contours: Array[MeshInstance3D] = []
 var _types: Array[String] = []
 var livree := "vert"
+## « voyageurs », « hors_service » ou « travaux » (RameTrafic.type).
+var type_rame := "voyageurs"
+var _portes: Array[MeshInstance3D] = [] # une par voiture : ouvertures côté quai
+var _ouverture := 0.0
+var _cote := "droite"
+var _girouettes: Array[Label3D] = []
+var _gyros: Array[Node3D] = []
+var _t_gyro := 0.0
 
 
-## livree : « vert » ou « idfm » (voir LIVREES).
-func _init(p_livree: String = "vert") -> void:
+## livree : « vert » ou « idfm » (voir LIVREES) ; type : voir type_rame.
+func _init(p_livree: String = "vert", p_type: String = "voyageurs") -> void:
 	name = "RameExterieure"
 	livree = p_livree if LIVREES.has(p_livree) else "vert"
+	type_rame = p_type
 	for i in NB_VOITURES:
 		var t := "tete" if i == 0 else ("queue" if i == NB_VOITURES - 1 else "milieu")
+		if type_rame == "travaux":
+			t = "loco_tete" if i == 0 else ("loco_queue" if i == NB_VOITURES - 1 else "wagon")
 		_types.append(t)
 		var v := MeshInstance3D.new()
 		v.material_override = EclairageMonde.materiau()
@@ -67,12 +94,84 @@ func _init(p_livree: String = "vert") -> void:
 		c.visible = contour
 		v.add_child(c)
 		_contours.append(c)
-		if t != "milieu":
+		var bout := "tete" if i == 0 else ("queue" if i == NB_VOITURES - 1 else "")
+		if bout != "":
 			var h := MeshInstance3D.new()
-			h.mesh = maillage("halo_" + t, 0.0)
+			h.mesh = maillage("halo_" + bout, 0.0)
 			h.material_override = Signaux.materiau_halo()
 			v.add_child(h)
 			_halos.append(h)
+		var p := MeshInstance3D.new()
+		p.name = "Portes"
+		p.material_override = EclairageMonde.materiau()
+		p.visible = false
+		v.add_child(p)
+		_portes.append(p)
+		if type_rame == "hors_service" and bout != "":
+			_girouettes.append(_girouette(v, -1.0 if bout == "tete" else 1.0))
+		if type_rame == "travaux" and bout != "":
+			_gyros.append(_gyrophare(v))
+	set_process(type_rame == "travaux")
+
+
+## Girouette « HORS SERVICE » au-dessus du pare-brise (bout = -1 : avant, +1 : arrière).
+func _girouette(v: Node3D, bout: float) -> Label3D:
+	var l := Label3D.new()
+	l.name = "Girouette"
+	l.text = "HORS SERVICE"
+	l.font_size = 64
+	l.pixel_size = 0.0036
+	l.modulate = C_GIROUETTE
+	l.outline_modulate = Color.BLACK
+	l.outline_size = 10
+	l.position = Vector3(0.0, 2.85, bout * (LONG_CAISSE * 0.5 + 0.03))
+	l.rotation.y = PI if bout < 0.0 else 0.0 # lisible face à la rame
+	v.add_child(l)
+	return l
+
+
+## Gyrophare orange sur le toit du locotracteur (feu + halo, clignote à GYRO_HZ).
+func _gyrophare(v: Node3D) -> Node3D:
+	var n := MeshInstance3D.new()
+	n.name = "Gyrophare"
+	n.mesh = maillage("gyro", 0.0)
+	n.material_override = Signaux.materiau_halo()
+	v.add_child(n)
+	return n
+
+
+func _process(delta: float) -> void:
+	if _gyros.is_empty():
+		return
+	_t_gyro += delta
+	var allume := fmod(_t_gyro * GYRO_HZ, 1.0) < 0.5
+	for g in _gyros:
+		g.visible = allume
+
+
+## Portes côté quai : ouverture 0 (fermées) … 1 (grandes ouvertes), côté « droite » ou
+## « gauche » dans le sens de marche (RameTrafic.ouverture_portes / cote_portes).
+func regler_portes(ouverture: float, cote: String) -> void:
+	_ouverture = clampf(ouverture, 0.0, 1.0)
+	_cote = cote
+
+
+## Pas d'ouverture affiché (0 : portes fermées, 1..PAS_OUVERTURE).
+static func pas_ouverture(ouverture: float) -> int:
+	return clampi(int(ceil(ouverture * PAS_OUVERTURE - 0.001)), 0, PAS_OUVERTURE)
+
+
+## Nombre de girouettes et de gyrophares (tests).
+func nb_girouettes() -> int:
+	return _girouettes.size()
+
+
+func nb_gyrophares() -> int:
+	return _gyros.size()
+
+
+func portes_visibles() -> bool:
+	return _portes.any(func(p): return p.visible)
 
 
 ## Place les 5 voitures : tête à pk_tete, rame tournée dans le sens de marche.
@@ -83,7 +182,12 @@ func placer(ligne: LineData, pk_tete: float, sens: int, plan: PlanLigne = null) 
 		var ecart := plan.ecart(pk) if plan != null else 0.0
 		_voitures[i].transform = ligne.transform_voie(pk, sens, ecart)
 		var amb := plan.ambiance(pk) if plan != null else (2.0 if ligne.air_libre(pk) else 0.0)
-		_voitures[i].mesh = maillage(_types[i], roundf(clampf(amb, 0.0, 2.0)), livree)
+		var a := roundf(clampf(amb, 0.0, 2.0))
+		_voitures[i].mesh = maillage(_types[i], a, livree)
+		var pas := pas_ouverture(_ouverture) if type_rame == "voyageurs" else 0
+		_portes[i].visible = pas > 0
+		if pas > 0:
+			_portes[i].mesh = maillage("portes_%d_%s" % [pas, _cote], a, livree)
 
 
 ## Position du milieu de la rame (son spatial).
@@ -103,8 +207,16 @@ static func maillage(type: String, amb: float, p_livree: String = "vert") -> Arr
 				_halo(m, -1.0, C_PHARE, 0.75)
 			"halo_queue":
 				_halo(m, 1.0, C_FEU_ROUGE, 0.7)
+			"gyro":
+				_halo_point(m, Vector3(0.0, 2.35, 0.0), C_GYRO, 0.35)
+			"loco_tete", "loco_queue", "wagon":
+				_travaux(m, type, amb)
 			_:
-				_caisse(m, type, amb, p_livree)
+				if type.begins_with("portes_"):
+					var morceaux := type.split("_")
+					_portes_ouvertes(m, int(morceaux[1]), morceaux[2], amb, p_livree)
+				else:
+					_caisse(m, type, amb, p_livree)
 		_maillages[cle] = m.vers_mesh()
 	return _maillages[cle]
 
@@ -149,6 +261,59 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 		_face(m, -1.0, amb, C_PHARE, c_face)
 	elif type == "queue":
 		_face(m, 1.0, amb, C_FEU_ROUGE, c_face)
+
+
+## Portes ouvertes d'une voiture, côté quai : ouverture intérieure éclairée (largeur selon le
+## pas) et les deux vantaux écartés de part et d'autre, juste devant la caisse.
+static func _portes_ouvertes(m: MaillageMonde, pas: int, cote_txt: String, amb: float, p_livree: String) -> void:
+	var f := float(pas) / float(PAS_OUVERTURE)
+	var cote := 1.0 if cote_txt == "droite" else -1.0 # +X local = droite dans le sens de marche
+	var base := Basis(Vector3(0, 0, -cote), Vector3.UP, Vector3(cote, 0, 0))
+	var x := cote * (DEMI_LARGEUR + 0.005)
+	var c_vantail := C_CAISSE if p_livree == "idfm" else C_PORTE
+	for zp in PORTES_Z:
+		var z: float = zp
+		var p := Vector3(x + cote * 0.012, 1.85, z)
+		m.panneau(Transform3D(base, p), Vector2(0.65 * f, 0.95), C_INTERIEUR, amb, 0.45)
+		for s in [-1.0, 1.0]:
+			var sv: float = s
+			var pv := Vector3(x + cote * 0.04, 1.85, z + sv * (0.325 + 0.65 * f))
+			m.panneau(Transform3D(base, pv), Vector2(0.325, 0.95), c_vantail, amb, 0.0)
+			m.panneau(Transform3D(base, pv + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.24, 0.45), C_VITRE, amb, 0.0)
+
+
+## Train de travaux : locotracteur jaune (cabine vitrée, chevrons noirs et jaunes à
+## l'avant, phares) ou wagon plat chargé de rails et de traverses. Simplifié (estimé).
+static func _travaux(m: MaillageMonde, type: String, amb: float) -> void:
+	var lz := LONG_CAISSE * 0.5
+	if type == "wagon":
+		m.boite(Transform3D(Basis(), Vector3(0.0, 1.0, 0.0)), Vector3(DEMI_LARGEUR - 0.05, 0.15, lz - 0.3), C_PLATEAU, amb, 0.0)
+		m.boite(Transform3D(Basis(), Vector3(0.0, 0.65, 0.0)), Vector3(0.8, 0.2, lz - 1.0), C_NOIR, amb, 0.0)
+		for k in 3:
+			m.boite(Transform3D(Basis(), Vector3(-0.6 + 0.6 * k, 1.35, 0.0)), Vector3(0.22, 0.2, lz - 1.2), C_CHARGE, amb, 0.0)
+		return
+	var bout := -1.0 if type == "loco_tete" else 1.0
+	# Caisse basse jaune sur toute la longueur, cabine haute du côté du bout.
+	m.boite(Transform3D(Basis(), Vector3(0.0, 1.3, 0.0)), Vector3(DEMI_LARGEUR - 0.05, 0.85, lz - 0.2), C_JAUNE_TRAVAUX, amb, 0.0)
+	m.boite(Transform3D(Basis(), Vector3(0.0, 2.55, bout * (lz - 2.2))), Vector3(DEMI_LARGEUR - 0.1, 0.45, 2.0), C_JAUNE_TRAVAUX, amb, 0.0)
+	var base := Basis(Vector3(bout, 0, 0), Vector3.UP, Vector3(0, 0, bout))
+	var z := bout * (lz - 0.2 + 0.006)
+	m.panneau(Transform3D(base, Vector3(0.0, 2.55, bout * (lz - 0.2 + 0.006))), Vector2(0.9, 0.3), C_VITRE, amb, 0.0)
+	for k in 4: # chevrons de sécurité noirs sur la face jaune
+		m.panneau(Transform3D(base, Vector3(-0.75 + 0.5 * k, 1.25, z + bout * 0.004)), Vector2(0.1, 0.35), C_NOIR, amb, 0.0)
+	var feu := C_PHARE if bout < 0.0 else C_FEU_ROUGE
+	for c in [-1.0, 1.0]:
+		var xf: float = c * 0.82
+		m.disque(Transform3D(base, Vector3(xf, 0.8, bout * (lz + 0.006))), 0.11, 12, feu, 0.0, 3.0)
+	# Les feux de l'autre bout (avant d'un locotracteur de queue, etc.) restent éteints.
+
+
+static func _halo_point(m: MaillageMonde, centre: Vector3, couleur: Color, taille: float) -> void:
+	var i0 := m.sommet(centre, Vector3.UP, couleur, Vector2(0, 0), taille, 0.0)
+	m.sommet(centre, Vector3.UP, couleur, Vector2(1, 0), taille, 0.0)
+	m.sommet(centre, Vector3.UP, couleur, Vector2(1, 1), taille, 0.0)
+	m.sommet(centre, Vector3.UP, couleur, Vector2(0, 1), taille, 0.0)
+	m.quad_idx(i0, i0 + 1, i0 + 2, i0 + 3)
 
 
 ## Bande horizontale sur une face latérale (de y0 à y1, sur ± demi_l le long de la caisse).

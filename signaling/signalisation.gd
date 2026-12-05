@@ -38,6 +38,8 @@ var cantons: Array[Dictionary] = []
 ## {id, pk, sens, voie, canton (indice), etat (Etat), station (id ou "")}
 var signaux: Array[Dictionary] = []
 var _ordre: Dictionary = {1: [], -1: []} # indices de cantons dans le sens de marche
+## Signaux fermés que le PCC autorise le joueur à franchir (panne, marche à vue) : id → vrai.
+var autorisations: Dictionary = {}
 
 
 static func creer(p_ligne: LineData) -> Signalisation:
@@ -188,6 +190,19 @@ func signaux_franchis(sens: int, pk_avant: float, pk_apres: float) -> Array[Dict
 			if a > a0 and a <= a1:
 				liste.append(sig)
 	return liste
+
+
+## Le PCC autorise le joueur à franchir ce signal fermé (une fois) : pas de faute.
+func autoriser_franchissement(id_signal: String) -> void:
+	autorisations[id_signal] = true
+
+
+## Vrai (et l'autorisation est consommée) si le franchissement de ce signal était autorisé.
+func consommer_autorisation(id_signal: String) -> bool:
+	if autorisations.has(id_signal):
+		autorisations.erase(id_signal)
+		return true
+	return false
 
 
 func signal_par_id(id_signal: String) -> Dictionary:

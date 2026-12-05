@@ -12,6 +12,8 @@ const MARGE := 8.0
 var ecran: Control
 var sortir := BoutonCompact.new("Sortir de la cabine", "retour", false, "Sortir")
 var courant := BoutonCompact.new("Couper le courant", "urgence", false, "Courant")
+## Vrai quand le carré rouge de l'agent Commandes fait sortir : notre bouton Sortir est caché.
+var sortir_externe := false
 
 
 func _init(p_ecran: Control) -> void:
@@ -45,13 +47,22 @@ func disposer() -> void:
 	sortir.size = Vector2(w, h)
 	courant.position = Vector2(x, y + h + MARGE)
 	courant.size = Vector2(w, h)
+	# Écran avec la colonne de droite (Portes, Aiguille, carré rouge Sortir) : « Courant » se
+	# place à gauche du carré rouge, à la même hauteur, sans chevaucher ni empiéter sur le centre.
+	var d: Variant = ecran.get("disposition") if "disposition" in ecran else null
+	if d is Dictionary and (d as Dictionary).has("sortir"):
+		var carre: Rect2 = d["sortir"]
+		var centre := DispositionConduite.rect_central(t)
+		var xc := carre.position.x - DispositionConduite.ESPACE - w
+		courant.position = Vector2(maxf(xc, floorf(centre.end.x) + 1.0), carre.position.y + carre.size.y - h)
+		courant.size = Vector2(minf(w, carre.position.x - DispositionConduite.ESPACE - courant.position.x), h)
 	for b in [sortir, courant]:
 		b.taille_mot = maxi(12, roundi(6.0 + 6.0 * k))
 		b.opacite = Reglages.opacite_panneaux()
 
 
 func regler(montrer_sortir: bool, mot_courant: String) -> void:
-	sortir.visible = montrer_sortir
+	sortir.visible = montrer_sortir and not sortir_externe
 	courant.visible = mot_courant != ""
 	if mot_courant != "" and courant.libelle != mot_courant:
 		courant.libelle = mot_courant

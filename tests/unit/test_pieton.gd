@@ -32,7 +32,10 @@ func _marcher(c: ControleurPieton, d: DangersPieton, avant: float, cote: float, 
 
 func test_sortie_refusee_en_mouvement() -> void:
 	var s: SessionConduite = Fab.session()
-	verifier_egal(ReglesPieton.raison_refus(s), "", "à quai, arrêté, au neutre : sortie possible")
+	if s.portes.ouvertes():
+		verifier("portes" in ReglesPieton.raison_refus(s), "portes ouvertes : sortie refusée")
+	s.portes.etat = Portes.Etat.FERMEES
+	verifier_egal(ReglesPieton.raison_refus(s), "", "à quai, arrêté, au neutre, portes fermées : sortie possible")
 	s.dyn.vitesse = 5.0
 	var raison := ReglesPieton.raison_refus(s)
 	verifier(raison != "", "en mouvement : sortie refusée")

@@ -12,6 +12,10 @@ signal cabine_demandee
 signal courant_demande
 signal aide_demandee
 signal pause_demandee
+signal asseoir_demande
+signal lampe_demandee
+signal infos_demandees
+signal local_demande
 
 const SENSIBILITE := 0.006 # rad par pt glissé
 const MARGE := 8.0
@@ -27,6 +31,15 @@ var b_courant := BoutonCompact.new("Couper le courant", "urgence", false, "Coura
 var b_aide := BoutonCompact.new("Aide", "aide")
 var b_repeter := BoutonCompact.new("Répéter", "repeter")
 var b_pause := BoutonCompact.new("Pause", "pause")
+## Deuxième colonne, boutons selon le lieu : s'asseoir (près d'un siège), lampe, écrans du
+## quai (heure, prochains passages), local du personnel (terminus).
+var b_asseoir := BoutonCompact.new("S'asseoir", "ok")
+var b_lampe := BoutonCompact.new("Lampe", "phares")
+var b_infos := BoutonCompact.new("Écrans du quai", "loupe", false, "Infos")
+var b_local := BoutonCompact.new("Local du personnel", "menu", false, "Local")
+## Place du joystick : celle du manipulateur de l'écran de conduite (repère de l'écran) ;
+## vide : en bas du côté de la manette.
+var place_joystick := Rect2()
 var _regard_cumule := Vector2.ZERO
 
 
@@ -65,11 +78,11 @@ class BandeauAide extends Control:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for c: Control in [regard, bandeau, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, panneau]:
+	for c: Control in [regard, bandeau, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local, panneau]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 	b_courant.couleur_contour = StyleConduite.ROUGE
-	var liste: Array[Control] = [regard, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause]
+	var liste: Array[Control] = [regard, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local]
 	liste.append_array(panneau.boutons())
 	routeur.widgets.assign(liste)
 	b_cabine.active.connect(func() -> void: cabine_demandee.emit())
@@ -77,7 +90,13 @@ func _ready() -> void:
 	b_aide.active.connect(func() -> void: aide_demandee.emit())
 	b_repeter.active.connect(Voix.repeter)
 	b_pause.active.connect(_pause)
-	for b: BoutonCompact in [b_cabine, b_courant, b_aide, b_repeter, b_pause]:
+	b_asseoir.active.connect(func() -> void: asseoir_demande.emit())
+	b_lampe.active.connect(func() -> void: lampe_demandee.emit())
+	b_infos.active.connect(func() -> void: infos_demandees.emit())
+	b_local.active.connect(func() -> void: local_demande.emit())
+	b_asseoir.visible = false
+	b_local.visible = false
+	for b: BoutonCompact in [b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local]:
 		b.explique.connect(_expliquer)
 	joystick.explique.connect(_expliquer)
 	get_viewport().size_changed.connect(_disposer)
@@ -96,6 +115,22 @@ func regler_cabine(mot: String, proche: bool) -> void:
 		StyleConduite.nommer(b_cabine, mot)
 		b_cabine.queue_redraw()
 	b_cabine.allumer(proche)
+
+
+## Boutons de la deuxième colonne : asseoir ("" = caché, sinon « S'asseoir » / « Se lever »),
+## lampe allumée, local du personnel visible.
+func regler_contexte(mot_asseoir: String, lampe: bool, local: bool) -> void:
+	var change := b_asseoir.visible != (mot_asseoir != "") or b_local.visible != local
+	b_asseoir.visible = mot_asseoir != ""
+	if mot_asseoir != "" and b_asseoir.libelle != mot_asseoir:
+		b_asseoir.libelle = mot_asseoir
+		b_asseoir.mot = mot_asseoir
+		StyleConduite.nommer(b_asseoir, mot_asseoir)
+		b_asseoir.queue_redraw()
+	b_lampe.allumer(lampe)
+	b_local.visible = local
+	if change:
+		_disposer()
 
 
 ## Bouton Courant : "" = caché.
@@ -151,6 +186,11 @@ func _process(delta: float) -> void:
 	routeur.avancer(delta)
 
 
+func disposer() -> void:
+	if is_inside_tree():
+		_disposer()
+
+
 func _disposer() -> void:
 	var t := get_viewport_rect().size
 	size = t
@@ -163,6 +203,11 @@ func _disposer() -> void:
 	var cote := clampf(minf(t.x, t.y) * 0.42, 120.0, 190.0)
 	var xj := MARGE if gauche else t.x - MARGE - cote
 	joystick.position = Vector2(xj, t.y - MARGE - cote)
+	if place_joystick.has_area():
+		# Même endroit que le manipulateur : centré sur lui, sans sortir de l'écran.
+		var c := place_joystick.get_center()
+		var p := (c - Vector2(cote, cote) * 0.5).clamp(Vector2(MARGE, h_bandeau + MARGE), t - Vector2(cote, cote) - Vector2(MARGE, MARGE))
+		joystick.position = p
 	joystick.size = Vector2(cote, cote)
 	var bw := maxf(64.0, roundf(64.0 * k))
 	var bh := maxf(48.0, roundf(48.0 * k))
@@ -176,6 +221,16 @@ func _disposer() -> void:
 		b.taille_mot = maxi(12, roundi(6.0 + 6.0 * k))
 		b.opacite = Reglages.opacite_panneaux()
 		y += pas_y
+	# Deuxième colonne (boutons visibles seulement), à côté de la première.
+	var xb2 := xb - bw - ESPACE if gauche else xb + bw + ESPACE
+	var y2 := h_bandeau + ESPACE
+	for b: BoutonCompact in [b_asseoir, b_lampe, b_infos, b_local]:
+		b.taille_mot = maxi(12, roundi(6.0 + 6.0 * k))
+		b.opacite = Reglages.opacite_panneaux()
+		b.position = Vector2(xb2, y2)
+		b.size = Vector2(bw, maxf(44.0, pas_y - ESPACE))
+		if b.visible:
+			y2 += pas_y
 	bandeau.opacite = Reglages.opacite_panneaux()
 	joystick.opacite = Reglages.opacite_panneaux()
 	regard.position = Vector2(0.0, h_bandeau)

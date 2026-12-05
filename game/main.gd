@@ -24,6 +24,7 @@ var qualite := QualiteGraphique.new()
 var trafic: BranchementTrafic = null
 var exploitation: BranchementExploitation = null
 var terminus: BranchementTerminus = null
+var pieton: BranchementPieton = null # à pied hors de la cabine (docs/contrats/pieton.md)
 
 
 func _ready() -> void:
@@ -85,6 +86,8 @@ static func _options_de(c: Dictionary) -> Dictionary:
 		o["heure_s"] = fposmod(float(c["heure_s"]), 86400.0)
 	if c.get("meteo") is String and str(c["meteo"]) != "":
 		o["meteo"] = str(c["meteo"])
+	if c.get("perturbation") is String and str(c["perturbation"]) != "": # mode de jeu (docs/contrats/trafic.md)
+		o["perturbation"] = str(c["perturbation"])
 	return o
 
 
@@ -166,6 +169,9 @@ func _creer_session(id: String) -> void:
 	terminus = BranchementTerminus.new()
 	add_child(terminus)
 	terminus.brancher(session, audio, monde, ecran, trajets, trafic, self)
+	pieton = BranchementPieton.new()
+	add_child(pieton)
+	pieton.brancher(self)
 	WebBridge.envoyer({"type": "etat", "en_partie": true})
 
 
@@ -189,6 +195,9 @@ func _arreter() -> void:
 	if terminus != null:
 		terminus.queue_free()
 		terminus = null
+	if pieton != null:
+		pieton.queue_free()
+		pieton = null
 	audio.mettre_a_jour({"vitesse_ms": 0.0, "zone": "tunnel", "arret": true}, 0.0)
 	WebBridge.envoyer({"type": "etat", "en_partie": false})
 

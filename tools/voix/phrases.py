@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from phrases_pcc import messages_pcc
+from phrases_perturbations import messages_perturbations
 
 RACINE = Path(__file__).resolve().parents[2]
 
@@ -185,4 +186,5 @@ def catalogue():
     for i, (t, effet) in ANNONCES.items():
         c[i] = _e(t, "annonce", effet, 3, "annonce")
     c.update(messages_pcc())
+    c.update(messages_perturbations())
     return dict(sorted(c.items()))

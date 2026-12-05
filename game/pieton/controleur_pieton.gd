@@ -29,6 +29,7 @@ var cap := 0.0 # rad autour de la verticale (repère du monde) : 0 = regard vers
 var tangage := 0.0
 var lieu := "quai"
 var dans_rame := false
+var assis := false # sur un siège de quai : on ne marche pas (pousser le joystick relève)
 ## Appelé quand le piéton va passer du quai à la voie : vrai = il descend.
 var juge_descente: Callable = func() -> bool: return true
 var _distance_pas := 0.0
@@ -50,6 +51,7 @@ func placer(p_pk: float, p_x: float, p_dans_rame: bool = false, vers_pk_croissan
 	cap = atan2(-t.x, -t.z)
 	tangage = 0.0
 	_pousse = 0.0
+	assis = false
 	if dans_rame:
 		y = GeometriePieton.Y_PLANCHER
 		_changer_lieu("rame")
@@ -72,7 +74,21 @@ func pieds() -> Vector3:
 
 
 func yeux() -> Vector3:
-	return pieds() + Vector3.UP * HAUTEUR_YEUX
+	return pieds() + Vector3.UP * (BancsStation.HAUTEUR_YEUX_ASSIS if assis else HAUTEUR_YEUX)
+
+
+## S'asseoir sur un siège de quai (BancsStation) : regard vers la voie, plus de marche.
+func s_asseoir(siege: Dictionary) -> void:
+	pk = float(siege["pk"])
+	x = float(siege["x"])
+	var d := geo.ligne.droite(pk) * float(siege["face"])
+	cap = atan2(-d.x, -d.z)
+	tangage = 0.0
+	assis = true
+
+
+func se_lever() -> void:
+	assis = false
 
 
 func tourner(d_cap: float, d_tangage: float) -> void:
@@ -87,7 +103,7 @@ func marcher(p_avant: float, p_cote: float, dt: float) -> float:
 	var v := Vector2(p_cote, p_avant)
 	if v.length() > 1.0:
 		v = v.normalized()
-	if v.length() < 0.05:
+	if v.length() < 0.05 or assis:
 		_pousse = 0.0
 		return 0.0
 	var dw := (avant() * v.y + droite() * v.x) * VITESSE * dt

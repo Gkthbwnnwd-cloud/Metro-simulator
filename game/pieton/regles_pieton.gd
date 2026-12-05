@@ -21,6 +21,8 @@ static func raison_refus(s: SessionConduite) -> String:
 		return "Pour sortir, attendez que le frein de maintien soit serré, manipulateur au neutre."
 	if s.portes.en_mouvement():
 		return "Pour sortir, attendez la fin du mouvement des portes."
+	if not s.portes.fermees():
+		return "Pour sortir, fermez d'abord les portes voyageurs : on ne quitte pas la cabine portes ouvertes."
 	return ""
 
 

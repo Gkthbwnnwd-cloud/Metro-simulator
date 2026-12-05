@@ -10,7 +10,13 @@ signal reprendre
 var bouton_oui: GrosBouton
 var bouton_non: GrosBouton
 var bouton_reprendre: GrosBouton
-var mode := "" # "confirmation" ou "accident"
+signal choix(id: String)
+
+const NB_CHOIX := 6
+
+var mode := "" # "confirmation", "accident" ou "choix"
+var _choix: Array[GrosBouton] = []
+var _ids: Array[String] = []
 var _titre: Label
 var _texte: Label
 
@@ -32,10 +38,47 @@ func _ready() -> void:
 	bouton_reprendre.active.connect(valider_reprise)
 	for b in [bouton_oui, bouton_non, bouton_reprendre]:
 		add_child(b)
+	for i in NB_CHOIX:
+		var g := GrosBouton.new("", "ok")
+		g.visible = false
+		g.active.connect(_sur_choix.bind(i))
+		add_child(g)
+		_choix.append(g)
 
 
 func boutons() -> Array[Control]:
-	return [self, bouton_oui, bouton_non, bouton_reprendre]
+	var l: Array[Control] = [self, bouton_oui, bouton_non, bouton_reprendre]
+	l.append_array(_choix)
+	return l
+
+
+## Liste de choix (grille de gros boutons) : options = [[id, libellé, icône], …] ; le
+## dernier est en général « Retour ». Signal choix(id).
+func choisir(titre: String, texte: String, options: Array) -> void:
+	mode = "choix"
+	_ids.clear()
+	for i in NB_CHOIX:
+		var g: GrosBouton = _choix[i]
+		if i < options.size():
+			var o: Array = options[i]
+			g.definir(str(o[1]), str(o[2]) if o.size() > 2 else "ok")
+			_ids.append(str(o[0]))
+	_montrer(titre, texte)
+
+
+func _sur_choix(i: int) -> void:
+	if i >= _ids.size():
+		return
+	var id := _ids[i]
+	cacher()
+	choix.emit(id)
+
+
+## Choix par son identifiant (couche VoiceOver, tests).
+func choisir_id(id: String) -> void:
+	var i := _ids.find(id)
+	if mode == "choix" and i >= 0:
+		_sur_choix(i)
 
 
 func _label(t: int, c: Color) -> Label:
@@ -71,6 +114,8 @@ func _montrer(titre: String, texte: String) -> void:
 	bouton_oui.visible = mode == "confirmation"
 	bouton_non.visible = mode == "confirmation"
 	bouton_reprendre.visible = mode == "accident"
+	for i in NB_CHOIX:
+		_choix[i].visible = mode == "choix" and i < _ids.size()
 	visible = true
 	_disposer()
 	queue_redraw()
@@ -105,6 +150,16 @@ func _disposer() -> void:
 	bouton_non.size = Vector2(demi, bas.size.y)
 	bouton_oui.position = bas.position + Vector2(demi + 16.0, 0.0)
 	bouton_oui.size = Vector2(demi, bas.size.y)
+	# Choix : grille de 3 colonnes × 2 lignes sous le texte.
+	var haut := m + 56.0 + 48.0
+	var zone := Rect2(m, haut, size.x - 2.0 * m, size.y - haut - m)
+	var cw := (zone.size.x - 2.0 * 12.0) / 3.0
+	var ch := minf(96.0, (zone.size.y - 12.0) / 2.0)
+	for i in NB_CHOIX:
+		_choix[i].position = zone.position + Vector2(float(i % 3) * (cw + 12.0), float(i / 3) * (ch + 12.0))
+		_choix[i].size = Vector2(cw, ch)
+	if mode == "choix":
+		_texte.size = Vector2(size.x - 2.0 * m, 44.0)
 
 
 func _draw() -> void:

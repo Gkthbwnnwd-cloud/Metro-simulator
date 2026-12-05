@@ -1,5 +1,6 @@
 // Parcours du menu de départ de la ligne 6 (web/src/menus_depart.js), utilisé par test_menus.js :
-// ligne, sens, station, heure, météo, résumé, Commencer, Retour sur chaque écran, mémorisation.
+// ligne, sens, station, heure, météo, résumé, incidents (mode de jeu), Commencer, Retour sur
+// chaque écran, mémorisation.
 "use strict";
 
 async function boutonsEcran(page) {
@@ -65,6 +66,21 @@ async function depart(T) {
   verifier((await page.textContent("#ecran")).indexOf(phrase) >= 0, orientation + " : le résumé dit « " + phrase + " »");
   verifier((await T.voixDites()).indexOf(phrase) >= 0, orientation + " : le résumé est lu à voix haute");
   await T.auditer({ verifierFocus: true });
+  // Mode de jeu « Incidents » (perturbations) : liste, choix, retour au résumé.
+  verifier(/Incidents : Service normal/.test(await page.textContent("#bouton-incidents")), orientation + " : service normal par défaut");
+  await T.toucherId("bouton-incidents");
+  await T.attendreEcran("depart_incidents");
+  b = await boutonsEcran(page);
+  verifier(JSON.stringify(b.slice(1)) === JSON.stringify(["Service normal", "Incidents fréquents", "Ligne coupée : terminus partiel",
+    "Signal en panne", "Rame en panne devant vous", "Malaise d'un voyageur", "Signal d'alarme", "Colis suspect", "Coupure de courant"]),
+    orientation + " : incidents proposés (" + b.join(", ") + ")");
+  verifier(/Denfert-Rochereau, le demi-tour est impossible/.test(await page.textContent("#ecran")),
+    orientation + " : le menu dit franchement où le demi-tour est possible");
+  await T.auditer({ verifierFocus: true });
+  await toucherExact(T, "Ligne coupée : terminus partiel");
+  await T.attendreEcran("depart_resume");
+  verifier((await page.textContent("#ecran")).indexOf(phrase + ", incident : ligne coupée : terminus partiel") >= 0,
+    orientation + " : le résumé dit l'incident choisi");
   // Retour sur chaque écran : météo, heure, station, sens, ligne.
   for (const id of ["depart_meteo", "depart_heure", "depart_station", "depart_sens", "choix_ligne", "principal"]) {
     await T.toucherId("bouton-retour");
@@ -81,7 +97,7 @@ async function depart(T) {
   await T.toucherId("bouton-commencer-trajet");
   const d = await T.derniere("demarrer");
   verifier(d && d.trajet === "nation_denfert_rochereau" && d.station_depart === "bercy" && d.heure_s === 28800 &&
-    d.meteo === "pluie" && d.reglages && d.reglages.main, orientation + " : demarrer envoie trajet, station, heure et météo (" +
+    d.meteo === "pluie" && d.perturbation === "interruption" && d.reglages && d.reglages.main, orientation + " : demarrer envoie trajet, station, heure et météo (" +
     JSON.stringify(d && { t: d.trajet, s: d.station_depart, h: d.heure_s, m: d.meteo }) + ")");
   verifier(await T.enPartie(), orientation + " : Commencer lance la partie");
   // Rejouer depuis le bilan garde la même station, la même heure et la même météo.

@@ -26,6 +26,18 @@ const RECUL_MAX := 150.0
 var depassee: Dictionary = {} # {"indice", "nom", "r_repere"} : dernière station dépassée
 var recul := false # recul autorisé en cours
 var _repere_signale := false # arrêt après le repère déjà compté pour cet arrêt
+## Voyageurs animés (passengers/branchement_voyageurs.gd) : objet ayant restants_joueur() ->
+## int (voyageurs qui montent ou descendent encore de la rame du joueur), ou null. Le temps
+## d'arrêt s'allonge tant qu'il en reste (foule) ; la fermeture reste possible (le conducteur
+## décide : fermer sur une personne qui monte est une faute, voir PersonneMalvoyante).
+var voyageurs: Object = null
+var _attente_voyageurs := false
+
+
+func voyageurs_restants() -> int:
+	if voyageurs == null or not is_instance_valid(voyageurs) or not voyageurs.has_method("restants_joueur"):
+		return 0
+	return int(voyageurs.call("restants_joueur"))
 
 
 func _init(session: SessionConduite) -> void:
@@ -52,8 +64,17 @@ func avancer_temps(dt: float) -> void:
 	if embarquement and s.portes.ouvertes():
 		var avant := temps_arret_restant
 		temps_arret_restant = maxf(temps_arret_restant - dt, 0.0)
-		if avant > 0.0 and temps_arret_restant <= 0.0 and not arret_vise().get("dernier", false):
-			s.dire("Vous pouvez fermer les portes.", SessionConduite.PRIO_GUIDAGE, "conseil")
+		var dernier: bool = arret_vise().get("dernier", false)
+		if avant > 0.0 and temps_arret_restant <= 0.0 and not dernier:
+			if voyageurs_restants() > 0:
+				_attente_voyageurs = true # foule : on attend la fin de la montée
+				s.dire("Des voyageurs montent encore. Attendez la fin de la montée.", SessionConduite.PRIO_GUIDAGE, "conseil")
+			else:
+				s.dire("Vous pouvez fermer les portes.", SessionConduite.PRIO_GUIDAGE, "conseil")
+		elif _attente_voyageurs and temps_arret_restant <= 0.0 and voyageurs_restants() == 0:
+			_attente_voyageurs = false
+			if not dernier:
+				s.dire("Les derniers voyageurs sont montés. Vous pouvez fermer les portes.", SessionConduite.PRIO_GUIDAGE, "conseil")
 	if _fin > 0.0:
 		_fin -= dt
 		if _fin <= 0.0:
@@ -210,6 +231,7 @@ func sur_portes(etat: int, _cote: String) -> void:
 		s.son.emit("portes_fermeture")
 	elif etat == Portes.Etat.FERMEES and embarquement:
 		embarquement = false
+		_attente_voyageurs = false
 		depassee = {}
 		_passer_a(indice + 1)
 		var a := arret_vise()

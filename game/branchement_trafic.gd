@@ -95,6 +95,12 @@ func signaux_affichage() -> Array[Dictionary]:
 	return signalisation.liste_affichage()
 
 
+## État des rames pour le son et la vue à pied : voir Trafic.etat_rames() et
+## docs/contrats/trafic.md (§ État des rames). Vide avant le branchement.
+func etat_rames() -> Array[Dictionary]:
+	return trafic.etat_rames() if trafic != null else ([] as Array[Dictionary])
+
+
 ## Livrée d'une rame du trafic, stable pour un même identifiant : sur la ligne 6 roulent
 ## à la fois des rames vertes et des rames rénovées blanches et bleues (vidéos du joueur).
 static func livree_de(id: String) -> String:
@@ -104,7 +110,7 @@ static func livree_de(id: String) -> String:
 func _sur_rame_ajoutee(r: RameTrafic) -> void:
 	if not is_inside_tree():
 		return
-	var v := RameExterieure.new(livree_de(r.id))
+	var v := RameExterieure.new(livree_de(r.id), r.type)
 	v.name = r.id
 	v.contour = contour
 	conteneur.add_child(v)
@@ -129,6 +135,7 @@ func _mettre_a_jour_visuels(_delta: float) -> void:
 			if not _visuels.has(r.id):
 				continue
 		var v: RameExterieure = _visuels[r.id]
+		v.regler_portes(r.ouverture_portes, r.cote_portes)
 		v.placer(r.ligne, r.pk_tete(), r.sens, plan)
 		if audio != null:
 			var e := etat_son_rame(r, v.centre(), ecoute, plan)

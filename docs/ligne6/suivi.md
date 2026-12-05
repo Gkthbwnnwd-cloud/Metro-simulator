@@ -23,7 +23,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 
 ## Vague 3 : ligne vivante et exploitation
 - ✅ Signaux et cantons, panneaux de vitesse (TIV) · ⏳ aiguilles commandées
-- ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ⏳ perturbations, travaux, ralentissements
+- ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ✅ perturbations (voir plus bas) · ⏳ ralentissements
 - ✅ Conduite libre sans aide : pas de freinage automatique ni de limiteur ni de veille ; limite affichée pour information ; conséquences réelles (fautes au bilan, collision, déraillement en courbe ou sur aiguille, heurtoir, écran « Accident »)
 - ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
 - ✅ Son vérifié : limiteur + plafond doux, volumes lissés, polyphonie bornée, alerte si son bloqué, souffle du tunnel et joints forts à grande vitesse ; test automatique `tests/web/test_son.js`
@@ -45,13 +45,21 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Réglages web : « Désactiver VoiceOver pendant la conduite » (Oui par défaut, une seule voix), difficulté Facile / Réaliste, 5 nouveaux volumes (joints, courbes, vent, freins, rames croisées) ; radio et sécurité prioritaires dans la file des voix
 - ⏳ Sortir de la cabine : le carré rouge appelle la sortie piéton, à brancher quand `BranchementPieton` sera dans `main.gd` (bouton « Sortir » de `boutons_cabine.gd` à retirer)
 - ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
+- ✅ Rames d'en face : arrêt à quai, portes qui s'ouvrent et se ferment (sonnerie), temps d'arrêt selon l'heure ; intervalles réels selon l'heure (sources : `docs/ligne6/recherche_trafic.md`) ; rames « Hors service » vers l'atelier d'Italie (⚠️ pas Saint-Fargeau, qui sert les lignes 3, 3 bis, 7 bis) ; trains de travaux la nuit avec gyrophare ; état des rames exposé au son et à la vue à pied (`docs/contrats/trafic.md`)
+- ✅ Perturbations réalistes (menu « Incidents » : aucun, au hasard, ou un incident précis) : ligne coupée au-delà de Denfert-Rochereau → terminus partiel à Corvisart ou Place d'Italie (seules stations où le demi-tour est possible, d'après les aiguilles OSM ; ⚠️ Denfert ne le peut pas), signal en panne (marche à vue), rame en panne devant, malaise, signal d'alarme, colis suspect, coupure de courant ; radio PCC, annonces vocales, écrans de quai, partie « Incidents » au bilan, rappels du PCC nommés au bilan
+- ⚠️ Couleurs des signaux du décor pas encore liées aux cantons ; perturbations non sauvegardées ; les autres rames ne sont pas touchées par une interruption
+- ✅ Sortir de la cabine (agent PIÉTON, 12/2026) : le carré rouge fait sortir (`BranchementPieton` dans `main.gd`), petit bouton « Sortir » retiré ; bouton « Courant » à gauche du carré rouge
+- ✅ Saint-Jacques : annonce radio du PCC, personne malvoyante animée (canne blanche qui balaie, montée lente, en tête de train) ; fermer avant sa montée = faute au bilan (`fermeture_malvoyant`)
 - ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
 
 ## Vague 4 : hors de la cabine et voyageurs
-- ⏳ Sortir de la cabine à l'arrêt, joystick + regard, entrer dans les voitures, marcher dans la station
-- ⏳ Voies interdites et dangereuses : coupure du courant demandée à la radio, sinon cris et sanction
-- ⏳ Voyageurs qui montent et descendent, PMR, fauteuils, poussettes, valises, personnes âgées ; palette ; reproches radio si fermeture trop rapide
-- ⏳ Pauses avec les collègues (boire, discuter)
+- ✅ Sortir de la cabine à l'arrêt (portes fermées, frein serré, cabine verrouillée, bruits de porte et de pas), joystick à la place du manipulateur, regard au doigt, bancs, lampe, écrans d'information, souffle des rames, annonces de quai ; retour par « Entrer en cabine » ; la rame ne part pas sans le conducteur, retard compté et signalé par le PCC (`retard_pieton`)
+- ✅ Changement de cabine à pied à Nation et Denfert-Rochereau (« Cette rame ne prend plus de voyageurs », marche le long de la rame, clé, essais) ; pause au terminus : café, collègues, cahier, toilettes, repas, rappel radio et sonnerie de départ (local du personnel raconté, pas dessiné)
+- ⏳ Entrer dans les voitures voyageurs
+- ✅ Voies dangereuses : 750 V mortels sans coupure, rame qui arrive, chute du quai ; coupure du courant demandée au PCC ; niches de refuge tous les 50 m en tunnel (on s'y abrite)
+- ✅ Voyageurs animés qui attendent, descendent, montent, retiennent une porte ; affluence selon l'heure, le jour et la station ; arrivées continues ; temps d'arrêt allongé par la foule
+- ⏳ PMR en fauteuil, poussettes, valises animées ; palette
+- ✅ Pauses avec les collègues (au terminus, racontées)
 
 ## Vague 5 : jeu complet
 - ⏳ Incidents aléatoires (malaise, signal d'alarme, panne de signalisation)

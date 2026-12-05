@@ -2,11 +2,11 @@ class_name Voyageurs
 extends RefCounted
 ## Voyageurs immobiles sur les quais (pour la vie de la station) : silhouettes low-poly
 ## (jambes, manteau, tête, parfois un sac), quatre variantes de couleurs, tailles variées.
-## Une vingtaine par quai, tirés au hasard mais toujours les mêmes (graine = station + quai).
+## Huit par quai (la foule animée selon l'heure est dans passengers/), tirés au hasard mais toujours les mêmes (graine = station + quai).
 ## Un MultiMeshInstance3D par variante et par morceau : coût GPU faible, aucun sommet
 ## ajouté au maillage du morceau.
 
-const PAR_QUAI := 20
+const PAR_QUAI := 8 # flâneurs immobiles ; la foule qui attend est animée (passengers/)
 const RECUL_BORD := 1.0 # m derrière le nez du quai (bande claire et bande d'éveil)
 
 const PEAUX := [Color(0.85, 0.66, 0.52, 0.0), Color(0.55, 0.38, 0.27, 0.0), Color(0.72, 0.55, 0.42, 0.0), Color(0.36, 0.25, 0.18, 0.0)]

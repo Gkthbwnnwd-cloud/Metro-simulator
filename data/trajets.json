@@ -50,5 +50,32 @@
     "voyageurs": 300,
     "temps_arret_s": 15,
     "rame": "MP89CC_5"
+  },
+  "place_italie_denfert_rochereau": {
+    "nom": "Place d'Italie → Denfert-Rochereau",
+    "ligne": "M6",
+    "sens": 1,
+    "stations": ["place_d_italie", "corvisart", "glaciere", "saint_jacques", "denfert_rochereau"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
+  },
+  "corvisart_nation": {
+    "nom": "Corvisart → Nation",
+    "ligne": "M6",
+    "sens": -1,
+    "stations": ["corvisart", "place_d_italie", "nationale", "chevaleret", "quai_de_la_gare", "bercy", "dugommier", "daumesnil", "bel_air", "picpus", "nation"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
+  },
+  "corvisart_denfert_rochereau": {
+    "nom": "Corvisart → Denfert-Rochereau",
+    "ligne": "M6",
+    "sens": 1,
+    "stations": ["corvisart", "glaciere", "saint_jacques", "denfert_rochereau"],
+    "voyageurs": 300,
+    "temps_arret_s": 15,
+    "rame": "MP89CC_5"
   }
 }

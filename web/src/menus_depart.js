@@ -1,6 +1,8 @@
 // Menu de départ (bouton « Conduire ») : ligne, puis pour la ligne 6 le sens, la station
 // de départ, l'heure, la météo, un résumé et « Commencer ». Le dernier choix est mémorisé.
-// Commande envoyée : docs/contrats/pont_web.md (« demarrer » avec station_depart, heure_s, meteo).
+// Commande envoyée : docs/contrats/pont_web.md (« demarrer » avec station_depart, heure_s, meteo,
+// perturbation). Sur l'écran « Prêt à partir », le bouton « Incidents » choisit le mode de jeu
+// (docs/contrats/trafic.md, § Perturbations) ; sans choix : « Service normal ».
 (function () {
   "use strict";
 
@@ -34,6 +36,20 @@
     { valeur: "neige", mot: "Neige", icone: "neige", desc: "Les rails glissent beaucoup." }
   ];
 
+  // Modes de jeu : incidents (core/exploitation_perturbation.gd). « normal » par défaut.
+  M.INCIDENTS = [
+    { valeur: "normal", mot: "Service normal", icone: "train", desc: "Comme dans la vraie vie : rarement, un incident au hasard." },
+    { valeur: "hasard", mot: "Incidents fréquents", icone: "aide", desc: "Un à trois incidents au hasard pendant le trajet." },
+    { valeur: "interruption", mot: "Ligne coupée : terminus partiel", icone: "aide",
+      desc: "La ligne est coupée plus loin. Votre rame devient terminus à Place d'Italie ou à Corvisart, les seules stations du jeu où le demi-tour est possible : les voyageurs descendent, puis vous faites demi-tour. À Denfert-Rochereau, le demi-tour est impossible." },
+    { valeur: "signal_panne", mot: "Signal en panne", icone: "aide", desc: "Arrêt au signal, appel du PCC, puis marche à vue à 15 kilomètres heure." },
+    { valeur: "rame_panne", mot: "Rame en panne devant vous", icone: "aide", desc: "Attente au signal derrière une rame immobilisée." },
+    { valeur: "malaise", mot: "Malaise d'un voyageur", icone: "aide", desc: "À quai : prévenir le PCC, garder la rame, attendre les secours." },
+    { valeur: "signal_alarme", mot: "Signal d'alarme", icone: "aide", desc: "Continuer jusqu'à la station, aller voir, réarmer, rendre compte." },
+    { valeur: "colis_suspect", mot: "Colis suspect", icone: "aide", desc: "Une station est fermée : la traverser sans s'arrêter, à 30 kilomètres heure." },
+    { valeur: "coupure_courant", mot: "Coupure de courant", icone: "aide", desc: "Plus de traction : arrêter le train et attendre le retour du courant." }
+  ];
+
   let choix = {}; // départ en cours de choix : { ligne, trajet, station, heure, meteo }
 
   function trouver(liste, cle, v) { return liste.filter(function (x) { return x[cle] === v; })[0]; }
@@ -48,13 +64,18 @@
       trouver(M.METEOS, "valeur", c.meteo));
   };
 
-  // « Départ de Bercy vers Place d'Italie, 8 h, pluie »
+  // Mode d'incidents choisi (« normal » si absent ou inconnu : anciens départs mémorisés).
+  function incident(c) { return trouver(M.INCIDENTS, "valeur", c && c.incidents) || M.INCIDENTS[0]; }
+
+  // « Départ de Bercy vers Place d'Italie, 8 h, pluie » (+ « , incident : … » hors service normal)
   M.texteDepart = function (c) {
     const h = trouver(M.HEURES, "valeur", c.heure);
     const m = trouver(M.METEOS, "valeur", c.meteo);
+    const i = incident(c);
     return "Départ de " + station(c).nom + " vers " + sens(c).vers + ", " +
       (h.valeur === "maintenant" ? "maintenant" : h.mot) + ", " +
-      (m.valeur === "saison" ? "météo selon la saison" : m.mot.toLowerCase());
+      (m.valeur === "saison" ? "météo selon la saison" : m.mot.toLowerCase()) +
+      (i.valeur === "normal" ? "" : ", incident : " + i.mot.toLowerCase());
   };
 
   // Météo « Selon la saison » : le temps habituel du mois (le même toute la journée).
@@ -149,7 +170,19 @@
     const texte = M.texteDepart(choix) + ".";
     E.afficher({ id: "depart_resume", titre: "Prêt à partir", retour: M.departMeteo,
       contenu: [E.para(texte, "lu texte-fort"), E.grille([E.bouton({ icone: "jouer", mot: "Commencer",
-        classe: "principal enorme-btn", id: "bouton-commencer-trajet", action: M.commencerDepart })])] });
+        classe: "principal enorme-btn", id: "bouton-commencer-trajet", action: M.commencerDepart }),
+      E.bouton({ icone: "aide", mot: "Incidents : " + incident(choix).mot, id: "bouton-incidents",
+        desc: "Choisir un incident à vivre pendant le trajet.", action: M.departIncidents })])] });
+  };
+
+  // Mode de jeu : service normal, incidents fréquents ou un incident précis.
+  M.departIncidents = function () {
+    E.afficher({ id: "depart_incidents", titre: "Quels incidents ?", retour: M.departResume,
+      contenu: [E.para("Chaque incident suit la vraie procédure : radio du PCC, annonces aux voyageurs, bilan.", "lu"),
+        E.grille(boutons(M.INCIDENTS, incident(choix).valeur, "aide", function (v) {
+          memoriser("incidents", v);
+          M.departResume();
+        }), "deux")] });
   };
 
   // Envoie la commande « demarrer » avec la station, l'heure (en secondes) et la météo.
@@ -159,7 +192,8 @@
       maintenant.getHours() * 3600 + maintenant.getMinutes() * 60 : choix.heure;
     const meteo = choix.meteo === "saison" ? M.meteoSelonSaison(maintenant) : choix.meteo;
     S.ecrireDernierDepart(choix);
-    P().demarrer(choix.trajet, { station_depart: choix.station, heure_s: heure, meteo: meteo });
+    P().demarrer(choix.trajet, { station_depart: choix.station, heure_s: heure, meteo: meteo,
+      perturbation: incident(choix).valeur });
   };
 
   // Nom lisible d'un trajet (bilan).
