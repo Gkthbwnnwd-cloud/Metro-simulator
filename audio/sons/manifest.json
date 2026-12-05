@@ -2,8 +2,8 @@
   "aiguille_choc_air_libre.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.43,
-    "echantillons": 13760,
+    "duree_s": 0.33,
+    "echantillons": 10560,
     "frequence": 32000,
     "gain_db": -1.0,
     "niveau_tel_dbfs": -13.59
@@ -15,7 +15,7 @@
     "echantillons": 44160,
     "frequence": 32000,
     "gain_db": -1.0,
-    "niveau_tel_dbfs": -11.32
+    "niveau_tel_dbfs": -11.53
   },
   "aiguille_choc_tunnel.wav": {
     "boucle": false,
@@ -24,7 +24,7 @@
     "echantillons": 34560,
     "frequence": 32000,
     "gain_db": -1.0,
-    "niveau_tel_dbfs": -9.24
+    "niveau_tel_dbfs": -9.93
   },
   "alerte.wav": {
     "boucle": false,
@@ -206,7 +206,7 @@
     "echantillons": 13120,
     "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -11.04
+    "niveau_tel_dbfs": -11.71
   },
   "joint_piste_station.wav": {
     "boucle": false,
@@ -215,7 +215,7 @@
     "echantillons": 40320,
     "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -11.82
+    "niveau_tel_dbfs": -12.04
   },
   "joint_piste_tranchee.wav": {
     "boucle": false,
@@ -224,7 +224,7 @@
     "echantillons": 19520,
     "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -11.38
+    "niveau_tel_dbfs": -12.11
   },
   "joint_piste_tunnel.wav": {
     "boucle": false,
@@ -233,7 +233,7 @@
     "echantillons": 30720,
     "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -12.04
+    "niveau_tel_dbfs": -12.61
   },
   "joint_piste_viaduc.wav": {
     "boucle": false,
@@ -242,7 +242,7 @@
     "echantillons": 29120,
     "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -10.46
+    "niveau_tel_dbfs": -10.7
   },
   "joint_rail.wav": {
     "boucle": false,

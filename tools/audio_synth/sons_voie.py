@@ -112,15 +112,22 @@ def _lieu_ponctuel(sec: np.ndarray, nom: str, lieu: str) -> np.ndarray:
 # le choc réel est un peu adouci (passe-bas 4,5 kHz).
 JOINT = ("bsb_3040", 125.875, 126.235)
 AIGUILLE_SOUTERRAIN = ("bsb_3040", 30.47, 30.95)
-AIGUILLE_AIR_LIBRE = ("fs_698204", 12.52, 12.90)
+AIGUILLE_AIR_LIBRE = ("fs_698204", 12.52, 12.80)
 FREQ_VOIE = 32000      # courts extraits mono à 32 kHz (mémoire de l'iPhone)
 
 
-def _choc_reel(extrait_src, aigu: float) -> np.ndarray:
-    """Extrait réel d'un choc : passe-haut 40 Hz, passe-bas doux, fondus courts."""
+def _choc_reel(extrait_src, aigu: float, tau: float) -> np.ndarray:
+    """Extrait réel d'un choc : passe-haut 40 Hz, passe-bas (4e ordre), puis enveloppe qui
+    suit la décroissance naturelle du choc (constante `tau` s après la pointe) : le bruit de
+    roulement enregistré autour s'éteint avec le choc au lieu de s'arrêter net (le jeu a déjà
+    son propre roulement)."""
     ident, a, b = extrait_src
     x = adoucir(extrait(charger(ident, 44100), a, b), aigu=aigu, grave=40)
-    return fondu(x, 0.002, 0.06)
+    x = filtrer(x, passe_bande(None, aigu, 4))
+    t = temps(len(x))
+    tp = t[int(np.argmax(np.abs(x)))] + 0.004
+    x = x * np.where(t < tp, 1.0, np.exp(-np.maximum(t - tp, 0.0) / tau))
+    return fondu(x, 0.002, 0.03)
 
 
 def _desc_lieu(lieu: str) -> str:
@@ -134,12 +141,13 @@ def _desc_lieu(lieu: str) -> str:
 
 def _joint(lieu):
     def fabrique():
-        y = _lieu_ponctuel(_choc_reel(JOINT, 4500.0), "joint_piste", lieu)
+        y = _lieu_ponctuel(_choc_reel(JOINT, 4500.0, 0.07), "joint_piste", lieu)
         ident, a, b = JOINT
         return fondu(y, 0.0005, 0.03), {
             "boucle": False, "gain_db": 0.0, "frequence": FREQ_VOIE,
             "sources": [reference(ident, a, b, "un choc de joint (roues en acier, en tunnel), "
                                   "mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), "
+                                  "bruit de fond éteint avec le choc (enveloppe 0,07 s), "
                                   "fondus ; " + _desc_lieu(lieu))]}
     return fabrique
 
@@ -147,14 +155,16 @@ def _joint(lieu):
 def _aiguille(lieu):
     def fabrique():
         src = AIGUILLE_AIR_LIBRE if lieu == "air_libre" else AIGUILLE_SOUTERRAIN
-        y = _lieu_ponctuel(_choc_reel(src, 7000.0), "aiguille_choc", lieu)
+        y = _lieu_ponctuel(_choc_reel(src, 5000.0 if lieu == "air_libre" else 7000.0, 0.12), "aiguille_choc", lieu)
         ident, a, b = src
         quoi = ("roues de tramway sur une aiguille, à l'air libre" if lieu == "air_libre"
                 else "roues en acier d'une rame de Paris sur un appareil de voie, en tunnel")
         return fondu(y, 0.0003, 0.04), {
             "boucle": False, "gain_db": -1.0, "frequence": FREQ_VOIE,
             "sources": [reference(ident, a, b, f"un choc ({quoi}), mono, passe-bande "
-                                  "40-7 000 Hz, fondus ; " + _desc_lieu(lieu))]}
+                                  f"40-{'5 000' if lieu == 'air_libre' else '7 000'} Hz, bruit de "
+                                  "fond éteint avec le choc (enveloppe 0,12 s), fondus ; "
+                                  + _desc_lieu(lieu))]}
     return fabrique
 
 

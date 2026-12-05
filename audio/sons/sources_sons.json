@@ -6,13 +6,13 @@
         "auteur": "alexdarek (Freesound)",
         "extrait_s": [
           12.52,
-          12.9
+          12.8
         ],
         "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
         "licence": "CC0 1.0",
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "materiel": "tramway qui part du terminus et franchit lentement une aiguille, à l'air libre, Tascam DR100 Mk3",
-        "modifications": "un choc (roues de tramway sur une aiguille, à l'air libre), mono, passe-bande 40-7 000 Hz, fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
+        "modifications": "un choc (roues de tramway sur une aiguille, à l'air libre), mono, passe-bande 40-5 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
         "titre": "Tram passing through the switch",
         "url": "https://freesound.org/people/alexdarek/sounds/698204/"
       }
@@ -32,7 +32,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
+        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -52,7 +52,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
+        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -361,7 +361,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -381,7 +381,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -401,7 +401,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), fondus ; échos courts des deux murs ajoutés par calcul",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; échos courts des deux murs ajoutés par calcul",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -421,7 +421,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
@@ -441,7 +441,7 @@
         "licence": "CC0 1.0",
         "licence_url": "https://bigsoundbank.com/licenses.html",
         "materiel": "rame ancienne du métro de Paris (roues en acier), intérieur, en tunnel, Neumann KM184 ORTF : joints de rail et appareils de voie",
-        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), fondus ; vibration du tablier métallique (modes 58-415 Hz) et échos des façades ajoutés par calcul",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; vibration du tablier métallique (modes 58-415 Hz) et échos des façades ajoutés par calcul",
         "titre": "Old metro interior",
         "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
