@@ -68,6 +68,13 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ⏳ Performances iPhone, mode qualité réduite, sauvegarde automatique (existante, à étendre)
 - ⏳ Accessibilité complète vérifiée (VoiceOver, contraste, voix) sur toutes les nouveautés
 
+## Corrections de l'agent BUGS (5 décembre 2026, `docs/ligne6/recherche_bugs.md`)
+- ✅ Plantage en conduite (retour au menu d'accueil sur iPhone = page rechargée par Safari, mémoire) : chaque phrase de voix restait décodée en mémoire (bogue Godot 4.7) ; la voix joue désormais en flux, qualité « auto » plafonnée à « normal » sur téléphone
+- ✅ Demi-tour à l'arrêt au terminus partiel (perturbation « interruption ») : erreur de script à chaque image corrigée (core/exploitation.gd) ; essai fumée aller-retour + demi-tour (`tests/unit/test_fumee_trajet.gd`, `tests/fumee/trajet_complet.gd`)
+- ✅ Une seule voix : plus de clip pendant que la synthèse parle encore ; aucun texte dit deux fois de suite
+- ✅ Portes fermables quand le joueur veut : plus d'attente imposée, plus de faute ni de rappel liés aux voyageurs (Saint-Jacques reste une scène)
+- ⚠️ Bruitages (audio/**, agent SON) encore décodés en mémoire (borné, ~110 Mo mesurés) : à alléger si des plantages persistent
+
 ## Demandes au joueur (photos / sons qu'il peut faire)
 - Vidéo de la traversée du pont de Bercy (deux sens), sièges de Daumesnil / Bel-Air / Place d'Italie, sorties sur les quais, carreaux de Nation
 - Sons MP89CC sur la ligne 6 (mode d'emploi : `docs/ligne6/ajouter_mes_sons.md`) : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements
