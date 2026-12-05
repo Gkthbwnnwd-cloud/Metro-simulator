@@ -21,6 +21,11 @@ Légende : **bloquant** (empêche de jouer), **gênant**, **mineur**.
 
 | # | Description | Correction |
 |---|---|---|
+| C13 | Plantage en conduite sur iPhone (retour au menu d'accueil) : mémoire des voix décodées jamais libérée. | Voix en flux, qualité auto plafonnée sur téléphone (test ajouté). |
+| C14 | Erreur de script à chaque image pendant un demi-tour au terminus partiel. | Indices bornés au trajet tronqué (tests ajoutés). |
+| C15 | Deux voix en même temps (clip + synthèse) et textes répétés. | File unique, chien de garde sûr, dédoublonnage (tests ajoutés). |
+| C16 | Attente imposée aux portes et fautes liées aux voyageurs. | Supprimées à la demande du joueur. |
+| C17 | Rame immobile sans un mot au cran T1 dans la rampe de 39 ‰ (Bercy → Quai de la Gare). | Le jeu dit de prendre un cran plus fort (test ajouté). |
 | C12 | Départ de Nation : aplat brun sur la moitié gauche de la vue (massif de l'escalier de bout de quai trop large). | Massif réduit à la largeur de l'escalier ; test de vue cabine dégagée à chaque arrêt souterrain, deux sens. |
 | C1 | Le sous-titre de la voix couvrait toute la vue 3D (hauteur non bornée au premier affichage). | Hauteur limitée à 3 lignes, collé en bas. |
 | C2 | « Limitation à … dans … mètres » répété à chaque image : la voix était saturée et le guidage arrivait trop tard. | Annonce unique par limitation (test ajouté). |

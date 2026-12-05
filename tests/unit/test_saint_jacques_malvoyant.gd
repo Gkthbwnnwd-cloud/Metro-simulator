@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Personne malvoyante à Saint-Jacques (passengers/personne_malvoyante.gd) : elle laisse
-## descendre, avance lentement en balayant avec sa canne, repère la porte, monte ; fermer
-## avant qu'elle soit à bord = faute ; attendre = aucune faute.
+## descendre, avance lentement en balayant avec sa canne, repère la porte, monte. Simple scène
+## (demande du joueur du 05/12/2026) : fermer avant sa montée n'est ni une faute ni un blocage.
 
 const DT := 1.0 / 30.0
 
@@ -69,28 +69,34 @@ func test_attendre_sa_montee_aucune_faute() -> void:
 	verifier(p0.distance_to(Vector2(0, 0)) > 0.0, "position initiale lue")
 
 
-func test_fermer_trop_tot_est_une_faute() -> void:
+func test_fermer_avant_sa_montee_sans_faute() -> void:
 	var sc := _scene()
 	var s: SessionConduite = sc[0]
 	var geo: GeometriePieton = sc[1]
 	var vq: VoyageursQuai = sc[2]
-	var fautes: Array = []
-	vq.fermeture_sur_malvoyant.connect(func(id: String) -> void:
-		fautes.append(id)
-		s.consequences.faute(BranchementVoyageurs.FAUTE_MALVOYANT, "test"))
+	var b := BranchementVoyageurs.new()
+	b.session = s
+	b.vq = vq
+	vq.fermeture_sur_malvoyant.connect(b._sur_fermeture_malvoyant)
+	vq.porte_retenue.connect(b._sur_porte_retenue)
 	for i in int(5.0 / DT):
 		vq.avancer(DT, _rame(geo, true))
-	verifier(vq.restants("joueur") > 0, "elle n'est pas encore montée après 5 s")
-	verifier(not vq.malvoyant.est_montee(), "pas montée")
-	vq.avancer(DT, _rame(geo, false)) # le conducteur ferme
-	verifier_egal(fautes, ["joueur"], "faute : portes fermées trop tôt")
-	verifier(BranchementVoyageurs.FAUTE_MALVOYANT in s.erreurs, "faute comptée au bilan")
-	verifier(Bilan.NOMS_ERREURS.has(BranchementVoyageurs.FAUTE_MALVOYANT), "faute nommée au bilan")
+	verifier(not vq.malvoyant.est_montee(), "pas encore montée après 5 s")
+	s.portes.etat = Portes.Etat.OUVERTES
+	s.arrets.embarquement = true
+	s.arrets.temps_arret_restant = 10.0
+	s.commande_portes() # le conducteur ferme quand il veut
+	verifier(not s.portes.ouvertes(), "la fermeture n'est pas bloquée")
+	vq.avancer(DT, _rame(geo, false))
+	verifier(s.erreurs.is_empty(), "aucune faute au bilan")
+	var lignes := JSON.stringify(Bilan.lignes(s))
+	verifier(not "malvoyante" in lignes, "rien sur la personne malvoyante au bilan")
+	b.free()
 	var a: Dictionary = vq.malvoyant.agent
 	verifier_egal(str(geo.sol(float(a["pk"]), float(a["x"]))["type"]), "quai", "elle a reculé sur le quai, en sécurité")
 
 
-func test_gestion_arrets_ne_dit_pas_fermer_avant_sa_montee() -> void:
+func test_gestion_arrets_n_impose_aucune_attente() -> void:
 	var sc := _scene()
 	var s: SessionConduite = sc[0]
 	var geo: GeometriePieton = sc[1]
@@ -107,7 +113,7 @@ func test_gestion_arrets_ne_dit_pas_fermer_avant_sa_montee() -> void:
 	for i in int(4.0 / DT):
 		s.avancer(DT)
 		vq.avancer(DT, _rame(geo, true))
-	verifier(not dits.has("Vous pouvez fermer les portes."), "pas de « fermer » tant qu'elle monte")
+	verifier(not dits.any(func(t: String) -> bool: return "Attendez" in t or "montent encore" in t), "aucune attente imposée")
 
 
 class Porteur:

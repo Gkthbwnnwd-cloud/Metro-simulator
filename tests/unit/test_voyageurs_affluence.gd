@@ -94,7 +94,8 @@ func test_foule_allonge_le_temps_d_arret() -> void:
 	verifier(float(temps[8.5]) > float(temps[22.5]) + 3.0, "pointe : arrêt plus long (%.0f s contre %.0f s)" % [temps[8.5], temps[22.5]])
 
 
-func test_gestion_arrets_attend_la_fin_de_la_montee() -> void:
+## Demande du joueur du 05/12/2026 : la foule ne retient plus la rame ; fermeture quand il veut.
+func test_foule_ne_bloque_pas_la_fermeture() -> void:
 	var s: SessionConduite = Fab.session()
 	var dits: Array[String] = []
 	s.message.connect(func(t: String, _p: int, _c: String) -> void: dits.append(t))
@@ -105,11 +106,9 @@ func test_gestion_arrets_attend_la_fin_de_la_montee() -> void:
 	s.portes.etat = Portes.Etat.OUVERTES
 	s.arrets.temps_arret_restant = 1.0
 	Fab.avancer(s, 2.0)
-	verifier(dits.any(func(t: String) -> bool: return "montent encore" in t), "foule : on attend la fin de la montée")
-	verifier(not dits.any(func(t: String) -> bool: return t == "Vous pouvez fermer les portes."), "pas encore « fermer »")
-	faux.n = 0
-	Fab.avancer(s, 0.5)
-	verifier(dits.any(func(t: String) -> bool: return "derniers voyageurs" in t), "puis : vous pouvez fermer")
+	verifier(not dits.any(func(t: String) -> bool: return "montent encore" in t), "aucune attente de la foule")
+	s.commande_portes()
+	verifier(not s.portes.ouvertes(), "fermeture possible avec des voyageurs qui montent encore")
 
 
 class FauxVoyageurs:

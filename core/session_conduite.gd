@@ -62,6 +62,8 @@ var erreurs: Array[String] = []
 var _attentes: Dictionary = {} # clé → temps restant avant de pouvoir répéter un message
 var _baisse_annoncee := -1.0
 var _derniere_limite := -1.0
+## Temps passé immobile avec de la traction (cran trop faible dans une rampe) : on le dit.
+var _immobile_en_traction := 0.0
 
 
 func _init(p_trajet: Trajet, p_spec: TrainSpec) -> void:
@@ -83,7 +85,7 @@ func demarrer() -> void:
 	if trajet.voyageurs <= 0: # rame vide (mode Garage et dépôt, agent Aiguilles)
 		dire("Vous êtes à quai à %s, rame vide, sans voyageurs. Fermez les portes, puis suivez la consigne de manœuvre." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
 	else:
-		dire("Vous êtes à quai à %s. Les voyageurs montent. Quand le temps d'arrêt est fini, fermez les portes, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
+		dire("Vous êtes à quai à %s. Les voyageurs montent. Fermez les portes quand vous voulez, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
 
 
 func vitesse_kmh() -> float:
@@ -122,6 +124,8 @@ func relacher_manipulateur() -> void:
 func commande_portes() -> void:
 	if bloquee():
 		return
+	# Plus de « portes fermées trop tôt » (demande du joueur) : seule une retenue ordonnée par
+	# le PCC (régulation) est rappelée par la radio (core/radio_pcc.gd).
 	if portes.ouvertes() and arrets.temps_arret_restant > 0.5 and not arrets.arret_vise().get("dernier", false):
 		evenement.emit("portes_trop_tot", {"restant_s": arrets.temps_arret_restant})
 	arrets.commande_portes()
@@ -183,6 +187,14 @@ func avancer(dt: float) -> void:
 	_gerer_urgence()
 	var etait_en_marche := not dyn.est_arrete()
 	dyn.avancer(dt, trajet.pente(dyn.position))
+	# Cran de traction trop faible pour démarrer dans une rampe (ex. 39 ‰ vers le viaduc de
+	# Quai de la Gare : T1 ne suffit pas) : la rame reste immobile sans bruit, il faut le dire.
+	if manip.traction() > 0.0 and dyn.traction_autorisee and dyn.est_arrete() and not dyn.urgence:
+		_immobile_en_traction += dt
+		if _immobile_en_traction > 3.0:
+			dire_une_fois("La rame ne démarre pas dans la rampe : prenez un cran de traction plus fort.", PRIO_GUIDAGE, "rampe", 20.0)
+	else:
+		_immobile_en_traction = 0.0
 	_annoncer_limites()
 	consequences.avancer()
 	if termine:

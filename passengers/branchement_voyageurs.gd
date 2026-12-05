@@ -3,7 +3,9 @@ extends Node
 ## Voyageurs animés de la station où se trouve le joueur (VoyageursQuai + VueVoyageurs) :
 ## branchés sur la rame du joueur (portes, temps d'arrêt allongé par la foule via
 ## GestionArrets.voyageurs), sur les rames du trafic arrêtées à quai (agent Trafic) et sur
-## la personne malvoyante de Saint-Jacques (annonce radio du PCC, faute si fermeture trop tôt).
+## la personne malvoyante de Saint-Jacques (une scène : information du PCC, ni faute ni attente).
+## Demande du joueur du 05/12/2026 : les portes se ferment quand il veut ; les voyageurs montent
+## et descendent pendant l'ouverture, c'est tout (aucun blocage, aucune faute au bilan).
 ## Créé par game/branchement_pieton.gd (aucun changement de game/main.gd).
 
 const ID_JOUEUR := "joueur"
@@ -140,7 +142,7 @@ func _annoncer_malvoyant() -> void:
 	if malvoyant_annonce or malvoyant_servi.has(session.trajet.id) or session.arrets.distance_repere() > ANNONCE_MALVOYANT_M:
 		return
 	malvoyant_annonce = true
-	_radio("Train 6 12, ici le PCC. Information pour Saint-Jacques : une personne malvoyante, avec une canne blanche, attend sur le quai, en tête de train. Soyez attentif à la montée, et ne fermez les portes qu'une fois qu'elle est à bord. Répondez Bien reçu.", true)
+	_radio("Train 6 12, ici le PCC. Information pour Saint-Jacques : une personne malvoyante, avec une canne blanche, attend sur le quai, en tête de train.", false)
 
 
 func _suivre_malvoyant() -> void:
@@ -150,35 +152,26 @@ func _suivre_malvoyant() -> void:
 	_etat_malvoyant = m.etat
 	match m.etat:
 		"avance":
-			Voix.dire("La personne à la canne blanche laisse descendre les voyageurs, puis s'avance lentement vers la porte de la voiture %d en balayant le sol avec sa canne. Attendez qu'elle soit montée." % m.voiture, 1, "malvoyant")
+			Voix.dire("La personne à la canne blanche laisse descendre les voyageurs, puis s'avance lentement vers la porte de la voiture %d en balayant le sol avec sa canne." % m.voiture, 1, "malvoyant")
 		"reperage":
 			Voix.dire("Elle repère le bord de la porte avec sa canne.", 1, "malvoyant")
 
 
 func _sur_malvoyant_monte(train_id: String, voiture: int) -> void:
 	if train_id == ID_JOUEUR:
-		Voix.dire("La personne malvoyante est montée dans la voiture %d. Vous pouvez fermer les portes." % voiture, 1, "malvoyant")
+		Voix.dire("La personne malvoyante est montée dans la voiture %d." % voiture, 1, "malvoyant")
 
 
-func _sur_fermeture_malvoyant(train_id: String) -> void:
-	if train_id != ID_JOUEUR:
-		return
-	session.consequences.faute(FAUTE_MALVOYANT, "Faute : vous avez fermé les portes alors que la personne malvoyante n'était pas montée. Elle a dû reculer. Attendez toujours qu'elle soit à bord.")
-	var r := LiaisonsPieton.radio(principal, session)
-	var texte := "Train 6 12, ici le PCC. Vous avez fermé les portes devant la personne à la canne blanche, elle n'a pas pu monter. On attend toujours qu'une personne malvoyante soit à bord avant de fermer."
-	if r != null and r.has_method("rappel"):
-		r.call("rappel", "malvoyant", [], texte)
-	else:
-		_radio(texte, false)
+## Portes fermées avant sa montée : elle recule et prendra la rame suivante. Ni faute, ni
+## rappel du PCC (demande du joueur du 05/12/2026).
+func _sur_fermeture_malvoyant(_train_id: String) -> void:
+	pass
 
 
-func _sur_porte_retenue(train_id: String, voiture: int) -> void:
-	if train_id != ID_JOUEUR:
-		return
-	var p := session.portes
-	if p.etat == Portes.Etat.SONNERIE or p.etat == Portes.Etat.FERMETURE:
-		p.minuterie += 2.0
-	Voix.dire("Un voyageur retient la porte de la voiture %d. La fermeture est retardée." % voiture, 1, "porte_retenue")
+## Un retardataire se glisse à bord pendant la sonnerie : seulement visible, la fermeture
+## n'est plus retardée (aucune attente imposée, demande du joueur du 05/12/2026).
+func _sur_porte_retenue(_train_id: String, _voiture: int) -> void:
+	pass
 
 
 func _radio(texte: String, reponse: bool) -> void:

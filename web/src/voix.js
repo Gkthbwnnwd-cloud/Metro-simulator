@@ -95,6 +95,9 @@
       4000 + Math.round(t.length * 95 / debit));
     const interrompre = opts.interrompre !== false;
     function lancer() {
+      // Coupé pendant le petit délai (ex. le jeu démarre juste après la lecture d'un menu) :
+      // ne pas parler quand même, sinon cette voix s'ajoute à celle du jeu.
+      if (termine) return;
       try {
         if (synthese.paused) synthese.resume();
         synthese.speak(u);

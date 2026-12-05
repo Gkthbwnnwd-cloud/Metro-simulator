@@ -215,10 +215,10 @@ func _surveiller_signal(dt: float) -> void:
 func sur_evenement(nom: String, d: Dictionary) -> void:
 	match nom:
 		"portes_trop_tot":
+			# Fermer avant l'heure n'est plus une faute (demande du joueur du 05/12/2026) :
+			# seule la retenue ordonnée par le PCC est rappelée.
 			if retenue_en_cours:
 				rappel("retenue", ["pcc_restez_quai"])
-			else:
-				rappel("portes", ["pcc_portes_vite"])
 		"traction_portes":
 			rappel("depart_portes", ["pcc_depart_portes"])
 		"survitesse":

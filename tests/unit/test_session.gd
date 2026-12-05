@@ -56,12 +56,16 @@ func test_depart_portes_ouvertes_bloque() -> void:
 	verifier(messages.any(func(m): return "traction est bloquée" in m), "explication donnée")
 
 
-func test_fermeture_trop_tot_expliquee() -> void:
+## Demande du joueur du 05/12/2026 : fermer les portes quand il veut, sans attente imposée.
+func test_fermeture_quand_on_veut() -> void:
 	var s := Fab.session()
 	_ecouter(s)
 	s.commande_portes()
-	verifier(s.portes.ouvertes(), "les portes restent ouvertes pendant le temps d'arrêt")
-	verifier(messages.any(func(m): return "Attendez encore" in m), "le joueur sait combien de temps attendre")
+	verifier(not s.portes.ouvertes(), "fermeture tout de suite, pendant le temps d'arrêt")
+	verifier(not messages.any(func(m): return "Attendez encore" in m or "montent encore" in m), "aucune attente demandée")
+	Fab.avancer(s, 10.0)
+	verifier(s.portes.fermees(), "portes fermées")
+	verifier(s.erreurs.is_empty(), "aucune faute")
 
 
 func test_trajet_complet() -> void:

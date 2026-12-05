@@ -104,6 +104,8 @@ static func executer(principal: Node, c: Dictionary) -> void:
 		"pause":
 			if principal.has_method("_sur_pause_demandee"):
 				principal.call("_sur_pause_demandee")
+		"terminus", "changer_cabine", "changer_sens", "terminer_service", "demander_aiguille", "confirmer_aiguille":
+			pass # faites par game/branchement_terminus.gd, branché lui aussi sur WebBridge.commande
 		_:
 			push_warning("Commande de conduite inconnue : " + str(c))
 
