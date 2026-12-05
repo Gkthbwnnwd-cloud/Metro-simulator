@@ -97,7 +97,8 @@ func _passer_aiguille_deviee(vitesse_ms: float) -> SessionConduite:
 	var s := Fab.session()
 	var bt := BranchementTerminus.new()
 	bt.brancher(s, null, null, null, {}, null, null)
-	bt.aiguilles = Aiguilles.creer([{"pk": 560.0, "type": "simple", "voie": 1, "cote": "droite", "pointe": "sens1"}])
+	# Pointe tournée vers l'arrière (sens2) : la rame la prend en talon, venant de la voie principale.
+	bt.aiguilles = Aiguilles.creer([{"pk": 560.0, "type": "simple", "voie": 1, "cote": "droite", "pointe": "sens2"}])
 	bt.aiguilles.forcer("A1", "deviee")
 	s.dyn.vitesse = vitesse_ms
 	bt.pas(1.0 / 60.0)

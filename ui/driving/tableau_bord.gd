@@ -15,7 +15,7 @@ const VOYANTS: Array[Dictionary] = [
 	{"cle": "urgence", "lettre": "U", "nom": "Urgence", "couleur": Color(0.45, 0.0, 0.0)},
 	{"cle": "traction_coupee", "lettre": "T", "nom": "Traction coupée", "couleur": Color(1, 1, 1)},
 	{"cle": "radio", "lettre": "R", "nom": "Radio", "couleur": Color(0.55, 0.8, 1.0)},
-	{"cle": "aiguille", "lettre": "A", "nom": "Aiguille en position, confirmée", "couleur": Color(1.0, 0.824, 0.0)},
+	{"cle": "aiguille", "lettre": "A", "nom": "Aiguille en position, itinéraire tracé", "couleur": Color(1.0, 0.824, 0.0)},
 ]
 const ETEINT := Color(0.55, 0.55, 0.55)
 

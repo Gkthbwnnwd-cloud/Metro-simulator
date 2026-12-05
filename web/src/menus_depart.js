@@ -3,6 +3,9 @@
 // Commande envoyée : docs/contrats/pont_web.md (« demarrer » avec station_depart, heure_s, meteo,
 // perturbation). Sur l'écran « Prêt à partir », le bouton « Incidents » choisit le mode de jeu
 // (docs/contrats/trafic.md, § Perturbations) ; sans choix : « Service normal ».
+// Mode « Garage et dépôt » (agent AIGUILLES) : manœuvres de rame vide sur de vraies aiguilles de
+// la ligne 6 (data/trajets.json, champ « manoeuvre »), heure et météo, puis « Commencer ».
+// Ce choix n'est pas mémorisé (aucune nouvelle clé de stockage).
 (function () {
   "use strict";
 
@@ -48,6 +51,14 @@
     { valeur: "signal_alarme", mot: "Signal d'alarme", icone: "aide", desc: "Continuer jusqu'à la station, aller voir, réarmer, rendre compte." },
     { valeur: "colis_suspect", mot: "Colis suspect", icone: "aide", desc: "Une station est fermée : la traverser sans s'arrêter, à 30 kilomètres heure." },
     { valeur: "coupure_courant", mot: "Coupure de courant", icone: "aide", desc: "Plus de traction : arrêter le train et attendre le retour du courant." }
+  ];
+
+  // Manœuvres du mode « Garage et dépôt » (trajets de data/trajets.json avec « manoeuvre »).
+  M.MANOEUVRES = [
+    { valeur: "manoeuvre_atelier_italie", mot: "Rentrer à l'atelier d'Italie", icone: "train",
+      desc: "Rame vide, de Place d'Italie : mettre l'aiguille A8 en position déviée et entrer dans le raccordement de l'atelier, à 30 kilomètres heure au plus." },
+    { valeur: "manoeuvre_demi_tour_italie", mot: "Demi-tour à Place d'Italie", icone: "sens",
+      desc: "Rame vide, de Nationale : arrêt à Place d'Italie, changement de cabine, puis bretelle A6 déviée pour revenir sur l'autre voie." }
   ];
 
   let choix = {}; // départ en cours de choix : { ligne, trajet, station, heure, meteo }
@@ -116,6 +127,8 @@
     const liste = [l6, E.bouton({ icone: "train", mot: "Ligne 1 : prototype", id: "bouton-ligne-1",
       desc: "Château de Vincennes, Bérault et Saint-Mandé.",
       action: function () { memoriser("ligne", "M1"); M.trajetsLigne1(); } })];
+    liste.push(E.bouton({ icone: "train", mot: "Garage et dépôt", id: "bouton-depot",
+      desc: "Manœuvres sur les aiguilles de la ligne 6 : atelier d'Italie, demi-tour.", action: M.depotChoix }));
     if (M.departValide(choix)) {
       liste.push(E.bouton({ icone: "reprendre", mot: "Même départ que la dernière fois", id: "bouton-meme-depart",
         desc: M.texteDepart(choix) + ".", action: M.departResume }));
@@ -194,6 +207,55 @@
     S.ecrireDernierDepart(choix);
     P().demarrer(choix.trajet, { station_depart: choix.station, heure_s: heure, meteo: meteo,
       perturbation: incident(choix).valeur });
+  };
+
+  // ---------- Mode « Garage et dépôt » ----------
+  const depot = { trajet: null, heure: 43200, meteo: "saison" };
+
+  M.depotChoix = function () {
+    const options = M.MANOEUVRES.filter(function (m) { return !!D[m.valeur]; });
+    E.afficher({ id: "depot_choix", titre: "Garage et dépôt", retour: M.conduire,
+      contenu: [E.para("Rame vide, sans voyageurs. Vous commandez les vraies aiguilles de la ligne 6 avec le bouton jaune Aiguille, " +
+        "ou à pied au levier, courant coupé : c'est une procédure de secours, en temps normal le PCC commande les aiguilles à distance. " +
+        "L'atelier d'Italie lui-même n'est pas dessiné : la manœuvre s'arrête à l'entrée du raccordement.", "lu"),
+        E.grille(boutons(options, depot.trajet, "train", function (v) {
+          depot.trajet = v;
+          M.depotHeure();
+        }), "une-colonne")] });
+  };
+
+  M.depotHeure = function () {
+    E.afficher({ id: "depot_heure", titre: "À quelle heure ?", retour: M.depotChoix,
+      contenu: [E.grille(boutons(M.HEURES, depot.heure, "horloge", function (v) {
+        depot.heure = v;
+        M.depotMeteo();
+      }), "quatre")] });
+  };
+
+  M.depotMeteo = function () {
+    E.afficher({ id: "depot_meteo", titre: "Quel temps fait-il ?", retour: M.depotHeure,
+      contenu: [E.grille(boutons(M.METEOS, depot.meteo, "nuage", function (v) {
+        depot.meteo = v;
+        M.depotResume();
+      }), "quatre")] });
+  };
+
+  M.depotResume = function () {
+    const m = trouver(M.MANOEUVRES, "valeur", depot.trajet);
+    const h = trouver(M.HEURES, "valeur", depot.heure);
+    const texte = "Manœuvre : " + m.mot + ", " + (h.valeur === "maintenant" ? "maintenant" : h.mot) + ". " + m.desc;
+    E.afficher({ id: "depot_resume", titre: "Prêt pour la manœuvre", retour: M.depotMeteo,
+      contenu: [E.para(texte, "lu texte-fort"), E.grille([E.bouton({ icone: "jouer", mot: "Commencer",
+        classe: "principal enorme-btn", id: "bouton-commencer-depot", action: M.commencerDepot })])] });
+  };
+
+  M.commencerDepot = function () {
+    const maintenant = new Date();
+    const heure = depot.heure === "maintenant" ?
+      maintenant.getHours() * 3600 + maintenant.getMinutes() * 60 : depot.heure;
+    const meteo = depot.meteo === "saison" ? M.meteoSelonSaison(maintenant) : depot.meteo;
+    P().demarrer(depot.trajet, { station_depart: D[depot.trajet].stations[0].id, heure_s: heure, meteo: meteo,
+      perturbation: "normal" });
   };
 
   // Nom lisible d'un trajet (bilan).

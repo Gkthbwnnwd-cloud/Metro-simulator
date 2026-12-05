@@ -141,6 +141,56 @@ async function depart(T) {
   await T.attendreEcran("confirmation");
   await T.toucherId("bouton-oui");
   await T.attendreEcran("principal");
+  await depot(T);
+}
+
+// Mode « Garage et dépôt » (agent AIGUILLES) : manœuvres, heure, météo, résumé, Commencer.
+async function depot(T) {
+  const { page, verifier, orientation } = T;
+  await T.toucher("Conduire");
+  await T.attendreEcran("choix_ligne");
+  await T.toucherId("bouton-depot");
+  await T.attendreEcran("depot_choix");
+  let b = await boutonsEcran(page);
+  verifier(JSON.stringify(b.slice(1)) === JSON.stringify(["Rentrer à l'atelier d'Italie", "Demi-tour à Place d'Italie"]),
+    orientation + " : manœuvres proposées (" + b.join(", ") + ")");
+  verifier(/procédure de secours/.test(await page.textContent("#ecran")) && /pas dessiné/.test(await page.textContent("#ecran")),
+    orientation + " : le mode dépôt dit franchement ses simplifications");
+  await T.auditer({ verifierFocus: true });
+  await toucherExact(T, "Rentrer à l'atelier d'Italie");
+  await T.attendreEcran("depot_heure");
+  await toucherExact(T, "22 h");
+  await T.attendreEcran("depot_meteo");
+  await toucherExact(T, "Neige");
+  await T.attendreEcran("depot_resume");
+  verifier(/Manœuvre : Rentrer à l'atelier d'Italie, 22 h/.test(await page.textContent("#ecran")), orientation + " : résumé de la manœuvre");
+  await T.auditer({ verifierFocus: true });
+  for (const id of ["depot_meteo", "depot_heure", "depot_choix", "choix_ligne"]) {
+    await T.toucherId("bouton-retour");
+    await T.attendreEcran(id);
+  }
+  await T.toucherId("bouton-depot");
+  await toucherExact(T, "Rentrer à l'atelier d'Italie");
+  await toucherExact(T, "22 h");
+  await toucherExact(T, "Neige");
+  await T.attendreEcran("depot_resume");
+  await T.toucherId("bouton-commencer-depot");
+  const d = await T.derniere("demarrer");
+  verifier(d && d.trajet === "manoeuvre_atelier_italie" && d.station_depart === "place_d_italie" && d.heure_s === 79200 &&
+    d.meteo === "neige" && d.perturbation === "normal", orientation + " : demarrer envoie la manœuvre (" + JSON.stringify(d) + ")");
+  verifier(await T.enPartie(), orientation + " : Commencer lance la manœuvre");
+  await page.evaluate(function () { window.MetroMaquette.pause(); });
+  await T.attendreEcran("pause");
+  await T.toucher("Menu principal");
+  await T.attendreEcran("confirmation");
+  await T.toucherId("bouton-oui");
+  await T.attendreEcran("principal");
+  // Le dernier départ de ligne mémorisé n'est pas remplacé par la manœuvre.
+  await T.toucher("Conduire");
+  await T.attendreEcran("choix_ligne");
+  verifier(/Place d'Italie vers Nation/.test(await page.textContent("#bouton-meme-depart")), orientation + " : « Même départ » inchangé");
+  await T.toucherId("bouton-retour");
+  await T.attendreEcran("principal");
 }
 
 module.exports = { depart };

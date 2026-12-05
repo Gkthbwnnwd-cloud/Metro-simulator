@@ -22,7 +22,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ⏳ Rame MP89CC 5 voitures (extérieur, intérieur), cabine et pupitre fidèles en 3D
 
 ## Vague 3 : ligne vivante et exploitation
-- ✅ Signaux et cantons, panneaux de vitesse (TIV) · ⏳ aiguilles commandées
+- ✅ Signaux et cantons, panneaux de vitesse (TIV) · ✅ aiguilles commandées (voir « Aiguilles » plus bas)
 - ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ✅ perturbations (voir plus bas) · ⏳ ralentissements
 - ✅ Conduite libre sans aide : pas de freinage automatique ni de limiteur ni de veille ; limite affichée pour information ; conséquences réelles (fautes au bilan, collision, déraillement en courbe ou sur aiguille, heurtoir, écran « Accident »)
 - ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
@@ -52,6 +52,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Sortir de la cabine (agent PIÉTON, 12/2026) : le carré rouge fait sortir (`BranchementPieton` dans `main.gd`), petit bouton « Sortir » retiré ; bouton « Courant » à gauche du carré rouge
 - ✅ Saint-Jacques : annonce radio du PCC, personne malvoyante animée (canne blanche qui balaie, montée lente, en tête de train) ; fermer avant sa montée = faute au bilan (`fermeture_malvoyant`)
 - ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
+- ✅ Aiguilles (agent AIGUILLES, 05/12/2026, `docs/ligne6/recherche_aiguilles.md`) : bouton jaune « Aiguille » qui agit tout de suite (Dévier / Normale, voix courte, moteur, lames animées) ; la rame suit vraiment la voie déviée (bretelles de Place d'Italie et Corvisart, voies de service) ; départ à contre-voie après le changement de cabine à Place d'Italie, bretelle à dévier ; talonnage, voie déviée trop vite et itinéraire erroné au bilan ; chocs de pointe et de cœur pour le son ; levier à pied près de chaque aiguille (procédure de secours : courant coupé, PCC, verrou, levier, rendu), voyant dit à la voix ; sons du moteur, du verrou, du levier et des lames (synthèse CC0) ; menu « Garage et dépôt » : rentrer à l'atelier d'Italie (A8), demi-tour à Place d'Italie · ⚠️ atelier et raccordements non dessinés au-delà de l'aiguille ; procédure à la main reconstituée (aucun règlement public trouvé)
 
 ## Vague 4 : hors de la cabine et voyageurs
 - ✅ Sortir de la cabine à l'arrêt (portes fermées, frein serré, cabine verrouillée, bruits de porte et de pas), joystick à la place du manipulateur, regard au doigt, bancs, lampe, écrans d'information, souffle des rames, annonces de quai ; retour par « Entrer en cabine » ; la rame ne part pas sans le conducteur, retard compté et signalé par le PCC (`retard_pieton`)

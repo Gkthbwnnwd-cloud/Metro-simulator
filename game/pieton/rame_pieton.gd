@@ -50,7 +50,7 @@ func placer(r: EmpriseRame) -> void:
 	var ouvert_local := r.cote_ouvert * r.sens # côté ouvert dans le repère de la caisse
 	for i in EmpriseRame.NB_VOITURES:
 		var pk := r.pk_tete - float(r.sens) * (i * EmpriseRame.PAS_VOITURE + LZ)
-		_voitures[i].transform = r.plan.ligne.transform_voie(pk, r.sens, r.plan.ecart(pk))
+		_voitures[i].transform = r.plan.ligne.transform_voie(pk, r.sens, r.x_rame(pk) * float(r.sens) - r.plan.ligne.entraxe * 0.5)
 		var amb := roundf(clampf(r.plan.ambiance(pk), 0.0, 2.0))
 		_voitures[i].mesh = maillage(_types[i], ouvert_local, amb, i)
 

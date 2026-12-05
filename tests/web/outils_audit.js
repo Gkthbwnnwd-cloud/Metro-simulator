@@ -133,7 +133,7 @@ const NB_CLES = Object.keys(CLES_REGLAGES).length; // 33
 const ACTIONS_CONDUITE = ["cran", "portes", "urgence", "aide", "repeter", "klaxon", "phares", "bien_recu", "camera", "pause",
   "demander_aiguille", "confirmer_aiguille", "sortir"];
 const TRAJETS = ["vincennes_saint_mande", "saint_mande_vincennes", "nation_place_italie", "place_italie_nation",
-  "nation_denfert_rochereau", "denfert_rochereau_nation"];
+  "nation_denfert_rochereau", "denfert_rochereau_nation", "manoeuvre_atelier_italie", "manoeuvre_demi_tour_italie"];
 // Stations de départ possibles (data/trajets.json, sans le terminus d'arrivée) et météos permises.
 const STATIONS_L6 = ["nation", "picpus", "bel_air", "daumesnil", "dugommier", "bercy", "quai_de_la_gare",
   "chevaleret", "nationale", "place_d_italie"];
@@ -142,7 +142,9 @@ const DEPARTS = {
   nation_place_italie: STATIONS_L6.slice(0, -1),
   place_italie_nation: STATIONS_L6.slice().reverse().slice(0, -1),
   nation_denfert_rochereau: STATIONS_L6_DENFERT.slice(0, -1),
-  denfert_rochereau_nation: STATIONS_L6_DENFERT.slice().reverse().slice(0, -1)
+  denfert_rochereau_nation: STATIONS_L6_DENFERT.slice().reverse().slice(0, -1),
+  manoeuvre_atelier_italie: ["place_d_italie"], // mode Garage et dépôt (agent AIGUILLES)
+  manoeuvre_demi_tour_italie: ["nationale"]
 };
 const METEOS = ["soleil", "nuageux", "pluie", "neige"];
 

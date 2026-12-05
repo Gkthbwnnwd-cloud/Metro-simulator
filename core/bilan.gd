@@ -16,6 +16,9 @@ const NOMS_ERREURS := {
 	"deraillement": "Accident : déraillement en courbe",
 	"deraillement_aiguille": "Accident : déraillement sur une aiguille",
 	"aiguille_talonnee": "Aiguille talonnée à vitesse élevée",
+	"aiguille_en_manoeuvre": "Aiguille abordée non contrôlée (en mouvement ou déverrouillée)", # agent Aiguilles
+	"aiguille_deviee_vite": "Voie déviée prise à plus de 30 km/h", # agent Aiguilles
+	"itineraire_errone": "Itinéraire erroné (aiguille mal placée pour votre parcours)", # agent Aiguilles
 	"heurtoir": "Accident : heurtoir percuté",
 	"rapprochement": "Trop près de la rame de devant",
 	"fermeture_malvoyant": "Portes fermées avant la montée de la personne malvoyante", # agent Piéton
@@ -39,6 +42,14 @@ static func lignes(s: SessionConduite) -> Array:
 	var l: Array = []
 	if not s.accident.is_empty():
 		l.append({"titre": "ACCIDENT : " + str(s.accident["titre"]), "elements": [str(s.accident["texte"])]})
+	if s.has_meta("mode_depot"): # mode Garage et dépôt (agent Aiguilles) : pas de note d'arrêts
+		var d: Dictionary = s.get_meta("mode_depot")
+		l.append_array([
+			{"titre": "Manœuvre réussie" if bool(d.get("reussi", false)) else "Manœuvre non terminée", "elements": []},
+			{"titre": "Fautes : aucune, bravo !" if erreurs.is_empty() else "Fautes :", "elements": erreurs},
+			{"titre": "Durée : %d min %02d s" % [minutes, secondes], "elements": []},
+		])
+		return l
 	l.append_array([
 		{"titre": "Note des arrêts : %d sur 100" % s.arrets.note_moyenne(), "elements": []},
 		{"titre": "Arrêts :", "elements": arrets},

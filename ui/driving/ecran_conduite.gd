@@ -216,7 +216,7 @@ func demander_pause() -> void:
 	pause_demandee.emit()
 
 
-## Bouton jaune, appui court : demander / commander l'aiguille au PCC (branchement du
+## Bouton jaune, appui court : agit tout de suite sur l'aiguille devant (branchement du
 ## terminus). Sans branchement (tests, ligne sans aiguille) : rien devant.
 func aiguille() -> void:
 	_son()
@@ -226,7 +226,7 @@ func aiguille() -> void:
 	aiguille_demandee.emit()
 
 
-## Bouton jaune, appui long : confirmer l'aiguille en position.
+## Bouton jaune, appui long : dire l'état de l'aiguille devant.
 func confirmer_aiguille() -> void:
 	_son()
 	if aiguille_confirmee.get_connections().is_empty():
@@ -257,7 +257,7 @@ func regler_aiguille(etat: String) -> void:
 	b_aiguille.mot = str(e["mot"])
 	b_aiguille.libelle = str(e["libelle"])
 	b_aiguille.inactif = bool(e["inactif"])
-	b_aiguille.allumer(etat_aiguille == "confirmer")
+	b_aiguille.allumer(false)
 	StyleConduite.nommer(b_aiguille, b_aiguille.libelle)
 	b_aiguille.queue_redraw()
 
@@ -379,7 +379,7 @@ func _process(delta: float) -> void:
 	var infos := BandeauHaut.infos(session)
 	bandeau.mettre_a_jour(infos)
 	loupe.mettre_a_jour(infos)
-	tableau.mettre_a_jour(TableauBord.infos(session, radio_attend, etat_aiguille == "confirmee"))
+	tableau.mettre_a_jour(TableauBord.infos(session, radio_attend, bool(session.get_meta("itineraire_trace", false))))
 	_maj_portes()
 	_maj_sortir()
 

@@ -199,7 +199,8 @@
       "button \"Retour\"",
       "heading \"Choisissez une ligne\" [level=1]",
       "button \"Ligne 6 : Nation Denfert-Rochereau Quatorze stations et deux viaducs, dont celui au-dessus de la Seine.\"",
-      "button \"Ligne 1 : prototype Château de Vincennes, Bérault et Saint-Mandé.\""
+      "button \"Ligne 1 : prototype Château de Vincennes, Bérault et Saint-Mandé.\"",
+      "button \"Garage et dépôt Manœuvres sur les aiguilles de la ligne 6 : atelier d'Italie, demi-tour.\""
     ],
     "depart_sens": [
       "button \"Retour\"",
@@ -298,8 +299,20 @@
       "heading \"Sons créés par synthèse pour le projet (licence CC0)\" [level=2]",
       "heading \"Enregistrements du joueur\" [level=2]",
       "heading \"Polices\" [level=2]",
+      "heading \"Sons des aiguilles\" [level=2]",
       "heading \"Voix\" [level=2]",
       "heading \"Textures et modèles\" [level=2]"
+    ],
+    "depot_choix": [
+      "button \"Retour\"",
+      "heading \"Garage et dépôt\" [level=1]",
+      "button \"Rentrer à l'atelier d'Italie Rame vide, de Place d'Italie : mettre l'aiguille A8 en position déviée et entrer dans le raccordement de l'atelier, à 30 kilomètres heure au plus.\"",
+      "button \"Demi-tour à Place d'Italie Rame vide, de Nationale : arrêt à Place d'Italie, changement de cabine, puis bretelle A6 déviée pour revenir sur l'autre voie.\""
+    ],
+    "depot_resume": [
+      "button \"Retour\"",
+      "heading \"Prêt pour la manœuvre\" [level=1]",
+      "button \"Commencer\""
     ]
   },
   "groupes": {

@@ -99,6 +99,16 @@ Enregistrés par le joueur avec son iPhone et utilisés dans le jeu avec son acc
   Utilisée par les menus HTML (`web/shell.html`, incluse en base64 par `tools/web/assembler_shell.py`)
   et par l'interface de conduite Godot.
 
+## Sons des aiguilles
+
+Créés par synthèse pour le projet (tools/audio_synth/sons_levier_aiguille.py), licence CC0 ;
+aucun son officiel ni enregistrement protégé.
+
+- `audio/sons/aiguilles/moteur_aiguille.wav` : moteur électrique d'aiguille commandé à distance (relais, moteur, lames, verrouillage)
+- `audio/sons/aiguilles/verrou_aiguille.wav` : verrou et cale d'aiguille posés ou retirés
+- `audio/sons/aiguilles/levier_aiguille.wav` : levier de manœuvre à main (cliquet, effort, butée)
+- `audio/sons/aiguilles/lames_aiguille.wav` : lames qui glissent sur les coussinets puis viennent contre le rail
+
 ## Voix
 
 Toutes les voix du jeu sont des voix de synthèse **libres**, fabriquées par

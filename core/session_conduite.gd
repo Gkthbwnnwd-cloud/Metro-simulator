@@ -80,7 +80,10 @@ func demarrer() -> void:
 	portes.ouvrir(trajet.arrets[0]["cote"])
 	portes.etat = Portes.Etat.OUVERTES
 	arrets.commencer_embarquement()
-	dire("Vous êtes à quai à %s. Les voyageurs montent. Quand le temps d'arrêt est fini, fermez les portes, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
+	if trajet.voyageurs <= 0: # rame vide (mode Garage et dépôt, agent Aiguilles)
+		dire("Vous êtes à quai à %s, rame vide, sans voyageurs. Fermez les portes, puis suivez la consigne de manœuvre." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
+	else:
+		dire("Vous êtes à quai à %s. Les voyageurs montent. Quand le temps d'arrêt est fini, fermez les portes, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
 
 
 func vitesse_kmh() -> float:

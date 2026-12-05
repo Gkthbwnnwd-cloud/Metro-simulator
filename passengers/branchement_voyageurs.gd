@@ -111,7 +111,7 @@ func rames() -> Array:
 	var terminus_actif := term != null and term.has_method("actif") and bool(term.call("actif"))
 	var liste: Array = [{"id": ID_JOUEUR, "sens": s.trajet.sens, "pk_tete": geo.rame.pk_tete,
 		"longueur": geo.rame.longueur, "ouvert": s.portes.ouvertes(),
-		"prend": not terminus_actif and not bool(a.get("dernier", false)),
+		"prend": not terminus_actif and not bool(a.get("dernier", false)) and s.trajet.voyageurs > 0, # rame vide : mode dépôt
 		"terminus": bool(a.get("dernier", false)), "heure_h": heure_h(), "jour": jour}]
 	var tr := LiaisonsPieton.trafic(principal)
 	if tr != null:

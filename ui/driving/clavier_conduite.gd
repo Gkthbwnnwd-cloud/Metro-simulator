@@ -3,7 +3,7 @@ extends RefCounted
 ## Clavier (ordinateur) : flèches = manette (la flèche bas s'arrête à Freinage 4 : l'urgence
 ## se commande avec U), N = neutre, Espace = portes, A = aide, R = répéter, U = urgence,
 ## V = vue dégagée, L = loupe, M = menu, C = caméra, B = Radio (appel du PCC ou « Bien reçu »),
-## G = aiguille (Maj+G = confirmer), S = sortir de la cabine,
+## G = aiguille (Maj+G = état de l'aiguille), S = sortir de la cabine,
 ## Entrée = valider la fenêtre d'erreur, Échap = pause. En vue dégagée, une touche fait revenir les commandes.
 
 
