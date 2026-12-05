@@ -110,7 +110,7 @@
       "bandeau": "tubes",
       "couleur_bandeau": [0.8, 0.8, 0.78],
       "sieges": "banc",
-      "couleur_sieges": [0.62, 0.44, 0.27],
+      "couleur_sieges": [0.56, 0.38, 0.22],
       "sorties": [
         {"f": -0.82, "cote": "deux", "type": "escalier", "texte": "Sortie\nRue Corbineau"},
         {"f": 0.78, "cote": "deux", "type": "escalier", "texte": "Sortie\nBoulevard de Bercy"}
@@ -120,6 +120,22 @@
       ],
       "rats": 3,
       "source": "bercy.md : voûte entièrement carrelée blanc biseauté, deux bandeaux-tubes suspendus, bancs en lattes de bois ; sorties OSM aux deux bouts."
+    },
+    "bel_air": {
+      "nom_affiche": "Bel-Air", "sieges": "coques", "couleur_sieges": [0.86, 0.27, 0.1],
+      "source": "bel_air.md : station à fleur de sol sous deux marquises, carreaux blancs biseautés au mur de fond, sièges rouge-orangé groupés (photo Chabe01 2022). Couleurs : docs/ligne6/recherche_couleurs.md."
+    },
+    "quai_de_la_gare": {
+      "nom_affiche": "Quai de la Gare", "sieges": "coques", "couleur_sieges": [0.93, 0.93, 0.9], "couleur_socle": [0.92, 0.92, 0.89],
+      "source": "quai_de_la_gare.md : station aérienne sous verrière, sièges Motte blancs sur banquettes en carreaux blancs plats (Wikipédia)."
+    },
+    "chevaleret": {
+      "nom_affiche": "Chevaleret", "sieges": "coques", "couleur_sieges": [0.8, 0.1, 0.08],
+      "source": "chevaleret.md : station aérienne sous verrière, sièges Motte rouges (Wikipédia + photo Chabe01 2022)."
+    },
+    "nationale": {
+      "nom_affiche": "Nationale", "sieges": "banc", "couleur_sieges": [0.5, 0.1, 0.09],
+      "source": "nationale.md : station aérienne sous verrière, bancs à lattes de bois peintes rouge foncé / bordeaux (texte + photo Chabe01 2022)."
     },
     "place_d_italie": {
       "nom_affiche": "Place d'Italie",

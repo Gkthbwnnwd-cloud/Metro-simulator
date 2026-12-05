@@ -7,7 +7,10 @@ extends RefCounted
 const POLICE := "res://assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2"
 const TAILLE_POLICE := 96
 
-const C_PLAQUE := Color(0.07, 0.09, 0.13, 0.0) # UNI : cartouche sombre (bleu nuit)
+## Plaque émaillée bleu foncé à lettres blanches (Wikipédia : « inscrit en blanc sur une tôle
+## émaillée de bleu ») ; teinte relevée sur les photos Commons, rapportée à l'éclairage du jeu
+## (carrelage blanc ≈ 0,45 à l'écran) : bleu marine bien lisible, pas noir (docs/ligne6/recherche_couleurs.md).
+const C_PLAQUE := Color(0.1, 0.19, 0.42, 0.0) # UNI : émail bleu foncé
 const C_CADRE := Color(0.78, 0.76, 0.7, 0.0) # UNI : cadre clair
 const C_REPERE := Color(0.96, 0.96, 0.93, 1.0) # EMISSIF faible : panneau blanc lumineux
 const C_NOIR := Color(0.02, 0.02, 0.02, 0.0)

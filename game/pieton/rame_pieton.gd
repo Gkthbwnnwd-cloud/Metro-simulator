@@ -58,7 +58,7 @@ func placer(r: EmpriseRame) -> void:
 	for i in EmpriseRame.NB_VOITURES:
 		var pk := r.pk_tete - float(r.sens) * (i * EmpriseRame.PAS_VOITURE + LZ)
 		_voitures[i].transform = r.plan.ligne.transform_voie(pk, r.sens, r.x_rame(pk) * float(r.sens) - r.plan.ligne.entraxe * 0.5)
-		var amb := RameExterieure.ambiance_maillage(r.plan.ambiance(pk))
+		var amb := RameExterieure.ambiance_rame(r.plan.ambiance(pk))
 		_voitures[i].mesh = maillage(_types[i], ouvert_local, amb, i)
 
 
@@ -138,7 +138,7 @@ static func _salle(m: MaillageMonde, type: String, amb: float) -> void:
 			m.boite(Transform3D(Basis(), Vector3(0.0, (Y_BAS + Y_TOIT) * 0.5, b * LZ)),
 					Vector3(EmpriseRame.DEMI_CAISSE, (Y_TOIT - Y_BAS) * 0.5, 0.02), C_CAISSE, amb, 0.0)
 			m.panneau(Transform3D(Basis(), Vector3(0.0, 2.15, b * (LZ + 0.03))),
-					Vector2(0.95, 0.45), C_VITRE, amb, 0.0)
+					Vector2(0.95, 0.45), RameExterieure.C_VITRE, amb, 0.0)
 			var zc := b * (LZ - EmpriseRame.LONG_CABINE)
 			for s in [-1.0, 1.0]:
 				m.boite(Transform3D(Basis(), Vector3(float(s) * 0.75, (Y_SOL + Y_PLAFOND) * 0.5, zc)),

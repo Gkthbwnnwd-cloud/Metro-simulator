@@ -54,7 +54,10 @@ static func pour(ligne_id: String, station: Dictionary) -> Dictionary:
 	var voute := str(brut.get("voute", "carrelage"))
 	var c_carrelage: Color = couleur(brut.get("couleur_carrelage"), carrelage, SectionStation.C_CARREAU)
 	var sieges := str(brut.get("sieges", "coques"))
-	var mat_sieges := MaillageMonde.BOIS if sieges == "banc" else MaillageMonde.UNI
+	# Bancs à lattes compris : couleur apparente du vernis ou de la peinture (matériau uni). La
+	# texture de bois, faite pour les traverses encrassées, rendait les bancs presque noirs
+	# (0,28 × couleur) au lieu du bois verni de Bercy ou du rouge bordeaux de Nationale.
+	var mat_sieges := MaillageMonde.UNI
 	var s := {
 		"historique": false,
 		"nom": str(brut.get("nom_affiche", station.get("nom", ""))),

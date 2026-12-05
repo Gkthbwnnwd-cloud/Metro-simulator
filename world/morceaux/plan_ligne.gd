@@ -17,8 +17,11 @@ const AMB_TUNNEL := 0.0
 ## Air libre (contrat rendu : UV2.x > 1) : 1 → 2 = part de la lumière du jour (sortie de
 ## tunnel), 2 = plein air, 2 → 3 = sous un abri (verrière, marquise) éclairé en plus.
 const AMB_AIR := 2.0
-const AMB_ABRI := 2.75
-const AMB_MARQUISE := 2.4
+## Sous une verrière (3 = abri complet) ou une marquise : la nuit, les quais reçoivent presque
+## l'éclairage d'une station souterraine (0,8 × LUM_STATION ; avant 2,75 et 2,4 donnaient
+## 0,6 et 0,32 : quais aériens sombres la nuit, Bel-Air presque noir, captures du 05/12/2026).
+const AMB_ABRI := 3.0
+const AMB_MARQUISE := 2.85
 const RAMPE_PORTAIL := 60.0 # m de tunnel éclairés par le jour derrière une tête de tunnel
 
 var trajet: Trajet

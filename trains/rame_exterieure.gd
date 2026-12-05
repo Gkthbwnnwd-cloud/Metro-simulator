@@ -32,6 +32,9 @@ const C_VITRE := Color(0.05, 0.07, 0.09, 0.0)
 ## visibles de jour comme de nuit, dans le tunnel comme à quai.
 const C_VITRE_SALLE := Color(0.5, 0.53, 0.5, 0.0)
 const EMI_SALLE := 0.45
+## Noms utilisés par les tests de couleurs : mêmes valeurs (une seule teinte de baie éclairée).
+const C_VITRE_ECLAIREE := C_VITRE_SALLE
+const EMI_VITRE := EMI_SALLE
 const C_PORTE := Color(0.32, 0.5, 0.46, 0.0)
 const C_PHARE := Color(1.0, 0.97, 0.88, 1.0)
 const C_FEU_ROUGE := Color(1.0, 0.08, 0.05, 1.0)
@@ -54,6 +57,9 @@ const C_GIROUETTE := Color(1.0, 0.55, 0.0)
 const PAS_OUVERTURE := 4 # maillages de portes : ouverture 1/4, 2/4, 3/4, 4/4
 const PORTES_Z: Array[float] = [-4.7, 0.0, 4.7]
 const GYRO_HZ := 1.0 # clignotement du gyrophare (charte : < 3 Hz)
+
+const AMB_PLEIN_AIR := 2.0
+const SUFFIXE_ETEINT := "_eteint" # type de voiture d'une rame hors service (intérieur éteint)
 
 static var _maillages: Dictionary = {}
 
@@ -87,6 +93,8 @@ func _init(p_livree: String = "vert", p_type: String = "voyageurs") -> void:
 		var t := "tete" if i == 0 else ("queue" if i == NB_VOITURES - 1 else "milieu")
 		if type_rame == "travaux":
 			t = "loco_tete" if i == 0 else ("loco_queue" if i == NB_VOITURES - 1 else "wagon")
+		elif type_rame == "hors_service":
+			t += SUFFIXE_ETEINT
 		_types.append(t)
 		var v := MeshInstance3D.new()
 		v.material_override = EclairageMonde.materiau()
@@ -195,6 +203,16 @@ func placer(ligne: LineData, pk_tete: float, sens: int, plan: PlanLigne = null) 
 			_portes[i].mesh = maillage("portes_%d_%s" % [pas, _cote], a, livree)
 
 
+## Ambiance des maillages d'une voiture : arrondie (0 tunnel, 1 station, 2 air libre) pour
+## partager les maillages, sauf sous un abri (verrière, marquise : 2 → 3) où elle est gardée au
+## quart près : la rame à quai d'une station aérienne est éclairée par la station la nuit
+## (avant : arrondie à 2, plein air, la rame sortait noire sur le quai de nuit).
+static func ambiance_rame(amb: float) -> float:
+	if amb > AMB_PLEIN_AIR + 0.05:
+		return clampf(snappedf(amb, 0.25), AMB_PLEIN_AIR, 3.0)
+	return roundf(clampf(amb, 0.0, AMB_PLEIN_AIR))
+
+
 ## Position du milieu de la rame (son spatial).
 func centre() -> Vector3:
 	return _voitures[MILIEU].global_position if is_inside_tree() else _voitures[MILIEU].position
@@ -205,7 +223,7 @@ func centre() -> Vector3:
 ## noires, la nuit, les faces des rames à Corvisart ou à Quai de la Gare (abri perdu) et
 ## sombres celles qui sortent d'un portail (lumière du jour perdue).
 static func ambiance_maillage(amb: float) -> float:
-	return clampf(roundf(amb * 4.0) / 4.0, 0.0, 3.0)
+	return ambiance_rame(amb)
 
 
 ## Maillage partagé d'un type de voiture (tete, milieu, queue, contour, halo_tete, halo_queue).
@@ -229,6 +247,8 @@ static func maillage(type: String, amb: float, p_livree: String = "vert", salle_
 				if type.begins_with("portes_"):
 					var morceaux := type.split("_")
 					_portes_ouvertes(m, int(morceaux[1]), morceaux[2], amb, p_livree)
+				elif type.ends_with(SUFFIXE_ETEINT):
+					_caisse(m, type.trim_suffix(SUFFIXE_ETEINT), amb, p_livree, false)
 				else:
 					_caisse(m, type, amb, p_livree, salle_eclairee)
 		_maillages[cle] = m.vers_mesh()
@@ -239,6 +259,8 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 	var c_baie := C_VITRE_SALLE if salle_eclairee else C_VITRE
 	var e_baie := EMI_SALLE if salle_eclairee else 0.0
 	var idfm := p_livree == "idfm"
+	var c_vitre := C_VITRE_ECLAIREE if eclairee else C_VITRE
+	var e_vitre := EMI_VITRE if eclairee else 0.0
 	var h := (Y_TOIT - Y_BAS) * 0.5
 	var lz := LONG_CAISSE * 0.5
 	m.boite(Transform3D(Basis(), Vector3(0.0, Y_BAS + h, 0.0)), Vector3(DEMI_LARGEUR, h, lz), C_CAISSE, amb, 0.0)
@@ -295,7 +317,7 @@ static func _portes_ouvertes(m: MaillageMonde, pas: int, cote_txt: String, amb: 
 			var sv: float = s
 			var pv := Vector3(x + cote * 0.04, 1.85, z + sv * (0.325 + 0.65 * f))
 			m.panneau(Transform3D(base, pv), Vector2(0.325, 0.95), c_vantail, amb, 0.0)
-			m.panneau(Transform3D(base, pv + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.24, 0.45), C_VITRE, amb, 0.0)
+			m.panneau(Transform3D(base, pv + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.24, 0.45), C_VITRE_ECLAIREE, amb, EMI_VITRE)
 
 
 ## Train de travaux : locotracteur jaune (cabine vitrée, chevrons noirs et jaunes à

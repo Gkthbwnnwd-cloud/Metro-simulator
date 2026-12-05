@@ -19,6 +19,11 @@ const C_SUSPENSION := Color(0.36, 0.44, 0.52, 0.0) # UNI : émail bleu-gris
 const C_AMPOULE := Color(1.0, 0.95, 0.85, 1.0) # EMISSIF (allumée jour et nuit)
 const C_VERRE := Color(0.5, 0.53, 0.54, 0.0) # teinte des petits-bois (verre.gdshader)
 const C_LAMBRIS := Color(0.93, 0.93, 0.9, 0.0)
+## Projecteurs bleus posés sur la charpente, allumés la nuit seulement (fiches Quai de la Gare,
+## Glacière, Nationale : « projecteurs bleus sur la charpente la nuit », Wikipédia).
+const C_PROJECTEUR := Color(0.3, 0.5, 1.0, 1.0) # EMISSIF bleu
+const NUIT_PROJECTEUR := -0.9 # UV2.y < 0 : la nuit seulement, discret (pas d'éblouissement)
+const ESPACE_PROJECTEURS := 10.0
 
 static var _materiau_verre: ShaderMaterial = null
 
@@ -85,6 +90,7 @@ static func verriere(b0: Balayage, z: Dictionary, ae: float, y_mur: float) -> vo
 				Vector2(sg, 0), OutilsAirLibre.C_FONTE_CLAIRE)
 	_fermes(b, pk0, ae, y_mur, y_faite)
 	_suspensions(b, z)
+	_projecteurs(b, pk0, float(z["demi_quai"]), ae, y_mur)
 	_pignons_vitres(b, verre, pk0, demi, ae, y_mur, y_faite)
 	if verre.nombre_sommets() > 0:
 		var mi := MeshInstance3D.new()
@@ -132,6 +138,19 @@ static func _suspensions(b: Balayage, z: Dictionary) -> void:
 			OutilsAirLibre.poutre(b.m, haut, bas, Vector2(0.01, 0.01), OutilsAirLibre.C_FONTE, amb)
 			OutilsAirLibre.colonne(b.m, bas - Vector3.UP * 0.3, 0.3, 0.32, 0.08, 8, C_SUSPENSION, amb)
 			b.m.disque(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), bas - Vector3.UP * 0.29), 0.2, 8, C_AMPOULE, amb, 1.6)
+
+
+## Petits projecteurs bleus au pied des arbalétriers, tournés vers la verrière (nuit seulement).
+static func _projecteurs(b: Balayage, pk0: float, demi: float, ae: float, y_mur: float) -> void:
+	for pk in SectionStation.multiples_centres(b, pk0 + 2.5, ESPACE_PROJECTEURS, demi - 3.0):
+		var tf := b.repere(pk)
+		var amb := b.plan.ambiance(pk)
+		for s in [-1.0, 1.0]:
+			var sg: float = s
+			var centre := tf.origin + tf.basis.x * (sg * (ae - 0.35)) + Vector3.UP * (y_mur + 0.12)
+			var vers := (Vector3.UP * 0.8 - tf.basis.x * sg * 0.6).normalized()
+			b.m.boite(Transform3D(Basis(tf.basis.z, vers, tf.basis.z.cross(vers)).orthonormalized(), centre),
+					Vector3(0.09, 0.05, 0.09), C_PROJECTEUR, amb, NUIT_PROJECTEUR)
 
 
 ## Pignons vitrés au-dessus du gabarit des rames, avec leur cadre.
