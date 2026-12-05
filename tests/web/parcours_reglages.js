@@ -47,6 +47,15 @@ async function reglages(T) {
   verifier(/Manette : Grande manette/.test(await T.voixDites()), orientation + " : manette annoncée");
   m = await choisir(T, "manette_style", "Comme le simulateur");
   verifier(m && m.reglages.manette_style === "simulateur", orientation + " : manette_style = simulateur envoyé");
+  // Difficulté : regroupe notation et danger_voie sans les casser.
+  verifier((await page.locator("[data-cle=main]").count()) === 0, orientation + " : plus de réglage Main (manette toujours à gauche)");
+  m = await choisir(T, "difficulte", "Réaliste");
+  verifier(m && m.reglages.difficulte === "realiste" && m.reglages.notation === "stricte" && m.reglages.danger_voie === "realiste",
+    orientation + " : Réaliste = notation stricte + danger réaliste");
+  verifier(/Difficulté : Réaliste/.test(await T.voixDites()), orientation + " : difficulté annoncée");
+  m = await choisir(T, "difficulte", "Facile");
+  verifier(m && m.reglages.difficulte === "facile" && m.reglages.notation === "indulgente" && m.reglages.danger_voie === "facile",
+    orientation + " : Facile = notation indulgente + danger facile");
   await T.toucherId("bouton-retour");
   await T.attendreEcran("reglages");
   // Voix et son.
@@ -150,9 +159,9 @@ async function migration(T) {
       return { r: JSON.parse(window.MetroShell.getSettings()), attr: document.documentElement.getAttribute("data-taille-menus") };
     });
     const r = res.r;
-    verifier(Object.keys(r).length === 26, orientation + " : migration : 26 clés (" + Object.keys(r).length + ")");
+    verifier(Object.keys(r).length === 33, orientation + " : migration : 33 clés (" + Object.keys(r).length + ")");
     V.VOLUMES.forEach(function (v) {
-      const attendu = c.volumes ? c.volumes[v[0]] : 1;
+      const attendu = c.volumes && v[0] in c.volumes ? c.volumes[v[0]] : 1;
       verifier(r[v[0]] === attendu, orientation + " : migration : " + v[0] + " = " + attendu + " (" + r[v[0]] + ")");
     });
     Object.keys(base).forEach(function (k) {
@@ -162,9 +171,21 @@ async function migration(T) {
     verifier(r.taille_menus === c.menus && res.attr === c.menus, orientation + " : migration : taille_menus = " + c.menus);
     verifier(r.taille_interface === "petite" && r.transparence_panneaux === "legere" && r.sous_titres === false &&
       r.qualite_graphique === "auto" && r.voiceover_conduite === false && r.baisser_sons_voix === true &&
-      r.manette_style === "simulateur" && r.source_voix === "jeu",
+      r.manette_style === "simulateur" && r.source_voix === "jeu" && r.danger_voie === "facile" &&
+      r.difficulte === "facile",
       orientation + " : migration : nouvelles clés par défaut");
   }
+  await page.evaluate(function () {
+    localStorage.setItem("metro_reglages", JSON.stringify({ notation: "stricte", voiceover_conduite: true, source_voix: "aucune" }));
+  });
+  await page.reload();
+  await T.attendreEcran("accueil");
+  const m = await page.evaluate(function () {
+    return { r: JSON.parse(window.MetroShell.getSettings()), brut: localStorage.getItem("metro_reglages") };
+  });
+  verifier(m.r.difficulte === "realiste" && m.r.notation === "stricte" && m.r.voiceover_conduite === true &&
+    m.r.source_voix === "aucune" && m.brut.indexOf("difficulte") < 0,
+    orientation + " : migration : notation stricte → difficulté Réaliste, valeurs du joueur gardées, rien réécrit");
   await page.evaluate(function () { localStorage.removeItem("metro_reglages"); });
 }
 

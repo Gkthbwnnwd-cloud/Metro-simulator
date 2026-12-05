@@ -16,7 +16,8 @@
     ["portes", "Portes", "ok"], ["urgence", "Urgence", "non"], ["aide", "Aide", "aide"],
     ["repeter", "Répéter", "recommencer"], ["etat", "État du train", "lecture"], ["klaxon", "Klaxon", "son"],
     ["phares", "Phares", "phare"], ["camera", "Caméra", "camera"], ["bien_recu", "Radio : appeler le PCC, ou répondre Bien reçu", "telephone"],
-    ["pause", "Pause", "pause"]
+    ["demander_aiguille", "Aiguille : demander au PCC", "sens"], ["confirmer_aiguille", "Aiguille : confirmer", "ok"],
+    ["sortir", "Sortir de la cabine", "retour"], ["pause", "Pause", "pause"]
   ];
   // Codes d'erreur du jeu → phrase courte (les autres sont lus tels quels, sans « _ »).
   const ERREURS = { survitesse: "excès de vitesse", depassement_repere: "repère dépassé",
@@ -128,13 +129,16 @@
     if (typeof m.cran === "number" && Date.now() - etat.dernierGeste > DELAI_SUIVI && Number(c.value) !== m.cran) {
       regler(m.cran, false);
     }
+    // Une seule voix, aucun texte deux fois : les alertes ne passent par VoiceOver que si les
+    // messages du jeu lui sont confiés (source_voix = "voiceover") ; sinon la voix du jeu les dit.
+    const parVoiceOver = S.reglages().source_voix === "voiceover";
     const err = String(m.erreur || "");
-    if (err && err !== etat.erreur) {
+    if (err && err !== etat.erreur && parVoiceOver) {
       dire(etat.zoneAlerte, "Attention : " + (ERREURS[err] || err.replace(/_/g, " ")) +
         ". Touchez Aide pour savoir quoi faire, puis Bien reçu.");
     }
     etat.erreur = err;
-    if (m.urgence && !etat.urgence && !err) dire(etat.zoneAlerte, "Freinage d'urgence.");
+    if (m.urgence && !etat.urgence && !err && parVoiceOver) dire(etat.zoneAlerte, "Freinage d'urgence.");
     etat.urgence = !!m.urgence;
   }
 
