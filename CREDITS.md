@@ -81,6 +81,13 @@ exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.
 - `audio/sons/vent_tunnel.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/vibration_viaduc.wav` : créé par synthèse pour le projet — licence CC0
 
+### Enregistrements du joueur
+
+Enregistrés par le joueur avec son iPhone et utilisés dans le jeu avec son accord (tools/audio_synth/sons_joueur.py).
+
+- `audio/sons/joueur/rame_arrivee_quai_aerien.wav` : MP89 vert arrivant à Quai de la Gare (station aérienne), entendu du quai — le joueur (enregistrement iPhone), fichier IMG_2795.mov ; modifications : mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS
+- `audio/sons/joueur/rame_depart_quai_aerien.wav` : Rame qui repart de Quai de la Gare (station aérienne), entendue du quai : onduleurs qui montent, passage, éloignement — le joueur (enregistrement iPhone), fichier IMG_2794.mov ; modifications : mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS
+
 ## Polices
 
 - `assets/fonts/atkinson-hyperlegible-{latin,latin-ext}-{400,700}-normal.woff2` : **Atkinson Hyperlegible**,

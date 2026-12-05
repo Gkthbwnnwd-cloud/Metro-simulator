@@ -75,7 +75,18 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
   await placer(4);
   const radio = await page.evaluate(() => { window.MetroPont && window.MetroPont.envoyer({ type: "conduite", action: "bien_recu" }); return true; });
   const voix = await mesurer("radio et voix", 4000);
-  const tous = [quai, portes, accel, vite, frein, voix];
+  // Volumes par sous-couche (réglages ajoutés en 12/2026) : envoyés comme la page le fait,
+  // le son continue sans erreur ni saturation (lecture côté jeu : tests/unit/test_son_voie.gd).
+  const reglagesOk = await page.evaluate(() => {
+    try {
+      window.MetroPont.envoyer({ type: "reglages", reglages: { volume_joints: 0.0, volume_courbes: 0.5,
+        volume_vent: 1.5, volume_freins: 0.25, volume_rames_croisees: 1.5 } });
+      return true;
+    } catch (e) { return false; }
+  });
+  const sousCouches = await mesurer("sous-couches réglées", 2500);
+  verifier(reglagesOk, "réglages des sous-couches envoyés au jeu");
+  const tous = [quai, portes, accel, vite, frein, voix, sousCouches];
   const crete = Math.max(...tous.map((d) => d.crete));
   const saut = Math.max(...tous.map((d) => d.saut));
   const ecretages = voix.ecretages;
@@ -97,6 +108,8 @@ const SAUT_CLIC = 0.35; // saut d'un échantillon à l'autre au-delà duquel on 
   // clics dus aux changements de volume sont vérifiés par l'essai de surcharge ci-dessus.
   resultats.push("INFO  plus grand saut entre deux échantillons du jeu : " + saut.toFixed(3) + " (sons bruités compris)");
   verifier(vite.sources_max <= 48, "polyphonie raisonnable (" + vite.sources_max + " sources au plus)");
+  const sourcesMax = Math.max(...tous.map((d) => d.sources_max));
+  verifier(sourcesMax <= 48, "polyphonie bornée sur tout l'essai, freinage et voix compris (" + sourcesMax + " sources au plus)");
   verifier(vmax >= 60, "vitesse élevée atteinte sans freinage automatique (" + Math.round(vmax) + " km/h)");
   verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs[0] : ""));
   console.log("\n" + resultats.join("\n"));

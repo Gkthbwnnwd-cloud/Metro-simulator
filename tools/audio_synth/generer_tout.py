@@ -169,6 +169,13 @@ def ecrire_credits(origines: dict, chemin: Path = RACINE / "CREDITS.md") -> None
     for fichier, o in sorted(origines.items()):
         if o["type"] == "synthese":
             texte += f"- `audio/sons/{fichier}` : créé par synthèse pour le projet — licence CC0\n"
+    joueur = DOSSIER_SONS / "joueur" / "joueur.json"
+    if joueur.is_file():
+        texte += ("\n### Enregistrements du joueur\n\nEnregistrés par le joueur avec son iPhone et "
+                  "utilisés dans le jeu avec son accord (tools/audio_synth/sons_joueur.py).\n\n")
+        for fichier, e in sorted(json.loads(joueur.read_text(encoding="utf-8")).items()):
+            texte += (f"- `audio/sons/joueur/{fichier}` : {e.get('description', '')} — {e['auteur']}, "
+                      f"fichier {e.get('source', '?')} ; modifications : {e.get('modifications', '')}\n")
     actuel = chemin.read_text(encoding="utf-8")
     debut, fin = actuel.index("## Sons"), actuel.index("## Polices")
     chemin.write_text(actuel[:debut] + texte + "\n" + actuel[fin:], encoding="utf-8")
