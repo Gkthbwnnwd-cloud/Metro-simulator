@@ -87,7 +87,7 @@
       "corvisart"
     ],
     "voyageurs": 0,
-    "temps_arret_s": 5,
+    "temps_arret_s": 0,
     "rame": "MP89CC_5",
     "manoeuvre": {
       "type": "atelier",
@@ -105,7 +105,7 @@
       "place_d_italie"
     ],
     "voyageurs": 0,
-    "temps_arret_s": 5,
+    "temps_arret_s": 0,
     "rame": "MP89CC_5",
     "manoeuvre": {
       "type": "demi_tour",
