@@ -74,6 +74,8 @@ func _sur_commande(c: Dictionary) -> void:
 				_mettre_en_pause(true)
 		"conduite": # couche VoiceOver de la page (game/commandes_externes.gd)
 			CommandesExternes.executer(self, c)
+		"essai_vitesse": # essais automatiques seulement (tests/web) : temps accéléré, 1 à 8
+			Engine.time_scale = clampf(float(c.get("valeur", 1.0)), 1.0, 8.0)
 
 
 ## Champs facultatifs de la commande « demarrer » (docs/contrats/pont_web.md) ;
@@ -227,12 +229,26 @@ func _physics_process(delta: float) -> void:
 		_minuterie_telemetrie = 0.25
 		WebBridge.envoyer({"type": "telemetrie", "r": s.dyn.position, "vitesse_kmh": s.vitesse_kmh(),
 			"distance_repere": minf(s.arrets.distance_repere(), 99999.0), "portes": s.portes.etat, "arret": s.dyn.est_arrete(),
-			"erreur": s.erreur_en_cours.get("code", ""), "zone": zone}.merged(CommandesExternes.telemetrie(s)))
+			"erreur": s.erreur_en_cours.get("code", ""), "zone": zone}.merged(CommandesExternes.telemetrie(s)).merged(_telemetrie_essai()))
 	if not s.bloquee():
 		_minuterie_sauvegarde -= delta
 		if _minuterie_sauvegarde <= 0.0:
 			_minuterie_sauvegarde = PERIODE_SAUVEGARDE
 			_sauvegarder()
+
+
+## Champs de télémétrie pour les essais automatiques (tests/web) : mémoire, voix, terminus.
+func _telemetrie_essai() -> Dictionary:
+	var t := {"memoire_noeuds": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"memoire_objets": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"memoire_statique_mo": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
+		"memoire_video_mo": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"voix_clip": Voix.clip_en_cours(), "voix_clip_texte": str(Voix.file.en_cours.get("texte", "")) if Voix.clip_en_cours() else ""}
+	if terminus != null and terminus.terminus != null:
+		t["terminus_actif"] = terminus.terminus.actif()
+		t["terminus_etape"] = terminus.terminus.etape
+		t["terminus_attente"] = terminus.terminus.attente > 0.0 or terminus.terminus.boucle.en_cours
+	return t
 
 
 func _sauvegarder() -> void:
