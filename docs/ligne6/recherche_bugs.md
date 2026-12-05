@@ -51,6 +51,22 @@
   textes identiques rapprochés (8 s) dits une seule fois ; voix.js ne relance plus une phrase
   coupée pendant son délai de 60 ms.
 
+- Vérification après correction (Chromium, jeu exporté, 5 décembre 2026) : un chevauchement
+  n'est compté que s'il est vu sur deux télémétries successives (la télémétrie part toutes les
+  0,25 s de jeu et peut précéder, dans la même image, le changement de voix). Jour Nation →
+  Denfert, aller-retour : 21 instants bruts sur 3 131 relevés, tous d'une seule télémétrie en
+  retard ; nuit (22 h) Denfert → Nation, aller-retour avec marche jusqu'à la cabine arrière :
+  16 bruts, **0 confirmé** sur 2 889 relevés. Mémoire stable : WASM 121 Mo, 59 à 61
+  échantillons (bruitages seulement), 0 erreur de console.
+
+## 2 bis. Rame immobile dans une rampe (blocage vu de nuit à l'essai fumée)
+- Mesuré (moteur du jeu, tests/unit/test_bugs_plantages.gd) : rampe de 39 ‰ entre Bercy et
+  Quai de la Gare (montée vers le viaduc). Rame arrêtée, 10 s de traction : T1 (33 %) 0 m,
+  T2 (50 %) 9 m, T4 36 m. Fidèle dans l'esprit : un cran faible ne suffit pas à démarrer en
+  forte rampe ; les chiffres exacts du MP89 ne sont pas vérifiés (seulement ressemblant).
+- Le conducteur n'avait aucun retour : après 3 s immobile en traction, le jeu dit maintenant
+  « La rame ne démarre pas dans la rampe : prenez un cran de traction plus fort. »
+
 ## 3. Portes
 - Demande du joueur : aucune attente ni faute liée aux voyageurs. Pas de source externe : c'est
   un choix de jeu (seulement ressemblant : sur la vraie ligne, le conducteur ferme quand le

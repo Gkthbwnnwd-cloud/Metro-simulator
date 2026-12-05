@@ -73,6 +73,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Demi-tour à l'arrêt au terminus partiel (perturbation « interruption ») : erreur de script à chaque image corrigée (core/exploitation.gd) ; essai fumée aller-retour + demi-tour (`tests/unit/test_fumee_trajet.gd`, `tests/fumee/trajet_complet.gd`)
 - ✅ Une seule voix : plus de clip pendant que la synthèse parle encore ; aucun texte dit deux fois de suite
 - ✅ Portes fermables quand le joueur veut : plus d'attente imposée, plus de faute ni de rappel liés aux voyageurs (Saint-Jacques reste une scène)
+- ✅ Rampe de 39 ‰ vers le viaduc de Quai de la Gare : au cran T1 la rame ne démarre pas ; le jeu le dit désormais (« prenez un cran de traction plus fort »)
 - ⚠️ Bruitages (audio/**, agent SON) encore décodés en mémoire (borné, ~110 Mo mesurés) : à alléger si des plantages persistent
 
 ## Demandes au joueur (photos / sons qu'il peut faire)
