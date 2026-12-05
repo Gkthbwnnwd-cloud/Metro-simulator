@@ -116,12 +116,15 @@ func rames() -> Array:
 	var tr := LiaisonsPieton.trafic(principal)
 	if tr != null:
 		for r in tr.rames:
-			var ouvert := r.etat == RameTrafic.Etat.QUAI
-			if "portes_ouvertes" in r: # état des portes fourni par l'agent Trafic
-				ouvert = bool(r.get("portes_ouvertes"))
+			var ouvert := portes_trafic_ouvertes(r)
 			liste.append({"id": r.id, "sens": r.sens, "pk_tete": r.pk_tete(), "longueur": r.longueur,
 				"ouvert": ouvert, "prend": true, "terminus": false, "heure_h": heure_h(), "jour": jour})
 	return liste
+
+
+## Portes d'une rame du trafic ouvertes : état réel des portes (core/trafic_rame.gd).
+static func portes_trafic_ouvertes(r: RameTrafic) -> bool:
+	return r.portes_ouvertes()
 
 
 # ---------- Personne malvoyante (Saint-Jacques) ----------
