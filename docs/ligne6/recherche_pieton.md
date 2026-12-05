@@ -61,7 +61,7 @@ pas réguliers, voyageurs qui ne cachent pas la vue, Nation : aller à pied sur 
 
 ### Seulement ressemblant / estimé
 - Course à 3 m/s (joystick au bord), foulée 1,15 m : ordre de grandeur, pas de source précise.
-- Caméra à la 3e personne (5 m derrière, 1,45 m de pivot, plongée 0,3 rad, champ 80°) : réglage de jeu, choisi pour que le personnage reste petit (≈ 40 % de la hauteur de l'écran).
+- Caméra à la 3e personne (4 m derrière, 1,45 m de pivot, plongée 0,17 rad, champ 80°) : réglage de jeu, choisi pour que le personnage soit bien visible (≈ la moitié de la hauteur de l'écran) et que la caméra reste sous les poutres et luminaires suspendus des quais souterrains (3,15 m au-dessus des pistes ; à Nation la poutre noire à 3,5 m cachait le personnage). Trop serré (moins de 1 m) : vue depuis la tête, comme dans les jeux à la 3e personne.
 - Sons de pas recréés par code (talon + semelle, grains de ballast, résonance de tôle) : ressemblants, aucune prise de son réelle.
 - Lumière d'appoint à pied (0,22, portée 30 m) : choix de lisibilité pour un joueur malvoyant (pas une mesure en lux).
 - Trémies de Nation : marches (12 × 18 cm) et couloir du bas suivent le décor existant ; le couloir s'arrête à une baie sombre (correspondance non dessinée).

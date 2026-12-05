@@ -15,10 +15,11 @@ const BALANCEMENT := 0.025 # m (1re personne)
 const LISSAGE_HAUTEUR := 10.0 # 1/s
 ## 3e personne : distance au pivot (épaules), hauteur du pivot au-dessus des pieds, plongée
 ## de base (rad, ajoutée au tangage du doigt), marge aux obstacles.
-const DISTANCE := 5.0
+const DISTANCE := 4.0 # m : personnage bien visible (≈ la moitié de la hauteur de l'écran)
+const DISTANCE_TETE := 1.0 # m : en dessous, la caméra passe dans la tête (personnage caché)
 const DISTANCE_MIN := 0.0 # tout contre un obstacle : vue depuis la tête (personnage caché), jamais dans la caisse
 const H_PIVOT := 1.45
-const PLONGEE := 0.3
+const PLONGEE := 0.17 # rad : caméra à ≈ 2,1 m au-dessus des pieds, sous les luminaires
 const MARGE := 0.25
 const RETOUR := 3.0 # 1/s : vitesse de recul quand la place revient (le rapprochement est immédiat)
 const PAS_RAYON := 0.15 # m entre deux points testés
@@ -80,6 +81,8 @@ func calculer(c: ControleurPieton, distance_marchee: float, delta: float) -> Tra
 	var base3 := _base(c, plongee_extra)
 	var arriere := base3.z # la caméra regarde vers -z : elle se place vers +z
 	var libre := distance_libre(c, pivot, arriere, DISTANCE)
+	if libre < DISTANCE_TETE:
+		libre = 0.0 # trop serré : vue depuis la tête plutôt que la nuque en gros plan
 	if not _pret or delta <= 0.0 or libre < distance_actuelle:
 		distance_actuelle = libre
 	else:
@@ -169,13 +172,22 @@ func obstacle(c: ControleurPieton, q: Vector3) -> bool:
 
 ## Hauteur (au-dessus du niveau des pistes) au-delà de laquelle la caméra touche la voûte
 ## ou le plafond (station : voûte ; tunnel : clé de voûte ; air libre : 8 m).
+## Hauteur (au-dessus du niveau des pistes) sous laquelle reste la caméra le long des quais
+## souterrains : sous les poutres-goulottes, luminaires, tubes et panneaux suspendus (Nation :
+## poutre noire à 3,5 m presque à l'aplomb du bord, `DecorsStation.Y_POUTRE`).
+const SOUS_LUMINAIRES := 3.15
+
+
 static func plafond(geo: GeometriePieton, pk: float, x: float) -> float:
 	if geo.ligne.air_libre(pk):
 		return 5.5 # sous l'abri ou la marquise d'une station aérienne, ou à ciel ouvert
 	var z := geo.plan.zone_a(pk)
 	if not z.is_empty():
 		var a := SectionStation.demi_largeur(z, geo.ligne.entraxe)
-		return AccesStation.y_voute(a, x) - 0.3
+		var h := AccesStation.y_voute(a, x) - 0.3
+		if absf(pk - float(z["pk"])) <= float(z["demi_quai"]) + 1.0:
+			h = minf(h, SOUS_LUMINAIRES)
+		return h
 	var r := SectionTunnel.DEMI_LARGEUR
 	return SectionTunnel.CENTRE.y + sqrt(maxf(r * r - x * x, 0.0)) - 0.35
 

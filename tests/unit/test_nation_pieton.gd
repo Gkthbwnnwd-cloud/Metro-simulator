@@ -132,6 +132,29 @@ func test_camera_jamais_dans_la_tremie() -> void:
 	cam.free()
 
 
+## Sous la poutre-goulotte noire (3,5 m, presque à l'aplomb du bord) : la caméra reste
+## dessous, loin derrière le personnage, qui n'est donc jamais caché par la poutre.
+func test_camera_sous_la_poutre_de_nation() -> void:
+	var sc := _scene()
+	var geo: GeometriePieton = sc[0]
+	var c: ControleurPieton = sc[1]
+	var z := _nation()
+	var h := SectionStation.demi_quai_central(z, geo.ligne.entraxe)
+	var cam := CameraPieton.new()
+	CameraPieton.premiere_personne = false
+	for sg in [-1.0, 1.0]:
+		c.placer(_pk_libre(geo, z), float(sg) * (h - 0.8))
+		for s in [-1.0, 1.0]:
+			var v := Vector3.UP.cross(geo.ligne.droite(c.pk)) * float(s) # le long du quai
+			c.cap = atan2(-v.x, -v.z)
+			c.tangage = 0.0
+			cam.recaler()
+			var tf := cam.calculer(c, 0.0, 0.0)
+			var y := tf.origin.y - geo.position_monde(c.pk, 0.0, 0.0).y
+			verifier(y < DecorsStation.Y_POUTRE - 0.1, "caméra sous la poutre (%.2f m)" % y)
+	cam.free()
+
+
 func test_tremies_parapets_et_escaliers() -> void:
 	var sc := _scene()
 	var geo: GeometriePieton = sc[0]

@@ -107,8 +107,16 @@ func test_camera_monte_quand_la_rame_bouche_l_arriere() -> void:
 		var cam := CameraPieton.new()
 		cam.recaler()
 		var tf := cam.calculer(c, 0.0, 0.0)
-		verifier(cam.distance_actuelle > 1.2, "%s : dos à la rame, caméra pas collée à la tête (%.2f m, plongée +%.2f)" % [
-			Aide.id_de(zd), cam.distance_actuelle, cam.plongee_extra])
+		# Station aérienne : elle passe au-dessus du toit ; souterraine (poutres et luminaires
+		# au-dessus du quai) : vue depuis la tête. Jamais la nuque en gros plan.
+		if geo.ligne.air_libre(pt.x):
+			verifier(cam.distance_actuelle > 1.2, "%s : dos à la rame, caméra au-dessus du toit (%.2f m, plongée +%.2f)" % [
+				Aide.id_de(zd), cam.distance_actuelle, cam.plongee_extra])
+		else:
+			verifier(cam.distance_actuelle == 0.0 or cam.distance_actuelle >= CameraPieton.DISTANCE_TETE,
+				"%s : dos à la rame, vue depuis la tête ou de loin (%.2f m)" % [Aide.id_de(zd), cam.distance_actuelle])
+		var y_cam := tf.origin.y - geo.position_monde(c.pk, 0.0, 0.0).y
+		verifier(y_cam <= CameraPieton.plafond(geo, c.pk, c.x) + 0.01, "%s : caméra sous les luminaires (%.2f m)" % [Aide.id_de(zd), y_cam])
 		verifier(not cam.obstacle(c, tf.origin), "%s : caméra hors de la rame" % Aide.id_de(zd))
 		# Tout contre la caisse (le personnage la frôle) : la caméra rentre dans la tête, jamais
 		# dans la rame (sinon tout l'écran est vert).

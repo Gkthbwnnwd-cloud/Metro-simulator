@@ -363,7 +363,7 @@ func _suivre_camera(fait: float, delta: float) -> void:
 		pieds = _pieds_porte.lerp(pieds, kp)
 		pieds.y = lerpf(_pieds_porte.y, pieton.pieds().y, smoothstep(0.3, 1.0, kp)) # la marche, puis le quai
 	personnage.poser(pieds, pieton.cap_marche if pieton.vitesse > 0.05 else personnage.cap_corps, fait, pieton.vitesse, delta)
-	personnage.visible = not CameraPieton.premiere_personne and camera.distance_actuelle > 0.6
+	personnage.visible = not CameraPieton.premiere_personne and camera.distance_actuelle > CameraPieton.DISTANCE_TETE * 0.8
 	if camera.is_inside_tree():
 		voyageurs.vue.oeil = camera.global_position
 		voyageurs.vue.vise = pieton.pieds() + Vector3.UP * 1.0
@@ -476,7 +476,10 @@ func _proximite_cabine() -> void:
 		"pause_restant_s": roundi(activites.pause.restant) if activites.pause.actif else -1,
 		"voyageurs_quai": voyageurs.vq.agents.size(), "niche": dangers.dans_niche,
 		"pieton_pos": [snappedf(pieton.pk, 0.01), snappedf(pieton.x, 0.01)],
-		"pieton_cap": snappedf(pieton.cap, 0.01), "camera_distance": snappedf(camera.distance_actuelle, 0.01)})
+		"pieton_cap": snappedf(pieton.cap, 0.01), "camera_distance": snappedf(camera.distance_actuelle, 0.01),
+		"personnage_vu": personnage.is_visible_in_tree(),
+		"personnage_ecart": snappedf(personnage.global_position.distance_to(pieton.pieds()), 0.01) if personnage.is_inside_tree() else -1.0,
+		"camera_ecart": snappedf(camera.global_position.distance_to(pieton.pieds()), 0.01) if camera.is_inside_tree() else -1.0})
 
 
 func _sur_lieu(lieu: String) -> void:
