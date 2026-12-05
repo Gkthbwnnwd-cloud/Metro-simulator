@@ -18,7 +18,7 @@ var id_aiguille := ""
 var pk := 0.0
 var x := 0.0 # repère de ligne (GeometriePieton)
 var levier := Node3D.new()
-var voyant := MeshInstance3D.new()
+var voyant: MeshInstance3D = null # créé par _construire()
 var _mat_voyant := StandardMaterial3D.new()
 var _etat := ""
 

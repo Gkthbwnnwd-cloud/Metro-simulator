@@ -112,3 +112,15 @@ func test_leviers_de_la_ligne_6() -> void:
 			verifier(absf(pl.y) > l.entraxe * 0.5 + 0.9, "%s : hors du gabarit de la rame" % ai["id"])
 			verifier(absf(pl.x - float(p["pk"])) <= 4.0, "%s : près de la pointe" % ai["id"])
 	verifier(n >= a.liste.size(), "au moins un levier par aiguille (%d)" % n)
+
+
+## Boîtier 3D : le voyant et le levier sont dans le boîtier (aucun nœud orphelin qui fuit).
+func test_boitier_sans_noeud_orphelin() -> void:
+	var l := LineData.charger("res://data/lines/M6.json")
+	var a := Aiguilles.depuis_ligne(l)
+	var n := LevierAiguille.creer(l, a.liste[0]["points"][0], "A1")
+	verifier(n.voyant != null and n.voyant.get_parent() == n, "voyant posé sur le boîtier")
+	verifier(n.levier.get_parent() == n, "levier posé sur le boîtier")
+	n.regler(1.0, "mouvement", 0.2)
+	verifier(n.levier.rotation.x > 0.0, "levier basculé en position déviée")
+	n.free()
