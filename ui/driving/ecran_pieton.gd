@@ -16,6 +16,7 @@ signal asseoir_demande
 signal lampe_demandee
 signal infos_demandees
 signal local_demande
+signal vue_demandee
 
 const SENSIBILITE := 0.006 # rad par pt glissé
 const MARGE := 8.0
@@ -37,26 +38,41 @@ var b_asseoir := BoutonCompact.new("S'asseoir", "ok")
 var b_lampe := BoutonCompact.new("Lampe", "phares")
 var b_infos := BoutonCompact.new("Écrans du quai", "loupe", false, "Infos")
 var b_local := BoutonCompact.new("Local du personnel", "menu", false, "Local")
+## Vue à la 3e personne (défaut) ou à la 1re personne (CameraPieton.premiere_personne).
+var b_vue := BoutonCompact.new("Vue : 1re ou 3e personne", "camera", false, "Vue")
 ## Place du joystick : celle du manipulateur de l'écran de conduite (repère de l'écran) ;
 ## vide : en bas du côté de la manette.
 var place_joystick := Rect2()
 var _regard_cumule := Vector2.ZERO
 
 
-## Zone invisible : un doigt qui glisse fait tourner la vue.
+## Zone invisible : un doigt qui glisse fait tourner la vue. Chaque doigt est suivi par son
+## index (RouteurTactile) : un deuxième doigt posé ne fait pas sauter la vue, et le joystick
+## (autre widget) marche en même temps.
 class ZoneRegard extends Control:
 	var cumul := Vector2.ZERO
-	var _dernier := Vector2.ZERO
+	var _derniers: Dictionary = {} # index → dernière position
 
+	func doigt_debut(i: int, p: Vector2) -> void:
+		_derniers[i] = p
+
+	func doigt_glisse(i: int, p: Vector2) -> void:
+		if _derniers.has(i):
+			cumul += p - (_derniers[i] as Vector2)
+		_derniers[i] = p
+
+	func doigt_fin(i: int) -> void:
+		_derniers.erase(i)
+
+	# Compatibilité (un seul doigt, sans index).
 	func toucher_debut(p: Vector2) -> void:
-		_dernier = p
+		doigt_debut(-1, p)
 
 	func toucher_glisse(p: Vector2) -> void:
-		cumul += p - _dernier
-		_dernier = p
+		doigt_glisse(-1, p)
 
 	func toucher_fin(_p: Vector2, _d: bool) -> void:
-		pass
+		doigt_fin(-1)
 
 
 ## Bandeau d'aide : une ligne en haut, blanc sur noir.
@@ -78,11 +94,11 @@ class BandeauAide extends Control:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for c: Control in [regard, bandeau, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local, panneau]:
+	for c: Control in [regard, bandeau, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local, b_vue, panneau]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 	b_courant.couleur_contour = StyleConduite.ROUGE
-	var liste: Array[Control] = [regard, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local]
+	var liste: Array[Control] = [regard, joystick, b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local, b_vue]
 	liste.append_array(panneau.boutons())
 	routeur.widgets.assign(liste)
 	b_cabine.active.connect(func() -> void: cabine_demandee.emit())
@@ -94,9 +110,10 @@ func _ready() -> void:
 	b_lampe.active.connect(func() -> void: lampe_demandee.emit())
 	b_infos.active.connect(func() -> void: infos_demandees.emit())
 	b_local.active.connect(func() -> void: local_demande.emit())
+	b_vue.active.connect(func() -> void: vue_demandee.emit())
 	b_asseoir.visible = false
 	b_local.visible = false
-	for b: BoutonCompact in [b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local]:
+	for b: BoutonCompact in [b_cabine, b_courant, b_aide, b_repeter, b_pause, b_asseoir, b_lampe, b_infos, b_local, b_vue]:
 		b.explique.connect(_expliquer)
 	joystick.explique.connect(_expliquer)
 	get_viewport().size_changed.connect(_disposer)
@@ -133,6 +150,11 @@ func regler_contexte(mot_asseoir: String, lampe: bool, local: bool) -> void:
 		_disposer()
 
 
+## Bouton Vue : allumé en vue à la 1re personne.
+func regler_vue(premiere: bool) -> void:
+	b_vue.allumer(premiere)
+
+
 ## Bouton Courant : "" = caché.
 func regler_courant(mot: String) -> void:
 	b_courant.visible = mot != ""
@@ -149,15 +171,23 @@ func marche_voulue() -> Vector2:
 	if v == Vector2.ZERO and not panneau.visible:
 		v.y = _touche([KEY_UP, KEY_Z, KEY_W]) - _touche([KEY_DOWN, KEY_S])
 		v.x = _touche([KEY_D]) - _touche([KEY_Q, KEY_A])
+		if v != Vector2.ZERO and _touche([KEY_SHIFT]) > 0.0:
+			v = v.normalized() * ControleurPieton.POUSSEE_COURSE # Maj : courir
 	return Vector2.ZERO if panneau.visible else v
 
 
 ## Rotation de la vue depuis le dernier appel : x = cap (rad, > 0 vers la gauche), y = tangage.
+## Doigt vers la droite = vue vers la droite, vers le haut = regarder en haut ; appliquée
+## tout de suite (aucune inertie), multipliée par le réglage sensibilite_vue.
 func prendre_regard(dt: float) -> Vector2:
-	var d := regard.cumul * SENSIBILITE
+	var d := regard.cumul * SENSIBILITE * sensibilite()
 	regard.cumul = Vector2.ZERO
 	var clavier := _touche([KEY_LEFT]) - _touche([KEY_RIGHT])
 	return Vector2(-d.x + clavier * 1.6 * dt, -d.y)
+
+
+static func sensibilite() -> float:
+	return clampf(float(Reglages.get_val("sensibilite_vue")), 0.5, 2.0)
 
 
 func _touche(touches: Array) -> float:
@@ -224,7 +254,7 @@ func _disposer() -> void:
 	# Deuxième colonne (boutons visibles seulement), à côté de la première.
 	var xb2 := xb - bw - ESPACE if gauche else xb + bw + ESPACE
 	var y2 := h_bandeau + ESPACE
-	for b: BoutonCompact in [b_asseoir, b_lampe, b_infos, b_local]:
+	for b: BoutonCompact in [b_vue, b_asseoir, b_lampe, b_infos, b_local]:
 		b.taille_mot = maxi(12, roundi(6.0 + 6.0 * k))
 		b.opacite = Reglages.opacite_panneaux()
 		b.position = Vector2(xb2, y2)

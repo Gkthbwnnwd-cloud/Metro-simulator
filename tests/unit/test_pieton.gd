@@ -31,18 +31,16 @@ func _marcher(c: ControleurPieton, d: DangersPieton, avant: float, cote: float, 
 
 
 func test_sortie_refusee_en_mouvement() -> void:
+	# Demande du joueur : on descend à tout moment une fois arrêté (portes ouvertes comprises).
 	var s: SessionConduite = Fab.session()
-	if s.portes.ouvertes():
-		verifier("portes" in ReglesPieton.raison_refus(s), "portes ouvertes : sortie refusée")
+	verifier_egal(ReglesPieton.raison_refus(s), "", "à quai, arrêté, portes ouvertes : sortie possible")
 	s.portes.etat = Portes.Etat.FERMEES
 	verifier_egal(ReglesPieton.raison_refus(s), "", "à quai, arrêté, au neutre, portes fermées : sortie possible")
 	s.dyn.vitesse = 5.0
-	var raison := ReglesPieton.raison_refus(s)
-	verifier(raison != "", "en mouvement : sortie refusée")
-	verifier("arrêtez" in raison, "la voix dit d'arrêter le train : " + raison)
+	verifier_egal(ReglesPieton.raison_refus(s), "Arrêtez la rame pour descendre.", "en mouvement : une seule phrase")
 	s.dyn.vitesse = 0.0
 	s.manip.placer(Manipulateur.index_de("T2"))
-	verifier("neutre" in ReglesPieton.raison_refus(s), "manipulateur hors neutre : refus expliqué")
+	verifier_egal(ReglesPieton.raison_refus(s), "", "manipulateur hors neutre, rame arrêtée : sortie possible")
 
 
 func test_point_de_sortie_sur_le_quai() -> void:

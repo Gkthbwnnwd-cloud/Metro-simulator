@@ -25,6 +25,7 @@ var pieton: ControleurPieton
 var courant := CourantTraction.new()
 var dangers := DangersPieton.new(courant)
 var camera := CameraPieton.new()
+var personnage := PersonnagePieton.new()
 var rame := RamePieton.new()
 var sons := SonsPieton.new()
 var ecran := EcranPieton.new()
@@ -41,6 +42,22 @@ var incidents: IncidentsPieton # confirmations, accident, fautes (radio)
 var activites: ActivitesPieton
 var voyageurs := BranchementVoyageurs.new()
 var _cabine_active_avant := true
+## Transition fluide cabine ↔ quai : la caméra glisse en continu de la place du conducteur,
+## par la porte de cabine, jusque derrière le personnage (et l'inverse au retour), sans
+## coupure ni saut. Le personnage descend la marche / remonte. Marche bloquée pendant ce temps.
+const DUREE_SORTIE := 0.85
+const DUREE_ENTREE := 0.7
+var transition := 0.0 # s restantes de la descente animée (sortie)
+var retour := 0.0 # s restantes du glissement vers la cabine (entrée)
+var _tf_cabine := Transform3D()
+var _tf_depart_retour := Transform3D()
+var _porte_vue := Vector3.ZERO # point de passage de la caméra, devant la porte de cabine
+var _pieds_porte := Vector3.ZERO
+var _pieds_retour := Vector3.ZERO
+var _retour_arriere := false
+var _voile := ColorRect.new() # réservé (aucun fondu au noir : demande du joueur)
+var _sortie_apres_coupure := false # sortie demandée en ligne : descendre à la coupure
+static var _consigne_dite := false # l'explication du joystick n'est dite qu'une fois
 
 
 func _init() -> void:
@@ -59,12 +76,19 @@ func brancher(p_principal: Node) -> void:
 	pieton.lieu_change.connect(_sur_lieu)
 	add_child(sons)
 	monde.add_child(camera)
+	monde.add_child(personnage)
+	personnage.visible = false
 	monde.add_child(rame)
 	rame.visible = false
+	_voile.color = Color(0, 0, 0, 0)
+	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_calque.layer = 2
 	_calque.add_child(ecran)
+	_calque.add_child(_voile)
 	add_child(_calque)
 	ecran.visible = false
+	ecran.vue_demandee.connect(basculer_vue)
 	ecran.cabine_demandee.connect(bouton_cabine)
 	ecran.courant_demande.connect(bouton_courant)
 	ecran.aide_demandee.connect(aide)
@@ -114,23 +138,43 @@ func sortir() -> bool:
 	_maj_rame()
 	var p := ReglesPieton.point_sortie(geo, courant.coupe)
 	if p.is_empty():
-		Voix.dire("Il n'y a pas de quai à côté de la cabine. Sortir sur la voie est interdit sans coupure du courant : touchez Courant pour la demander au PCC.", 1, "pieton")
+		# En ligne, sans quai : une seule action quand même — la coupure du courant est
+		# demandée au PCC et l'on descend dès qu'elle est confirmée (750 V : vraie règle).
+		if not courant.en_attente():
+			bouton_courant()
+		_sortie_apres_coupure = true
+		Voix.dire("Pas de quai ici : coupure du courant demandée au PCC. Vous descendrez sur la voie dès qu'elle sera confirmée.", 1, "pieton")
 		return false
+	_sortie_apres_coupure = false
 	point_sauvegarde = session.vers_dict()
+	var cab := monde.camera_cabine()
+	_tf_cabine = cab.global_transform if cab != null and cab.is_inside_tree() else Transform3D()
 	pieton.placer(float(p["pk"]), float(p["x"]), false, session.trajet.sens < 0)
+	personnage.placer_cap(pieton.cap)
+	var porte := geo.rame.porte_cabine(true, 1 if geo.rame.ecart_rame(pieton.pk, pieton.x) >= 0.0 else -1)
+	_pieds_porte = geo.position_monde(porte.x, porte.y, GeometriePieton.Y_PLANCHER)
+	_porte_vue = _pieds_porte + Vector3.UP * 1.55
 	_placer_joystick()
 	_regler_dehors(true)
+	transition = DUREE_SORTIE if cab != null and cab.is_inside_tree() else 0.0
+	if transition > 0.0:
+		camera.global_transform = _tf_cabine # première image : exactement la vue de cabine
+		_retour_arriere = false
+		_vue_cabine_pendant(true)
 	# La cabine est verrouillée derrière le conducteur : pas de traction sans lui.
 	_cabine_active_avant = session.cabine_active
 	session.cabine_active = false
 	session.manip.placer(Manipulateur.NEUTRE)
+	session.dyn.frein_maintien = true # serré d'office : la rame reste immobile
 	sons.jouer_bruit("porte_cabine")
-	get_tree().create_timer(0.9).timeout.connect(sons.jouer_bruit.bind("verrou"))
+	get_tree().create_timer(0.7).timeout.connect(sons.jouer_bruit.bind("verrou"))
 	activites.debut_sortie()
-	var debut := "Vous êtes sur la voie. " if bool(p["voie"]) else ReglesPieton.phrase_lieu(pieton) + " "
-	Voix.dire("Vous ouvrez la porte de cabine, descendez et verrouillez la cabine derrière vous. Gilet orange, badge et lampe sur vous. "
-			+ debut + ReglesPieton.phrase_cabine(pieton)
-			+ " Pour marcher, poussez le joystick à gauche, à la place du manipulateur. Pour regarder autour de vous, faites glisser le doigt ailleurs.", 1, "pieton")
+	var debut := "Vous descendez sur la voie. " if bool(p["voie"]) else ReglesPieton.phrase_lieu(pieton).replace("Vous êtes sur", "Vous descendez sur") + " "
+	var texte := debut + ReglesPieton.phrase_cabine(pieton)
+	if not _consigne_dite:
+		_consigne_dite = true
+		texte += " Joystick à gauche pour marcher, au bord pour courir ; glissez le doigt ailleurs pour tourner la vue."
+	Voix.dire(texte, 1, "pieton")
 	return true
 
 
@@ -153,8 +197,18 @@ func _sur_pas(sol: String) -> void:
 func entrer(avant: bool = true) -> void:
 	if not dehors:
 		return
-	sons.jouer_bruit("verrou")
-	get_tree().create_timer(0.5).timeout.connect(sons.jouer_bruit.bind("porte_cabine"))
+	sons.jouer_bruit("porte_cabine")
+	get_tree().create_timer(DUREE_ENTREE).timeout.connect(sons.jouer_bruit.bind("verrou"))
+	# Glissement de la vue jusqu'à la place du conducteur, par la porte la plus proche.
+	var pp := ReglesPieton.porte_proche(pieton)
+	_pieds_retour = pieton.pieds()
+	if not pp.is_empty():
+		_pieds_porte = geo.position_monde(float(pp["pk"]), float(pp["x"]), GeometriePieton.Y_PLANCHER)
+		_porte_vue = _pieds_porte + Vector3.UP * 1.55
+	_tf_depart_retour = camera.global_transform if camera.is_inside_tree() else Transform3D()
+	_retour_arriere = not avant
+	retour = DUREE_ENTREE if camera.is_inside_tree() and camera.current and transition <= 0.0 else 0.0
+	transition = 0.0
 	activites.fin_sortie()
 	session.cabine_active = _cabine_active_avant if not LiaisonsPieton.terminus_attend_marche(principal) else session.cabine_active
 	if activites.retard.retard_sortie > 1.0:
@@ -183,6 +237,8 @@ func _regler_dehors(oui: bool) -> void:
 	ecran.routeur.tout_relacher()
 	ecran.visible = oui
 	rame.visible = oui
+	personnage.visible = oui and not CameraPieton.premiere_personne
+	EclairageMonde.regler_appoint(EclairageMonde.APPOINT_PIETON if oui else 0.0)
 	var cab := monde.camera_cabine() as CameraCabine
 	if cab != null:
 		cab.cabine.visible = not oui
@@ -191,8 +247,13 @@ func _regler_dehors(oui: bool) -> void:
 		camera.secousses = bool(Reglages.get_val("secousses_camera"))
 		camera.make_current()
 		_porte_annoncee = false
-	elif cab != null:
+	elif cab != null and retour <= 0.0:
 		cab.make_current()
+	elif cab != null:
+		# Retour animé : la vue à pied glisse jusqu'à la cabine (_glisser_retour).
+		rame.visible = true
+		personnage.visible = not CameraPieton.premiere_personne
+		cab.cabine.visible = false
 	auto_restant = 0.0
 	dehors_change.emit(oui)
 
@@ -222,6 +283,9 @@ func bouton_courant() -> void:
 
 func _sur_courant(coupe: bool) -> void:
 	session.set_meta("courant_coupe", coupe)
+	if coupe and _sortie_apres_coupure and not dehors:
+		_sortie_apres_coupure = false
+		sortir.call_deferred()
 	LiaisonsPieton.regler_trafic(principal, coupe)
 	courant_change.emit(coupe)
 
@@ -264,12 +328,88 @@ func _physics_process(delta: float) -> void:
 		v = Vector2(0.0, auto_sens)
 	var r := ecran.prendre_regard(delta)
 	pieton.tourner(r.x, r.y)
+	if transition > 0.0:
+		v = Vector2.ZERO # descente de la cabine en cours
 	var fait := pieton.marcher(v.y, v.x, delta)
 	if auto_restant > 0.0:
 		auto_restant = auto_restant - fait if fait > 0.0001 else 0.0
-	camera.suivre(pieton, fait, delta)
+	camera.rames = LiaisonsPieton.rames(principal)
+	_suivre_camera(fait, delta)
 	dangers.surveiller(pieton, delta, LiaisonsPieton.rames(principal))
 	_proximite_cabine()
+
+
+## Caméra et personnage ; pendant la sortie, glissement depuis la place du conducteur.
+func _suivre_camera(fait: float, delta: float) -> void:
+	camera.suivre(pieton, fait, delta)
+	var pieds := pieton.pieds()
+	if transition > 0.0:
+		transition = maxf(transition - delta, 0.0)
+		var k := smoothstep(0.0, 1.0, 1.0 - transition / DUREE_SORTIE)
+		if camera.is_inside_tree():
+			camera.global_transform = glissement(_tf_cabine, _porte_vue, camera.global_transform, k)
+		_vue_cabine_pendant(k < 0.45)
+		var kp := clampf(k * 1.6, 0.0, 1.0)
+		pieds = _pieds_porte.lerp(pieds, kp)
+		pieds.y = lerpf(_pieds_porte.y, pieton.pieds().y, smoothstep(0.3, 1.0, kp)) # la marche, puis le quai
+	personnage.poser(pieds, pieton.cap_marche if pieton.vitesse > 0.05 else personnage.cap_corps, fait, pieton.vitesse, delta)
+	personnage.visible = not CameraPieton.premiere_personne and camera.distance_actuelle > 0.6
+
+
+## Bouton Vue : 3e personne (personnage vu de dos, par défaut) ou 1re personne (yeux).
+func basculer_vue() -> void:
+	CameraPieton.premiere_personne = not CameraPieton.premiere_personne
+	camera.recaler()
+	ecran.regler_vue(CameraPieton.premiere_personne)
+	Voix.dire("Vue à la première personne : vous voyez par vos yeux." if CameraPieton.premiere_personne
+			else "Vue à la troisième personne : vous voyez votre personnage de dos.", 1, "vue")
+
+
+## Position de la caméra le long du glissement cabine → porte → vue à pied (k : 0 → 1) :
+## courbe qui passe par la porte à mi-chemin (Bézier quadratique), rotation interpolée.
+static func glissement(depart: Transform3D, porte: Vector3, arrivee: Transform3D, k: float) -> Transform3D:
+	var c := porte * 2.0 - (depart.origin + arrivee.origin) * 0.5
+	var a := depart.origin.lerp(c, k)
+	var b := c.lerp(arrivee.origin, k)
+	var q := depart.basis.get_rotation_quaternion().slerp(arrivee.basis.get_rotation_quaternion(), k)
+	return Transform3D(Basis(q), a.lerp(b, k))
+
+
+## Tant que la caméra est encore dans la cabine : maquette de cabine visible, caisse de tête
+## de la rame vue à pied cachée (on voit par le pare-brise, pas un mur).
+func _vue_cabine_pendant(dans_cabine: bool) -> void:
+	var cab := monde.camera_cabine() as CameraCabine
+	if cab != null:
+		cab.cabine.visible = dans_cabine
+	rame.cacher_tete(dans_cabine, _retour_arriere and retour > 0.0)
+
+
+## Retour en cabine : la vue à pied glisse jusqu'à la place du conducteur (même chemin, à
+## l'envers), le personnage remonte par la porte ; puis la caméra de cabine prend le relais.
+func _glisser_retour(delta: float) -> void:
+	var cab := monde.camera_cabine() as CameraCabine
+	retour = maxf(retour - delta, 0.0)
+	if cab == null or not camera.is_inside_tree():
+		retour = 0.0
+	if retour <= 0.0:
+		rame.visible = false
+		rame.cacher_tete(false)
+		personnage.visible = false
+		if cab != null:
+			cab.cabine.visible = true
+			cab.make_current()
+		return
+	var k := smoothstep(0.0, 1.0, 1.0 - retour / DUREE_ENTREE)
+	camera.global_transform = glissement(_tf_depart_retour, _porte_vue, cab.global_transform, k)
+	_vue_cabine_pendant(k > 0.55)
+	var pieds := _pieds_retour.lerp(_pieds_porte, clampf(k * 1.8, 0.0, 1.0))
+	personnage.poser(pieds, personnage.cap_corps, 0.0, 0.0, delta)
+	personnage.visible = not CameraPieton.premiere_personne and k < 0.6
+
+
+func _process(delta: float) -> void:
+	if retour > 0.0 and not dehors:
+		_glisser_retour(delta)
 
 
 func _maj_rame() -> void:

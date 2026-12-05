@@ -91,6 +91,25 @@ static func regler_lampes(positions: PackedVector3Array) -> void:
 	_materiau.set_shader_parameter("lampes", tableau)
 
 
+## Lumière d'appoint à pied (uniforme « appoint » de monde.gdshader) : 0 en cabine.
+const APPOINT_PIETON := 0.22
+const APPOINT_PORTEE := 30.0 # m autour de l'œil
+
+
+static func regler_appoint(valeur: float) -> void:
+	if _materiau == null:
+		materiau()
+	_materiau.set_shader_parameter("appoint", maxf(valeur, 0.0))
+	_materiau.set_shader_parameter("appoint_portee", APPOINT_PORTEE)
+
+
+static func appoint() -> float:
+	if _materiau == null:
+		return 0.0
+	var v: Variant = _materiau.get_shader_parameter("appoint")
+	return float(v) if v != null else 0.0
+
+
 ## Exposition visée selon la zone de la tête ("tunnel", "station", "air_libre").
 static func exposition_cible(zone: String) -> float:
 	return EXPO_TUNNEL if zone == "tunnel" else EXPO_LUMIERE

@@ -24,21 +24,22 @@ func _session_portes_fermees() -> SessionConduite:
 
 
 func test_sortir_conditions() -> void:
+	# Demande du joueur : sortie permise dès que la rame est arrêtée (portes ouvertes ou non,
+	# manipulateur, frein, à quai ou en ligne) ; en marche, une seule phrase.
 	var s := Fab.session()
 	verifier(ReglesCommandes.a_quai(s), "au départ, la rame est à quai")
-	verifier(ReglesCommandes.raison_sortie(s).contains("fermez"), "portes ouvertes : refus expliqué")
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "portes ouvertes : sortie possible")
 	s = _session_portes_fermees()
-	verifier(s.portes.fermees(), "portes fermées")
-	verifier_egal(ReglesCommandes.raison_sortie(s), "", "à quai, arrêté, portes fermées, frein serré : sortie possible")
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "à quai, arrêté, portes fermées : sortie possible")
 	s.placer_cran(Manipulateur.index_de("T1"))
-	verifier(ReglesCommandes.raison_sortie(s) != "", "manipulateur en traction : refus")
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "manipulateur hors neutre mais rame arrêtée : sortie possible")
 	s.relacher_manipulateur()
 	s.dyn.vitesse = 5.0
-	verifier(ReglesCommandes.raison_sortie(s).contains("arrêtez"), "en marche : refus")
+	verifier_egal(ReglesCommandes.raison_sortie(s), "Arrêtez la rame pour descendre.", "en marche : une seule phrase")
 	s.dyn.vitesse = 0.0
 	s.dyn.position += 400.0 # entre deux stations
 	verifier(not ReglesCommandes.a_quai(s), "entre deux stations : pas à quai")
-	verifier(ReglesCommandes.raison_sortie(s).contains("station"), "hors station : refus expliqué")
+	verifier_egal(ReglesCommandes.raison_sortie(s), "", "en ligne, arrêté : sortie possible (coupure demandée d'office)")
 	verifier_egal(ReglesCommandes.raison_sortie(null), "Aucun trajet en cours.", "sans session")
 
 

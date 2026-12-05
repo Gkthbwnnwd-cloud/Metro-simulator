@@ -41,6 +41,12 @@ uniform float relief = 1.0;               // 0 : cartes de normales ignorées (�
 // Adaptation de l'œil (EclairageMonde.adapter_exposition) : un peu plus ouvert dans le noir du
 // tunnel, ramené à 1 en station et à l'air libre, avec un temps de réponse d'une à deux secondes.
 uniform float exposition = 1.0;
+// Lumière d'appoint « à pied » (EclairageMonde.regler_appoint, game/branchement_pieton.gd) :
+// éclairement doux et sans direction autour de l'œil, qui s'éteint au-delà de appoint_portee m.
+// 0 en cabine (rien ne change) ; à pied, le flanc des rames, le bas des quais et la voie
+// proches restent lisibles de jour comme de nuit, sans éclaircir le fond du tunnel.
+uniform float appoint = 0.0;
+uniform float appoint_portee = 30.0;
 
 // Air libre (agent Environnement 3D, ligne 6) : soleil, ciel, brume, nuit, pluie, neige.
 // UV2.x > 1 : 1 → 2 part de la lumière du jour (2 = plein air), 2 → 3 sous un abri éclairé ;
@@ -202,6 +208,8 @@ void fragment() {
 	// Ambiance : tunnel presque noir (jamais nul), station éclairée par le haut.
 	float hemi = mix(HEMI_BAS, HEMI_HAUT, max(np.y, 0.0));
 	float ambiance = (AMB_TUNNEL * metro_luminosite + LUM_STATION * zone) * hemi;
+	float app = appoint * (1.0 - smoothstep(appoint_portee * 0.4, appoint_portee, dist)) * (0.75 + 0.25 * max(np.y, 0.0));
+	ambiance += app;
 	// Phares de la rame.
 	vec3 pg = phare(metro_phare_g, v_monde, np, vue);
 	vec3 pd = phare(metro_phare_d, v_monde, np, vue);
@@ -266,7 +274,7 @@ void fragment() {
 		float abri = clamp(UV2.x - 2.0, 0.0, 1.0);
 		vec3 alb = mix(air_neige(albedo, np), albedo, abri);
 		vec3 l_air = air_lumiere(np, 1.0 - 0.5 * abri) * ext;
-		vec3 l_base = COUL_STATION * AMB_TUNNEL * metro_luminosite + COUL_PHARE * ph.x;
+		vec3 l_base = COUL_STATION * (AMB_TUNNEL * metro_luminosite + app) + COUL_PHARE * ph.x;
 		vec3 l_abri = COUL_STATION * abri * LUM_STATION * (0.2 + 0.6 * nuit);
 		vec3 ce = alb * (l_air + l_base + l_abri);
 		ce += air_reflets(np, vue, brillance) * ext * (1.0 - 0.7 * abri) + COUL_PHARE * ph.y * brillance * 0.6;

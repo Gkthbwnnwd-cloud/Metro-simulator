@@ -8,21 +8,15 @@ const DISTANCE_PROPOSITION := 3.0 # m : « Entrer en cabine » proposé
 
 
 ## "" si le conducteur peut sortir ; sinon ce qu'il manque, en une phrase simple.
+## Demande du joueur (déc. 2026) : rien n'empêche de descendre une fois la rame arrêtée —
+## portes ouvertes ou fermées, manipulateur, frein (serré d'office en sortant).
 static func raison_refus(s: SessionConduite) -> String:
 	if s == null:
 		return "Aucun trajet en cours."
 	if s.bloquee():
 		return "Attendez : le jeu est en pause ou une explication est affichée."
 	if not s.dyn.est_arrete():
-		return "Pour sortir de la cabine, arrêtez d'abord complètement le train."
-	if not s.manip.est_neutre():
-		return "Pour sortir, mettez d'abord le manipulateur au neutre."
-	if not s.dyn.frein_maintien:
-		return "Pour sortir, attendez que le frein de maintien soit serré, manipulateur au neutre."
-	if s.portes.en_mouvement():
-		return "Pour sortir, attendez la fin du mouvement des portes."
-	if not s.portes.fermees():
-		return "Pour sortir, fermez d'abord les portes voyageurs : on ne quitte pas la cabine portes ouvertes."
+		return "Arrêtez la rame pour descendre."
 	return ""
 
 

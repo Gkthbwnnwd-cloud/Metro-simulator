@@ -24,9 +24,14 @@ const MILIEU := 2 # voiture du milieu (son spatial)
 
 const C_CAISSE := Color(0.92, 0.93, 0.92, 0.0)
 const C_VERT := Color(0.0, 0.52, 0.42, 0.0)
-const C_BAS := Color(0.12, 0.13, 0.13, 0.0)
+const C_BAS := Color(0.2, 0.21, 0.21, 0.0) # jupe gris anthracite (pas noire : lisible à pied)
 const C_TOIT := Color(0.62, 0.64, 0.64, 0.5)
 const C_VITRE := Color(0.05, 0.07, 0.09, 0.0)
+## Baies latérales d'une rame en service : salle éclairée vue à travers la vitre (tubes
+## blancs, parois claires), au lieu d'une bande noire. Couleur + émission propre (EMI_SALLE) :
+## visibles de jour comme de nuit, dans le tunnel comme à quai.
+const C_VITRE_SALLE := Color(0.5, 0.53, 0.5, 0.0)
+const EMI_SALLE := 0.45
 const C_PORTE := Color(0.32, 0.5, 0.46, 0.0)
 const C_PHARE := Color(1.0, 0.97, 0.88, 1.0)
 const C_FEU_ROUGE := Color(1.0, 0.08, 0.05, 1.0)
@@ -182,8 +187,8 @@ func placer(ligne: LineData, pk_tete: float, sens: int, plan: PlanLigne = null) 
 		var ecart := plan.ecart(pk) if plan != null else 0.0
 		_voitures[i].transform = ligne.transform_voie(pk, sens, ecart)
 		var amb := plan.ambiance(pk) if plan != null else (2.0 if ligne.air_libre(pk) else 0.0)
-		var a := roundf(clampf(amb, 0.0, 2.0))
-		_voitures[i].mesh = maillage(_types[i], a, livree)
+		var a := ambiance_maillage(amb)
+		_voitures[i].mesh = maillage(_types[i], a, livree, type_rame != "hors_service")
 		var pas := pas_ouverture(_ouverture) if type_rame == "voyageurs" else 0
 		_portes[i].visible = pas > 0
 		if pas > 0:
@@ -195,9 +200,18 @@ func centre() -> Vector3:
 	return _voitures[MILIEU].global_position if is_inside_tree() else _voitures[MILIEU].position
 
 
+## Ambiance du maillage d'une voiture d'après celle du plan (PlanLigne.ambiance) : par quarts,
+## SANS perdre l'abri éclairé des stations aériennes (2 → 3). Arrondir à 0 / 1 / 2 rendait
+## noires, la nuit, les faces des rames à Corvisart ou à Quai de la Gare (abri perdu) et
+## sombres celles qui sortent d'un portail (lumière du jour perdue).
+static func ambiance_maillage(amb: float) -> float:
+	return clampf(roundf(amb * 4.0) / 4.0, 0.0, 3.0)
+
+
 ## Maillage partagé d'un type de voiture (tete, milieu, queue, contour, halo_tete, halo_queue).
-static func maillage(type: String, amb: float, p_livree: String = "vert") -> ArrayMesh:
-	var cle := "%s_%d_%s" % [type, int(amb), p_livree]
+## `salle_eclairee` : baies latérales éclairées (faux : rame hors service, salle éteinte).
+static func maillage(type: String, amb: float, p_livree: String = "vert", salle_eclairee: bool = true) -> ArrayMesh:
+	var cle := "%s_%d_%s_%s" % [type, roundi(amb * 4.0), p_livree, "e" if salle_eclairee else "n"]
 	if not _maillages.has(cle):
 		var m := MaillageMonde.new()
 		match type:
@@ -216,12 +230,14 @@ static func maillage(type: String, amb: float, p_livree: String = "vert") -> Arr
 					var morceaux := type.split("_")
 					_portes_ouvertes(m, int(morceaux[1]), morceaux[2], amb, p_livree)
 				else:
-					_caisse(m, type, amb, p_livree)
+					_caisse(m, type, amb, p_livree, salle_eclairee)
 		_maillages[cle] = m.vers_mesh()
 	return _maillages[cle]
 
 
-static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String = "vert") -> void:
+static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String = "vert", salle_eclairee: bool = true) -> void:
+	var c_baie := C_VITRE_SALLE if salle_eclairee else C_VITRE
+	var e_baie := EMI_SALLE if salle_eclairee else 0.0
 	var idfm := p_livree == "idfm"
 	var h := (Y_TOIT - Y_BAS) * 0.5
 	var lz := LONG_CAISSE * 0.5
@@ -237,7 +253,7 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 		else:
 			_bande(m, base, x, 0.5, 0.95, lz, C_BAS, amb)
 			_bande(m, base, x, 1.0, 1.3, lz, C_VERT, amb)
-		_bande(m, base, x, 1.6, 2.45, lz - 0.4, C_VITRE, amb)
+		_bande(m, base, x, 1.6, 2.45, lz - 0.4, c_baie, amb, e_baie)
 		for zp in [-4.7, 0.0, 4.7]:
 			var z: float = zp
 			var p := Vector3(x + cote * 0.004, 1.85, z)
@@ -249,7 +265,7 @@ static func _caisse(m: MaillageMonde, type: String, amb: float, p_livree: String
 				m.panneau(Transform3D(base, pf), Vector2(0.06, 0.45), C_BLEU_CIEL, amb, 0.0)
 			else:
 				m.panneau(Transform3D(base, p), Vector2(0.65, 0.95), C_PORTE, amb, 0.0)
-			m.panneau(Transform3D(base, p + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.5, 0.45), C_VITRE, amb, 0.0)
+			m.panneau(Transform3D(base, p + Vector3(cote * 0.004, 0.25, 0.0)), Vector2(0.5, 0.45), c_baie, amb, e_baie)
 	# Soufflets noirs d'intercirculation entre voitures (deux livrées).
 	for bout in [-1.0, 1.0]:
 		var b: float = bout
@@ -317,8 +333,8 @@ static func _halo_point(m: MaillageMonde, centre: Vector3, couleur: Color, taill
 
 
 ## Bande horizontale sur une face latérale (de y0 à y1, sur ± demi_l le long de la caisse).
-static func _bande(m: MaillageMonde, base: Basis, x: float, y0: float, y1: float, demi_l: float, c: Color, amb: float) -> void:
-	m.panneau(Transform3D(base, Vector3(x, (y0 + y1) * 0.5, 0.0)), Vector2(demi_l, (y1 - y0) * 0.5), c, amb, 0.0)
+static func _bande(m: MaillageMonde, base: Basis, x: float, y0: float, y1: float, demi_l: float, c: Color, amb: float, emi: float = 0.0) -> void:
+	m.panneau(Transform3D(base, Vector3(x, (y0 + y1) * 0.5, 0.0)), Vector2(demi_l, (y1 - y0) * 0.5), c, amb, emi)
 
 
 ## Face d'extrémité (avant : bout = -1, arrière : +1) : pare-brise et deux feux.

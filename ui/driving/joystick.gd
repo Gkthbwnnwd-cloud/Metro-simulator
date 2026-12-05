@@ -4,16 +4,19 @@ extends Control
 ## noir à contour blanc épais, flèches, bouton central jaune qui suit le pouce.
 ## Zone de toucher = tout le Control (bien plus de 44 × 44 pt) ; il ne bouge jamais.
 ## Compatible RouteurTactile (toucher_debut / toucher_glisse / toucher_fin).
-## Doigt levé : arrêt immédiat. Valeur : Vector2 (x = pas de côté, y = avant), chacun -1..1.
+## Doigt levé : arrêt immédiat. Valeur : Vector2 (x = pas de côté, y = avant) : longueur 0..1
+## pour marcher (zone morte faible, pleine marche dès la moitié), jusqu'à
+## ControleurPieton.POUSSEE_COURSE quand le pouce est dans l'anneau du bord (course).
 
 signal bouge(valeur: Vector2)
 signal relache
 signal explique(libelle: String)
 
-const ZONE_MORTE := 0.15
+const ZONE_MORTE := 0.06
+const DEBUT_COURSE := 0.86 # au-delà (fraction du rayon) : anneau de course
 const CONTOUR := 3.0
 
-var libelle := "Joystick : marcher. Poussez vers le haut pour avancer, vers le bas pour reculer."
+var libelle := "Joystick : marcher. Poussez dans la direction voulue : vers le haut, vous avancez là où regarde la caméra. Poussez jusqu'au bord pour courir."
 var valeur := Vector2.ZERO
 var opacite := 0.8
 var _pouce := Vector2.ZERO # décalage du pouce depuis le centre, en pt
@@ -57,14 +60,25 @@ func appui_long() -> bool:
 func _suivre(pos: Vector2) -> void:
 	var r := maxf(rayon(), 1.0)
 	_pouce = (pos - size * 0.5).limit_length(r)
-	var v := _pouce / r
-	if v.length() < ZONE_MORTE:
-		v = Vector2.ZERO
-	else:
-		v = v.normalized() * (v.length() - ZONE_MORTE) / (1.0 - ZONE_MORTE)
-	valeur = Vector2(v.x, -v.y) # écran : y vers le bas ; marche : y = avant
+	valeur = valeur_de(_pouce / r)
 	bouge.emit(valeur)
 	queue_redraw()
+
+
+## Valeur de marche pour un pouce en p (fraction du rayon, repère de l'écran).
+static func valeur_de(p: Vector2) -> Vector2:
+	var l := minf(p.length(), 1.0)
+	if l < ZONE_MORTE:
+		return Vector2.ZERO
+	var m := (l - ZONE_MORTE) / (DEBUT_COURSE - ZONE_MORTE)
+	if l >= DEBUT_COURSE:
+		m = 1.0 + (l - DEBUT_COURSE) / (1.0 - DEBUT_COURSE) * (ControleurPieton.POUSSEE_COURSE - 1.0)
+	var v := p.normalized() * m
+	return Vector2(v.x, -v.y) # écran : y vers le bas ; marche : y = avant
+
+
+func en_course() -> bool:
+	return valeur.length() > 1.01
 
 
 func _draw() -> void:
@@ -73,6 +87,7 @@ func _draw() -> void:
 	draw_circle(c, r, StyleConduite.fond(opacite))
 	draw_arc(c, r, 0.0, TAU, 48, StyleConduite.BLANC, CONTOUR, true)
 	draw_arc(c, r * 0.36, 0.0, TAU, 32, StyleConduite.GRIS.lightened(0.4), 2.0, true)
+	draw_arc(c, r * DEBUT_COURSE, 0.0, TAU, 48, StyleConduite.JAUNE if en_course() else StyleConduite.GRIS.lightened(0.2), 2.0, true)
 	for i in 4:
 		var d := Vector2.UP.rotated(TAU * float(i) / 4.0)
 		var bout := c + d * r * 0.82
@@ -83,5 +98,5 @@ func _draw() -> void:
 	draw_circle(p, r * 0.3, StyleConduite.JAUNE if _actif else StyleConduite.BLANC)
 	draw_arc(p, r * 0.3, 0.0, TAU, 32, StyleConduite.NOIR, 2.0, true)
 	var mot := StyleConduite.taille(12)
-	StyleConduite.texte_centre(self, Rect2(0.0, c.y + r * 0.42, size.x, r * 0.3), "Marcher", mot,
+	StyleConduite.texte_centre(self, Rect2(0.0, c.y + r * 0.42, size.x, r * 0.3), "Courir" if en_course() else "Marcher", mot,
 			StyleConduite.BLANC, StyleConduite.CONTOUR_TEXTE)

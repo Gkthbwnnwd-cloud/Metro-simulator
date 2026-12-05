@@ -50,6 +50,7 @@
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
     { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
     { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
+    { cle: "sensibilite_vue", titre: "Vitesse de la vue à pied", icone: "camera", section: "image", curseur: true },
     { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true },
     { cle: "voiceover_conduite", titre: "Désactiver VoiceOver pendant la conduite", icone: "lecture",
       section: "accessibilite", voCoupe: true,

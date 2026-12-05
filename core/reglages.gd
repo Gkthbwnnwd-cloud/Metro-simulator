@@ -44,6 +44,8 @@ const DEFAUTS := {
 	# Difficulté choisie dans le menu (« facile » ou « realiste ») : la page règle en même temps
 	# danger_voie et notation (facile = facile + indulgente, realiste = realiste + stricte).
 	"difficulte": "facile",
+	# À pied : sensibilité de la vue au doigt (0.5..2.0, 1.0 = normal ; game/pieton, EcranPieton).
+	"sensibilite_vue": 1.0,
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()

@@ -15,18 +15,18 @@ func _session_portes_fermees() -> SessionConduite:
 
 
 func test_conditions_de_sortie() -> void:
+	# Rien n'empêche de descendre une fois la rame arrêtée (demande du joueur, déc. 2026).
 	var s := _session_portes_fermees()
 	verifier_egal(ReglesPieton.raison_refus(s), "", "arrêté, portes fermées, frein serré : sortie possible")
-	s.portes.etat = Portes.Etat.OUVERTES
-	verifier("portes" in ReglesPieton.raison_refus(s), "portes ouvertes : refus")
-	s.portes.etat = Portes.Etat.SONNERIE
-	verifier("portes" in ReglesPieton.raison_refus(s), "portes en mouvement : refus")
+	for e in [Portes.Etat.OUVERTES, Portes.Etat.SONNERIE]:
+		s.portes.etat = e
+		verifier_egal(ReglesPieton.raison_refus(s), "", "portes ouvertes ou en mouvement : sortie possible")
 	s.portes.etat = Portes.Etat.FERMEES
 	s.dyn.frein_maintien = false
-	verifier("frein" in ReglesPieton.raison_refus(s), "frein de maintien desserré : refus")
+	verifier_egal(ReglesPieton.raison_refus(s), "", "frein desserré (il se serre en sortant) : sortie possible")
 	s.dyn.frein_maintien = true
 	s.dyn.vitesse = 2.0
-	verifier("arrêtez" in ReglesPieton.raison_refus(s), "en mouvement : refus")
+	verifier("Arrêtez" in ReglesPieton.raison_refus(s), "en mouvement : refus en une phrase")
 	s.dyn.vitesse = 0.0
 	s.en_pause = true
 	verifier(ReglesPieton.raison_refus(s) != "", "pause : refus")
@@ -55,7 +55,7 @@ func test_joystick() -> void:
 	j.toucher_glisse(Vector2(160, 80))
 	verifier(j.valeur.x > 0.95, "vers la droite = pas de côté à droite")
 	j.toucher_glisse(Vector2(80, 300))
-	verifier(j.valeur.length() <= 1.0001 and j.valeur.y < -0.95, "valeur bornée à 1, recul")
+	verifier(j.valeur.length() <= ControleurPieton.POUSSEE_COURSE + 0.0001 and j.valeur.y < -0.95, "valeur bornée (course au bord), recul")
 	j.toucher_fin(Vector2(80, 300), true)
 	verifier_egal(j.valeur, Vector2.ZERO, "doigt levé : arrêt immédiat")
 	j.free()
