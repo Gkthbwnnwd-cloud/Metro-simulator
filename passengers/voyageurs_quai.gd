@@ -30,6 +30,9 @@ var agents: Array = [] # Dictionary : voir _agent()
 var rng := RandomNumberGenerator.new()
 var malvoyant: PersonneMalvoyante = null
 var temps := 0.0
+var cible_attente := 0 # voyageurs qui attendent normalement sur chaque quai
+var _debit_arrivees := 0.0 # voyageurs par seconde et par quai
+var _a_arriver: Dictionary = {} # sens → fraction de voyageur à faire entrer
 var affluence := 0.0 # 0..1 : plus de monde = montée plus lente à chaque porte (bousculade)
 var _servis: Dictionary = {} # id de rame → vrai pendant que ses portes sont ouvertes
 var _portes_libres: Dictionary = {} # "id#n" → temps où la porte est libre
@@ -54,21 +57,16 @@ func preparer(z: Dictionary, heure_h: float, jour: int, avec_malvoyant: bool = f
 	station_id = str((z["station"] as Dictionary).get("id", ""))
 	rng.seed = hash(station_id) + int(heure_h * 10.0)
 	affluence = Foule.affluence(station_id, heure_h, jour)
-	var n := Foule.en_attente(station_id, heure_h, jour)
 	var demi := float(z["demi_quai"])
-	for q in SectionStation.quais(z, geo.ligne.entraxe):
-		for b in (q as Array)[2]:
-			var xb := float((b as Array)[0])
-			var vv := float((b as Array)[1])
-			var s := 1 if xb + vv * 0.5 > 0.0 else -1
-			var largeur := absf(float((q as Array)[1]) - float((q as Array)[0]))
-			var recul_max := minf(RECUL_ATTENTE.y, largeur * (0.45 if (q[2] as Array).size() == 2 else 0.8))
-			for i in n:
-				var pk := float(z["pk"]) + rng.randf_range(-demi + 4.0, demi - 4.0)
-				var x := xb - vv * rng.randf_range(RECUL_ATTENTE.x, maxf(RECUL_ATTENTE.x + 0.2, recul_max))
-				var a := _agent(pk, x, GeometriePieton.Y_QUAI, "attend", s)
-				a["dir"] = Vector2(0.0, vv) # regard vers la voie
-				agents.append(a)
+	cible_attente = Foule.en_attente(station_id, heure_h, jour)
+	# Arrivées continues : le quai se remplit de nouveau en un intervalle entre deux rames.
+	_debit_arrivees = float(cible_attente) / Trafic.intervalle_s(heure_h, jour == 6)
+	_a_arriver = {}
+	for s in [1, -1]:
+		if a_un_quai(s):
+			_a_arriver[s] = 0.0
+			for i in cible_attente:
+				_nouveau(s, false)
 	if avec_malvoyant:
 		malvoyant = PersonneMalvoyante.new()
 		var pk_m := float(z["pk"]) + float(sens_malvoyant) * (demi - 7.0) # en tête de quai
@@ -82,6 +80,45 @@ func preparer(z: Dictionary, heure_h: float, jour: int, avec_malvoyant: bool = f
 		a2["variante"] = 1
 		agents.append(a2)
 		malvoyant.agent = a2
+
+
+## Nouveau voyageur sur le quai de la voie s : posé à sa place d'attente, ou (arrivée) qui
+## entre par un bout du quai et va se placer.
+func _nouveau(s: int, arrivee: bool) -> void:
+	var z := station
+	var demi := float(z["demi_quai"])
+	var bord := _bord_du_sens(0.0, s)
+	var xb := float(bord[0])
+	var vv := float(bord[1])
+	var recul_max := RECUL_ATTENTE.y
+	for q in SectionStation.quais(z, geo.ligne.entraxe):
+		if xb >= float((q as Array)[0]) - 0.01 and xb <= float((q as Array)[1]) + 0.01:
+			var largeur := absf(float((q as Array)[1]) - float((q as Array)[0]))
+			recul_max = minf(RECUL_ATTENTE.y, largeur * (0.45 if ((q as Array)[2] as Array).size() == 2 else 0.8))
+	var pk := float(z["pk"]) + rng.randf_range(-demi + 4.0, demi - 4.0)
+	var x := xb - vv * rng.randf_range(RECUL_ATTENTE.x, maxf(RECUL_ATTENTE.x + 0.2, recul_max))
+	var a := _agent(pk, x, GeometriePieton.Y_QUAI, "attend", s)
+	a["dir"] = Vector2(0.0, vv) # regard vers la voie
+	if arrivee:
+		var bout := float(z["pk"]) + (demi - 2.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+		a["cible"] = Vector2(pk, x)
+		a["pk"] = bout
+		a["etat"] = "arrive"
+	agents.append(a)
+
+
+func _arrivees(dt: float) -> void:
+	for s in _a_arriver.keys():
+		var n := 0
+		for a in agents:
+			if int(a["sens"]) == s and (a["etat"] == "attend" or a["etat"] == "arrive"):
+				n += 1
+		if n >= cible_attente or agents.size() >= MAX_AGENTS + 100:
+			continue
+		_a_arriver[s] = float(_a_arriver[s]) + _debit_arrivees * dt
+		while float(_a_arriver[s]) >= 1.0:
+			_a_arriver[s] = float(_a_arriver[s]) - 1.0
+			_nouveau(int(s), true)
 
 
 func _agent(pk: float, x: float, y: float, etat: String, sens: int) -> Dictionary:
@@ -141,6 +178,7 @@ func avancer(dt: float, rames: Array) -> void:
 			_fermeture(t)
 		if ouvert:
 			_appeler(t)
+	_arrivees(dt)
 	for a in agents:
 		_bouger(a, dt, rames)
 	agents = agents.filter(func(a: Dictionary) -> bool: return a["etat"] != "parti" and a["etat"] != "a_bord")
@@ -263,6 +301,11 @@ func _bouger(a: Dictionary, dt: float, rames: Array) -> void:
 		"sort":
 			if _aller(a, a["cible"], dt):
 				a["etat"] = "parti"
+		"arrive":
+			if _aller(a, a["cible"], dt):
+				a["etat"] = "attend"
+				var b := _bord_du_sens(0.0, int(a["sens"]))
+				a["dir"] = Vector2(0.0, float(b[1]))
 		"vers_porte":
 			if _aller(a, a["cible"], dt):
 				a["etat"] = "file"

@@ -150,3 +150,29 @@ func test_rame_qui_ne_prend_plus_de_voyageurs() -> void:
 		vq.avancer(DT, r)
 	for a in vq.agents:
 		verifier(a["etat"] != "vers_porte" and a["etat"] != "seuil", "personne ne monte dans une rame « ne prend plus de voyageurs »")
+
+
+## Bug vu en jeu (Nation, 8 h : 2 voyageurs sur le quai) : après le passage d'une rame, de
+## nouveaux voyageurs arrivent par les bouts du quai et le quai se remplit de nouveau.
+func test_le_quai_se_remplit_de_nouveau() -> void:
+	var sc := _scene(8.5)
+	var geo: GeometriePieton = sc[1]
+	var vq: VoyageursQuai = sc[2]
+	var avant := vq.en_attente()
+	vq.avancer(DT, _rame(geo, true))
+	var t := 0.0
+	while vq.restants("joueur") > 0 and t < 120.0:
+		vq.avancer(DT, _rame(geo, true))
+		t += DT
+	var vide := vq.en_attente()
+	verifier(vide < avant, "la rame a emporté des voyageurs (%d → %d)" % [avant, vide])
+	var vu_arriver := false
+	for i in int((Trafic.intervalle_s(8.5) + 40.0) / DT): # + le temps de marcher depuis le bout du quai
+		vq.avancer(DT, _rame(geo, false))
+		for a in vq.agents:
+			if a["etat"] == "arrive":
+				vu_arriver = true
+				verifier_egal(str(geo.sol(float(a["pk"]), float(a["x"]))["type"]), "quai", "on arrive en marchant sur le quai")
+	verifier(vu_arriver, "des voyageurs arrivent en marchant")
+	verifier(vq.en_attente() >= avant - 3, "un intervalle plus tard, le quai est de nouveau plein (%d / %d)" % [vq.en_attente(), avant])
+	verifier(vq.agents.size() <= VoyageursQuai.MAX_AGENTS + 100, "nombre de voyageurs borné")
