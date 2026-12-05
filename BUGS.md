@@ -15,13 +15,13 @@ Légende : **bloquant** (empêche de jouer), **gênant**, **mineur**.
 | 8 | mineur | En vertical, le menu et le manipulateur couvrent une partie de la vue. Le paysage reste conseillé. | 1B. |
 | 7 | mineur | Décor des trois stations (couleur des sièges et des frises) supposé, faute de source ouverte. | Photos du joueur. |
 | 9 | mineur | La qualité « Automatique » n'a pas pu être mesurée sur un vrai iPhone (le navigateur de test n'a pas de carte graphique : il descend en Économie). | Essai du joueur. |
-| 12 | gênant | Départ de Nation vers Denfert-Rochereau : moitié gauche de la vue cabine couverte par un aplat brun (mur trop proche de la caméra). | En cours (agent Nation). |
 | 10 | mineur | Signaux du prototype toujours verts (aucun signal OSM sur cette section ; logique à l'étape 2). | Étape 2. |
 
 ## Corrigés
 
 | # | Description | Correction |
 |---|---|---|
+| C12 | Départ de Nation : aplat brun sur la moitié gauche de la vue (massif de l'escalier de bout de quai trop large). | Massif réduit à la largeur de l'escalier ; test de vue cabine dégagée à chaque arrêt souterrain, deux sens. |
 | C1 | Le sous-titre de la voix couvrait toute la vue 3D (hauteur non bornée au premier affichage). | Hauteur limitée à 3 lignes, collé en bas. |
 | C2 | « Limitation à … dans … mètres » répété à chaque image : la voix était saturée et le guidage arrivait trop tard. | Annonce unique par limitation (test ajouté). |
 | C3 | Alerte de survitesse et freinage d'urgence presque simultanés : pas le temps de réagir à la voix. | Marges portées à +3 et +10 km/h, limite annoncée au départ. |
