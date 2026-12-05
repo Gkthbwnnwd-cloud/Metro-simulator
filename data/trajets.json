@@ -93,7 +93,7 @@
       "type": "atelier",
       "aiguille_pk": 5075.5,
       "titre": "rentrer la rame vide à l'atelier d'Italie",
-      "consigne": "Rame vide à Place d'Italie, voie 1. Après la station, l'aiguille A8, à droite, mène au raccordement de l'atelier. Fermez les portes, puis touchez Radio : le PCC trace l'itinéraire. Ou roulez jusqu'à l'aiguille, arrêtez-vous, et manœuvrez-la à pied au levier, courant coupé. Trente kilomètres heure au plus sur l'aiguille."
+      "consigne": "Rame vide à Place d'Italie, voie 1. Après la station, l'aiguille A8, à droite, mène au raccordement de l'atelier. Fermez les portes, puis touchez le bouton jaune Aiguille : l'aiguille se met en position déviée. Ou roulez jusqu'à l'aiguille, arrêtez-vous, et manœuvrez-la à pied au levier, courant coupé. Trente kilomètres heure au plus sur l'aiguille."
     }
   },
   "manoeuvre_demi_tour_italie": {
@@ -111,7 +111,7 @@
       "type": "demi_tour",
       "aiguille_pk": 4727.5,
       "titre": "demi-tour à Place d'Italie par la bretelle",
-      "consigne": "Rame vide. Arrêtez-vous à Place d'Italie, changez de cabine, puis repartez à contre-voie : la bretelle A6, juste avant le quai, doit être déviée pour vous ramener sur la voie 2. Demandez-la au PCC avec le bouton Radio, ou manœuvrez-la à pied au levier, courant coupé."
+      "consigne": "Rame vide. Arrêtez-vous à Place d'Italie, changez de cabine, puis repartez à contre-voie : la bretelle A6, juste avant le quai, doit être déviée pour vous ramener sur la voie 2. Touchez le bouton jaune Aiguille, ou manœuvrez-la à pied au levier, courant coupé."
     }
   }
 }

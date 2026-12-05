@@ -16,6 +16,9 @@ const NOMS_ERREURS := {
 	"deraillement": "Accident : déraillement en courbe",
 	"deraillement_aiguille": "Accident : déraillement sur une aiguille",
 	"aiguille_talonnee": "Aiguille talonnée à vitesse élevée",
+	"aiguille_en_manoeuvre": "Aiguille abordée non contrôlée (en mouvement ou déverrouillée)", # agent Aiguilles
+	"aiguille_deviee_vite": "Voie déviée prise à plus de 30 km/h", # agent Aiguilles
+	"itineraire_errone": "Itinéraire erroné (aiguille mal placée pour votre parcours)", # agent Aiguilles
 	"heurtoir": "Accident : heurtoir percuté",
 	"rapprochement": "Trop près de la rame de devant",
 	"fermeture_malvoyant": "Portes fermées avant la montée de la personne malvoyante", # agent Piéton
