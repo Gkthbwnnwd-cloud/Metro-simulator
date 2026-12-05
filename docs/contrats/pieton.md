@@ -23,12 +23,17 @@
 - Transition sans coupure : la caméra glisse de la place du conducteur, par la porte de
   cabine, jusque derrière le personnage (`BranchementPieton.glissement`, `DUREE_SORTIE`
   0,85 s) ; retour en cabine : même chemin à l'envers (`DUREE_ENTREE` 0,7 s).
-- Retour : `entrer()` près de la porte de cabine (`ReglesPieton.DISTANCE_PORTE`).
+- Le pied est posé juste derrière la bande d'éveil (`ReglesPieton.point_sortie`, ≥ 0,85 m du
+  bord) : pas d'alerte « bord du quai » dès la descente.
+- Retour : `entrer()` près de la porte de cabine (`ReglesPieton.DISTANCE_PORTE`, 2,6 m : le
+  point de descente en fait partie, une seule touche pour remonter).
 - Commandes web : `{"type":"conduite","action":"sortir"|"entrer"|"marcher"|"tourner"|"infos"…}`.
 
 ## À pied
 - Vue à la 3e personne par défaut (`CameraPieton`, personnage `PersonnagePieton`, gilet
-  orange) ; caméra jamais dans un mur, une rame ou la voûte ; bouton « Vue » : 1re personne.
+  orange) ; caméra jamais dans un mur, une rame, la voûte, une trémie ou un parapet ; dos
+  à une rame, elle monte et plonge (`PLONGEES_EXTRA`) ; tout contre un obstacle, elle rentre
+  dans la tête (personnage caché) ; bouton « Vue » : 1re personne.
 - Joystick : zone morte 6 %, pleine marche (1,4 m/s) dès la moitié de la course, course
   (3 m/s) au bord (`ControleurPieton.POUSSEE_COURSE`) ; Maj au clavier.
 - Vue au doigt : immédiate, sans inertie, multitouch (`RouteurTactile` : `doigt_debut /
