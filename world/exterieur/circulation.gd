@@ -172,6 +172,10 @@ func _repere(mo: Dictionary) -> Transform3D:
 	var droite := Vector2(-d.y, d.x)
 	var q := a.lerp(b, t) + droite * float(mo.get("decal", 1.5))
 	var y := lerpf(ys[i], ys[mini(i + 1, ys.size() - 1)], t) + 0.08
+	# Comme la chaussée (EmpriseLigne.bande) : au-dessus des voûtes, jamais sur les voies.
+	y = maxf(y, EmpriseLigne.dessus_souterrain(_d, q.x, q.y, 1.0) + 0.08)
+	if EmpriseLigne.conflit_air_libre(_d, q.x, q.y, y, 1.0) == 1:
+		y -= 1000.0 # rue coupée par la tranchée ou le viaduc : mobile caché
 	var avant := Vector3(d.x, 0.0, d.y)
 	if avant.length() < 0.01:
 		avant = Vector3.FORWARD
