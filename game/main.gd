@@ -221,7 +221,7 @@ func _physics_process(delta: float) -> void:
 		s.dyn.facteur_adherence = float(monde.call("adherence"))
 	audio.mettre_a_jour({"vitesse_ms": s.dyn.vitesse, "effort_traction": s.dyn.effort_traction,
 		"effort_frein": s.dyn.effort_frein, "urgence": s.dyn.urgence, "zone": zone,
-		"rayon_courbe_m": s.trajet.rayon(s.dyn.position), "arret": s.dyn.est_arrete()}, delta)
+		"rayon_courbe_m": s.trajet.rayon(s.dyn.position), "arret": s.dyn.est_arrete(), "limite_kmh": s.limite_kmh()}, delta)
 	_minuterie_telemetrie -= delta
 	if _minuterie_telemetrie <= 0.0 and WebBridge.sur_le_web():
 		_minuterie_telemetrie = 0.25

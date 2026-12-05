@@ -268,6 +268,26 @@
     "licence": "CC0 1.0",
     "type": "synthese"
   },
+  "grondement_survitesse.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          131.0,
+          148.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 90-2500 Hz ; caisse renforcée (180 / 420 Hz), claquements de panneaux de synthèse ajoutés, battement du lacet (survitesse)",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
   "joint_piste_air_libre.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",

@@ -32,6 +32,12 @@ const FORTE_LATERAL := 0.004 # m : courbe prise beaucoup trop vite (secousse_for
 const FORTE_VERTICAL := 0.002 # m
 const FORTE_ANGLE := 0.003 # rad (≈ 0,17°)
 const PAS_MARCHE := 0.008 # m : pas sur le quai pendant la marche du terminus
+## Survitesse (au-delà de la limite) : léger tremblement de la caisse, qui accompagne le
+## grondement du son. Très faible (≤ 1 mm, ≤ 5 Hz : pas de tremblement haché).
+const SURVITESSE_VERTICAL := 0.0009 # m à pleine survitesse
+const SURVITESSE_LATERAL := 0.0007 # m
+const SURVITESSE_DEBUT_KMH := 2.0 # km/h au-dessus de la limite (comme MixageRame)
+const SURVITESSE_PLEINE_KMH := 15.0
 
 const HAUTEUR_QUAI_YEUX := 2.65 # m au-dessus des pistes : quai ≈ 1 m + yeux debout 1,65 m
 const ECART_QUAI := 2.3 # m de l'axe de la voie : à un pas de la rame
@@ -39,6 +45,8 @@ const ECART_QUAI := 2.3 # m de l'axe de la voie : à un pas de la rame
 var secousses := true
 ## Secousses violentes d'une courbe prise trop vite (0..1), données par la session.
 var secousse_forte := 0.0
+## Survitesse (0..1) : calculée à chaque image d'après la limite de la voie (Trajet).
+var survitesse := 0.0
 var cabine: Cabine # cabine occupée (montrée)
 var cabine_opposee: Cabine # autre bout de la rame (cachée)
 var _marche := -1.0 # temps écoulé de la marche le long du quai (< 0 : pas de marche)
@@ -145,7 +153,8 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 		var f1 := -trajet.transform(r_tete - 5.0).basis.z
 		var f2 := -trajet.transform(r_tete + 5.0).basis.z
 		courbure = f1.cross(f2).y / 10.0
-	var s := secousses_cabine(_t, vitesse, _acc, courbure, secousse_forte) if secousses \
+	survitesse = facteur_survitesse(vitesse * 3.6, trajet.limite_kmh(r_tete))
+	var s := secousses_cabine(_t, vitesse, _acc, courbure, secousse_forte, survitesse) if secousses \
 			else {"lateral": 0.0, "vertical": 0.0, "lacet": 0.0, "tangage": 0.0, "roulis": 0.0}
 	var lateral: float = s["lateral"]
 	var vertical: float = s["vertical"]
@@ -162,7 +171,7 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 ## Petites secousses de la caisse (m et rad), toutes lentes (≤ 8 Hz : pas de tremblement
 ## haché à 30-60 images/s). vitesse en m/s, acc en m/s², courbure en 1/m, forte de 0 à 1.
 static func secousses_cabine(t: float, vitesse: float, acc: float, courbure: float,
-		forte: float) -> Dictionary:
+		forte: float, surv: float = 0.0) -> Dictionary:
 	var k := clampf(absf(vitesse) / 20.0, 0.0, 1.0)
 	var vertical := (sin(t * 7.3) * 0.5 + sin(t * 1.6) * 0.5) * VIBRATION_VERTICALE * k
 	var lateral := (sin(t * 0.9) * 0.7 + sin(t * 3.7 + 0.4) * 0.3) * BALANCEMENT_LATERAL * k
@@ -177,7 +186,17 @@ static func secousses_cabine(t: float, vitesse: float, acc: float, courbure: flo
 		vertical += (sin(t * 6.3 + 0.5) * 0.6 + sin(t * 3.1) * 0.4) * FORTE_VERTICAL * f
 		lacet += sin(t * 4.0 + 2.0) * FORTE_ANGLE * 0.3 * f
 		roulis += sin(t * 3.3) * FORTE_ANGLE * f
+	var sv := clampf(surv, 0.0, 1.0)
+	if sv > 0.0:
+		# Lacet du bogie (3 à 5 Hz) : petit tremblement, assez lent pour l'image.
+		vertical += (sin(t * 31.0) * 0.6 + sin(t * 23.0 + 1.3) * 0.4) * SURVITESSE_VERTICAL * sv
+		lateral += (sin(t * 27.0 + 0.7) * 0.6 + sin(t * 19.0) * 0.4) * SURVITESSE_LATERAL * sv
 	return {"lateral": lateral, "vertical": vertical, "lacet": lacet, "tangage": tangage, "roulis": roulis}
+
+
+## 0..1 : la rame dépasse la limite (même courbe que le son, MixageRame.survitesse).
+static func facteur_survitesse(kmh: float, limite_kmh: float) -> float:
+	return smoothstep(SURVITESSE_DEBUT_KMH, SURVITESSE_PLEINE_KMH, kmh - limite_kmh)
 
 
 ## Vue d'une personne qui marche sur le quai le long de la rame, regard vers l'autre bout.
