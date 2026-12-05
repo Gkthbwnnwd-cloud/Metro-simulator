@@ -27,6 +27,14 @@ const DEFAUTS := {
 	"volume_ambiance": 1.0,
 	"volume_voix": 1.0,
 	"volume_reperes": 1.0,
+	# Sous-couches du son (0.0..1.5, 1.0 = normal), multipliées par la couche mère
+	# (docs/contrats/audio.md) : joints et courbes ⊂ roulement, freins ⊂ moteurs/roulement,
+	# vent et rames croisées ⊂ ambiance.
+	"volume_joints": 1.0,
+	"volume_courbes": 1.0,
+	"volume_vent": 1.0,
+	"volume_freins": 1.0,
+	"volume_rames_croisees": 1.0,
 	"voiceover_conduite": false,
 	"source_voix": "jeu", # une seule voix : "jeu", "voiceover" (la page fait lire VoiceOver) ou "aucune"
 	"baisser_sons_voix": true,

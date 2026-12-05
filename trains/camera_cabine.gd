@@ -5,8 +5,9 @@ extends Camera3D
 ## 1,4 m derrière le nez de la rame. La caméra est liée à la caisse : son orientation
 ## suit la corde entre les deux bogies de la voiture de tête (dans une courbe, la voie
 ## défile légèrement de côté comme en vrai). Champ horizontal naturel de 65° (sans
-## déformation) en paysage. Secousses (désactivables : secousses_camera) : petites
-## vibrations selon la vitesse, léger roulis en courbe, tangage vers l'avant au freinage.
+## déformation) en paysage. Secousses (désactivables : secousses_camera) TRÈS faibles
+## (rame sur pneus : le réalisme vient du son) : ≈ 1 mm de vibration, roulis et tangage
+## de quelques dixièmes de degré, à peine plus en courbe prise trop vite.
 ## Deux cabines (tête et queue de la rame), chacune allumée ou éteinte ; seule la cabine
 ## occupée est montrée. Terminus : commencer_marche() fait longer la rame à la vue, à
 ## hauteur d'yeux sur le quai, puis finir_marche() installe le conducteur dans l'autre cabine.
@@ -19,8 +20,18 @@ const BOGIE_AR := 12.6
 const FOV_HORIZONTAL := 65.0 # paysage : champ horizontal
 const FOV_PORTRAIT := 60.0 # portrait : champ vertical
 const PLONGEE := -0.035 # rad : regard un peu baissé vers la voie
-const TANGAGE_PAR_MS2 := 0.006 # rad par m/s² (1,3 m/s² de freinage ≈ 0,45°)
-const ROULIS_PAR_MS2 := 0.012
+## Secousses TRÈS faibles (demande du joueur, 12/2026) : une MP89CC sur pneus est très
+## douce ; le réalisme vient du son. Bornes vérifiées par tests/unit/test_audio_secousses.gd.
+const TANGAGE_PAR_MS2 := 0.0025 # rad par m/s² (1,3 m/s² de freinage ≈ 0,19°)
+const TANGAGE_MAX := 0.004 # rad (0,23°)
+const ROULIS_PAR_MS2 := 0.004 # rad par m/s² d'accélération latérale
+const ROULIS_MAX := 0.006 # rad (0,34°)
+const VIBRATION_VERTICALE := 0.0012 # m à pleine vitesse (≈ 1 mm)
+const BALANCEMENT_LATERAL := 0.0015 # m à pleine vitesse
+const FORTE_LATERAL := 0.004 # m : courbe prise beaucoup trop vite (secousse_forte = 1)
+const FORTE_VERTICAL := 0.002 # m
+const FORTE_ANGLE := 0.003 # rad (≈ 0,17°)
+const PAS_MARCHE := 0.008 # m : pas sur le quai pendant la marche du terminus
 
 const HAUTEUR_QUAI_YEUX := 2.65 # m au-dessus des pistes : quai ≈ 1 m + yeux debout 1,65 m
 const ECART_QUAI := 2.3 # m de l'axe de la voie : à un pas de la rame
@@ -42,6 +53,7 @@ var _pret := false
 
 func _init() -> void:
 	name = "CameraCabine"
+	add_to_group("camera_cabine") # le directeur du son y lit la position de la rame
 	keep_aspect = Camera3D.KEEP_WIDTH
 	fov = FOV_HORIZONTAL
 	near = 0.05
@@ -127,34 +139,45 @@ func placer(trajet: Trajet, plan: PlanLigne, r_tete: float, vitesse: float, delt
 	avant = avant.normalized()
 	var droite := avant.cross(Vector3.UP).normalized()
 	var haut := droite.cross(avant).normalized()
-	var lateral := 0.0
-	var vertical := 0.0
-	var lacet := 0.0
-	var tangage := 0.0
-	var roulis_vise := 0.0
+	var courbure := 0.0
 	if secousses:
-		var k := clampf(absf(vitesse) / 20.0, 0.0, 1.0)
-		vertical = (sin(_t * 7.3) * 0.0025 + sin(_t * 13.1 + 1.3) * 0.0012 + sin(_t * 1.6) * 0.004) * k
-		lateral = (sin(_t * 0.9) * 0.006 + sin(_t * 3.7 + 0.4) * 0.002) * k
-		lacet = sin(_t * 0.7) * 0.0015 * k
-		tangage = clampf(_acc * TANGAGE_PAR_MS2, -0.012, 0.012)
-		# Accélération latérale v² × courbure (> 0 : courbe à gauche) ; la caisse penche
-		# vers l'extérieur de la courbe.
+		# Courbure (> 0 : courbe à gauche) pour le léger roulis de la caisse.
 		var f1 := -trajet.transform(r_tete - 5.0).basis.z
 		var f2 := -trajet.transform(r_tete + 5.0).basis.z
-		var courbure := f1.cross(f2).y / 10.0
-		roulis_vise = clampf(-vitesse * vitesse * courbure * ROULIS_PAR_MS2, -0.02, 0.02) + sin(_t * 1.1) * 0.002 * k
-	if secousses and secousse_forte > 0.0:
-		var f := secousse_forte
-		lateral += (sin(_t * 17.0) * 0.03 + sin(_t * 29.0 + 1.0) * 0.015) * f
-		vertical += (sin(_t * 23.0 + 0.5) * 0.02 + sin(_t * 41.0) * 0.008) * f
-		lacet += sin(_t * 13.0 + 2.0) * 0.006 * f
-		roulis_vise += sin(_t * 11.0) * 0.025 * f
+		courbure = f1.cross(f2).y / 10.0
+	var s := secousses_cabine(_t, vitesse, _acc, courbure, secousse_forte) if secousses \
+			else {"lateral": 0.0, "vertical": 0.0, "lacet": 0.0, "tangage": 0.0, "roulis": 0.0}
+	var lateral: float = s["lateral"]
+	var vertical: float = s["vertical"]
+	var lacet: float = s["lacet"]
+	var tangage: float = s["tangage"]
+	var roulis_vise: float = s["roulis"]
 	_roulis = lerpf(_roulis, roulis_vise, 1.0 - exp(-delta / 0.5)) if delta > 0.0 else roulis_vise
 	var pos := p_av + avant * (BOGIE_AV - RECUL) + droite * (-DECALAGE_GAUCHE + lateral) + haut * (HAUTEUR + vertical)
 	var base := Basis.looking_at(avant, Vector3.UP)
 	base = base * Basis(Vector3.UP, lacet) * Basis(Vector3.RIGHT, PLONGEE + tangage) * Basis(Vector3.BACK, _roulis)
 	transform = Transform3D(base, pos)
+
+
+## Petites secousses de la caisse (m et rad), toutes lentes (≤ 8 Hz : pas de tremblement
+## haché à 30-60 images/s). vitesse en m/s, acc en m/s², courbure en 1/m, forte de 0 à 1.
+static func secousses_cabine(t: float, vitesse: float, acc: float, courbure: float,
+		forte: float) -> Dictionary:
+	var k := clampf(absf(vitesse) / 20.0, 0.0, 1.0)
+	var vertical := (sin(t * 7.3) * 0.5 + sin(t * 1.6) * 0.5) * VIBRATION_VERTICALE * k
+	var lateral := (sin(t * 0.9) * 0.7 + sin(t * 3.7 + 0.4) * 0.3) * BALANCEMENT_LATERAL * k
+	var lacet := sin(t * 0.7) * 0.0004 * k
+	var tangage := clampf(acc * TANGAGE_PAR_MS2, -TANGAGE_MAX, TANGAGE_MAX)
+	# La caisse penche un peu vers l'extérieur de la courbe.
+	var roulis := clampf(-vitesse * vitesse * courbure * ROULIS_PAR_MS2, -ROULIS_MAX, ROULIS_MAX) \
+			+ sin(t * 1.1) * 0.0005 * k
+	var f := clampf(forte, 0.0, 1.0)
+	if f > 0.0:
+		lateral += (sin(t * 5.0) * 0.7 + sin(t * 7.9 + 1.0) * 0.3) * FORTE_LATERAL * f
+		vertical += (sin(t * 6.3 + 0.5) * 0.6 + sin(t * 3.1) * 0.4) * FORTE_VERTICAL * f
+		lacet += sin(t * 4.0 + 2.0) * FORTE_ANGLE * 0.3 * f
+		roulis += sin(t * 3.3) * FORTE_ANGLE * f
+	return {"lateral": lateral, "vertical": vertical, "lacet": lacet, "tangage": tangage, "roulis": roulis}
 
 
 ## Vue d'une personne qui marche sur le quai le long de la rame, regard vers l'autre bout.
@@ -165,7 +188,7 @@ func _placer_marche(trajet: Trajet, plan: PlanLigne, r_tete: float, delta: float
 	var pk := trajet.pk_de_r(r)
 	var tf := trajet.transform(r, plan.ecart(pk) + _marche_cote * ECART_QUAI)
 	var arriere := tf.basis.z.normalized() # -Z = sens de marche : on regarde vers la queue
-	var pas := sin(_marche * 9.0) * 0.02 if secousses else 0.0
+	var pas := sin(_marche * 9.0) * PAS_MARCHE if secousses else 0.0
 	var vise := arriere - tf.basis.x * _marche_cote * 0.25
 	transform = Transform3D(Basis.looking_at(vise.normalized(), Vector3.UP), tf.origin + Vector3.UP * (HAUTEUR_QUAI_YEUX + pas))
 

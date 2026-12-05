@@ -30,6 +30,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Stations Nation → Place d'Italie vérifiées une par une (`docs/ligne6/verification_stations.md`)
 - ✅ Prolongement Place d'Italie → Denfert-Rochereau (Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : données vérifiées, PK existants inchangés, trajets `nation_denfert_rochereau` / `denfert_rochereau_nation` ; menu de départ Nation ⇄ Denfert-Rochereau, annonces vocales, retour au terminus vers le bon trajet, tête de tunnel de Saint-Jacques à la largeur de la station (décembre 2026)
 - ✅ Son du jeu rétabli dans le navigateur (bus des voix qui bouclait) ; secours iOS 26 ; bouton « Tester le son » avec cause probable
+- ✅ Son de la voie (12/2026) : secousses de la vue presque supprimées (≈ 1 mm) ; joints de piste au rythme et à la hauteur de la vitesse, chocs aux aiguilles, frotteurs, tablier du viaduc ; son selon le lieu (tunnel, station, station aérienne, tranchée, viaduc, fondu tunnel ↔ air libre) ; rames du trafic entendues de la caméra active (Doppler, croisements, souffle, quai / escalier / couloir) ; volume par sous-couche (joints, courbes, vent, freins, rames croisées) ; enregistrements du joueur à Quai de la Gare ; `docs/ligne6/ajouter_mes_sons.md`
 - ✅ Station dépassée : jamais de retour automatique ; le PCC dit de poursuivre ; recul au levier sur autorisation radio (150 m, 10 km/h au plus)
 - ⏳ Radio PCC encore plus fréquente (incidents, obstacles, vent, travaux)
 - ⏳ Séquence d'arrêt complète, horloge, ponctualité, note de fin de trajet
@@ -56,4 +57,4 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 
 ## Demandes au joueur (photos / sons qu'il peut faire)
 - Vidéo de la traversée du pont de Bercy (deux sens), sièges de Daumesnil / Bel-Air / Place d'Italie, sorties sur les quais, carreaux de Nation
-- Sons MP89CC sur la ligne 6 : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements
+- Sons MP89CC sur la ligne 6 (mode d'emploi : `docs/ligne6/ajouter_mes_sons.md`) : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements

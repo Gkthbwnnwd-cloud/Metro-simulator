@@ -108,3 +108,59 @@ couches continues (signal/bruit ≥ 35 dB, énergie > 9 kHz ≤ -40 dB, < 30 Hz 
 ≥ 24 dB / ≤ -25 dB), continuité des boucles (WAV et OGG décodés), lieux distincts, licences.
 `python3 tools/audio_synth/spectres.py <dossier>` : un spectrogramme PNG par son (jonction des
 boucles au centre). `python3 tools/audio_synth/controle_qualite.py <fichiers>` : mesures.
+
+## Voie, lieux, rames entendues de l'extérieur (étape SON, 12/2026)
+
+Recherche et part fidèle / estimée : `docs/ligne6/recherche_son.md`. Nouveaux fichiers
+(`tools/audio_synth/sons_voie.py`, `generer_tout.py --seulement <noms>`) :
+
+| Fichier | Boucle | Rôle |
+|---|---|---|
+| `joint_piste_{tunnel,station,air_libre,viaduc,tranchee}.wav` | non | Choc sourd d'un joint de piste sous le pneu, avec la réponse du lieu (viaduc : tablier + échos 0,14 / 0,31 s) |
+| `aiguille_choc_{tunnel,station,air_libre}.wav` | non | Roues de sécurité en acier sur les lames / le cœur |
+| `frotteur_rampe.wav` | non | Frotteur qui quitte / retrouve la barre de guidage |
+| `roulement_fer.wav` | oui | Acier sur rail dans la zone d'aiguille (réel retraité) |
+| `vibration_viaduc.wav` | oui | Grondement du tablier métallique |
+| `rame_ext_air_libre / _souterrain / _etouffee.wav` | oui | Rame du trafic vue de l'extérieur (claire / voûte / à travers un mur) |
+| `croisement_tunnel.wav` | non | Croisement en tunnel (coup de pression) |
+| `joueur/rame_depart_quai_aerien.wav`, `joueur/rame_arrivee_quai_aerien.wav` | non | Enregistrements du joueur (Quai de la Gare) |
+
+**Lieu du son** (`AudioDirector.lieu_du_son(zone, section, station_aerienne)`) : `tunnel`,
+`station`, `station_aerienne` (70 % air libre + 30 % voûte, ambiance de rue), `tranchee`
+(55 % air libre + 45 % tunnel), `rampe`, `viaduc` (+ tablier qui gronde), `air_libre`. Poids des
+trois variantes en fondu ≈ 1,5 s (puissance constante) : passage tunnel ↔ air libre en fondu.
+Les chocs de la voie prennent la version du lieu (`nom_ponctuel`).
+
+**Joints** (`MixageRame`) : un joint tous les 15 m (estimé) → rythme ∝ vitesse
+(`intervalle_joints`), hauteur croissante avec la vitesse (`hauteur_joint`, 0,82 → 1,4), motif
+« ta-tac … ta-tac » (essieux à 2 m, bogie arrière à 10 m, plus faible). **Aiguilles** : liste
+`[{pk, pk_coeur}]` de la voie parcourue → chocs aux lames et au cœur, frotteur à l'entrée et à
+la sortie, `roulement_fer` dans la zone.
+
+**Contexte** : `AudioDirector.regler_contexte({pk, section, station_aerienne, aiguilles,
+rames})` est appelé à chaque pas par `game/branchement_trafic.gd`. `rames` :
+`[{id, position (point de la rame le plus proche de l'auditeur), vitesse (Vector3),
+vitesse_ms, lieu, station_aerienne, ecart_lateral}]`.
+
+**Auditeur = caméra active** : en cabine (`CameraCabine`, groupe `camera_cabine`) ou à pied
+(autre caméra ; endroit lu dans `BranchementPieton.pieton.lieu`). `SonRamesExterieures` :
+Doppler (vitesses de la rame et de l'auditeur), gain 1/d (8 m → plein, 0 à 350 m), occlusion
+[gain, étouffement] selon l'endroit (bord / fond du quai, escalier, couloir, cabine, au-dessus de
+la voie), au plus 3 rames à la fois, souffle d'air d'une rame qui arrive en souterrain,
+croisement (minimum de distance < 18 m à plus de 6 m/s relatifs), départ / arrivée vus du quai
+aérien. À pied, la rame du joueur s'entend aussi de l'extérieur (`facteur_rame_a_pied`).
+
+**Volumes** (`regler_volumes`) : couches mères `volume_moteurs`, `volume_roulement`,
+`volume_ambiance`, `volume_reperes` ; sous-couches (défaut 1.0, 0..1.5, multipliées par la mère)
+`volume_joints` (joints, aiguilles, frotteurs, acier), `volume_courbes` (crissement),
+`volume_vent`, `volume_freins` (électrique, mécanique, fin d'arrêt, air),
+`volume_rames_croisees` (rames du trafic, croisements, départs vus du quai).
+
+**Polyphonie** : 10 lecteurs ponctuels, 3 voix × 2 pour les rames du trafic,
+`MAX_SONS_SIMULTANES = 32` (les sons secondaires sont sautés au-delà ; jamais un signal).
+
+**Sons du joueur** : `audio/sons/joueur/<nom>.wav|.ogg` remplace `<nom>` ; réglages dans
+`audio/sons/joueur/joueur.json` (`tools/audio_synth/sons_joueur.py`,
+`docs/ligne6/ajouter_mes_sons.md`).
+
+`jouer_spatial` reste pour compatibilité (plus utilisé par le trafic).

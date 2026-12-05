@@ -22,6 +22,7 @@ exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.
 - `audio/sons/chuintement_air.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 98.2-99.75 s ; modifications : passe-bande 500-10 000 Hz, souffle de fond réduit, fondus
 - `audio/sons/cran.wav` : « Electric switch », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/electric-switch-s0026.html, licence CC0 1.0 — extrait 0.3-0.42 s ; modifications : un clic isolé, passe-bande 150-14 000 Hz (bande parasite du MP3 vers 19 kHz retirée), fondus
 - `audio/sons/cran_neutre.wav` : « Industrial switch #1 », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/industrial-switch-1-s3061.html, licence CC0 1.0 — extrait 0.0-0.3 s ; modifications : attaque du clic seule (traîne coupée), passe-bande 80-12 000 Hz
+- `audio/sons/croisement_tunnel.wav` : « Subway underpass #2 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-2-s3596.html, licence CC0 1.0 — extrait 0.8-6.6 s ; modifications : mono, passe-bande 40-9 000 Hz, tunnel pré-calculé (traîne 1 s), coup de pression et souffle d'air ajoutés au croisement, fondus
 - `audio/sons/frein_fin_arret.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 159.6-163.4 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz
 - `audio/sons/freinage.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 157.0-161.3 s ; modifications : raies des moteurs retirées, bande 200-3 500 Hz, souffle réduit, boucle
 - `audio/sons/freinage_electrique.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 153.0-161.4 s ; modifications : seules les raies des moteurs gardées (l'annonce enregistrée par-dessus disparaît), vitesse constante, boucle
@@ -33,9 +34,13 @@ exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.
 - `audio/sons/portes_fermeture.wav` : « Recent metro, interior », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/recent-metro-interior-s3042.html, licence CC0 1.0 — extrait 45.0-46.75 s ; modifications : sonnerie d'origine retirée (encoches 1 924 Hz et harmoniques), souffle réduit, passe-haut 50 Hz, fondus
 - `audio/sons/portes_ouverture.wav` : « Recent metro, interior », Joseph Sardin (BigSoundBank), https://bigsoundbank.com/recent-metro-interior-s3042.html, licence CC0 1.0 — extrait 28.85-31.4 s ; modifications : souffle réduit au-dessus de 3 kHz, passe-haut 50 Hz, fondus
 - `audio/sons/rame_croisee_viaduc.wav` : « Subway underpass #2 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-2-s3596.html, licence CC0 1.0 — extrait 0.0-8.53 s ; modifications : mono, passe-bande 35-12 000 Hz, fondus
+- `audio/sons/rame_ext_air_libre.wav` : « Subway underpass #1 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-1-s3595.html, licence CC0 1.0 — extrait 2.0-4.45 s ; modifications : plateau du passage, mono, passe-bande 40-4 300 Hz (aucun souffle aigu), boucle
+- `audio/sons/rame_ext_etouffee.wav` : « Subway underpass #1 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-1-s3595.html, licence CC0 1.0 — extrait 2.0-4.45 s ; modifications : plateau du passage, mono, passe-bas 600 Hz (son à travers un mur, un escalier ou la caisse d'une rame), boucle
+- `audio/sons/rame_ext_souterrain.wav` : « Subway underpass #1 », Joseph Sardin & Axeline T. (BigSoundBank), https://bigsoundbank.com/subway-underpass-1-s3595.html, licence CC0 1.0 — extrait 2.0-4.45 s ; modifications : plateau du passage, mono, voûte de station souterraine pré-calculée (traîne 1,8 s), passe-bas 7 kHz, boucle
 - `audio/sons/roues_guidage.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « tunnel » pré-calculée
 - `audio/sons/roues_guidage_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « air_libre » pré-calculée
 - `audio/sons/roues_guidage_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « station » pré-calculée
+- `audio/sons/roulement_fer.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 150-3500 Hz ; résonances acier sur acier ajoutées (roues de sécurité sur les rails de l'aiguille), battement
 - `audio/sons/roulement_pneus_grave.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « tunnel » pré-calculée
 - `audio/sons/roulement_pneus_grave_air_libre.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « air_libre » pré-calculée
 - `audio/sons/roulement_pneus_grave_station.wav` : « Paris Métro Line 14 ride between two stations (I) », Mxsmanic (Freesound), https://freesound.org/people/Mxsmanic/sounds/141591/, licence CC0 1.0 — extrait 114.5-126.0 s ; modifications : réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 30-260 Hz ; variante « station » pré-calculée
@@ -52,17 +57,36 @@ exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.
 
 ### Sons créés par synthèse pour le projet (licence CC0)
 
+- `audio/sons/aiguille_choc_air_libre.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/aiguille_choc_station.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/aiguille_choc_tunnel.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/alerte.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/bip_repere.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/bouton.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/carillon_annonce.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/choc.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/compresseur.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/crissement_courbe.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/frotteur_rampe.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/joint_piste_air_libre.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/joint_piste_station.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/joint_piste_tranchee.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/joint_piste_tunnel.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/joint_piste_viaduc.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/joint_rail.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/radio_bip.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/sonnerie_fermeture.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/test_son.wav` : créé par synthèse pour le projet — licence CC0
 - `audio/sons/urgence.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/vent_tunnel.wav` : créé par synthèse pour le projet — licence CC0
+- `audio/sons/vibration_viaduc.wav` : créé par synthèse pour le projet — licence CC0
+
+### Enregistrements du joueur
+
+Enregistrés par le joueur avec son iPhone et utilisés dans le jeu avec son accord (tools/audio_synth/sons_joueur.py).
+
+- `audio/sons/joueur/rame_arrivee_quai_aerien.wav` : MP89 vert arrivant à Quai de la Gare (station aérienne), entendu du quai — le joueur (enregistrement iPhone), fichier IMG_2795.mov ; modifications : mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS
+- `audio/sons/joueur/rame_depart_quai_aerien.wav` : Rame qui repart de Quai de la Gare (station aérienne), entendue du quai : onduleurs qui montent, passage, éloignement — le joueur (enregistrement iPhone), fichier IMG_2794.mov ; modifications : mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS
 
 ## Polices
 

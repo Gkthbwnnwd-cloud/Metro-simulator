@@ -1,0 +1,38 @@
+{
+  "rame_arrivee_quai_aerien.wav": {
+    "auteur": "le joueur (enregistrement iPhone)",
+    "boucle": false,
+    "canaux": 1,
+    "date_ajout": "2026-12-04",
+    "description": "MP89 vert arrivant à Quai de la Gare (station aérienne), entendu du quai",
+    "duree_s": 3.867,
+    "echantillons": 170523,
+    "extrait_s": [
+      0.0,
+      3.87
+    ],
+    "frequence": 44100,
+    "gain_db": -5.0,
+    "licence": "enregistrement personnel du joueur, utilisé dans le jeu avec son accord",
+    "modifications": "mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS",
+    "source": "IMG_2795.mov"
+  },
+  "rame_depart_quai_aerien.wav": {
+    "auteur": "le joueur (enregistrement iPhone)",
+    "boucle": false,
+    "canaux": 1,
+    "date_ajout": "2026-12-04",
+    "description": "Rame qui repart de Quai de la Gare (station aérienne), entendue du quai : onduleurs qui montent, passage, éloignement",
+    "duree_s": 11.867,
+    "echantillons": 523328,
+    "extrait_s": [
+      0.0,
+      11.87
+    ],
+    "frequence": 44100,
+    "gain_db": -5.0,
+    "licence": "enregistrement personnel du joueur, utilisé dans le jeu avec son accord",
+    "modifications": "mono 44,1 kHz, passe-bande 40 Hz - 11 kHz, fondus, crête -1,5 dBFS",
+    "source": "IMG_2794.mov"
+  }
+}
