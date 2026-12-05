@@ -8,7 +8,7 @@ extends Node
 ## Le joystick prend la place du manipulateur. Activités à pied : ActivitesPieton.
 ## Voyageurs animés de la station : passengers/branchement_voyageurs.gd (créé ici).
 ## Bouton « carré rouge » de l'agent Commandes : si l'écran de conduite a un signal
-## `sortie_demandee`, il est branché sur sortir() et le petit bouton Sortir est caché.
+## `sortie_demandee` (game/main.gd le relie à sortir()), le petit bouton Sortir est caché.
 ## Utilisation (game/main.gd, fin de _creer_session) :
 ##   pieton = BranchementPieton.new()
 ##   add_child(pieton)
@@ -83,7 +83,6 @@ func brancher(p_principal: Node) -> void:
 	boutons.sortir.active.connect(sortir)
 	var ec: Node = principal.get("ecran")
 	if ec != null and ec.has_signal("sortie_demandee"): # carré rouge (agent Commandes)
-		ec.connect("sortie_demandee", func() -> void: sortir())
 		boutons.sortir_externe = true
 	activites = ActivitesPieton.new(self)
 	add_child(voyageurs)
