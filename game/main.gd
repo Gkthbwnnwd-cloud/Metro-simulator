@@ -85,6 +85,8 @@ static func _options_de(c: Dictionary) -> Dictionary:
 		o["heure_s"] = fposmod(float(c["heure_s"]), 86400.0)
 	if c.get("meteo") is String and str(c["meteo"]) != "":
 		o["meteo"] = str(c["meteo"])
+	if c.get("perturbation") is String and str(c["perturbation"]) != "": # mode de jeu (docs/contrats/trafic.md)
+		o["perturbation"] = str(c["perturbation"])
 	return o
 
 

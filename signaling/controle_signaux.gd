@@ -61,6 +61,8 @@ func verifier() -> void:
 
 func _controler_franchissement(pk0: float, pk1: float) -> void:
 	for sig in signalisation.signaux_franchis(sens(), pk0, pk1):
+		if signalisation.consommer_autorisation(str(sig["id"])):
+			continue # franchissement autorisé par le PCC (marche à vue)
 		if int(sig["etat"]) == Signalisation.Etat.ARRET:
 			session.son.emit("alerte")
 			session.consequences.faute("signal_ferme", "Signal fermé %s franchi." % sig["id"])

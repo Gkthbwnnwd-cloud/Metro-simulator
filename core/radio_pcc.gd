@@ -48,6 +48,9 @@ var _rames := {} # id de rame déjà signalée arrêtée
 var _klaxon := 999.0
 var _au_signal := 0.0
 var _d_rame_devant := INF # distance de la rame de devant (surveiller_trafic)
+## Perturbations (core/exploitation_perturbation.gd) : appelé au début de appel() ; vrai = la
+## perturbation en cours a répondu (autorisation de franchir, malaise, signal d'alarme).
+var intercepteur_appel: Callable
 
 
 func _init(p_session: SessionConduite, p_catalogue: CatalogueVoix = null) -> void:
@@ -131,6 +134,8 @@ func bouton_radio() -> void:
 
 func appel() -> void:
 	var s := session
+	if intercepteur_appel.is_valid() and bool(intercepteur_appel.call()):
+		return
 	# Station ou repère dépassé, train arrêté : demande de recul (jamais de retour automatique).
 	match s.arrets.possibilite_recul():
 		"ok":

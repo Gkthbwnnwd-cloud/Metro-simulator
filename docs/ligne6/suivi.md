@@ -23,7 +23,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 
 ## Vague 3 : ligne vivante et exploitation
 - ✅ Signaux et cantons, panneaux de vitesse (TIV) · ⏳ aiguilles commandées
-- ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ⏳ perturbations, travaux, ralentissements
+- ✅ Rames du jeu dans les deux sens (bruit, Doppler, phares, feux rouges), rames devant, alerte 300/200/100 m · ✅ perturbations (voir plus bas) · ⏳ ralentissements
 - ✅ Conduite libre sans aide : pas de freinage automatique ni de limiteur ni de veille ; limite affichée pour information ; conséquences réelles (fautes au bilan, collision, déraillement en courbe ou sur aiguille, heurtoir, écran « Accident »)
 - ✅ Bouton Radio : appeler le PCC (heure, retard, quai, signal, rame devant, recul après station brûlée) et répondre « Bien reçu »
 - ✅ Son vérifié : limiteur + plafond doux, volumes lissés, polyphonie bornée, alerte si son bloqué, souffle du tunnel et joints forts à grande vitesse ; test automatique `tests/web/test_son.js`
@@ -45,7 +45,9 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Réglages web : « Désactiver VoiceOver pendant la conduite » (Oui par défaut, une seule voix), difficulté Facile / Réaliste, 5 nouveaux volumes (joints, courbes, vent, freins, rames croisées) ; radio et sécurité prioritaires dans la file des voix
 - ⏳ Sortir de la cabine : le carré rouge appelle la sortie piéton, à brancher quand `BranchementPieton` sera dans `main.gd` (bouton « Sortir » de `boutons_cabine.gd` à retirer)
 - ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
-- ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
+- ✅ Rames d'en face : arrêt à quai, portes qui s'ouvrent et se ferment (sonnerie), temps d'arrêt selon l'heure ; intervalles réels selon l'heure (sources : `docs/ligne6/recherche_trafic.md`) ; rames « Hors service » vers l'atelier d'Italie (⚠️ pas Saint-Fargeau, qui sert les lignes 3, 3 bis, 7 bis) ; trains de travaux la nuit avec gyrophare ; état des rames exposé au son et à la vue à pied (`docs/contrats/trafic.md`)
+- ✅ Perturbations réalistes (menu « Incidents » : aucun, au hasard, ou un incident précis) : ligne coupée au-delà de Denfert-Rochereau → terminus partiel à Corvisart ou Place d'Italie (seules stations où le demi-tour est possible, d'après les aiguilles OSM ; ⚠️ Denfert ne le peut pas), signal en panne (marche à vue), rame en panne devant, malaise, signal d'alarme, colis suspect, coupure de courant ; radio PCC, annonces vocales, écrans de quai, partie « Incidents » au bilan, rappels du PCC nommés au bilan
+- ⚠️ Couleurs des signaux du décor pas encore liées aux cantons ; perturbations non sauvegardées ; les autres rames ne sont pas touchées par une interruption
 
 ## Vague 4 : hors de la cabine et voyageurs
 - ⏳ Sortir de la cabine à l'arrêt, joystick + regard, entrer dans les voitures, marcher dans la station
