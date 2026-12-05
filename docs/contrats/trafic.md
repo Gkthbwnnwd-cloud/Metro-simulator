@@ -360,19 +360,43 @@ pas dessinée en 3D (la vue reste au quai).
 
 ### Aiguilles commandées (`Aiguilles`, RefCounted)
 
-D'après `aiguillages` de M6.json (hors `hors_axe` et croisements) : 6 aiguilles, A1…A6
-(A6 = bretelle avant Place d'Italie, une pointe par voie). Position `normale` (itinéraire de
-toutes les rames) ou `deviee` ; manœuvre de 4 s. Tant qu'une aiguille bouge ou n'est pas
-normale, le canton qui la contient est **fermé** (`Signalisation.fermer_canton`) : son signal
-reste rouge ; rouvert quand elle est contrôlée normale (⚠️ un canton fermé aussi par un
-scénario est rouvert en même temps). Bouton **« Demander l'aiguille »** quand une aiguille
-mal placée est à moins de 150 m devant : le PCC répond (refus si le train roule). Franchir
-une aiguille mal placée : freinage d'urgence, erreur `aiguille_mal_placee` expliquée.
-Pointe et cœur : `audio.jouer("joint_rail")`. Scénarios (exploitation) :
-`branchement_terminus.aiguilles.forcer(id, "deviee")`. Au changement de sens à Place d'Italie,
-la bretelle est laissée déviée « par la manœuvre précédente » : il faut la demander.
-Lames : `Aiguillages.creer_lames()` (deux lames qui pivotent au talon, animées selon
-`liste_affichage()[i].deviation`).
+D'après `aiguillages` de M6.json (hors `hors_axe` et croisements) : A1…A10 (A6 = bretelle
+avant Place d'Italie, A10 = bretelle de Corvisart, une pointe par voie). Position `normale`
+ou `deviee` ; champs ajoutés (agent AIGUILLES, 05/12/2026) : `commande` (`pcc` / `locale`),
+`verrouillee`, `duree`, `vers`, `ligne_raccord`. `bien_placee(a)` = normale **et**
+`controlee(a)` (immobile, verrouillée, commande PCC). Tant qu'une aiguille n'est pas bien
+placée, le canton qui la contient est **fermé** (`Signalisation.fermer_canton`) ; le joueur
+qui a lui-même mis l'aiguille déviée reçoit l'autorisation de franchir ce signal
+(`autoriser_franchissement`). Manœuvre PCC 4 s (`demander`, refusée en commande locale),
+manœuvre à la main 6 s (`passer_en_local`, `deverrouiller`, `manoeuvrer_main`,
+`verrouiller`, `rendre_au_pcc`, utilisées par `ManoeuvreLevier`). Scénarios :
+`branchement_terminus.aiguilles.forcer(id, "deviee")`. Lames : `Aiguillages.creer_lames()`.
+
+**Bouton jaune « Aiguille »** (pupitre, décision du joueur) : agit tout de suite sur
+l'aiguille devant (≤ 150 m, 300 m en mode dépôt) ; états `aucune` / `devier` / `remettre` /
+`manoeuvre` / `locale` (`ReglesCommandes.ETATS_AIGUILLE`) ; appui long = état dit. Refus si
+la rame roule à moins de 25 m de l'aiguille. Commandes web : `demander_aiguille`,
+`confirmer_aiguille`, `manoeuvrer_aiguille` (levier à pied).
+
+**Itinéraire réel** (`ItineraireVoie`, `core/terminus_itineraire.gd`, `Trajet.itineraire`) :
+pointe prise déviée → la rame suit la diagonale (bretelle : autre voie) ou la voie de
+service (décalage latéral dans `Trajet.transform`). Départ à contre-voie après le changement
+de cabine à Place d'Italie / Corvisart (`preparer_depart_inverse`). Le piéton suit via
+`EmpriseRame.x_rame(pk)`.
+
+**Événements de passage (pour le son, agent SON)** : `BranchementTerminus.passage_aiguille(evt)`
+et `session.evenement.emit("aiguille_passage", evt)`, un par élément franchi par la tête :
+`{id, element: "pointe"|"coeur", en_pointe, deviee, talonnee, non_controlee, pk, type:
+"simple"|"bretelle", vers, position, vitesse_kmh}`. `audio.jouer("joint_rail")` reste joué.
+Fautes : `aiguille_talonnee`, `aiguille_mal_placee` (talon mal placé), `aiguille_en_manoeuvre`
+(pointe non contrôlée), `aiguille_deviee_vite` (> 30 km/h), `itineraire_errone`.
+
+**Sons du levier** : `audio/sons/aiguilles/{moteur,verrou,levier,lames}_aiguille.wav`
+(AudioStreamPlayer3D au boîtier ; à défaut `joint_rail`).
+
+**Mode Garage et dépôt** : trajet de `data/trajets.json` avec `"manoeuvre": {type: "atelier"
+| "demi_tour", aiguille_pk, titre, consigne}` → `ManoeuvreDepot` ; meta de session
+`mode_depot` = `{type, aiguille, reussi}`. `Terminus.trouver_inverse` ignore ces trajets.
 
 ### Cabines (`Cabine`, `CameraCabine`)
 
@@ -388,6 +412,9 @@ ou éteinte (`etat_cabines()`, `allumer_cabine()`), échangées par `finir_march
 - `Monde` n'a pas de `changer_trajet(t)` : `BranchementTerminus` remplace `monde.trajet`,
   `monde.plan` et reconfigure les morceaux (lampes de tunnel du premier trajet gardées).
   L'agent Environnement peut ajouter `Monde.changer_trajet(t)`, appelé en priorité.
-- Le passage d'une voie à l'autre au terminus est instantané (pas de manœuvre par la bretelle) ;
-  les rames du jeu qui chevaucheraient la place du joueur sur sa nouvelle voie sont retirées.
+- Le changement de cabine au terminus reste instantané ; depuis 12/2026, à Place d'Italie et
+  Corvisart, la rame repart à contre-voie et passe vraiment sur l'autre voie par la bretelle
+  déviée. Ailleurs (Denfert-Rochereau, Nation) elle est remise sur la voie du sens ; les rames
+  du jeu qui chevaucheraient sa place sont retirées. ⚠️ Les rames du trafic ne voient pas la
+  rame du joueur à contre-voie.
 - L'état du terminus n'est pas sauvegardé (une reprise en pleine séquence repart à quai).
