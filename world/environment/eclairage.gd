@@ -23,7 +23,16 @@ const NB_LAMPES := 8
 ## Position d'une lampe absente : très loin sous la voie (aucune lumière).
 const LAMPE_ABSENTE := Vector3(0.0, -10000.0, 0.0)
 
+## Adaptation de l'œil : exposition visée dans le noir du tunnel (un peu plus ouverte) et en
+## station ou à l'air libre (1 = neutre), temps de réponse (s) en entrant dans la lumière
+## (rapide) et dans le noir (plus lent), comme l'œil du conducteur.
+const EXPO_TUNNEL := 1.18
+const EXPO_LUMIERE := 1.0
+const TAU_VERS_LUMIERE := 0.8
+const TAU_VERS_NOIR := 2.5
+
 static var _materiau: ShaderMaterial = null
+static var _exposition := 1.0
 static var _environnement: Environment = null
 
 
@@ -80,6 +89,25 @@ static func regler_lampes(positions: PackedVector3Array) -> void:
 	if _materiau == null:
 		materiau()
 	_materiau.set_shader_parameter("lampes", tableau)
+
+
+## Exposition visée selon la zone de la tête ("tunnel", "station", "air_libre").
+static func exposition_cible(zone: String) -> float:
+	return EXPO_TUNNEL if zone == "tunnel" else EXPO_LUMIERE
+
+
+## Fait tendre l'exposition vers celle de la zone (filtre du premier ordre) ; renvoie la
+## valeur appliquée au matériau partagé (uniforme « exposition » de monde.gdshader).
+static func adapter_exposition(zone: String, delta: float) -> float:
+	var cible := exposition_cible(zone)
+	var tau := TAU_VERS_LUMIERE if cible < _exposition else TAU_VERS_NOIR
+	if delta <= 0.0:
+		_exposition = cible
+	else:
+		_exposition = lerpf(_exposition, cible, 1.0 - exp(-delta / tau))
+	if _materiau != null:
+		_materiau.set_shader_parameter("exposition", _exposition)
+	return _exposition
 
 
 ## Environnement : fond noir, pas de brouillard Godot (calculé dans le shader),

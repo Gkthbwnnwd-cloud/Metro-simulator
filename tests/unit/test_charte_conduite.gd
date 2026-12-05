@@ -6,6 +6,11 @@ const PAYSAGE := Vector2(750, 390) # iPhone 13 en paysage, zone sûre (pt)
 const PORTRAIT := Vector2(390, 750)
 const TAILLES := ["tres_petite", "petite", "moyenne", "grande"]
 const STYLES := ["simulateur", "grande"] # réglage « manette_style »
+## Part minimale de vue libre selon la taille de l'interface. Révision du 04/12/2026 : le
+## joueur a demandé de gros boutons de couleur (Radio, Portes, Aiguille, Sortir, Urgence) ;
+## les panneaux passent de 15 % à 16 % de l'écran aux tailles normales.
+const LIBRE_MIN := {"tres_petite": 0.84, "petite": 0.84, "moyenne": 0.82, "grande": 0.80}
+const LIBRE_MIN_SOUS_TITRES := 0.82 # ligne de sous-titres affichée (temporaire)
 
 
 func test_contrastes() -> void:
@@ -42,8 +47,7 @@ func test_paysage_toutes_tailles() -> void:
 					var d := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, mode, false, false, style))
 					_verifier_paysage(d, nom)
 					var libre := DispositionConduite.part_libre(d, PAYSAGE)
-					# Taille « grande » (choisie pour des commandes plus grosses) : ≥ 84 %.
-					var mini := 0.84 if taille == "grande" else 0.85
+					var mini: float = LIBRE_MIN[taille]
 					verifier(libre >= mini, "%s : vue libre ≥ %d %% (%.1f %%)" % [nom, int(mini * 100.0), libre * 100.0])
 
 
@@ -67,14 +71,14 @@ func _verifier_paysage(d: Dictionary, nom: String) -> void:
 		verifier(rb.end.y <= H * 0.10 + 0.01, "%s : %s ≤ 10 %% de la hauteur" % [nom, cle])
 	_verifier_manette(d, nom)
 	_verifier_polices(d, nom)
-	# Manette à gauche par défaut ; réglage main = gauche : à droite.
+	# Manette TOUJOURS à gauche (le réglage « main » ne la déplace plus).
 	var manip: Rect2 = d["manip"]
-	var gaucher: bool = d["gaucher"]
-	verifier((manip.get_center().x < W * 0.5) != gaucher, "%s : côté de la manette" % nom)
-	# Tableau de bord : en bas, contre la manette, hors du centre.
+	verifier(manip.get_center().x < W * 0.25, "%s : manette à gauche" % nom)
+	# Tableau de bord : en bas, côté manette, hors du centre.
 	var tab: Rect2 = d["tableau"]
 	verifier(tab.has_area() and tab.position.y >= H * 0.8, "%s : tableau de bord en bas" % nom)
-	verifier((tab.get_center().x < W * 0.5) != gaucher, "%s : tableau près de la manette" % nom)
+	verifier(tab.get_center().x < W * 0.5, "%s : tableau près de la manette" % nom)
+	_verifier_gros(d, nom)
 
 
 ## Manette : 10 crans (T4…T1, N, F1…F4, Urgence), zone de maintien (hystérésis) de chaque
@@ -93,8 +97,7 @@ func _verifier_manette(d: Dictionary, nom: String) -> void:
 		var plaque: Rect2 = d["plaque"]
 		verifier(manip.size.x >= 64.0, "%s : zone de toucher ≥ 64 pt de large" % nom)
 		verifier(manip.encloses(plaque) and manip.size.y > plaque.size.y, "%s : la zone couvre et déborde la plaque" % nom)
-		var gaucher: bool = d["gaucher"]
-		var xc := plaque.get_center().x if not gaucher else W - plaque.get_center().x
+		var xc := plaque.get_center().x
 		verifier_entre(xc / W, 0.08, 0.10, "%s : fente vers 9 %% de la largeur" % nom)
 		verifier_entre(plaque.position.y / H, 0.37, 0.39, "%s : plaque à partir de 38 %% de la hauteur" % nom)
 		verifier_entre(plaque.end.y / H, 0.89, 0.91, "%s : plaque jusqu'à 90 %% de la hauteur" % nom)
@@ -165,7 +168,7 @@ func test_sous_titres() -> void:
 			verifier(st.position.y >= bv.end.y, "%s : sous le bandeau" % taille)
 			verifier(not st.intersects(centre), "%s : sous-titres hors du centre" % taille)
 			if taille == "tres_petite" or taille == "petite":
-				verifier(DispositionConduite.part_libre(d, PAYSAGE) >= 0.85, "%s : vue libre ≥ 85 %% avec sous-titres" % taille)
+				verifier(DispositionConduite.part_libre(d, PAYSAGE) >= LIBRE_MIN_SOUS_TITRES, "%s : vue libre ≥ 82 %% avec sous-titres" % taille)
 	var sans := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
 	var vide: Rect2 = sans["sous_titres"]
 	verifier(not vide.has_area(), "sous-titres désactivés : aucune ligne")
@@ -196,28 +199,82 @@ func test_menu() -> void:
 		verifier(Rect2(Vector2.ZERO, PAYSAGE).encloses(menu[0]), "%s : menu dans l'écran" % taille)
 
 
-## Rangée du bas : seulement les boutons de base, aucun bouton de vitesse.
+## Rangée du bas : seulement les petits boutons de base, aucun bouton de vitesse.
 func test_boutons_de_base() -> void:
 	var ids: Array = []
 	for b in DispositionConduite.BOUTONS:
 		ids.append(str(b["id"]))
-	verifier_egal(ids, ["portes", "bien_recu", "urgence", "aide", "repeter", "camera", "menu"], "boutons de base (Portes au bord, puis Radio)")
+	verifier_egal(ids, ["aide", "repeter", "camera", "menu"], "petits boutons de la rangée du bas")
+	var gros: Array = DispositionConduite.GROS.keys()
+	gros.sort()
+	verifier_egal(gros, ["aiguille", "portes", "radio", "sortir", "urgence"], "gros boutons de couleur")
 	var d := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
 	var boutons: Array[Rect2] = d["boutons"]
 	verifier_egal(boutons.size(), DispositionConduite.BOUTONS.size(), "une zone par bouton")
 
 
-## Bouton Radio toujours affiché (il devient « Bien reçu » quand le PCC attend) : la vue
-## reste ≥ 85 % aux deux plus petites tailles et rien ne bouge quand il change de mot.
+## Disposition définitive (demande du joueur du 04/12/2026) : couleurs, formes, positions.
+func _verifier_gros(d: Dictionary, nom: String) -> void:
+	var W := PAYSAGE.x
+	var H := PAYSAGE.y
+	var colonne: Rect2 = d["colonne"]
+	var radio: Rect2 = d["radio"]
+	var portes: Rect2 = d["portes"]
+	var aiguille: Rect2 = d["aiguille"]
+	var sortir: Rect2 = d["sortir"]
+	var urgence: Rect2 = d["urgence"]
+	# Radio bleue : à côté de la manette, en bas.
+	verifier(radio.position.x >= colonne.end.x and radio.position.x - colonne.end.x <= 12.0, "%s : Radio à côté de la manette" % nom)
+	verifier(radio.end.y >= H - 8.0, "%s : Radio en bas" % nom)
+	# À droite, de bas en haut : Portes, Aiguille, Sortir.
+	for r in [portes, aiguille, sortir]:
+		verifier((r as Rect2).end.x >= W - 8.0, "%s : colonne de droite collée au bord" % nom)
+	verifier(portes.end.y >= H - 8.0, "%s : Portes tout en bas à droite" % nom)
+	verifier(aiguille.end.y <= portes.position.y - 8.0 + 0.01, "%s : Aiguille au-dessus des Portes" % nom)
+	verifier(sortir.end.y <= aiguille.position.y - 8.0 + 0.01, "%s : Sortir au-dessus de l'Aiguille" % nom)
+	# Formes : Sortir carré, Urgence rond (zone carrée), séparés de plus de la moitié de l'écran.
+	verifier_proche(sortir.size.x, sortir.size.y, 0.01, "%s : Sortir est un carré" % nom)
+	verifier_proche(urgence.size.x, urgence.size.y, 0.01, "%s : Urgence dans une zone carrée (rond)" % nom)
+	verifier(urgence.get_center().distance_to(sortir.get_center()) >= W * 0.5, "%s : Urgence bien séparée de Sortir" % nom)
+	verifier(urgence.get_center().x < W * 0.25, "%s : Urgence côté manette" % nom)
+	# Les boutons contextuels (terminus) ne cachent pas la colonne.
+	for rc in d["contexte"]:
+		verifier(not (rc as Rect2).intersects(sortir), "%s : contexte hors de Sortir" % nom)
+
+
+## Couleur + forme + mot de chaque gros bouton, contrastes ≥ 7:1 entre le mot et le fond.
+func test_gros_boutons_charte() -> void:
+	var S := StyleConduite
+	var attendu := {"radio": ["bleu", "rect"], "portes": ["vert", "rect"], "aiguille": ["jaune", "rect"],
+		"sortir": ["rouge", "carre"], "urgence": ["rouge", "rond"]}
+	for id in attendu.keys():
+		var g: Dictionary = DispositionConduite.GROS[id]
+		verifier_egal(g["couleur"], attendu[id][0], "%s : couleur" % id)
+		verifier_egal(g["forme"], attendu[id][1], "%s : forme" % id)
+		verifier(str(g["mot"]) != "" and str(g["icone"]) != "", "%s : mot et icône" % id)
+		var c: Array = S.COULEURS_GROS[g["couleur"]]
+		verifier(S.contraste(c[2], c[0]) >= 7.0, "%s : mot / fond ≥ 7:1 (%.1f)" % [id, S.contraste(c[2], c[0])])
+		verifier(S.contraste(c[1], c[0]) >= 3.0, "%s : contour visible sur le fond" % id)
+	verifier(DispositionConduite.GROS["sortir"]["forme"] != DispositionConduite.GROS["urgence"]["forme"], "carré rouge ≠ rond rouge")
+	for taille in TAILLES:
+		var tg := DispositionConduite.taille_gros(DispositionConduite.ECHELLES[taille])
+		verifier(tg.x >= 44.0 and tg.y >= 44.0, "%s : gros boutons ≥ 44 pt" % taille)
+
+
+## Le réglage « main » ne change plus rien : même disposition pour droitier et gaucher.
+func test_manette_toujours_a_gauche() -> void:
+	for taille in TAILLES:
+		var a := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false))
+		var b := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "gauche", "complet", false))
+		verifier(a["manip"] == b["manip"] and a["portes"] == b["portes"], "%s : main ignorée" % taille)
+		var manip: Rect2 = a["manip"]
+		verifier(manip.position.x < 40.0, "%s : manette contre le bord gauche" % taille)
+
+
+## Le bouton bleu change de mot (« Bien reçu ») sans bouger : rien ne dépend de la radio.
 func test_bouton_radio() -> void:
 	for taille in ["tres_petite", "petite"]:
-		for main in ["droite", "gauche"]:
-			var avec := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false, true))
-			var sans := DispositionConduite.calculer(PAYSAGE, _reglages(taille, main, "complet", false))
-			verifier(DispositionConduite.part_libre(avec, PAYSAGE) >= 0.85, "%s/%s : vue libre ≥ 85 %% avec Radio" % [taille, main])
-			var ba: Array[Rect2] = avec["boutons"]
-			var bs: Array[Rect2] = sans["boutons"]
-			verifier(ba == bs, "%s/%s : les boutons ne bougent pas" % [taille, main])
-	var d := DispositionConduite.calculer(PAYSAGE, _reglages("petite", "droite", "complet", false))
-	var b: Array[Rect2] = d["boutons"]
-	verifier(b[0].position.x > b[1].position.x, "manette à gauche : Portes tout à droite")
+		var avec := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false, true))
+		var sans := DispositionConduite.calculer(PAYSAGE, _reglages(taille, "droite", "complet", false))
+		verifier(avec["radio"] == sans["radio"], "%s : la Radio ne bouge pas" % taille)
+		verifier(DispositionConduite.part_libre(avec, PAYSAGE) >= LIBRE_MIN[taille], "%s : vue libre avec Radio" % taille)

@@ -1,7 +1,9 @@
 class_name FileVoix
 extends RefCounted
 ## File d'attente des messages parlés : une seule voix à la fois, par priorité.
-## 0 sécurité > 1 guidage > 2 PCC > 3 annonces. Un message plus important coupe
+## Valeurs de priorité : 0 sécurité, 1 guidage, 2 radio du PCC, 3 annonces. Ordre de passage
+## (demande du joueur du 04/12/2026 : priorité à la radio et à la sécurité) :
+## sécurité > radio du PCC > guidage > annonces (voir rang()). Un message plus important coupe
 ## le message en cours. Un message de même « clé » remplace l'ancien (ex. les crans).
 ## Les messages trop vieux sont abandonnés (« 50 mètres » ne sert plus à rien après 3 s).
 ## Un message peut porter des clips pré-enregistrés (« clips » : ids du catalogue) et leur
@@ -30,11 +32,24 @@ func demander(texte: String, priorite: int, cle: String,
 	attente = attente.filter(func(x): return x["cle"] != cle or cle == "")
 	if en_cours.is_empty():
 		_dire(m, false)
-	elif priorite < en_cours["priorite"] or (cle == en_cours["cle"] and cle in CLES_REMPLACABLES):
+	elif rang(priorite) < rang(int(en_cours["priorite"])) or (cle == en_cours["cle"] and cle in CLES_REMPLACABLES):
 		_dire(m, true)
 	else:
 		attente.append(m)
-		attente.sort_custom(func(a, b): return a["priorite"] < b["priorite"] or (a["priorite"] == b["priorite"] and a["id"] < b["id"]))
+		attente.sort_custom(func(a, b): return rang(a["priorite"]) < rang(b["priorite"]) or (a["priorite"] == b["priorite"] and a["id"] < b["id"]))
+
+
+## Rang de passage d'une priorité (plus petit = passe avant) : sécurité, puis radio du PCC,
+## puis guidage, puis annonces aux voyageurs.
+static func rang(priorite: int) -> int:
+	match priorite:
+		0:
+			return 0
+		2:
+			return 1
+		1:
+			return 2
+	return maxi(3, priorite)
 
 
 ## La voix a fini de dire le message `id` (ou a échoué).

@@ -48,6 +48,14 @@ Matériaux (`COLOR.a`) — constantes dans `world/geometrie/maillage.gd` :
   carrelage. Vue depuis le tunnel noir, la station apparaît comme un **point de lumière blanche**
   au loin : le brouillard atténue beaucoup moins les surfaces très lumineuses.
 - **Brouillard** calculé dans le shader (poussière légère, couleur presque noire).
+- **Exposition des stations** (déc. 2026, agent Nation) : constantes `LUM_STATION` (0,62),
+  `HEMI_BAS`/`HEMI_HAUT`, `K_REFLET_STATION`, `EPAULE` dans `monde.gdshader` ; le test
+  `tests/unit/test_eclairage_exposition.gd` les relit et vérifie toutes les stations
+  souterraines (piédroits et voûte < 0,6 linéaire, lampes < 1,6). Les phares sont atténués de
+  75 % en pleine station.
+- **Adaptation de l'œil** : uniforme de matériau `exposition` (multiplie la couleur finale),
+  réglé par `EclairageMonde.adapter_exposition(zone, delta)` (appelé par `Monde.mettre_a_jour`) :
+  1,18 dans le tunnel, 1 en station et à l'air libre, réponse 0,8 s vers la lumière, 2,5 s vers le noir.
 
 ## API (`world/environment/eclairage.gd`, `class_name EclairageMonde`)
 

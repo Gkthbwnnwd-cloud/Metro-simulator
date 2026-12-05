@@ -65,7 +65,8 @@ func test_quai_central_nation() -> void:
 	verifier_egal(q.size(), 1, "Nation : une seule plateforme")
 	if q.size() == 1:
 		var largeur := float((q[0] as Array)[1]) - float((q[0] as Array)[0])
-		verifier_proche(largeur, 7.0, 0.1, "Nation : quai central de 7 m")
+		# 6,5 m : polygone OSM du quai (way 616555532), voir docs/ligne6/stations/nation.md.
+		verifier_proche(largeur, 6.5, 0.1, "Nation : quai central de 6,5 m")
 		verifier_egal(((q[0] as Array)[2] as Array).size(), 2, "Nation : deux bords de quai")
 	verifier_proche(plan.ecart(float(z["pk"])), float(z["ecart"]), 0.01, "écartement plein au milieu du quai")
 	for id in IDS.slice(1):

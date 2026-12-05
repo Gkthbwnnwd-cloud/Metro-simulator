@@ -14,7 +14,7 @@
   "defaut": {
     "demi_largeur": 7.07,
     "voute": "peinte",
-    "couleur_voute": [0.9, 0.895, 0.86],
+    "couleur_voute": [0.84, 0.835, 0.8],
     "hauteur_carrelage": 2.7,
     "carrelage": "biseaute",
     "couleur_carrelage": [0.95, 0.95, 0.92],
@@ -40,7 +40,7 @@
     "nation": {
       "nom_affiche": "Nation",
       "quai_central": true,
-      "largeur_quai_central": 7.0,
+      "largeur_quai_central": 6.5,
       "carrelage": "aligne",
       "couleur_carrelage": [0.86, 0.76, 0.58],
       "hauteur_carrelage": 2.4,
@@ -52,14 +52,15 @@
       "assis_debout": true,
       "tremies": [-0.42, 0.34],
       "sorties": [
-        {"f": -0.42, "cote": "deux", "type": "tremie", "texte": "Sortie\nPlace de la Nation"},
-        {"f": 0.34, "cote": "deux", "type": "tremie", "texte": "Sortie\nAvenue du Trône"}
+        {"f": 0.34, "cote": "deux", "type": "tremie", "texte": "Sortie\nAvenue du Trône"},
+        {"f": 0.95, "cote": "deux", "type": "escalier_bout", "texte": "Sortie\nPlace de la Nation", "pictos": ["Sortie"], "fleche": "haut"}
       ],
       "correspondances": [
-        {"f": -0.42, "cote": "deux", "texte": "Correspondance\nLignes 1 · 2 · 9 · RER A"}
+        {"f": -0.42, "cote": "deux", "type": "tremie", "texte": "Correspondance\nLignes 1 · 2 · 9", "pictos": ["M", "1", "2", "9"], "fleche": "bas"},
+        {"f": 0.34, "cote": "deux", "type": "tremie", "texte": "Correspondance\nRER A", "pictos": ["RER A"], "fleche": "bas"}
       ],
       "rats": 2,
-      "source": "nation.md : quai central (îlot), style Mouton, deux rampes suspendues, carreaux beiges plats alignés, voûte peinte, sièges Motte blancs, trémies au centre du quai."
+      "source": "nation.md : quai central (îlot), style Mouton, deux rampes suspendues, carreaux beiges plats alignés, voûte peinte, sièges Motte blancs, trémies au centre du quai. Agent Nation (12/2026) : largeur du quai 6,5 m (polygone OSM 616555532), escalier montant au bout est (photo nation_01), panneaux à pictogrammes redessinés (photos nation_01, nation_04)."
     },
     "picpus": {
       "nom_affiche": "PICPUS",

@@ -102,6 +102,7 @@ func mettre_a_jour(r_tete: float, delta: float, etat: Dictionary) -> void:
 	_camera.placer(trajet, plan, r_tete, vitesse, delta)
 	_phares(r_tete, forts)
 	_lampes(trajet.pk_de_r(r_tete - CameraCabine.RECUL))
+	EclairageMonde.adapter_exposition(zone(r_tete), delta) # œil qui s'adapte (agent Nation)
 	_morceaux.mettre_a_jour(trajet.pk_de_r(r_tete))
 
 

@@ -4,13 +4,15 @@ extends RefCounted
 ## - « bretelle » : voie diagonale de la voie 1 (à pk_voie1) à la voie 2 (à pk_voie2) :
 ##   pistes, rails de sécurité, traverses longues ;
 ## - « simple » : départ de voie déviée sur la voie indiquée, vers le côté `cote`,
-##   dans le sens de la pointe, sur LONGUEUR_DEVIEE m (écart latéral limité au tunnel).
+##   dans le sens de la pointe, sur LONGUEUR_DEVIEE m : la voie déviée s'écarte jusqu'à
+##   disparaître dans le piédroit (départ d'un tunnel de raccordement), jamais coupée en l'air.
 ## Plus un moteur d'aiguille (boîtier) et une petite plaque blanche au pied.
 ## Construits par le morceau qui contient le PK de départ (ils peuvent déborder un peu).
 
 const TRONCONS := 4
-const LONGUEUR_DEVIEE := 16.0
-const ECART_DEVIEE := 0.9
+const LONGUEUR_DEVIEE := 22.0
+const ECART_DEVIEE := 0.9 # écart minimal
+const ENFOUI := 1.35 # m entre le piédroit et l'axe de la voie déviée à son bout (pistes cachées)
 
 const C_MOTEUR := Color(0.2, 0.22, 0.2, 0.0) # UNI
 const C_PLAQUE := Color(0.9, 0.9, 0.86, 0.0) # UNI
@@ -39,9 +41,22 @@ static func construire(m: MaillageMonde, plan: PlanLigne, origine: Vector3, a: f
 			var voie: float = -1.0 if int(d["voie"]) == 2 else 1.0
 			var vers: float = 1.0 if str(d["cote"]) == "droite" else -1.0
 			var sens: float = -1.0 if str(d["pointe"]) == "sens2" else 1.0
-			var x0 := voie * demi_e
-			_troncons(m, plan, origine, pk, x0, pk + sens * LONGUEUR_DEVIEE, x0 + vers * ECART_DEVIEE)
+			var x0 := voie * (demi_e + plan.ecart(pk))
+			var pk_fin := pk + sens * LONGUEUR_DEVIEE
+			_troncons(m, plan, origine, pk, x0, pk_fin, x0 + vers * ecart_devie(plan, pk_fin, x0, vers))
 			_moteur(m, plan, origine, pk, voie)
+
+
+## Écart latéral de la voie déviée à son bout : assez pour que ses deux pistes passent
+## derrière le piédroit (tunnel ou voûte de station) du côté `vers`.
+static func ecart_devie(plan: PlanLigne, pk_fin: float, x0: float, vers: float) -> float:
+	if plan.ligne.air_libre(pk_fin):
+		return ECART_DEVIEE # à l'air libre : pas de piédroit où s'enfoncer
+	var z := plan.zone_a(pk_fin)
+	var mur := SectionTunnel.DEMI_LARGEUR
+	if not z.is_empty():
+		mur = SectionStation.demi_largeur(z, plan.ligne.entraxe)
+	return maxf(ECART_DEVIEE, mur - x0 * vers + ENFOUI)
 
 
 ## Voie droite approchée par TRONCONS boîtes entre (pk_a, x_a) et (pk_b, x_b).

@@ -11,8 +11,17 @@ extends RefCounted
 ## (vitesse_ref_kmh du manifeste : vitesse à laquelle l'enregistrement a été fait).
 
 const MS_VERS_KMH: float = 3.6
-const ESPACEMENT_JOINTS_M: float = 15.0   # distance entre deux joints de barre de guidage
+const ESPACEMENT_JOINTS_M: float = 15.0   # joints des pistes et des barres de guidage (estimé)
 const EMPATTEMENT_BOGIE_M: float = 2.0    # le 2e essieu du bogie repasse sur le même joint
+const ENTRAXE_BOGIES_M: float = 10.0      # bogie arrière de la 1re voiture (estimé, voiture ≈ 15 m)
+## Motif d'un joint sous la voiture de tête : [distance après le 1er essieu (m), force relative]
+## → « ta-tac … ta-tac », de plus en plus loin de la cabine donc plus faible.
+const MOTIF_BOGIES: Array = [[0.0, 1.0], [2.0, 0.8], [10.0, 0.42], [12.0, 0.36]]
+const DELAI_MAX_MOTIF_S: float = 1.5      # au-delà (très basse vitesse), le motif est raccourci
+## Aiguilles : les roues de sécurité en acier touchent les rails (lames, cœur) ; le frotteur
+## quitte la barre de guidage, interrompue sur l'appareil (lacune) puis la retrouve.
+const ZONE_AIGUILLE_M: float = 10.0       # demi-longueur de la zone où l'acier roule sur le rail
+const FONDU_AIGUILLE_M: float = 6.0
 const COMPRESSEUR_REPOS_S: float = 45.0   # temps entre deux cycles du compresseur
 const COMPRESSEUR_MARCHE_S: float = 9.0
 const RAYON_CRISSEMENT_M: float = 400.0   # crissement en dessous de ce rayon
@@ -36,6 +45,9 @@ var _air_arret_armee: bool = false
 var _air_depart_arme: bool = true   # rame immobilisée freins serrés au lancement
 var _temps_immobile: float = 0.0
 var _urgence_prec: bool = false
+var _pk_prec: float = NAN
+## Aiguilles de la voie parcourue : [{pk (pointe), pk_coeur}] (BranchementTrafic, via le directeur).
+var aiguilles: Array = []
 var _hasard: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -84,6 +96,11 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	c["crissement_courbe"] = [maxf(courbe * smoothstep(8.0, 30.0, kmh) * (0.7 + 0.3 * f_haut),
 			exces_courbe), 0.92 + 0.16 * clampf(kmh / 50.0, 0.0, 1.0) + 0.12 * exces_courbe]
 	c["vent_tunnel"] = [roule * smoothstep(25.0, 80.0, kmh), 0.85 + 0.35 * f_haut]
+	# Viaduc : le tablier métallique gronde (le directeur ne le laisse passer que sur un viaduc).
+	c["vibration_viaduc"] = [roule * smoothstep(5.0, 45.0, kmh), clampf(0.8 + 0.4 * f_vitesse, 0.6, 1.6)]
+	# Aiguilles : roues de sécurité en acier sur les rails (seul contact acier-acier de la ligne).
+	var pk: float = float(etat.get("pk", NAN))
+	c["roulement_fer"] = [roule * _zone_aiguille(pk) * smoothstep(1.0, 12.0, kmh), _hauteur(kmh, "roulement_fer")]
 
 	# Traction : chant des moteurs (hauteur ∝ vitesse) et porteuse des onduleurs aux bas régimes.
 	var t_eff: float = 0.0 if urgence else traction
@@ -109,6 +126,7 @@ func calculer(etat: Dictionary, delta: float) -> Dictionary:
 	c["compresseur"] = [_compresseur(delta), 1.0]
 
 	_joints(v, kmh, delta)
+	_aiguilles(pk, v, kmh)
 	_air_et_arrets(v, arret, traction, frein, urgence, delta)
 	return c
 
@@ -151,7 +169,19 @@ func _compresseur(delta: float) -> float:
 	return 1.0 if _compresseur_restant > 0.0 else 0.0
 
 
-## Joints des barres de guidage : chocs légers (pneus), doublés par le 2e essieu du bogie.
+## Hauteur (pitch_scale) d'un choc de joint : plus la rame va vite, plus le choc est sec et
+## aigu (le pneu frappe plus fort, temps de contact plus court).
+static func hauteur_joint(kmh: float) -> float:
+	return clampf(0.82 + 0.5 * kmh / 70.0, 0.82, 1.4)
+
+
+## Intervalle (s) entre deux joints : il raccourcit avec la vitesse (rythme ∝ vitesse).
+static func intervalle_joints(kmh: float) -> float:
+	return ESPACEMENT_JOINTS_M / maxf(kmh / MS_VERS_KMH, 0.01)
+
+
+## Joints des pistes et des barres de guidage : chocs sourds (pneus), au rythme de la
+## vitesse, avec le motif des essieux et des bogies de la voiture de tête.
 func _joints(v: float, kmh: float, delta: float) -> void:
 	if kmh < 3.0:
 		return
@@ -159,11 +189,55 @@ func _joints(v: float, kmh: float, delta: float) -> void:
 	if _distance_joint < ESPACEMENT_JOINTS_M:
 		return
 	_distance_joint -= ESPACEMENT_JOINTS_M
-	var force: float = clampf(0.15 + kmh / 110.0, 0.15, 0.9)
-	evenements.append(["joint_rail", force, _hasard.randf_range(0.9, 1.1), 0.0])
-	var delai: float = EMPATTEMENT_BOGIE_M / v
-	if delai < 0.6:
-		evenements.append(["joint_rail", force * 0.8, _hasard.randf_range(0.92, 1.08), delai])
+	_motif("joint_piste", clampf(0.15 + kmh / 110.0, 0.15, 0.9), v, kmh)
+
+
+## Un choc répété par les essieux du bogie avant puis du bogie arrière de la voiture de tête.
+func _motif(nom: String, force: float, v: float, kmh: float) -> void:
+	var h: float = hauteur_joint(kmh)
+	for m in MOTIF_BOGIES:
+		var delai: float = float(m[0]) / maxf(v, 0.01)
+		if delai > DELAI_MAX_MOTIF_S:
+			break
+		evenements.append([nom, force * float(m[1]), h * _hasard.randf_range(0.97, 1.03), delai])
+
+
+## 0..1 : la tête est sur une aiguille (roues de sécurité en acier sur les rails).
+func _zone_aiguille(pk: float) -> float:
+	if is_nan(pk):
+		return 0.0
+	var z: float = 0.0
+	for a in aiguilles:
+		var debut: float = minf(float(a["pk"]), float(a.get("pk_coeur", a["pk"])))
+		var fin: float = maxf(float(a["pk"]), float(a.get("pk_coeur", a["pk"])))
+		var d: float = maxf(0.0, maxf(debut - ZONE_AIGUILLE_M - pk, pk - fin - ZONE_AIGUILLE_M))
+		z = maxf(z, 1.0 - smoothstep(0.0, FONDU_AIGUILLE_M, d))
+	return z
+
+
+## Chocs d'aiguille (pointe des lames, cœur) et frotteur qui quitte / retrouve la barre.
+func _aiguilles(pk: float, v: float, kmh: float) -> void:
+	if is_nan(pk) or is_nan(_pk_prec) or kmh < 1.0 or absf(pk - _pk_prec) > 50.0:
+		_pk_prec = pk
+		return
+	var force: float = clampf(0.35 + kmh / 60.0, 0.35, 1.0)
+	for a in aiguilles:
+		var p: float = float(a["pk"])
+		var c: float = float(a.get("pk_coeur", p))
+		var bord_a: float = minf(p, c) - ZONE_AIGUILLE_M * 0.6
+		var bord_b: float = maxf(p, c) + ZONE_AIGUILLE_M * 0.6
+		for bord in [bord_a, bord_b]:
+			if _franchi(_pk_prec, pk, bord):
+				evenements.append(["frotteur_rampe", 0.7, _hasard.randf_range(0.95, 1.05), 0.0])
+		if _franchi(_pk_prec, pk, p):
+			_motif("aiguille_choc", force * 0.8, v, kmh)
+		if c != p and _franchi(_pk_prec, pk, c):
+			_motif("aiguille_choc", force, v, kmh)
+	_pk_prec = pk
+
+
+static func _franchi(avant: float, apres: float, cible: float) -> bool:
+	return avant != apres and (avant - cible) * (apres - cible) <= 0.0 and apres != cible
 
 
 ## Grincement de fin d'arrêt, détentes d'air (à l'arrêt et au desserrage), urgence.

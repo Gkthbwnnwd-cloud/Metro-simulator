@@ -32,7 +32,7 @@
       E.bouton({ icone: "aide", mot: "Comment jouer", action: M.commentJouer })
     );
     E.afficher({ id: "principal", titre: "Menu principal", retour: M.accueil,
-      contenu: [E.grille(boutons), M.groupeMain()] });
+      contenu: [E.grille(boutons)] });
   };
 
   // Trajets de la ligne 1 (prototype). Le choix de la ligne est dans menus_depart.js (M.conduire).
@@ -64,10 +64,15 @@
       "et sa distance. Le bouton Pause est à droite du bandeau.",
     "Pour voir la vitesse et la distance en très gros, gardez le doigt une demi-seconde sur le bandeau du haut. " +
       "Cette loupe reste trois secondes.",
-    "Sur le côté, le manipulateur compact : traction en haut, neutre au milieu, freinage en dessous, urgence tout en bas. " +
-      "Il est à droite pour un droitier, à gauche pour un gaucher. Si vous lâchez le manipulateur, le train ne tire plus.",
+    "À gauche, le manipulateur : posez le doigt, glissez vers le haut pour la traction, vers le bas pour freiner. " +
+      "Chaque cran fait un petit bruit. Si vous levez le doigt, il revient au neutre : le train ne tire plus.",
+    "Au-dessus du manipulateur, le gros bouton rond rouge : freinage d'urgence. " +
+      "À côté du manipulateur, en bas, le bouton bleu Radio : appeler le PCC, ou répondre Bien reçu.",
+    "À droite, de bas en haut : le bouton vert des portes, qui ouvre puis referme ; le bouton jaune Aiguille, " +
+      "pour demander l'aiguille au PCC, puis la confirmer en gardant le doigt appuyé ; le carré rouge Sortir, " +
+      "pour descendre de la cabine à une station, train arrêté, portes fermées.",
     "En mode simple, le manipulateur est remplacé par deux boutons : Avancer et Freiner.",
-    "En bas, une rangée de petits boutons : Portes, Urgence, Aide, Répéter, Vue dégagée et Menu. " +
+    "En bas, le tableau de bord (voyants, heure, retard) et une rangée de petits boutons : Aide, Répéter, Caméra et Menu. " +
       "Gardez le doigt sur un bouton : son nom s'affiche en grand et il est dit à voix haute.",
     "Vue dégagée cache tous les boutons pour bien voir la voie. Touchez l'écran n'importe où pour les faire revenir.",
     "Arrêtez le train au repère, au bout du quai. Puis ouvrez et fermez les portes.",
@@ -77,16 +82,17 @@
 
   // Conduire avec VoiceOver (réglage « VoiceOver pendant la conduite », web/src/conduite_vo.js).
   const AIDE_VO = [
-    "Conduire avec VoiceOver : dans Réglages, section Accessibilité, mettez « VoiceOver pendant la conduite » " +
-      "sur Oui. Pendant le trajet, l'écran du jeu est alors couvert de commandes invisibles que VoiceOver lit.",
+    "Par défaut, VoiceOver est désactivé pendant la conduite : vous n'entendez que la voix du jeu et la radio. " +
+      "Conduire avec VoiceOver : dans Réglages, section Accessibilité, mettez « Désactiver VoiceOver pendant la conduite » " +
+      "sur Non. Pendant le trajet, l'écran du jeu est alors couvert de commandes invisibles que VoiceOver lit.",
     "Le manipulateur est un curseur, sur toute la hauteur du côté gauche de l'écran. Touchez-le une fois, puis " +
       "balayez un doigt vers le haut pour plus de traction, vers le bas pour freiner. VoiceOver dit le cran : " +
       "Traction 2, Neutre, Freinage 1.",
     "Balayez vers la droite pour passer aux boutons : Portes, Urgence, Aide, Répéter, État du train, Klaxon, " +
-      "Phares, Caméra, Bien reçu et Pause. Touchez deux fois pour activer un bouton.",
+      "Phares, Caméra, Radio, Aiguille, Sortir et Pause. Touchez deux fois pour activer un bouton.",
     "État du train lit la vitesse, la limite, la prochaine station et sa distance. Les alertes importantes " +
       "sont lues toutes seules. Bien reçu répond à la radio ou à un message d'erreur.",
-    "Sans VoiceOver, laissez ce réglage sur Non : l'écran du jeu répond alors directement au doigt."
+    "Sans VoiceOver, laissez ce réglage sur Oui : l'écran du jeu répond alors directement au doigt."
   ];
 
   M.commentJouer = function () {

@@ -60,7 +60,7 @@ static func pour(ligne_id: String, station: Dictionary) -> Dictionary:
 		"nom": str(brut.get("nom_affiche", station.get("nom", ""))),
 		"demi_largeur": float(brut.get("demi_largeur", 0.0)),
 		"voute": voute,
-		"c_voute": couleur(brut.get("couleur_voute"), MaillageMonde.BETON, c_carrelage) if voute == "peinte" else c_carrelage,
+		"c_voute": couleur(brut.get("couleur_voute"), MaillageMonde.UNI, c_carrelage) if voute == "peinte" else c_carrelage, # peinture lisse (photos), plus de béton rugueux
 		"h_carrelage": float(brut.get("hauteur_carrelage", 2.7)) if voute == "peinte" else 99.0,
 		"c_carrelage": c_carrelage,
 		"bandeau": str(brut.get("bandeau", "classique")),
@@ -122,7 +122,8 @@ static func _liste(v: Variant, texte: String) -> Array:
 		if typeof(e) == TYPE_DICTIONARY:
 			var d: Dictionary = e
 			liste.append({"f": clampf(float(d.get("f", 0.0)), -0.95, 0.95), "cote": str(d.get("cote", "deux")),
-					"type": str(d.get("type", "couloir")), "texte": str(d.get("texte", texte))})
+					"type": str(d.get("type", "couloir")), "texte": str(d.get("texte", texte)),
+					"pictos": d.get("pictos", []), "fleche": str(d.get("fleche", ""))})
 	return liste
 
 

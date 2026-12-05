@@ -5,7 +5,9 @@
 const ETIQ = require("./etiquettes");
 
 const VOLUMES = [["volume_moteurs", "Moteurs"], ["volume_roulement", "Roulement"], ["volume_ambiance", "Ambiance"],
-  ["volume_voix", "Voix"], ["volume_reperes", "Repères sonores"]];
+  ["volume_voix", "Voix"], ["volume_reperes", "Repères sonores"], ["volume_joints", "Joints de rail"],
+  ["volume_courbes", "Courbes"], ["volume_vent", "Vent du tunnel"], ["volume_freins", "Freins"],
+  ["volume_rames_croisees", "Rames croisées"]];
 
 // Ordre de lecture attendu (VoiceOver) de l'écran « Voix et son ».
 const ORDRE_VOIX = [
@@ -63,6 +65,12 @@ async function volumes(T) {
   verifier(r && r.reglages.volume_roulement === 1.25, orientation + " : volume_roulement = 1.25 envoyé");
   r = await toucher(T, "moins-volume_ambiance");
   verifier(r && r.reglages.volume_ambiance === 0.75, orientation + " : volume_ambiance = 0.75 envoyé");
+  // Nouvelles couches (convenues avec l'agent SON) : chacune son curseur, envoyé au jeu et dit.
+  for (const [cle, titre] of VOLUMES.slice(5)) {
+    r = await toucher(T, "moins-" + cle);
+    verifier(r && r.reglages[cle] === 0.75, orientation + " : " + cle + " = 0.75 envoyé");
+    verifier(new RegExp(titre + " : 75 pour cent").test(await T.voixDites()), orientation + " : « " + titre + " : 75 pour cent » dit");
+  }
   // volume_voix règle aussi la voix de la page (au plus 1).
   r = await toucher(T, "moins-volume_voix", 2);
   verifier(r && r.reglages.volume_voix === 0.5, orientation + " : volume_voix = 0.5 envoyé");

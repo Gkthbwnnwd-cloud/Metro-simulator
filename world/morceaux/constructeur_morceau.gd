@@ -93,6 +93,8 @@ static func _raccords(plan: PlanLigne, m: MaillageMonde, origine: Vector3, a: fl
 		var pk_bout: float = bt[0]
 		var sens: float = bt[1] # sens de marche du train qui arrive au bout
 		var pk_h := pk_bout - sens * 4.0
+		if _boucle_au_bout(plan, pk_bout):
+			continue # agent Nation : les voies continuent dans la boucle, tunnel ouvert sur le noir
 		if pk_bout >= a - 0.01 and pk_bout <= b + 0.01:
 			var tf := Balayage.repere_de(ligne, origine, pk_bout)
 			var zb := plan.zone_a(pk_bout)
@@ -105,3 +107,18 @@ static func _raccords(plan: PlanLigne, m: MaillageMonde, origine: Vector3, a: fl
 			for s in [-1.0, 1.0]:
 				var sg: float = s
 				Raccords.heurtoir(m, tfh, sg * (ligne.entraxe * 0.5 + plan.ecart(pk_h)), tfh.basis.z * sens)
+
+
+## Vrai si le bout de ligne pk_bout est la station d'une boucle de retournement (voies_extremites).
+static func _boucle_au_bout(plan: PlanLigne, pk_bout: float) -> bool:
+	var z := plan.zone_a(pk_bout)
+	var id := "" if z.is_empty() else str((z["station"] as Dictionary).get("id", ""))
+	if id == "" and not plan.ligne.stations.is_empty():
+		var s0: Dictionary = plan.ligne.stations[0] if pk_bout < 1.0 else plan.ligne.stations[plan.ligne.stations.size() - 1]
+		if absf(float(s0["pk"]) - pk_bout) < 200.0:
+			id = str(s0.get("id", ""))
+	for e in plan.ligne.extremites:
+		if typeof(e) == TYPE_DICTIONARY and str((e as Dictionary).get("type", "")) == "boucle" \
+				and str((e as Dictionary).get("station", "")) == id:
+			return true
+	return false

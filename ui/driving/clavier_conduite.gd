@@ -2,7 +2,8 @@ class_name ClavierConduite
 extends RefCounted
 ## Clavier (ordinateur) : flèches = manette (la flèche bas s'arrête à Freinage 4 : l'urgence
 ## se commande avec U), N = neutre, Espace = portes, A = aide, R = répéter, U = urgence,
-## V = vue dégagée, L = loupe, M = menu, C = caméra, B = « Bien reçu » (si la radio attend),
+## V = vue dégagée, L = loupe, M = menu, C = caméra, B = Radio (appel du PCC ou « Bien reçu »),
+## G = aiguille (Maj+G = confirmer), S = sortir de la cabine,
 ## Entrée = valider la fenêtre d'erreur, Échap = pause. En vue dégagée, une touche fait revenir les commandes.
 
 
@@ -35,8 +36,14 @@ static func touche(e: EcranConduite, k: InputEventKey) -> void:
 		KEY_C:
 			e.demander_camera()
 		KEY_B:
-			if e.radio_attend:
-				e.b_bien_recu.active.emit()
+			e.b_radio.active.emit() # Radio : appel du PCC ou « Bien reçu »
+		KEY_G:
+			if k.shift_pressed:
+				e.confirmer_aiguille()
+			else:
+				e.aiguille()
+		KEY_S:
+			e.sortir()
 		KEY_ENTER:
 			_entree(e)
 		KEY_ESCAPE:

@@ -40,6 +40,22 @@
     liste.forEach(versJeu);
   }
 
+  // « Désactiver VoiceOver pendant la conduite » (réglage par défaut, S.voiceOverCoupe) : la page
+  // ne donne plus rien à lire à VoiceOver pendant la partie (menus cachés et inertes, canvas
+  // caché, zone d'annonce vidée, aucun focus automatique, titre inchangé). Seule la voix du jeu parle.
+  function silenceVoiceOver(oui) {
+    const ui = document.getElementById("ui");
+    if (ui) {
+      if (oui) { ui.setAttribute("aria-hidden", "true"); ui.setAttribute("inert", ""); }
+      else { ui.removeAttribute("aria-hidden"); ui.removeAttribute("inert"); }
+    }
+    const zone = document.getElementById("annonce");
+    if (zone && oui) zone.textContent = "";
+    const zc = document.getElementById("annonce-conduite");
+    if (zc) zc.textContent = "";
+    document.body.classList.toggle("vo-silence", !!oui);
+  }
+
   function entrerEnPartie() {
     etat.enPartie = true;
     document.body.classList.add("en-partie");
@@ -47,6 +63,12 @@
     // Le canvas reste alors caché à VoiceOver ; sinon il reçoit les touchers comme avant.
     if (window.MetroConduiteVO && window.MetroConduiteVO.montrer()) return;
     const c = document.getElementById("canvas");
+    if (S.voiceOverCoupe(S.reglages())) {
+      // Canvas toujours caché à VoiceOver et pas de focus automatique (rien ne serait lu).
+      silenceVoiceOver(true);
+      if (c) c.setAttribute("aria-hidden", "true");
+      return;
+    }
     if (c) {
       c.removeAttribute("aria-hidden");
       try { c.focus(); } catch (e) { /* rien */ }
@@ -56,6 +78,7 @@
   function sortirDePartie() {
     etat.enPartie = false;
     if (window.MetroConduiteVO) window.MetroConduiteVO.cacher();
+    silenceVoiceOver(false);
     document.body.classList.remove("en-partie");
     const c = document.getElementById("canvas");
     if (c) c.setAttribute("aria-hidden", "true");
@@ -83,8 +106,23 @@
     recommencer: function () { V.couper(); envoyer({ type: "recommencer" }); entrerEnPartie(); },
     quitterVersMenu: function () { envoyer({ type: "quitter_vers_menu" }); sortirDePartie(); },
     entrerEnPartie: entrerEnPartie,
-    sortirDePartie: sortirDePartie
+    sortirDePartie: sortirDePartie,
+    silenceVoiceOver: silenceVoiceOver
   };
+
+  // Zone lue par VoiceOver pendant la partie (source_voix = "voiceover"), hors de #ui.
+  function zoneConduite() {
+    let z = document.getElementById("annonce-conduite");
+    if (!z) {
+      z = document.createElement("div");
+      z.id = "annonce-conduite";
+      z.className = "vh";
+      z.setAttribute("role", "status");
+      z.setAttribute("aria-live", "polite");
+      document.body.appendChild(z);
+    }
+    return z;
+  }
 
   function lireJson(x) {
     if (typeof x !== "string") return x || {};
@@ -96,12 +134,16 @@
     speak: function (json) {
       const m = lireJson(json);
       const id = m.id;
-      const source = S.reglages().source_voix || "jeu";
+      const r = S.reglages();
+      // Une seule voix : VoiceOver ne lit jamais les messages quand il est désactivé pendant la conduite.
+      const source = S.voiceOverCoupe(r) && r.source_voix === "voiceover" ? "jeu" : (r.source_voix || "jeu");
       if (source !== "jeu") {
         // Une seule voix : VoiceOver lit le message (zone aria-live), ou rien (« Aucune ») ;
         // la fin est signalée au jeu après une durée de lecture estimée (file d'attente).
         if (source === "voiceover") {
-          const zone = document.getElementById("annonce");
+          // Pendant la partie, #ui est caché (visibility: hidden) : sa zone #annonce n'y serait
+          // pas lue. Les messages vont alors dans une zone à part, hors de #ui.
+          const zone = etat.enPartie ? zoneConduite() : document.getElementById("annonce");
           if (zone) { zone.textContent = ""; setTimeout(function () { zone.textContent = m.texte; }, 30); }
         }
         const duree = Math.min(12000, 600 + String(m.texte || "").length * 65 / (m.debit || 1));

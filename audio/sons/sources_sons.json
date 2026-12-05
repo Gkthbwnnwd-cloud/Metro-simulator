@@ -1,4 +1,19 @@
 {
+  "aiguille_choc_air_libre.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "aiguille_choc_station.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "aiguille_choc_tunnel.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
   "alerte.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
@@ -168,6 +183,26 @@
     "licence": "CC0 1.0",
     "type": "synthese"
   },
+  "croisement_tunnel.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          0.8,
+          6.6
+        ],
+        "format_source": "FLAC 48 kHz / 16 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy (« Paris metro train passing by Bercy, where the line runs above ground »), Zoom H4e",
+        "modifications": "mono, passe-bande 40-9 000 Hz, tunnel pré-calculé (traîne 1 s), coup de pression et souffle d'air ajoutés au croisement, fondus",
+        "titre": "Subway underpass #2",
+        "url": "https://bigsoundbank.com/subway-underpass-2-s3596.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
   "frein_fin_arret.wav": {
     "licence": "CC0 1.0",
     "sources": [
@@ -227,6 +262,36 @@
       }
     ],
     "type": "enregistrement_traite"
+  },
+  "frotteur_rampe.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "joint_piste_air_libre.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "joint_piste_station.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "joint_piste_tranchee.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "joint_piste_tunnel.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
+  },
+  "joint_piste_viaduc.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
   },
   "joint_rail.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
@@ -398,6 +463,66 @@
     ],
     "type": "enregistrement_traite"
   },
+  "rame_ext_air_libre.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          2.0,
+          4.45
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy, vue de la rue, Zoom H4e",
+        "modifications": "plateau du passage, mono, passe-bande 40-4 300 Hz (aucun souffle aigu), boucle",
+        "titre": "Subway underpass #1",
+        "url": "https://bigsoundbank.com/subway-underpass-1-s3595.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "rame_ext_etouffee.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          2.0,
+          4.45
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy, vue de la rue, Zoom H4e",
+        "modifications": "plateau du passage, mono, passe-bas 600 Hz (son à travers un mur, un escalier ou la caisse d'une rame), boucle",
+        "titre": "Subway underpass #1",
+        "url": "https://bigsoundbank.com/subway-underpass-1-s3595.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "rame_ext_souterrain.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          2.0,
+          4.45
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy, vue de la rue, Zoom H4e",
+        "modifications": "plateau du passage, mono, voûte de station souterraine pré-calculée (traîne 1,8 s), passe-bas 7 kHz, boucle",
+        "titre": "Subway underpass #1",
+        "url": "https://bigsoundbank.com/subway-underpass-1-s3595.html"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
   "roues_guidage.wav": {
     "licence": "CC0 1.0",
     "sources": [
@@ -452,6 +577,26 @@
         "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
         "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 700-5000 Hz ; variante « station » pré-calculée",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
+  },
+  "roulement_fer.wav": {
+    "licence": "CC0 1.0",
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          114.5,
+          126.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 150-3500 Hz ; résonances acier sur acier ajoutées (roues de sécurité sur les rails de l'aiguille), battement",
         "titre": "Paris Métro Line 14 ride between two stations (I)",
         "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
       }
@@ -737,5 +882,10 @@
       }
     ],
     "type": "enregistrement_traite"
+  },
+  "vibration_viaduc.wav": {
+    "auteur": "projet metro-simulator (tools/audio_synth)",
+    "licence": "CC0 1.0",
+    "type": "synthese"
   }
 }

@@ -41,6 +41,13 @@ Les deux parties dialoguent par messages JSON (chaînes de caractères).
 
 ## Couche « VoiceOver pendant la conduite » (`web/src/conduite_vo.js`)
 
+Affiché « **Désactiver VoiceOver pendant la conduite** » (Oui par défaut ; Oui ⇔
+`voiceover_conduite` faux et `source_voix` ≠ "voiceover", `MetroStockage.voiceOverCoupe`).
+Désactivé, pendant la partie : `#ui` passe `aria-hidden` + `inert`, le canvas reste
+`aria-hidden`, aucun focus automatique, zones d'annonce vidées, titre inchangé ; seule la voix
+du jeu parle (`MetroShell.silenceVoiceOver`). Une page ne peut pas couper VoiceOver lui-même :
+le joueur le coupe par triple clic (dit dans l'aide du réglage).
+
 Réglage `voiceover_conduite` (défaut `false`). Sur `true`, pendant la partie, la page pose
 par-dessus le canvas des éléments HTML invisibles à l'œil (opacité 0) mais lus par VoiceOver :
 un curseur vertical (`<input type="range">`, rôle ARIA `slider`, `aria-valuetext` « Traction 2 »,
@@ -58,6 +65,8 @@ Commandes envoyées au jeu (`game/commandes_externes.gd`, appelé par `game/main
 | `"bien_recu"` | acquitte l'erreur affichée, sinon répond à la radio (« Bien reçu ») |
 | `"camera"` | change de vue si le monde le permet, sinon le dit |
 | `"pause"` | comme le bouton Pause : le jeu répond `demande_pause` |
+| `"demander_aiguille"` / `"confirmer_aiguille"` | bouton jaune : `BranchementTerminus.bouton_aiguille()` / `confirmer_aiguille()` |
+| `"sortir"` | carré rouge : `EcranConduite.sortir()` (conditions de `ReglesCommandes.raison_sortie`) |
 
 **Cran logique** `valeur` : entier de −4 à 4, indépendant de l'écran de conduite.
 `0` = neutre ; `1..4` = traction (4 = la plus forte) ; `−1..−4` = freinage (−4 = le plus fort).
@@ -73,7 +82,8 @@ du cran (`T4` ↔ 4, `N` ↔ 0, `F2` ↔ −2).
 (code ou `""`), `zone`, et pour la couche VoiceOver : `cran` (cran logique), `cran_libelle`,
 `cran_min` / `cran_max` (bornes réelles de la rame), `limite_kmh`, `station` (prochain arrêt),
 `urgence`, `en_pause`. La couche lit l'état à la demande (bouton « État du train ») et annonce
-seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
+seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`) **seulement si
+`source_voix` = "voiceover"** ; sinon la voix du jeu les dit déjà (aucun texte deux fois).
 
 ## Réglages (clé → valeur par défaut)
 
@@ -104,12 +114,23 @@ seule les erreurs et le freinage d'urgence (zone `aria-live="assertive"`).
   "voiceover_conduite": false,
   "manette_style": "simulateur",
   "baisser_sons_voix": true,
-  "source_voix": "jeu"
+  "source_voix": "jeu",
+  "volume_joints": 1.0,
+  "volume_courbes": 1.0,
+  "volume_vent": 1.0,
+  "volume_freins": 1.0,
+  "volume_rames_croisees": 1.0,
+  "difficulte": "facile",
+  "danger_voie": "facile"
 }
 ```
 
 `mode_commande` ∈ {"complet", "simple"} ; `taille_texte` ∈ {"grand", "tres_grand"} ;
-`notation` ∈ {"indulgente", "stricte"} ;
+`notation` ∈ {"indulgente", "stricte"} (plus affiché : réglé par `difficulte`) ;
+`difficulte` ∈ {"facile", "realiste"} (Réglages → Conduite, « Difficulté ») : Facile = notation
+indulgente + `danger_voie` facile, Réaliste = notation stricte + `danger_voie` réaliste. Anciens
+réglages sans la clé : déduite (réaliste si notation stricte ou danger réaliste), rien réécrit ;
+`main` n'est plus affiché (manette toujours à gauche), la clé reste ;
 `taille_interface` ∈ {"tres_petite", "petite", "moyenne", "grande"} (taille de l'écran de conduite) ;
 `transparence_panneaux` ∈ {"opaque", "legere", "moyenne", "forte"} ;
 `qualite_graphique` ∈ {"auto", "economie", "normal", "beau"} ;
@@ -121,7 +142,8 @@ ou « Grande manette », plus facile à toucher ; anciens réglages sans la clé
 Les curseurs vont de 0.5 à 2.0, sauf les volumes.
 
 Volumes par couche sonore (section « Voix et son ») : `volume_moteurs`, `volume_roulement`,
-`volume_ambiance`, `volume_voix`, `volume_reperes` vont de 0.0 à 1.5 par pas de 0.25
+`volume_ambiance`, `volume_voix`, `volume_reperes`, et depuis le 04/12/2026 `volume_joints`,
+`volume_courbes`, `volume_vent`, `volume_freins`, `volume_rames_croisees` vont de 0.0 à 1.5 par pas de 0.25
 (1.0 = normal, affiché « 100 % »). Le jeu les reçoit avec la commande `reglages`
 (`AudioDirector.regler_volumes`). `volume_voix` règle aussi la voix de la page
 (speechSynthesis : `utterance.volume = min(1, volume_voix)`). Anciens réglages sans ces
@@ -129,7 +151,8 @@ clés : elles prennent la valeur 1.0.
 
 Section « Accessibilité » : `voiceover_conduite` (couche VoiceOver ci-dessus) et
 `source_voix` ∈ {"jeu", "voiceover", "aucune"} (une seule voix pendant la conduite : « Voix du jeu »,
-« VoiceOver » : le jeu se tait, ses messages vont dans la zone aria-live #annonce, et la page signale la
+« VoiceOver » : le jeu se tait, ses messages vont dans la zone aria-live #annonce (en partie :
+#annonce-conduite, hors de #ui caché), et la page signale la
 fin au jeu après une durée estimée ; « Aucune » : sous-titres seulement ; anciens réglages : "jeu").
 
 `baisser_sons_voix` (vrai : le son du jeu baisse pendant que la voix parle ;

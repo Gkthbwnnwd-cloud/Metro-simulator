@@ -84,7 +84,19 @@ static func direction(ligne: LineData, sens: float) -> String:
 
 ## Voûte et sol de voie. Voûte « peinte » : piédroits carrelés jusqu'à h_carrelage, puis
 ## enduit peint (BETON clair) jusqu'à la clé. Quai central à trémies : pas de sol sous le quai.
-static func voute(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
+## `quai` : faux pour les tronçons de voûte au-delà des bouts de quai (le sol de voie y
+## est continu d'un piédroit à l'autre : plus de « vide noir » entre les voies).
+## Style Mouton (Nation) : poutre-goulotte sombre, luminaires, tiges de suspension sombres
+## (sur les photos, rien de blanc ne pend du plafond).
+const Y_POUTRE := 3.5
+const C_POUTRE := Color(0.08, 0.08, 0.085, 0.0) # UNI noir mat
+const C_LUMINAIRE := Color(0.8, 0.8, 0.78, 0.0) # UNI blanc (boîtier)
+const C_TIGE := Color(0.14, 0.14, 0.15, 0.5) # ACIER sombre
+const PAS_LUMINAIRE := 1.6
+const LONG_LUMINAIRE := 1.25
+
+
+static func voute(b: Balayage, z: Dictionary, a: float, st: Dictionary, quai: bool = true) -> void:
 	var pts := SectionStation.profil(a)
 	var centre := Vector2(0.0, 2.5)
 	var h: float = st["h_carrelage"]
@@ -118,7 +130,7 @@ static func voute(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
 		b.profil(bas_d, centre, st["c_carrelage"])
 	else:
 		b.profil(pts, centre, st["c_carrelage"])
-	if bool(z["central"]) and AccesStation.a_des_tremies(z, st):
+	if quai and bool(z["central"]) and AccesStation.a_des_tremies(z, st):
 		var hq := SectionStation.demi_quai_central(z, b.plan.ligne.entraxe)
 		b.ruban(Vector2(-a, SectionTunnel.Y_SOL), Vector2(-hq, SectionTunnel.Y_SOL), Vector2(0, 1), SectionStation.C_SOL)
 		b.ruban(Vector2(hq, SectionTunnel.Y_SOL), Vector2(a, SectionTunnel.Y_SOL), Vector2(0, 1), SectionStation.C_SOL)
@@ -127,14 +139,18 @@ static func voute(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
 
 
 ## Bandeaux lumineux selon le style, frise et bordure colorées, des deux côtés.
-static func bandeaux(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
+## `lumieres` : faux au-delà des bouts de quai (frises et bordures seules, pas de luminaires).
+static func bandeaux(b: Balayage, z: Dictionary, a: float, st: Dictionary, lumieres: bool = true) -> void:
 	var entraxe := b.plan.ligne.entraxe
 	var lum: Color = st["lumiere"]
 	var force: float = st["force_lumiere"]
 	var cb: Color = st["c_bandeau"]
 	for s in [-1.0, 1.0]:
 		var sg: float = s
-		match str(st["bandeau"]):
+		var bandeau := str(st["bandeau"]) if lumieres else "aucun"
+		match bandeau:
+			"aucun":
+				pass
 			"motte":
 				# Caisson rectangulaire coloré fixé au piédroit, tubes dessous.
 				var xr := SectionStation.x_mur(a, 3.25)
@@ -159,17 +175,21 @@ static func bandeaux(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> vo
 				var pl2: Vector2 = l2[0]
 				var nl: Vector2 = lueur[1]
 				# Lumière indirecte : la voûte au-dessus du luminaire est plus claire (émission douce).
-				b.ruban(Vector2(pl.x * sg, pl.y), Vector2(pl2.x * sg, pl2.y), Vector2(nl.x * sg, nl.y), st["c_voute"], 1.0, 0.3)
-			"mouton", "tubes":
-				# Rampes suspendues au-dessus du bord de quai (Mouton : capot ; tubes : nus).
+				b.ruban(Vector2(pl.x * sg, pl.y), Vector2(pl2.x * sg, pl2.y), Vector2(nl.x * sg, nl.y), st["c_voute"], 1.0, 0.12)
+			"mouton":
+				# Nation (photos nation_01/02/04) : longue poutre-goulotte sombre suspendue au-dessus
+				# du bord de quai, et sous elle une file de luminaires blancs séparés.
 				var xc := _x_rampe(z, entraxe, sg)
-				var y := 3.35 if str(st["bandeau"]) == "mouton" else 3.55
-				if str(st["bandeau"]) == "mouton":
-					b.caisson(xc - 0.2, xc + 0.2, y, y + 0.12, cb)
-					b.ruban(Vector2(xc - 0.17, y - 0.005), Vector2(xc + 0.17, y - 0.005), Vector2(0, -1), lum, 0.0, force)
-				else:
-					b.caisson(xc - 0.05, xc + 0.05, y, y + 0.06, lum, 0.0, force)
-				_tiges(b, xc, y, a, cb)
+				b.caisson(xc - 0.16, xc + 0.16, Y_POUTRE, Y_POUTRE + 0.14, C_POUTRE)
+				b.caisson(xc - 0.13, xc + 0.13, Y_POUTRE - 0.1, Y_POUTRE, C_LUMINAIRE) # boîtiers blancs
+				_luminaires(b, xc, Y_POUTRE, lum, force)
+				_tiges(b, xc, Y_POUTRE + 0.14, a, C_TIGE)
+			"tubes":
+				# Tubes nus suspendus (Bercy).
+				var xc := _x_rampe(z, entraxe, sg)
+				var y := 3.55
+				b.caisson(xc - 0.05, xc + 0.05, y, y + 0.06, lum, 0.0, force)
+				_tiges(b, xc, y, a, C_TIGE)
 			_:
 				# Historique (ligne 1) : caisson clair et tubes lumineux dessous, à 4,3 m.
 				var xr := SectionStation.x_mur(a, 4.3)
@@ -193,11 +213,23 @@ static func _bande_mur(b: Balayage, a: float, sg: float, y0: float, y1: float, c
 	b.ruban(Vector2(p0.x * sg, p0.y), Vector2(p1.x * sg, p1.y), Vector2(nf.x * sg, nf.y), c)
 
 
-## Abscisse d'une rampe suspendue : au-dessus du quai, 1,2 m en retrait du nez.
+## Abscisse d'une rampe suspendue : au-dessus du quai, en retrait du nez (quai central :
+## 0,7 m, presque à l'aplomb du bord comme sur les photos de Nation ; latéral : 1,2 m).
 static func _x_rampe(z: Dictionary, entraxe: float, sg: float) -> float:
 	if bool(z["central"]):
-		return sg * (SectionStation.demi_quai_central(z, entraxe) - 1.0)
+		return sg * (SectionStation.demi_quai_central(z, entraxe) - 0.7)
 	return sg * (entraxe * 0.5 + PlanLigne.DEGAGEMENT + 1.2)
+
+
+## Diffuseurs du style Mouton sous les boîtiers : LONG_LUMINAIRE m tous les PAS_LUMINAIRE m
+## (seule la face inférieure est lumineuse).
+static func _luminaires(b: Balayage, xc: float, y_poutre: float, lum: Color, force: float) -> void:
+	for pk in b.multiples(PAS_LUMINAIRE, 0.4):
+		var tf := b.repere(pk)
+		var centre := tf.origin + tf.basis.x * xc + Vector3.UP * (y_poutre - 0.104) # sous le boîtier
+		var dessous := Basis(tf.basis.x, tf.basis.z, Vector3.DOWN)
+		b.m.panneau(Transform3D(dessous, centre), Vector2(0.1, LONG_LUMINAIRE * 0.5 - 0.03), lum,
+				0.0, force)
 
 
 ## Tiges de suspension tous les 5 m, de la rampe à la voûte.

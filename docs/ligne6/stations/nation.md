@@ -8,7 +8,7 @@ Voir aussi [_gabarits_communs.md](_gabarits_communs.md).
 |---|---|---|---|
 | Type | souterraine, **voûte elliptique**, station **droite** (la seule de Nation à ne pas être en courbe) | sûr | [fr.wikipedia Nation](https://fr.wikipedia.org/wiki/Nation_(m%C3%A9tro_de_Paris)) |
 | Voies | **2 voies encadrant un quai central (en îlot)** | sûr | idem + photos |
-| Quai | 1 quai central ; longueur 75 m (standard ligne 6) ; largeur **estimée 7 à 8 m** (trémies d'escalier au milieu, environ 2 m de passage libre de chaque côté) | longueur probable, largeur estimée | photos nation_01, nation_02 |
+| Quai | 1 quai central ; longueur 76 m (OSM) ; largeur **6,5 m** (polygone OSM 616555532 ≈ 6,4 m ; entraxe OSM des voies 8,0–8,3 m) ; deux trémies descendantes au milieu et un escalier montant au bout est | largeur : OSM ; trémies : photos | OSM, photos nation_01, nation_02, nation_04 (voir [recherche_nation.md](../recherche_nation.md)) |
 | Côté du quai | **à gauche du train** (quai central) | sûr | règle de circulation à droite |
 | Implantation | sous la place de la Nation, axe est-ouest ; boucle terminale : arrivée sous l'avenue du Bel-Air, départ sous l'avenue Dorian, la rue de Picpus et l'avenue de Saint-Mandé | sûr | fr.wikipedia Nation |
 | Exploitation | heures de pointe : les trains parcourent toute la boucle et entrent alternativement sur chaque voie à quai ; heures creuses : les tunnels de la boucle servent de garage et le retournement se fait sur les deux voies du quai central | sûr | [fr.wikipedia Ligne 6](https://fr.wikipedia.org/wiki/Ligne_6_du_m%C3%A9tro_de_Paris) |
@@ -38,6 +38,12 @@ Six accès sur la place, dont deux édicules Guimard (accès 2 avenue Dorian, ac
 et des accès communs avec le RER A (4 et 5). Le quai ligne 6 est relié par des escaliers depuis les
 trémies au centre du quai vers les couloirs de correspondance. *(sûr pour la liste des accès ;
 le cheminement exact quai → couloir n'est **pas documenté** : à confirmer)*
+
+Mise à jour déc. 2026 (agent Nation) : OSM ne cartographie aucun escalier touchant le quai
+ligne 6 ; un couloir `level=-1` (way 383788600) part au-dessus du bout **est** du quai vers
+l'ascenseur du RER. Le jeu dessine : trémie ouest « ↓ M 1 2 9 » (correspondance), trémie est
+« ↓ RER A » + « Sortie Avenue du Trône », escalier montant au bout est « ↑ Sortie »
+(photo nation_01). Pictogrammes redessinés, sans logo.
 
 ## Images de référence (téléchargées, licences libres)
 

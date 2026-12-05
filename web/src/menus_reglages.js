@@ -11,15 +11,15 @@
 
   // Description des réglages, rangés en petites sections (un écran chacune).
   const LISTE = [
-    { cle: "main", titre: "Main pour conduire", icone: "main", section: "conduite",
-      choix: [["droite", "Droitier"], ["gauche", "Gaucher"]] },
+    { cle: "difficulte", titre: "Difficulté", icone: "etoile", section: "conduite",
+      choix: [["facile", "Facile"], ["realiste", "Réaliste"]],
+      aide: "Facile : notation indulgente, et à pied le jeu avertit avant un danger. Réaliste : notation stricte, " +
+        "et à pied la voie sous tension ne pardonne pas. Dans les deux cas : aucune aide automatique pendant la conduite." },
     { cle: "mode_commande", titre: "Mode de commande", icone: "commande", section: "conduite",
       choix: [["complet", "Complet"], ["simple", "Simple"]] },
     { cle: "manette_style", titre: "Manette", icone: "commande", section: "conduite",
       choix: [["simulateur", "Comme le simulateur"], ["grande", "Grande manette"]],
       aide: "Grande manette : plus facile à toucher." },
-    { cle: "notation", titre: "Notation des arrêts", icone: "etoile", section: "conduite",
-      choix: [["indulgente", "Indulgente"], ["stricte", "Stricte"]] },
     { cle: "taille_menus", titre: "Taille du texte des menus", icone: "texte", section: "affichage",
       choix: [["petite", "Petite"], ["normale", "Normale"], ["grande", "Grande"], ["tres_grande", "Très grande"]] },
     { cle: "taille_interface", titre: "Taille de l'interface de conduite", icone: "interface", section: "affichage",
@@ -40,15 +40,22 @@
     { cle: "volume_ambiance", titre: "Ambiance", icone: "son", section: "voix", curseur: true },
     { cle: "volume_voix", titre: "Voix", icone: "son", section: "voix", curseur: true },
     { cle: "volume_reperes", titre: "Repères sonores", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_joints", titre: "Joints de rail", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_courbes", titre: "Courbes", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_vent", titre: "Vent du tunnel", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_freins", titre: "Freins", icone: "son", section: "voix", curseur: true },
+    { cle: "volume_rames_croisees", titre: "Rames croisées", icone: "son", section: "voix", curseur: true },
     { cle: "qualite_graphique", titre: "Qualité graphique", icone: "image", section: "image",
       choix: [["auto", "Automatique"], ["economie", "Économie"], ["normal", "Normale"], ["beau", "Belle"]] },
     { cle: "luminosite_tunnel", titre: "Lumière du tunnel", icone: "soleil", section: "image", curseur: true },
     { cle: "puissance_phares", titre: "Puissance des phares", icone: "phare", section: "image", curseur: true },
     { cle: "secousses_camera", titre: "Secousses de l'image", icone: "camera", section: "image", bascule: true },
     { cle: "economie_batterie", titre: "Économie de batterie", icone: "batterie", section: "image", bascule: true },
-    { cle: "voiceover_conduite", titre: "VoiceOver pendant la conduite", icone: "lecture", section: "accessibilite",
-      bascule: true, aide: "Oui : les commandes de conduite deviennent des boutons lus par VoiceOver, par-dessus " +
-        "le jeu. Sans VoiceOver, laissez Non : l'écran du jeu répond alors directement au doigt." },
+    { cle: "voiceover_conduite", titre: "Désactiver VoiceOver pendant la conduite", icone: "lecture",
+      section: "accessibilite", voCoupe: true,
+      aide: "Oui (conseillé) : pendant la conduite, VoiceOver n'a rien à lire ; vous n'entendez que la voix du jeu " +
+        "et la radio. Non : les commandes de conduite deviennent des boutons lus par VoiceOver, par-dessus le jeu. " +
+        "Pour que l'écran réponde directement au doigt, coupez aussi VoiceOver sur l'iPhone (triple clic sur le bouton latéral)." },
     { cle: "baisser_sons_voix", titre: "Baisser le son du jeu quand une voix parle", icone: "son",
       section: "accessibilite", bascule: true }
   ];
@@ -104,7 +111,43 @@
     ]);
   }
 
+  // « Désactiver VoiceOver pendant la conduite » : Oui = voiceover_conduite faux (et la voix du
+  // jeu si les messages allaient à VoiceOver) ; Non = voiceover_conduite vrai (couche VoiceOver).
+  function blocVoiceOver(d, r) {
+    const options = [{ valeur: true, mot: "Oui", icone: "oui" }, { valeur: false, mot: "Non", icone: "non" }];
+    const groupe = E.groupeChoix(d.titre, options, S.voiceOverCoupe(r), function (coupe, op) {
+      const avant = S.reglages();
+      const changements = { voiceover_conduite: !coupe };
+      if (coupe && avant.source_voix === "voiceover") changements.source_voix = "jeu";
+      S.changerReglages(changements);
+      E.appliquerApparence();
+      window.MetroPont.envoyerReglages();
+      E.annoncer(d.titre + " : " + op.mot + "." + (coupe ? " Pendant la conduite, seule la voix du jeu parle." :
+        " Les commandes de conduite seront lues par VoiceOver."));
+    }, "r-" + d.cle);
+    groupe.className = "reglage";
+    groupe.setAttribute("data-cle", d.cle);
+    groupe.insertBefore(E.para(d.aide, "petit"), groupe.lastChild);
+    return groupe;
+  }
+
+  // Difficulté : règle aussi danger_voie et notation (S.DIFFICULTES).
+  function blocDifficulte(d, r) {
+    const options = d.choix.map(function (c) { return { valeur: c[0], mot: c[1], icone: d.icone }; });
+    const groupe = E.groupeChoix(d.titre, options, r.difficulte, function (v, op) {
+      S.changerReglages(Object.assign({ difficulte: v }, S.DIFFICULTES[v]));
+      window.MetroPont.envoyerReglages();
+      E.annoncer(d.titre + " : " + op.mot + ".");
+    }, "r-" + d.cle);
+    groupe.className = "reglage";
+    groupe.setAttribute("data-cle", d.cle);
+    groupe.insertBefore(E.para(d.aide, "petit"), groupe.lastChild);
+    return groupe;
+  }
+
   function blocChoix(d, r) {
+    if (d.voCoupe) return blocVoiceOver(d, r);
+    if (d.cle === "difficulte") return blocDifficulte(d, r);
     const options = d.bascule
       ? [{ valeur: true, mot: "Oui", icone: "oui" }, { valeur: false, mot: "Non", icone: "non" }]
       : d.choix.map(function (c) { return { valeur: c[0], mot: c[1], icone: d.icone }; });

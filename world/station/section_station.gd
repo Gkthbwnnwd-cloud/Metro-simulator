@@ -15,6 +15,7 @@ const LARGEUR_BANDE := 0.3
 const LARGEUR_EVEIL := 0.4
 const ESPACE_NOMS := 15.0
 const H_LETTRES := 0.36
+const Y_NOM := 2.3 # centre des plaques du nom au-dessus des pistes
 const AVANCE_REPERE := 7.0 # m entre le point d'arrêt de la tête et le panneau de visée
 
 const C_CARREAU := Color(0.95, 0.95, 0.92, 0.25) # CARRELAGE
@@ -116,9 +117,9 @@ static func construire(b: Balayage, z: Dictionary, quai: bool) -> void:
 	var entraxe := b.plan.ligne.entraxe
 	var st := StyleStation.de_zone(b.plan.ligne.id, z)
 	var a := demi_largeur(z, entraxe)
-	DecorsStation.voute(b, z, a, st)
+	DecorsStation.voute(b, z, a, st, quai)
 	SectionVoie.voies(b)
-	DecorsStation.bandeaux(b, z, a, st)
+	DecorsStation.bandeaux(b, z, a, st, quai) # luminaires seulement le long des quais (photos)
 	if quai:
 		construire_quais(b, z, st)
 		_noms(b, z, a, st)
@@ -209,9 +210,10 @@ static func noms_sans_voute(b: Balayage, z: Dictionary, x_mur: float, y: float, 
 ## Plaques du nom de station le long des deux murs, à 2,5 m (lisibles depuis la cabine).
 static func _noms(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
 	var nom: String = st["nom"]
-	var pose: Array = sur_mur(a, 2.5, 0.04)
-	var p: Vector2 = pose[0]
-	var n2: Vector2 = pose[1]
+	# Plaque plane et verticale : son bord haut touche le piédroit, le bas reste devant.
+	var h_plaque := H_LETTRES * 1.75 + 0.1
+	var p := Vector2(x_mur(a, Y_NOM + h_plaque * 0.5) - 0.05, Y_NOM)
+	var n2 := Vector2(-1.0, 0.0)
 	for pk in multiples_centres(b, float(z["pk"]), ESPACE_NOMS, float(z["demi_quai"]) - 6.0):
 		var tf := b.repere(pk)
 		for s in [-1.0, 1.0]:
@@ -224,8 +226,38 @@ static func _noms(b: Balayage, z: Dictionary, a: float, st: Dictionary) -> void:
 ## Repères d'arrêt de chaque sens :
 ## 1. marque au sol (bande jaune et noire + plaquette sur le nez du quai) au point d'arrêt
 ##    exact de la tête : visible pendant l'approche ;
-## 2. panneau de visée AVANCE_REPERE m plus loin, côté quai, à hauteur des yeux : il reste
-##    dans le champ de vision (≈ 15° à droite) quand la rame est arrêtée au bon endroit.
+## 2. panneau de visée AVANCE_REPERE m plus loin, à hauteur des yeux, HORS GABARIT :
+##    - quai central souterrain (Nation) : fixé par une console au piédroit opposé au quai ;
+##    - quais latéraux et aériens : sur un poteau posé SUR le quai, RECUL_REPERE m en retrait
+##      du nez (le poteau est derrière le panneau et ne touche jamais la voie).
+const RECUL_REPERE := 0.95 # m entre le nez du quai et le bord du panneau
+const Y_REPERE := 2.45 # centre du panneau au-dessus des pistes (yeux du conducteur ≈ 1,9 m)
+const Y_REPERE_MUR := 2.2 # sur un piédroit (plus bas : la voûte rentre en montant)
+
+
+## Pose du panneau de visée d'un sens : {centre, face, support, pied, vers_mur, x, x_voie}
+## (x, x_voie : abscisses dans le repère du PK, pour les tests de gabarit).
+static func pose_repere(b: Balayage, z: Dictionary, sens: float, pk_panneau: float) -> Dictionary:
+	var entraxe := b.plan.ligne.entraxe
+	var central: bool = bool(z["central"])
+	var tf := b.repere(pk_panneau)
+	var x_voie := sens * (entraxe * 0.5 + b.plan.ecart(pk_panneau))
+	var face := tf.basis.z * sens
+	if central and not bool(z.get("air_libre", false)):
+		var a := demi_largeur(z, entraxe)
+		var y_haut := Y_REPERE_MUR + Signaletique.DEMI_REPERE.y
+		var x := sens * (x_mur(a, y_haut) - 0.16)
+		var c := tf.origin + tf.basis.x * x + Vector3.UP * Y_REPERE_MUR
+		return {"centre": c, "face": face, "support": "mur", "pied": c, "vers_mur": tf.basis.x * sens, "x": x,
+			"x_voie": x_voie}
+	var cote_quai := -sens if central else sens
+	var x2 := x_voie + cote_quai * (PlanLigne.DEGAGEMENT + RECUL_REPERE + Signaletique.DEMI_REPERE.x)
+	var c2 := tf.origin + tf.basis.x * x2 + Vector3.UP * Y_REPERE
+	var pied := tf.origin + tf.basis.x * x2 + Vector3.UP * Y_QUAI
+	return {"centre": c2, "face": face, "support": "poteau", "pied": pied, "vers_mur": Vector3.ZERO, "x": x2,
+		"x_voie": x_voie}
+
+
 static func reperes(b: Balayage, z: Dictionary) -> void:
 	var entraxe := b.plan.ligne.entraxe
 	var central: bool = bool(z["central"])
@@ -242,7 +274,6 @@ static func reperes(b: Balayage, z: Dictionary) -> void:
 			Signaletique.marque_arret(b.m, bande, nez, vers_voie, tf.basis.z, PlanLigne.AMB_STATION)
 		var pk_panneau := pk_arret + sens * AVANCE_REPERE
 		if pk_panneau >= b.pk_a and pk_panneau < b.pk_b:
-			var tf2 := b.repere(pk_panneau)
-			var x := sens * (entraxe * 0.5 + b.plan.ecart(pk_panneau)) + cote_quai * 1.7
-			var pied := tf2.origin + tf2.basis.x * x + Vector3.UP * SectionTunnel.Y_SOL
-			Signaletique.repere_arret(b.ctx.racine, b.m, pied, tf2.basis.z * sens, b.plan.ambiance(pk_panneau))
+			var p := pose_repere(b, z, sens, pk_panneau)
+			Signaletique.repere_arret(b.ctx.racine, b.m, p["centre"], p["face"], b.plan.ambiance(pk_panneau),
+					str(p["support"]), p["pied"], p["vers_mur"])

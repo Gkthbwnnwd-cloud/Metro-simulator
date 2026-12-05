@@ -27,12 +27,23 @@ const DEFAUTS := {
 	"volume_ambiance": 1.0,
 	"volume_voix": 1.0,
 	"volume_reperes": 1.0,
+	# Sous-couches du son (0.0..1.5, 1.0 = normal), multipliées par la couche mère
+	# (docs/contrats/audio.md) : joints et courbes ⊂ roulement, freins ⊂ moteurs/roulement,
+	# vent et rames croisées ⊂ ambiance.
+	"volume_joints": 1.0,
+	"volume_courbes": 1.0,
+	"volume_vent": 1.0,
+	"volume_freins": 1.0,
+	"volume_rames_croisees": 1.0,
 	"voiceover_conduite": false,
 	"source_voix": "jeu", # une seule voix : "jeu", "voiceover" (la page fait lire VoiceOver) ou "aucune"
 	"baisser_sons_voix": true,
 	"radio_frequence": "normale", # radio PCC : "rare", "normale", "frequente" (à documenter dans pont_web.md)
 	"retournement_nation": "changement_cabine", # terminus Nation : "changement_cabine" ou "boucle" (core/terminus.gd)
 	"danger_voie": "facile", # à pied : "facile" (avertissement, confirmation) ou "realiste" (voie sous tension = accident)
+	# Difficulté choisie dans le menu (« facile » ou « realiste ») : la page règle en même temps
+	# danger_voie et notation (facile = facile + indulgente, realiste = realiste + stricte).
+	"difficulte": "facile",
 }
 
 var valeurs: Dictionary = DEFAUTS.duplicate()
@@ -55,8 +66,10 @@ func get_val(cle: String) -> Variant:
 	return valeurs.get(cle, DEFAUTS.get(cle))
 
 
+## La manette est TOUJOURS à gauche (décision du joueur du 04/12/2026) : le réglage « main »
+## reste enregistré mais ne déplace plus rien. Gardé pour les appelants (boutons à pied…).
 func gaucher() -> bool:
-	return valeurs["main"] == "gauche"
+	return false
 
 
 func mode_simple() -> bool:

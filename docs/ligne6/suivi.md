@@ -15,6 +15,8 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Stations souterraines fidèles (Nation quai central, Picpus, Daumesnil, Dugommier, Bercy, Place d'Italie)
 - ✅ Air libre : Bel-Air (tranchée), viaduc Vincent-Auriol, **pont de Bercy**, stations aériennes (Quai de la Gare, Chevaleret, Nationale), Seine, immeubles, rues, voitures, arbres
 - ✅ Ciel, jour / nuit, pluie, neige, adhérence
+- ✅ Nation et toutes les stations souterraines corrigées (déc. 2026, agent Nation, voir `docs/ligne6/recherche_nation.md`) : exposition réduite (murs gris clair, plus de voûte blanche), adaptation de l'œil tunnel/station, sol de voie continu (plus de vide noir), voie sombre et fine (pistes, rails, barres, traverses), panneau ARRÊT mat hors gabarit, luminaires Mouton réalistes, quai de Nation à 6,5 m (OSM), escalier montant au bout est, panneaux à pictogrammes redessinés (M 1 2 9, RER A, Sortie), pas de heurtoir au bout en boucle
+- ⚠️ Nation : positions des trémies estimées sur photos (escaliers absents d'OSM) ; voie de raccordement vers les lignes 1/2 non dessinée au-delà de l'aiguille
 - ✅ Détails de vie : rats, affiches originales, objets (travaux : ⏳ vague 3)
 - ✅ Menu : ligne 6, sens, station de départ, heure, météo
 - ⏳ Rame MP89CC 5 voitures (extérieur, intérieur), cabine et pupitre fidèles en 3D
@@ -28,6 +30,7 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Stations Nation → Place d'Italie vérifiées une par une (`docs/ligne6/verification_stations.md`)
 - ✅ Prolongement Place d'Italie → Denfert-Rochereau (Corvisart, Glacière, Saint-Jacques, Denfert-Rochereau) : données vérifiées, PK existants inchangés, trajets `nation_denfert_rochereau` / `denfert_rochereau_nation` ; menu de départ Nation ⇄ Denfert-Rochereau, annonces vocales, retour au terminus vers le bon trajet, tête de tunnel de Saint-Jacques à la largeur de la station (décembre 2026)
 - ✅ Son du jeu rétabli dans le navigateur (bus des voix qui bouclait) ; secours iOS 26 ; bouton « Tester le son » avec cause probable
+- ✅ Son de la voie (12/2026) : secousses de la vue presque supprimées (≈ 1 mm) ; joints de piste au rythme et à la hauteur de la vitesse, chocs aux aiguilles, frotteurs, tablier du viaduc ; son selon le lieu (tunnel, station, station aérienne, tranchée, viaduc, fondu tunnel ↔ air libre) ; rames du trafic entendues de la caméra active (Doppler, croisements, souffle, quai / escalier / couloir) ; volume par sous-couche (joints, courbes, vent, freins, rames croisées) ; enregistrements du joueur à Quai de la Gare ; `docs/ligne6/ajouter_mes_sons.md`
 - ✅ Station dépassée : jamais de retour automatique ; le PCC dit de poursuivre ; recul au levier sur autorisation radio (150 m, 10 km/h au plus)
 - ⏳ Radio PCC encore plus fréquente (incidents, obstacles, vent, travaux)
 - ⏳ Séquence d'arrêt complète, horloge, ponctualité, note de fin de trajet
@@ -36,6 +39,9 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 - ✅ Conduite libre : plus de déraillement (secousses fortes et chocs en courbe trop vite, aiguille talonnée = faute), bouton vert Ouvrir/Fermer, feux visibles de loin, réglage « Voix du jeu / VoiceOver / Aucune »
 - ✅ Bel-Air : plus de sol dans le gabarit devant les têtes de tunnel (test automatique)
 - ✅ Vidéos du joueur à Quai de la Gare (4/12/2026) : bande d'éveil beige sable à pastilles (et non jaune), bord de quai blanc, ballast de granit gris foncé ; rames du trafic en deux livrées (verte, rénovée blanc et bleu ciel), soufflets noirs entre voitures (test `test_livrees.gd`)
+- ✅ Commandes de cabine (agent COMMANDES, 04/12/2026) : manipulateur toujours à gauche (son et vibration de cran, neutre au doigt levé), Radio bleue à côté, colonne de droite Portes vert / Aiguille jaune (demander, appui long = confirmer) / Sortir carré rouge, Urgence rond rouge séparée ; tableau de bord à 6 voyants et tachymètre gradué
+- ✅ Réglages web : « Désactiver VoiceOver pendant la conduite » (Oui par défaut, une seule voix), difficulté Facile / Réaliste, 5 nouveaux volumes (joints, courbes, vent, freins, rames croisées) ; radio et sécurité prioritaires dans la file des voix
+- ⏳ Sortir de la cabine : le carré rouge appelle la sortie piéton, à brancher quand `BranchementPieton` sera dans `main.gd` (bouton « Sortir » de `boutons_cabine.gd` à retirer)
 - ⏳ Saint-Jacques : annonce et voyageur malvoyant avec canne blanche
 - ⏳ Trains hors service vers l'atelier, trains de travaux la nuit, intervalles selon l'heure
 
@@ -54,4 +60,4 @@ Légende : ✅ fait · 🔧 en cours · ⏳ prévu (vague) · ⚠️ limite ou s
 
 ## Demandes au joueur (photos / sons qu'il peut faire)
 - Vidéo de la traversée du pont de Bercy (deux sens), sièges de Daumesnil / Bel-Air / Place d'Italie, sorties sur les quais, carreaux de Nation
-- Sons MP89CC sur la ligne 6 : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements
+- Sons MP89CC sur la ligne 6 (mode d'emploi : `docs/ligne6/ajouter_mes_sons.md`) : klaxon, portes sans sonnerie, cabine à 20/40/60 km/h en tunnel et sur le viaduc, démarrage et freinage, crans, compresseur, crissements
