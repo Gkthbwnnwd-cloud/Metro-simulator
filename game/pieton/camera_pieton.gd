@@ -16,7 +16,7 @@ const LISSAGE_HAUTEUR := 10.0 # 1/s
 ## 3e personne : distance au pivot (épaules), hauteur du pivot au-dessus des pieds, plongée
 ## de base (rad, ajoutée au tangage du doigt), marge aux obstacles.
 const DISTANCE := 5.0
-const DISTANCE_MIN := 0.35
+const DISTANCE_MIN := 0.0 # tout contre un obstacle : vue depuis la tête (personnage caché), jamais dans la caisse
 const H_PIVOT := 1.45
 const PLONGEE := 0.3
 const MARGE := 0.25

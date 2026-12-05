@@ -110,6 +110,16 @@ func test_camera_monte_quand_la_rame_bouche_l_arriere() -> void:
 		verifier(cam.distance_actuelle > 1.2, "%s : dos à la rame, caméra pas collée à la tête (%.2f m, plongée +%.2f)" % [
 			Aide.id_de(zd), cam.distance_actuelle, cam.plongee_extra])
 		verifier(not cam.obstacle(c, tf.origin), "%s : caméra hors de la rame" % Aide.id_de(zd))
+		# Tout contre la caisse (le personnage la frôle) : la caméra rentre dans la tête, jamais
+		# dans la rame (sinon tout l'écran est vert).
+		var xv := geo.rame.x_voie(1, pt.x)
+		var x_contre := xv - signf(xv - pt.y) * (EmpriseRame.DEMI_CAISSE + ControleurPieton.RAYON + 0.02)
+		if str(geo.sol(pt.x, x_contre)["type"]) == "quai":
+			c.placer(pt.x, x_contre)
+			_regarder(c, -signf(xv - pt.y))
+			cam.recaler()
+			tf = cam.calculer(c, 0.0, 0.0)
+			verifier(not cam.obstacle(c, tf.origin), "%s : contre la caisse, caméra hors de la rame (%.2f m)" % [Aide.id_de(zd), cam.distance_actuelle])
 		cam.free()
 		n += 1
 	verifier(n >= 10, "stations essayées (%d)" % n)
