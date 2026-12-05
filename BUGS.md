@@ -15,6 +15,7 @@ Légende : **bloquant** (empêche de jouer), **gênant**, **mineur**.
 | 8 | mineur | En vertical, le menu et le manipulateur couvrent une partie de la vue. Le paysage reste conseillé. | 1B. |
 | 7 | mineur | Décor des trois stations (couleur des sièges et des frises) supposé, faute de source ouverte. | Photos du joueur. |
 | 9 | mineur | La qualité « Automatique » n'a pas pu être mesurée sur un vrai iPhone (le navigateur de test n'a pas de carte graphique : il descend en Économie). | Essai du joueur. |
+| 12 | gênant | Départ de Nation vers Denfert-Rochereau : moitié gauche de la vue cabine couverte par un aplat brun (mur trop proche de la caméra). | En cours (agent Nation). |
 | 10 | mineur | Signaux du prototype toujours verts (aucun signal OSM sur cette section ; logique à l'étape 2). | Étape 2. |
 
 ## Corrigés
