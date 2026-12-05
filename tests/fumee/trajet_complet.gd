@@ -18,6 +18,7 @@ var demi_tours := 0
 var _derniere_r := -1.0
 var _stagne := 0.0
 var _depart: Array = []
+var _au_signal := 0.0
 
 
 func _initialize() -> void:
@@ -115,6 +116,14 @@ func _piloter(s) -> void:
 		d = signal_r
 		if d < 1.5 and s.dyn.vitesse < 0.3:
 			_cran(s, -4)
+			_au_signal += 1.0 / 60.0 * Engine.time_scale
+			var term = main.get("terminus")
+			if term != null and _au_signal > 5.0: # aiguille à demander, puis confirmer
+				_au_signal = 0.0
+				if term.etat_aiguille_devant() == "confirmer":
+					term.confirmer_aiguille()
+				else:
+					term.bouton_aiguille()
 			return
 	var v: float = s.dyn.vitesse
 	if d == INF:

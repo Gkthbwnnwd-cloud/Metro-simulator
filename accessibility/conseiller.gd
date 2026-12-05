@@ -34,7 +34,7 @@ static func conseil(s: SessionConduite) -> String:
 		if a.get("dernier", false):
 			return "C'est la fin du trajet. Les voyageurs descendent."
 		if g.temps_arret_restant > 0.5:
-			return "Les voyageurs montent et descendent. Vous pourrez fermer les portes dans %d secondes." % int(ceil(g.temps_arret_restant))
+			return "Les voyageurs montent et descendent. Touchez Portes pour fermer quand vous voulez : le départ est prévu dans %d secondes." % int(ceil(g.temps_arret_restant))
 		return "Touchez Portes pour fermer les portes, puis accélérez."
 	if a.is_empty():
 		return "Le trajet est terminé."

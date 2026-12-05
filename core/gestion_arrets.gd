@@ -27,11 +27,10 @@ var depassee: Dictionary = {} # {"indice", "nom", "r_repere"} : dernière statio
 var recul := false # recul autorisé en cours
 var _repere_signale := false # arrêt après le repère déjà compté pour cet arrêt
 ## Voyageurs animés (passengers/branchement_voyageurs.gd) : objet ayant restants_joueur() ->
-## int (voyageurs qui montent ou descendent encore de la rame du joueur), ou null. Le temps
-## d'arrêt s'allonge tant qu'il en reste (foule) ; la fermeture reste possible (le conducteur
-## décide : fermer sur une personne qui monte est une faute, voir PersonneMalvoyante).
+## int (voyageurs qui montent ou descendent encore de la rame du joueur), ou null. Information
+## seulement : demande du joueur du 05/12/2026, les portes se ferment QUAND IL VEUT, sans
+## attente imposée ni faute liée aux voyageurs (ils montent et descendent pendant l'ouverture).
 var voyageurs: Object = null
-var _attente_voyageurs := false
 
 
 func voyageurs_restants() -> int:
@@ -66,15 +65,7 @@ func avancer_temps(dt: float) -> void:
 		temps_arret_restant = maxf(temps_arret_restant - dt, 0.0)
 		var dernier: bool = arret_vise().get("dernier", false)
 		if avant > 0.0 and temps_arret_restant <= 0.0 and not dernier:
-			if voyageurs_restants() > 0:
-				_attente_voyageurs = true # foule : on attend la fin de la montée
-				s.dire("Des voyageurs montent encore. Attendez la fin de la montée.", SessionConduite.PRIO_GUIDAGE, "conseil")
-			else:
-				s.dire("Vous pouvez fermer les portes.", SessionConduite.PRIO_GUIDAGE, "conseil")
-		elif _attente_voyageurs and temps_arret_restant <= 0.0 and voyageurs_restants() == 0:
-			_attente_voyageurs = false
-			if not dernier:
-				s.dire("Les derniers voyageurs sont montés. Vous pouvez fermer les portes.", SessionConduite.PRIO_GUIDAGE, "conseil")
+			s.dire("Heure de départ : fermez les portes quand vous voulez.", SessionConduite.PRIO_GUIDAGE, "conseil")
 	if _fin > 0.0:
 		_fin -= dt
 		if _fin <= 0.0:
@@ -198,9 +189,7 @@ func commande_portes() -> void:
 	if p.ouvertes():
 		if a.get("dernier", false):
 			s.dire("C'est la fin du trajet.", SessionConduite.PRIO_GUIDAGE, "portes")
-		elif temps_arret_restant > 0.5:
-			s.dire("Attendez encore %d secondes : les voyageurs montent et descendent." % int(ceil(temps_arret_restant)), SessionConduite.PRIO_GUIDAGE, "portes")
-		else:
+		else: # le conducteur ferme quand il veut (aucune attente des voyageurs)
 			p.fermer()
 			s.son.emit("sonnerie_fermeture")
 			s.dire("Fermeture des portes.", SessionConduite.PRIO_GUIDAGE, "portes")
@@ -231,7 +220,6 @@ func sur_portes(etat: int, _cote: String) -> void:
 		s.son.emit("portes_fermeture")
 	elif etat == Portes.Etat.FERMEES and embarquement:
 		embarquement = false
-		_attente_voyageurs = false
 		depassee = {}
 		_passer_a(indice + 1)
 		var a := arret_vise()

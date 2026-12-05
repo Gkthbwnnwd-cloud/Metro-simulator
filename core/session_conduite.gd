@@ -80,7 +80,7 @@ func demarrer() -> void:
 	portes.ouvrir(trajet.arrets[0]["cote"])
 	portes.etat = Portes.Etat.OUVERTES
 	arrets.commencer_embarquement()
-	dire("Vous êtes à quai à %s. Les voyageurs montent. Quand le temps d'arrêt est fini, fermez les portes, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
+	dire("Vous êtes à quai à %s. Fermez les portes quand vous voulez, puis accélérez." % trajet.arrets[0]["nom"], PRIO_GUIDAGE, "accueil")
 
 
 func vitesse_kmh() -> float:
@@ -119,6 +119,8 @@ func relacher_manipulateur() -> void:
 func commande_portes() -> void:
 	if bloquee():
 		return
+	# Plus de « portes fermées trop tôt » (demande du joueur) : seule une retenue ordonnée par
+	# le PCC (régulation) est rappelée par la radio (core/radio_pcc.gd).
 	if portes.ouvertes() and arrets.temps_arret_restant > 0.5 and not arrets.arret_vise().get("dernier", false):
 		evenement.emit("portes_trop_tot", {"restant_s": arrets.temps_arret_restant})
 	arrets.commande_portes()

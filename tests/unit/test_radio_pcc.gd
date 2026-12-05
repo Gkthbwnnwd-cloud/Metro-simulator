@@ -52,18 +52,14 @@ func test_ralentissement_quand_une_rame_bloque() -> void:
 	verifier(r2.journal.is_empty(), "rame à plus de 500 m : pas encore")
 
 
-func test_rappel_si_portes_fermees_trop_tot() -> void:
+## Demande du joueur du 05/12/2026 : fermer avant l'heure n'est plus un rappel à l'ordre.
+func test_fermer_avant_l_heure_sans_rappel() -> void:
 	var s := Fab.session()
 	var r := _radio(s)
 	s.commande_portes() # temps d'arrêt pas fini
-	verifier(r.journal.has("pcc_portes_vite"), "rappel « vous fermez les portes trop vite »")
-	verifier(r.rappels.has("portes"), "rappel noté pour le bilan")
-	verifier(s.portes.ouvertes(), "les portes restent ouvertes")
-	s.commande_portes()
-	verifier_egal(r.rappels.size(), 1, "pas répété tout de suite")
-	Fab.avancer(s, s.trajet.temps_arret_s + 0.5)
-	s.commande_portes()
-	verifier_egal(r.rappels.size(), 1, "fermeture à la fin du temps d'arrêt : aucun rappel")
+	verifier(not r.journal.has("pcc_portes_vite"), "pas de « vous fermez les portes trop vite »")
+	verifier(r.rappels.is_empty(), "aucun rappel au bilan")
+	verifier(not s.portes.ouvertes(), "les portes se ferment tout de suite")
 
 
 func test_retenue_rappel_restez_a_quai() -> void:
