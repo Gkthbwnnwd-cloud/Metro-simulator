@@ -217,11 +217,13 @@ static func _escalier_bout(b: Balayage, z: Dictionary, st: Dictionary, bout: flo
 		var bx := (a1 - a0).normalized()
 		var bz := xx * sg
 		m_main(b.m, (a0 + a1) * 0.5, bx, bz, a0.distance_to(a1) * 0.5, amb)
-	# Mur de tête : massif carrelé entre les voies, du sol de voie à la voûte, percé d'une baie
-	# au-dessus du palier (couloir sombre vers la salle des correspondances).
+	# Mur de tête : massif carrelé de la largeur de l'escalier (murets compris), du sol de voie
+	# à la voûte, percé d'une baie au-dessus du palier (couloir sombre vers la salle des
+	# correspondances). Pas plus large : un massif aussi large que le quai se dressait à 1,3 m
+	# de la vitre au départ de Nation (aplat brun sur la moitié gauche de l'écran).
 	var a := SectionStation.demi_largeur(z, b.plan.ligne.entraxe)
-	var demi_massif := SectionStation.demi_quai_central(z, b.plan.ligne.entraxe) - 0.25
-	var y_top := AccesStation.y_voute(a, demi_massif)
+	var demi_massif := w + EP_PARAPET + 0.1
+	var y_top := AccesStation.y_voute(a, 0.0) # dépasse dans la voûte sur les côtés : pas de jour
 	var base := Basis(xx, Vector3.UP, -tt)
 	var prof := 2.0
 	b.m.boite_vue(Transform3D(base, p.call(0.0, (SectionTunnel.Y_SOL + y_top) * 0.5, prof * 0.5)),
