@@ -90,6 +90,48 @@ func test_voie_sous_tension_reste_dangereuse() -> void:
 	verifier_egal(",".join(causes), "electrocution", "courant non coupé : 750 V, accident (mode réaliste)")
 
 
+## Debout sur le quai à côté d'une trémie, la caméra (3e personne) ne descend jamais dans le
+## trou ni sous la dalle du quai, et ne traverse pas les parapets, quel que soit le regard.
+func test_camera_jamais_dans_la_tremie() -> void:
+	var sc := _scene()
+	var geo: GeometriePieton = sc[0]
+	var c: ControleurPieton = sc[1]
+	var z := _nation()
+	var st := StyleStation.de_zone(geo.ligne.id, z)
+	var cam := CameraPieton.new()
+	CameraPieton.premiere_personne = false
+	var n := 0
+	for t in AccesStation.tremies(z, st):
+		var tr: Array = t
+		for pk in [float(tr[0]) - 1.0, (float(tr[0]) + float(tr[1])) * 0.5, float(tr[1]) + 0.8]:
+			for x in [-2.2, -1.6, 1.6, 2.2, 0.0]:
+				var pkf: float = pk
+				var xf: float = x
+				if geo.bloque_par_mur(pkf, xf, ControleurPieton.RAYON) or str(geo.sol(pkf, xf)["type"]) != "quai":
+					continue
+				c.placer(pkf, xf)
+				for k in 16:
+					for tg in [0.0, 0.5, 0.9, 1.4, -0.6]:
+						c.cap = -PI + TAU * float(k) / 16.0
+						c.tangage = tg
+						cam.recaler()
+						var tf := cam.calculer(c, 0.0, 0.0)
+						var o := geo.position_monde(c.pk, 0.0, 0.0)
+						var dl := geo.vers_ligne(c.pk, tf.origin - o)
+						var y := tf.origin.y - o.y
+						if y < GeometriePieton.Y_QUAI + 0.15 and absf(dl.y) < 3.0:
+							verifier(false, "pk %.1f x %.1f cap %d : caméra sous la dalle du quai (y %.2f, x %.2f)" % [pkf, xf, k, y, dl.y])
+							cam.free()
+							return
+						if y < GeometriePieton.Y_QUAI + TremiesStation.H_PARAPET and geo.parapet_central(c.pk + dl.x, dl.y, 0.0):
+							verifier(false, "pk %.1f x %.1f cap %d : caméra dans un parapet" % [pkf, xf, k])
+							cam.free()
+							return
+						n += 1
+	verifier(n > 300, "positions essayées (%d)" % n)
+	cam.free()
+
+
 func test_tremies_parapets_et_escaliers() -> void:
 	var sc := _scene()
 	var geo: GeometriePieton = sc[0]

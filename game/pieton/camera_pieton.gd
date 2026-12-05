@@ -142,6 +142,13 @@ func obstacle(c: ControleurPieton, q: Vector3) -> bool:
 		return true
 	if geo.palier(pk, x):
 		return true
+	# Debout sur le quai : la caméra ne plonge pas dans une trémie ni sous la dalle du quai,
+	# et ne traverse pas les parapets (quai central de Nation).
+	if c.y > GeometriePieton.Y_QUAI - 0.1 and c.lieu == "quai" and y < GeometriePieton.Y_QUAI + 0.15 \
+			and absf(x) < geo.ligne.entraxe * 0.5 + geo.plan.ecart(pk) - 1.0:
+		return true
+	if y < GeometriePieton.Y_QUAI + TremiesStation.H_PARAPET + 0.1 and geo.parapet_central(pk, x, 0.1):
+		return true
 	if y < float(geo.sol(pk, x)["y"]) + 0.15:
 		return true
 	if y > plafond(geo, pk, x):

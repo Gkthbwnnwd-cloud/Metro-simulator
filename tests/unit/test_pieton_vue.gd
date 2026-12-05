@@ -115,6 +115,30 @@ func test_camera_monte_quand_la_rame_bouche_l_arriere() -> void:
 	verifier(n >= 10, "stations essayées (%d)" % n)
 
 
+## En descendant de cabine, le pied est posé hors de la bande d'éveil (pas d'alerte « bord du
+## quai » d'emblée) et assez près de la porte pour remonter d'une touche. Toutes les stations,
+## deux sens.
+func test_point_de_sortie_hors_bande_et_pres_de_la_porte() -> void:
+	var n := 0
+	for z in Aide.plan().zones:
+		var zd: Dictionary = z
+		for sens in [1, -1]:
+			var geo := _geo_a_quai(zd, sens)
+			var p := ReglesPieton.point_sortie(geo, false)
+			if p.is_empty():
+				continue
+			var c := ControleurPieton.new(geo)
+			c.placer(float(p["pk"]), float(p["x"]))
+			verifier(geo.distance_bord(c.pk, c.x) >= DangersPieton.DISTANCE_BANDE, "%s sens %d : hors de la bande (%.2f m du bord)" % [
+				Aide.id_de(zd), sens, geo.distance_bord(c.pk, c.x)])
+			verifier_egal(str(geo.sol(c.pk, c.x)["type"]), "quai", "%s sens %d : sur le quai" % [Aide.id_de(zd), sens])
+			var porte := ReglesPieton.porte_proche(c)
+			verifier(float(porte["distance"]) <= ReglesPieton.DISTANCE_PORTE, "%s sens %d : porte à %.2f m, on remonte d'une touche" % [
+				Aide.id_de(zd), sens, float(porte["distance"])])
+			n += 1
+	verifier(n >= 20, "stations et sens essayés (%d)" % n)
+
+
 func test_transition_cabine_quai_continue() -> void:
 	var depart := Transform3D(Basis(), Vector3(0, 2.0, 0))
 	var porte := Vector3(1.6, 2.5, 2.0)

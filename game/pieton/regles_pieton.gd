@@ -3,7 +3,7 @@ extends RefCounted
 ## Règles pour sortir de la cabine et phrases de guidage (docs/contrats/pieton.md).
 
 const RECUL_SORTIE := 2.0 # m vers l'arrière de la rame quand on pose le pied dehors
-const DISTANCE_PORTE := 1.6 # m : assez près de la porte de cabine pour entrer
+const DISTANCE_PORTE := 2.6 # m : assez près de la porte de cabine pour entrer (dont le point où l'on pose le pied, hors de la bande d'éveil)
 const DISTANCE_PROPOSITION := 3.0 # m : « Entrer en cabine » proposé
 
 
@@ -36,12 +36,26 @@ static func point_sortie(geo: GeometriePieton, courant_coupe: bool) -> Dictionar
 		var pk := porte.x - float(r.sens) * RECUL_SORTIE
 		var x := r.x_voie(r.sens, pk) + float(c) * (EmpriseRame.DEMI_CAISSE + 0.45)
 		if str(geo.sol(pk, x)["type"]) != "voie":
-			return {"pk": pk, "x": x, "voie": false}
+			return {"pk": pk, "x": _hors_bande(geo, pk, x, float(c)), "voie": false}
 	if courant_coupe:
 		var cote := r.sens # côté extérieur (opposé à l'autre voie)
 		var pk2 := r.porte_cabine(true, cote).x - float(r.sens) * RECUL_SORTIE
 		return {"pk": pk2, "x": r.x_voie(r.sens, pk2) + float(cote) * (EmpriseRame.DEMI_CAISSE + 0.45), "voie": true}
 	return {}
+
+
+## Le pied posé juste derrière la bande d'éveil (pas d'alerte « bord du quai » dès la
+## descente), sans aller jusqu'au mur ni quitter le quai.
+static func _hors_bande(geo: GeometriePieton, pk: float, x: float, cote: float) -> float:
+	var xs := x
+	for i in 9:
+		if geo.distance_bord(pk, xs) >= DangersPieton.DISTANCE_BANDE + 0.15:
+			return xs
+		var xn := xs + cote * 0.1
+		if str(geo.sol(pk, xn)["type"]) == "voie" or geo.bloque_par_mur(pk, xn, ControleurPieton.RAYON + 0.2):
+			return xs
+		xs = xn
+	return xs
 
 
 ## Porte de cabine la plus proche du piéton : {"avant", "pk", "x", "distance"}.
