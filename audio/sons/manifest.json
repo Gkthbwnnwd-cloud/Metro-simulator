@@ -2,29 +2,29 @@
   "aiguille_choc_air_libre.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.55,
-    "echantillons": 24255,
-    "frequence": 44100,
+    "duree_s": 0.33,
+    "echantillons": 10560,
+    "frequence": 32000,
     "gain_db": -1.0,
-    "niveau_tel_dbfs": -11.06
+    "niveau_tel_dbfs": -13.59
   },
   "aiguille_choc_station.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 1.4,
-    "echantillons": 61740,
-    "frequence": 44100,
+    "duree_s": 1.38,
+    "echantillons": 44160,
+    "frequence": 32000,
     "gain_db": -1.0,
-    "niveau_tel_dbfs": -12.9
+    "niveau_tel_dbfs": -11.53
   },
   "aiguille_choc_tunnel.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 1.1,
-    "echantillons": 48510,
-    "frequence": 44100,
+    "duree_s": 1.08,
+    "echantillons": 34560,
+    "frequence": 32000,
     "gain_db": -1.0,
-    "niveau_tel_dbfs": -12.43
+    "niveau_tel_dbfs": -9.93
   },
   "alerte.wav": {
     "boucle": false,
@@ -110,11 +110,11 @@
   "compresseur.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 4.0,
-    "echantillons": 176400,
-    "frequence": 44100,
-    "gain_db": -21.25,
-    "niveau_tel_dbfs": -27.82
+    "duree_s": 6.0248,
+    "echantillons": 192793,
+    "frequence": 32000,
+    "gain_db": -22.81,
+    "niveau_tel_dbfs": -13.82
   },
   "cran.wav": {
     "boucle": false,
@@ -137,11 +137,11 @@
   "crissement_courbe.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 4.0,
-    "echantillons": 176400,
-    "frequence": 44100,
-    "gain_db": -0.48,
-    "niveau_tel_dbfs": -20.55
+    "duree_s": 2.7967,
+    "echantillons": 89493,
+    "frequence": 32000,
+    "gain_db": -7.35,
+    "niveau_tel_dbfs": -13.66
   },
   "croisement_tunnel.wav": {
     "boucle": false,
@@ -202,47 +202,47 @@
   "joint_piste_air_libre.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.35,
-    "echantillons": 15435,
-    "frequence": 44100,
+    "duree_s": 0.41,
+    "echantillons": 13120,
+    "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -12.37
+    "niveau_tel_dbfs": -11.71
   },
   "joint_piste_station.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 1.2,
-    "echantillons": 52920,
-    "frequence": 44100,
+    "duree_s": 1.26,
+    "echantillons": 40320,
+    "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -12.96
+    "niveau_tel_dbfs": -12.04
   },
   "joint_piste_tranchee.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.55,
-    "echantillons": 24255,
-    "frequence": 44100,
+    "duree_s": 0.61,
+    "echantillons": 19520,
+    "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -12.49
+    "niveau_tel_dbfs": -12.11
   },
   "joint_piste_tunnel.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.9,
-    "echantillons": 39690,
-    "frequence": 44100,
+    "duree_s": 0.96,
+    "echantillons": 30720,
+    "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -10.58
+    "niveau_tel_dbfs": -12.61
   },
   "joint_piste_viaduc.wav": {
     "boucle": false,
     "canaux": 1,
-    "duree_s": 0.85,
-    "echantillons": 37485,
-    "frequence": 44100,
+    "duree_s": 0.91,
+    "echantillons": 29120,
+    "frequence": 32000,
     "gain_db": 0.0,
-    "niveau_tel_dbfs": -12.45
+    "niveau_tel_dbfs": -10.7
   },
   "joint_rail.wav": {
     "boucle": false,
@@ -406,12 +406,12 @@
   "roulement_fer.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 3.0211,
-    "echantillons": 133232,
-    "frequence": 44100,
-    "gain_db": -12.96,
-    "niveau_tel_dbfs": -15.63,
-    "vitesse_ref_kmh": 46.3
+    "duree_s": 3.9863,
+    "echantillons": 127560,
+    "frequence": 32000,
+    "gain_db": -13.91,
+    "niveau_tel_dbfs": -15.46,
+    "vitesse_ref_kmh": 40.0
   },
   "roulement_pneus_grave.wav": {
     "boucle": true,
@@ -575,11 +575,12 @@
   "vent_tunnel.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 8.0,
-    "echantillons": 352800,
+    "duree_s": 7.9909,
+    "echantillons": 352400,
     "frequence": 44100,
-    "gain_db": -8.83,
-    "niveau_tel_dbfs": -23.32
+    "gain_db": -10.02,
+    "niveau_tel_dbfs": -18.08,
+    "vitesse_ref_kmh": 57.8
   },
   "ventilation_cabine.wav": {
     "boucle": true,
@@ -593,11 +594,11 @@
   "vibration_viaduc.wav": {
     "boucle": true,
     "canaux": 1,
-    "duree_s": 3.0,
-    "echantillons": 132300,
+    "duree_s": 1.976,
+    "echantillons": 87143,
     "frequence": 44100,
-    "gain_db": -10.64,
-    "niveau_tel_dbfs": -20.34,
-    "vitesse_ref_kmh": 50.0
+    "gain_db": -13.41,
+    "niveau_tel_dbfs": -15.09,
+    "vitesse_ref_kmh": 40.0
   }
 }

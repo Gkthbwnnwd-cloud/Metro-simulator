@@ -1,33 +1,29 @@
-"""Compresseur d'air (boucle de synthèse : aucun enregistrement libre de MP89 trouvé).
+"""Compresseur d'air : VRAI enregistrement (12/2026, demande du joueur : de vrais sons partout
+où c'est possible).
 
-Les moteurs et onduleurs viennent maintenant d'un enregistrement réel : voir sons_rame.py.
+Aucun enregistrement libre du compresseur d'une MP 89 n'a été trouvé ; on prend le plus proche
+trouvé sous licence libre : un compresseur d'air sous la caisse d'un train pendulaire,
+enregistré de l'extérieur (Freesound 349145, Yoyodaman234, CC0). Analyse : régime stable de
+3 à 30 s, raies de machine et battement régulier, aucune voix, aucun écrêtage. Entendu de la
+cabine, à travers le plancher : passe-bas doux 2 500 Hz.
+Les moteurs et onduleurs viennent d'un enregistrement réel de MP 89 : voir sons_rame.py.
 """
-import numpy as np
+from commun import filtrer, passe_bande
+from sources_reelles import charger, reference
+from traitement import adoucir, boucler, debruiter, extrait
 
-from commun import (DEUX_PI, bruit, filtrer, frequence_bouclable, modes, nb, norm_rms,
-                    passe_bande, placer, rng_pour, temps)
+COMPRESSEUR = ("fs_349145", 6.0, 28.0)
 
 
 def compresseur():
-    """Compresseur d'air à pistons : battements à 22 Hz, ronflement du moteur, soupapes."""
-    rng = rng_pour("compresseur")
-    n = nb(4.0)
-    t = temps(n)
-    x = np.zeros(n)
-    choc = modes(nb(0.06), [(92, 0.018, 1.0), (185, 0.012, 0.6), (340, 0.008, 0.35)])
-    soupape = filtrer(bruit(nb(0.03), rng), passe_bande(1200, 3500, 2)) * np.exp(
-        -temps(nb(0.03)) / 0.006)
-    periode = 4.0 / 88                                   # 88 coups sur la boucle = 22 Hz
-    for i in range(88):
-        g = (1.0 if i % 2 == 0 else 0.7) * (1 + 0.08 * rng.standard_normal())
-        placer(x, choc, i * periode, g)
-        placer(x, soupape, i * periode + 0.004, 0.25 * g)
-    f_moteur = frequence_bouclable(147.0, n)
-    moteur = sum(a * np.sin(DEUX_PI * h * f_moteur * t) for h, a in [(1, 1.0), (2, 0.5), (4, 0.2)])
-    x = norm_rms(x) + 0.25 * norm_rms(moteur)            # pas de souffle large bande
-    x = filtrer(x, passe_bande(40, 3000, 2), circulaire=True)
-    return x * (1 + 0.05 * np.sin(DEUX_PI * 0.25 * t)), {"boucle": True, "gain_db": -12.0,
-                                                          "niveau_rms_dbfs": -24.0}
+    ident, a, b = COMPRESSEUR
+    x = adoucir(debruiter(extrait(charger(ident, 44100), a, b)), aigu=2500, grave=40)
+    x = filtrer(x, passe_bande(40, 4000, 4))
+    y = boucler(x, 6.0, 1.0)
+    return y, {"boucle": True, "gain_db": -12.0, "niveau_rms_dbfs": -24.0, "frequence": 32000,
+               "sources": [reference(ident, a, b, "régime stable, mono, souffle réduit, passe-bas "
+                                     "doux 2 500 Hz (entendu à travers le plancher), boucle de "
+                                     "6 s en fondu long")]}
 
 
 SONS = {"compresseur": compresseur}

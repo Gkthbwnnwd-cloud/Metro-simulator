@@ -25,14 +25,13 @@ Les sons de synthèse sont CC0 (projet) ; les autres héritent du CC0 de leur so
 """
 import numpy as np
 
-from commun import (DEUX_PI, bruit, bruit_lent, convoluer, convoluer_circulaire, filtrer, fondu,
-                    frequence_bouclable, modes, nb,
-                    norm_rms, passe_bande, phase_bouclable, placer, produit, reponse_impulsionnelle,
+from commun import (DEUX_PI, bruit, convoluer, convoluer_circulaire, filtrer, fondu,
+                    frequence_bouclable, modes, nb, norm_rms, passe_bande, placer, produit,
                     resonance, rng_pour, somme, temps)
 from lieux import ri_station, ri_tunnel
 from sons_rame import _couche
 from sources_reelles import charger, reference
-from traitement import adoucir, boucler, extrait
+from traitement import adoucir, boucler, debruiter, extrait
 
 LIEUX_JOINT = ("tunnel", "station", "air_libre", "viaduc", "tranchee")
 LIEUX_AIGUILLE = ("tunnel", "station", "air_libre")
@@ -97,64 +96,74 @@ def _lieu_ponctuel(sec: np.ndarray, nom: str, lieu: str) -> np.ndarray:
     return y - np.mean(y)
 
 
-# ------------------------------------------------------------ joints de piste (pneus)
+# ------------------------------------------------------------ chocs réels de la voie
 
-def _joint_sec() -> np.ndarray:
-    """Pneu sur un joint de piste, entendu de la cabine (MP89CC) : quatre parties.
+# Extraits RÉELS (source, début s, fin s), choisis par analyse (docs/ligne6/recherche_son.md § 7) :
+# - JOINT : rame du métro de Paris qui accélère en tunnel en quittant une station ; paires de
+#   chocs espacées de 0,22-0,25 s (les deux essieux d'un bogie sur un joint) ; on garde le
+#   choc de 125,91 s, isolé et net (émergence 15 dB), sans buzzer, porte ni voix autour ;
+# - AIGUILLE (souterrain) : même rame à l'approche de la station suivante, roues en acier
+#   sur un appareil de voie : choc métallique le plus net de l'enregistrement (30,51 s, 21 dB) ;
+# - AIGUILLE (air libre) : tramway qui franchit lentement une aiguille, à l'air libre
+#   (12,56 / 12,61 s, 18 dB).
+# Sur la ligne 6, aux aiguilles, ce sont justement des roues en acier (roues de sécurité) qui
+# touchent les rails : un vrai choc acier sur acier. Aux joints, le pneu frappe plus sourdement :
+# le choc réel est un peu adouci (passe-bas 4,5 kHz).
+JOINT = ("bsb_3040", 125.875, 126.235)
+AIGUILLE_SOUTERRAIN = ("bsb_3040", 30.47, 30.95)
+AIGUILLE_AIR_LIBRE = ("fs_698204", 12.52, 12.80)
+FREQ_VOIE = 32000      # courts extraits mono à 32 kHz (mémoire de l'iPhone)
 
-    1. « toum » du pneu (78 / 125 Hz) : le poids du choc, pour des écouteurs ;
-    2. « tok » de la caisse et du bogie (340 à 1 450 Hz) : la partie qu'un HAUT-PARLEUR DE
-       TÉLÉPHONE rend (il ne restitue presque rien sous 300 Hz) ; c'est elle qui manquait
-       (avant 12/2026, 99 % de l'énergie du choc était sous 300 Hz : joints inaudibles) ;
-    3. « clic » métallique du galet de guidage sur l'éclisse de la barre de guidage, 7 ms
-       après (modes 1,9 / 2,75 / 3,6 kHz, très bref) ;
-    4. petit rebond de la suspension 45 ms plus tard.
-    Le directeur règle la hauteur (0,8 → 1,5) et la force selon la vitesse : doux et sourd à
-    basse vitesse, sec et aigu à grande vitesse."""
-    rng = rng_pour("joint_piste_v2")
-    n = nb(0.30)
-    t = temps(n)
-    toum = modes(n, [(78, 0.05, 1.0), (125, 0.035, 0.6)]) * (1 - np.exp(-t / 0.0015))
-    tok = modes(n, [(340, 0.045, 1.0), (520, 0.034, 0.8), (760, 0.025, 0.6),
-                    (1080, 0.018, 0.45), (1450, 0.012, 0.3)]) * (1 - np.exp(-t / 0.0015))
-    clic = modes(n, [(1900, 0.010, 1.0), (2750, 0.007, 0.6), (3600, 0.005, 0.35)], debut=0.007)
-    frappe = filtrer(bruit(n, rng), passe_bande(1200, 4500, 2))
-    frappe *= np.exp(-np.maximum(t - 0.007, 0) / 0.0025) * (t >= 0.007)
-    rebond = np.zeros(n)
-    k = nb(0.045)
-    rebond[k:] = tok[:n - k]
-    x = (0.25 * norm_rms(toum) + norm_rms(tok) + 0.5 * norm_rms(clic) + 0.2 * norm_rms(frappe)
-         + 0.3 * norm_rms(rebond))
-    return filtrer(x, passe_bande(45, 6000, 2))
+
+def _choc_reel(extrait_src, aigu: float, tau: float) -> np.ndarray:
+    """Extrait réel d'un choc : passe-haut 40 Hz, passe-bas (4e ordre), puis enveloppe qui
+    suit la décroissance naturelle du choc (constante `tau` s après la pointe) : le bruit de
+    roulement enregistré autour s'éteint avec le choc au lieu de s'arrêter net (le jeu a déjà
+    son propre roulement)."""
+    ident, a, b = extrait_src
+    x = adoucir(extrait(charger(ident, 44100), a, b), aigu=aigu, grave=40)
+    x = filtrer(x, passe_bande(None, aigu, 4))
+    t = temps(len(x))
+    tp = t[int(np.argmax(np.abs(x)))] + 0.004
+    x = x * np.where(t < tp, 1.0, np.exp(-np.maximum(t - tp, 0.0) / tau))
+    return fondu(x, 0.002, 0.03)
+
+
+def _desc_lieu(lieu: str) -> str:
+    return {"tunnel": "réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
+            "station": "voûte de station ajoutée par calcul (traîne 1,8 s)",
+            "air_libre": "à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
+            "viaduc": "vibration du tablier métallique (modes 58-415 Hz) et échos des façades "
+                      "ajoutés par calcul",
+            "tranchee": "échos courts des deux murs ajoutés par calcul"}[lieu]
 
 
 def _joint(lieu):
     def fabrique():
-        y = _lieu_ponctuel(_joint_sec(), "joint_piste", lieu)
-        return fondu(y, 0.0005, 0.03), {"boucle": False, "gain_db": 0.0}
+        y = _lieu_ponctuel(_choc_reel(JOINT, 4500.0, 0.07), "joint_piste", lieu)
+        ident, a, b = JOINT
+        return fondu(y, 0.0005, 0.03), {
+            "boucle": False, "gain_db": 0.0, "frequence": FREQ_VOIE,
+            "sources": [reference(ident, a, b, "un choc de joint (roues en acier, en tunnel), "
+                                  "mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), "
+                                  "bruit de fond éteint avec le choc (enveloppe 0,07 s), "
+                                  "fondus ; " + _desc_lieu(lieu))]}
     return fabrique
-
-
-# ------------------------------------------------------------ aiguilles (roues en acier)
-
-def _aiguille_sec() -> np.ndarray:
-    """Roue de sécurité en acier qui frappe la lame ou le cœur : choc métallique bref,
-    partiels inharmoniques (rail et roue), plus un coup sourd de la caisse."""
-    rng = rng_pour("aiguille_choc")
-    n = nb(0.5)
-    metal = modes(n, [(530, 0.09, 1.0), (1210, 0.06, 0.7), (1870, 0.045, 0.5),
-                      (2650, 0.03, 0.35), (3480, 0.02, 0.2)])
-    metal *= 1 - np.exp(-temps(n) / 0.0004)
-    coup = modes(n, [(95, 0.05, 1.0), (160, 0.035, 0.6)]) * (1 - np.exp(-temps(n) / 0.001))
-    frappe = filtrer(bruit(n, rng), passe_bande(1500, 4500, 2)) * np.exp(-temps(n) / 0.002)
-    x = norm_rms(metal) + 0.8 * norm_rms(coup) + 0.15 * norm_rms(frappe)
-    return filtrer(x, passe_bande(50, 5000, 2))
 
 
 def _aiguille(lieu):
     def fabrique():
-        y = _lieu_ponctuel(_aiguille_sec(), "aiguille_choc", lieu)
-        return fondu(y, 0.0003, 0.04), {"boucle": False, "gain_db": -1.0}
+        src = AIGUILLE_AIR_LIBRE if lieu == "air_libre" else AIGUILLE_SOUTERRAIN
+        y = _lieu_ponctuel(_choc_reel(src, 5000.0 if lieu == "air_libre" else 7000.0, 0.12), "aiguille_choc", lieu)
+        ident, a, b = src
+        quoi = ("roues de tramway sur une aiguille, à l'air libre" if lieu == "air_libre"
+                else "roues en acier d'une rame de Paris sur un appareil de voie, en tunnel")
+        return fondu(y, 0.0003, 0.04), {
+            "boucle": False, "gain_db": -1.0, "frequence": FREQ_VOIE,
+            "sources": [reference(ident, a, b, f"un choc ({quoi}), mono, passe-bande "
+                                  f"40-{'5 000' if lieu == 'air_libre' else '7 000'} Hz, bruit de "
+                                  "fond éteint avec le choc (enveloppe 0,12 s), fondus ; "
+                                  + _desc_lieu(lieu))]}
     return fabrique
 
 
@@ -171,53 +180,34 @@ def frotteur_rampe():
     return fondu(filtrer(x, passe_bande(60, 4500, 2)), 0.003, 0.03), {"boucle": False, "gain_db": -9.0}
 
 
+ROULEMENT_ACIER = ("bsb_3040", 62.0, 79.0)   # palier entre deux stations, aucun choc ni voix
+
+
 def roulement_fer():
-    """Roues de sécurité en acier qui roulent sur les rails de l'aiguille : le roulement réel
-    de la rame (bande 150-3 500 Hz) avec les résonances d'un contact acier sur acier
-    (bandes étroites ≈ 900, 2 100, 3 100 Hz) et un léger battement."""
-    x, meta = _couche("moyen", (150, 3500), 3.0, -19.0)
-    n = len(x)
-    rng = rng_pour("roulement_fer")
-    acier = filtrer(x, somme(resonance(900, 9.0, 1.0), resonance(2100, 12.0, 0.8),
-                             resonance(3100, 14.0, 0.5)), True)
-    t = temps(n)
-    chant = np.zeros(n)
-    for f0, a in [(905.0, 0.5), (2110.0, 0.3)]:
-        chant += a * np.sin(phase_bouclable(f0 * (1 + 0.003 * bruit_lent(n, rng, 2.0))))
-    y = 0.6 * norm_rms(x) + norm_rms(acier) + 0.25 * norm_rms(chant)
-    y *= 1 + 0.15 * np.sin(DEUX_PI * frequence_bouclable(6.0, n) * t)  # battement des essieux, bouclé
-    meta = dict(meta)
-    meta.update({"gain_db": -8.0, "niveau_rms_dbfs": -20.0})
-    meta["sources"] = [dict(s, modifications=s["modifications"] + " ; résonances acier sur acier "
-                            "ajoutées (roues de sécurité sur les rails de l'aiguille), battement")
-                       for s in meta["sources"]]
-    return y, meta
+    """Roues en acier sur les rails d'un appareil de voie : VRAI roulement acier sur acier
+    d'une rame du métro de Paris en tunnel (BigSoundBank 3040, palier de 62 à 79 s : ni
+    choc, ni buzzer, ni voix), souffle réduit, bande 120-5 000 Hz, boucle de 4 s.
+    Vitesse de référence estimée (≈ 40 km/h, palier entre deux stations)."""
+    ident, a, b = ROULEMENT_ACIER
+    x = adoucir(debruiter(extrait(charger(ident, 44100), a, b)), aigu=5000, grave=120)
+    y = boucler(x, 4.0, 1.0)
+    return y, {"boucle": True, "gain_db": -8.0, "niveau_rms_dbfs": -20.0, "vitesse_ref_kmh": 40.0,
+               "frequence": FREQ_VOIE,
+               "sources": [reference(ident, a, b, "palier sans choc, mono, réduction douce du "
+                                     "souffle au-dessus de 3 kHz, passe-bande 120-5 000 Hz, "
+                                     "boucle en fondu long")]}
 
 
 def vibration_viaduc():
-    """Tablier métallique du viaduc au passage de la rame : grondement grave (modes 47-196 Hz)
-    ET résonance de la tôle et des poutres (310-940 Hz) avec de petits claquements de rivets,
-    pour que le viaduc s'entende aussi sur un haut-parleur de téléphone (boucle de 3 s)."""
-    rng = rng_pour("vibration_viaduc")
-    n = nb(3.0)
-    x = np.zeros(n)
-    for f0, a in [(47.0, 0.6), (58.0, 1.0), (83.0, 0.8), (127.0, 0.5), (196.0, 0.3)]:
-        amp = np.clip(0.7 + 0.4 * bruit_lent(n, rng, 1.5), 0.2, None)
-        x += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.004 * bruit_lent(n, rng, 0.8))))
-    tole = np.zeros(n)
-    for f0, a in [(310.0, 1.0), (470.0, 0.8), (690.0, 0.55), (940.0, 0.35)]:
-        amp = np.clip(0.6 + 0.5 * bruit_lent(n, rng, 2.5), 0.05, None)
-        tole += a * amp * np.sin(phase_bouclable(f0 * (1 + 0.003 * bruit_lent(n, rng, 1.0))))
-    tole += 0.6 * filtrer(bruit(n, rng), produit(passe_bande(250, 1200, 2), resonance(470, 3.0, 1.0)), True)
-    rivets = np.zeros(n)
-    coup = modes(nb(0.08), [(820, 0.012, 1.0), (1330, 0.008, 0.6), (2100, 0.005, 0.3)])
-    for _ in range(14):
-        placer(rivets, coup, float(rng.uniform(0, 3.0)), float(rng.uniform(0.3, 1.0)))
-    sourd = filtrer(bruit(n, rng), produit(passe_bande(40, 300, 2), resonance(70, 1.5, 1.0)), True)
-    y = norm_rms(x) + 0.3 * norm_rms(sourd) + 0.9 * norm_rms(tole) + 0.35 * norm_rms(rivets)
-    return filtrer(y, passe_bande(35, 5000, 2), True), {"boucle": True, "gain_db": -8.0,
-                                                         "niveau_rms_dbfs": -19.0,
-                                                         "vitesse_ref_kmh": 50.0}
+    """Tablier métallique du viaduc au passage de la rame : VRAI son du viaduc de la ligne 6 à
+    Bercy (BigSoundBank 3595, CC0 : une rame MP 89 CC qui passe sur le viaduc), seulement la
+    bande 45-1 100 Hz (grondement et résonance de la structure métallique ; la tôle et les
+    poutres 300-1 000 Hz s'entendent sur un haut-parleur de téléphone). Boucle de 2 s.
+    Différence honnête : enregistré de la rue, sous le viaduc, pas depuis la cabine."""
+    x = boucler(filtrer(_passage_brut(), passe_bande(45, 1100, 4)), 2.0, 0.3)
+    return x, {"boucle": True, "gain_db": -8.0, "niveau_rms_dbfs": -19.0, "vitesse_ref_kmh": 40.0,
+               "sources": _ref_passage("plateau du passage, mono, seulement la bande 45-1 100 Hz "
+                                       "(grondement du tablier métallique), boucle")}
 
 
 def grondement_survitesse():

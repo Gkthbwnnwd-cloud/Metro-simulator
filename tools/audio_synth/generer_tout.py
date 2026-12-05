@@ -45,9 +45,22 @@ for module in (sons_traction, sons_mecanique, sons_interface, sons_musique, sons
 
 
 def rendre(nom: str):
-    """Calcule un son : renvoie (échantillons int16 (n,) ou (n, 2), métadonnées)."""
+    """Calcule un son : renvoie (échantillons int16 (n,) ou (n, 2), métadonnées).
+
+    Un son peut demander une fréquence d'écriture plus basse (meta « frequence », ex. 32 000 Hz
+    pour les courts extraits réels de la voie : moins de mémoire sur l'iPhone). Le calcul se
+    fait toujours à 44 100 Hz, puis rééchantillonnage polyphasé de qualité."""
     x, meta = SONS[nom]()
     x = np.asarray(x, dtype=np.float64)
+    fs = int(meta.get("frequence", FREQ))
+    if fs != FREQ:
+        from math import gcd
+        from scipy.signal import resample, resample_poly
+        if meta["boucle"]:       # FFT : rééchantillonnage circulaire, la jonction reste continue
+            x = resample(x, int(round(len(x) * fs / FREQ)), axis=0)
+        else:
+            g = gcd(fs, FREQ)
+            x = resample_poly(x, fs // g, FREQ // g, axis=0)
     x = x - np.mean(x, axis=0) if meta["boucle"] else x     # pas de composante continue
     if not meta["boucle"]:
         x = fondu(x, 0.0005, 0.012) if x.ndim == 1 else np.stack(
@@ -63,7 +76,7 @@ def rendre(nom: str):
     return np.round(x * 32767).astype("<i2"), meta
 
 
-def niveau_telephone(echantillons: np.ndarray, boucle: bool) -> float:
+def niveau_telephone(echantillons: np.ndarray, boucle: bool, fs: int = FREQ) -> float:
     """Niveau (dBFS) du fichier dans la bande qu'un haut-parleur de téléphone restitue
     (300 Hz - 5 kHz) : RMS pour une boucle, RMS maximal sur 25 ms pour un son ponctuel (un
     choc s'entend par sa pointe). Sert au directeur et aux tests de mixage (manifeste)."""
@@ -71,10 +84,10 @@ def niveau_telephone(echantillons: np.ndarray, boucle: bool) -> float:
     x = echantillons.astype(np.float64) / 32768.0
     if x.ndim == 2:
         x = x.mean(axis=1)
-    b = sosfilt(butter(4, [300, 5000], btype="band", fs=FREQ, output="sos"), x)
+    b = sosfilt(butter(4, [300, 5000], btype="band", fs=fs, output="sos"), x)
     if boucle:
         return round(float(10 * np.log10(np.mean(b * b) + 1e-20)), 2)
-    w = int(0.025 * FREQ)
+    w = int(0.025 * fs)
     e = np.convolve(b * b, np.ones(w) / w, "same")
     return round(float(10 * np.log10(np.max(e) + 1e-20)), 2)
 
@@ -84,18 +97,19 @@ def mettre_a_jour_niveaux(dossier: Path = DOSSIER_SONS) -> None:
     import subprocess as sp
     m = json.loads((dossier / "manifest.json").read_text(encoding="utf-8"))
     for fichier, e in m.items():
+        fs = int(e.get("frequence", FREQ))
         brut = sp.run(["ffmpeg", "-v", "quiet", "-i", str(dossier / fichier), "-f", "s16le",
-                       "-ac", "1", "-ar", str(FREQ), "-"], capture_output=True, check=True).stdout
-        e["niveau_tel_dbfs"] = niveau_telephone(np.frombuffer(brut, dtype="<i2"), e["boucle"])
+                       "-ac", "1", "-ar", str(fs), "-"], capture_output=True, check=True).stdout
+        e["niveau_tel_dbfs"] = niveau_telephone(np.frombuffer(brut, dtype="<i2"), e["boucle"], fs)
     (dossier / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2, sort_keys=True)
                                            + "\n", encoding="utf-8")
 
 
-def ecrire_wav(chemin: Path, echantillons: np.ndarray) -> None:
+def ecrire_wav(chemin: Path, echantillons: np.ndarray, fs: int = FREQ) -> None:
     with wave.open(str(chemin), "wb") as f:
         f.setnchannels(1 if echantillons.ndim == 1 else echantillons.shape[1])
         f.setsampwidth(2)
-        f.setframerate(FREQ)
+        f.setframerate(fs)
         f.writeframes(echantillons.tobytes())
 
 
@@ -108,25 +122,35 @@ def ecrire_ogg(chemin: Path, echantillons: np.ndarray) -> None:
                         str(chemin)], check=True)
 
 
+def _ecrire_son(nom: str, dossier: Path):
+    """Calcule et écrit un son ; renvoie (fichier, entrée du manifeste, métadonnées)."""
+    echantillons, meta = rendre(nom)
+    stereo = echantillons.ndim == 2
+    fs = int(meta.get("frequence", FREQ))
+    fichier = nom + (".ogg" if stereo else ".wav")
+    if stereo:
+        ecrire_ogg(dossier / fichier, echantillons)
+    else:
+        ecrire_wav(dossier / fichier, echantillons, fs)
+    entree = {"boucle": bool(meta["boucle"]), "gain_db": float(meta["gain_db"])}
+    for cle in ("vitesse_ref_kmh", "lieu"):
+        if cle in meta:
+            entree[cle] = meta[cle]
+    entree["canaux"] = 2 if stereo else 1
+    entree["echantillons"] = int(len(echantillons))
+    entree["frequence"] = fs
+    entree["duree_s"] = round(len(echantillons) / fs, 4)
+    entree["niveau_tel_dbfs"] = niveau_telephone(echantillons, entree["boucle"], fs)
+    return fichier, entree, meta
+
+
 def generer_tout(dossier: Path = DOSSIER_SONS) -> dict:
     dossier.mkdir(parents=True, exist_ok=True)
     for ancien in list(dossier.glob("*.wav")) + list(dossier.glob("*.ogg")):
         ancien.unlink()
     manifeste, origines = {}, {}
     for nom in sorted(SONS):
-        echantillons, meta = rendre(nom)
-        stereo = echantillons.ndim == 2
-        fichier = nom + (".ogg" if stereo else ".wav")
-        (ecrire_ogg if stereo else ecrire_wav)(dossier / fichier, echantillons)
-        entree = {"boucle": bool(meta["boucle"]), "gain_db": float(meta["gain_db"])}
-        for cle in ("vitesse_ref_kmh", "lieu"):
-            if cle in meta:
-                entree[cle] = meta[cle]
-        entree["canaux"] = 2 if stereo else 1
-        entree["echantillons"] = int(len(echantillons))
-        entree["frequence"] = FREQ
-        entree["duree_s"] = round(len(echantillons) / FREQ, 4)
-        entree["niveau_tel_dbfs"] = niveau_telephone(echantillons, entree["boucle"])
+        fichier, entree, meta = _ecrire_son(nom, dossier)
         manifeste[fichier] = entree
         origines[fichier] = _origine(meta)
         taille = (dossier / fichier).stat().st_size / 1024
@@ -146,19 +170,7 @@ def generer_seulement(noms, dossier: Path = DOSSIER_SONS) -> dict:
     lire = lambda c: json.loads((dossier / c).read_text(encoding="utf-8"))  # noqa: E731
     manifeste, origines = lire("manifest.json"), lire("sources_sons.json")
     for nom in choisis:
-        echantillons, meta = rendre(nom)
-        stereo = echantillons.ndim == 2
-        fichier = nom + (".ogg" if stereo else ".wav")
-        (ecrire_ogg if stereo else ecrire_wav)(dossier / fichier, echantillons)
-        entree = {"boucle": bool(meta["boucle"]), "gain_db": float(meta["gain_db"])}
-        for cle in ("vitesse_ref_kmh", "lieu"):
-            if cle in meta:
-                entree[cle] = meta[cle]
-        entree["canaux"] = 2 if stereo else 1
-        entree["echantillons"] = int(len(echantillons))
-        entree["frequence"] = FREQ
-        entree["duree_s"] = round(len(echantillons) / FREQ, 4)
-        entree["niveau_tel_dbfs"] = niveau_telephone(echantillons, entree["boucle"])
+        fichier, entree, meta = _ecrire_son(nom, dossier)
         manifeste[fichier] = entree
         origines[fichier] = _origine(meta)
         print(f"  {fichier:36s} {entree['duree_s']:6.2f} s  {'boucle' if entree['boucle'] else ''}")
@@ -181,8 +193,9 @@ sont des créations originales.
 
 ### Sons tirés d'enregistrements réels
 
-Licences vérifiées sur la page de chaque son le 2026-11-28 (toutes CC0 1.0 : attribution non
-exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.html —
+Licences vérifiées sur la page de chaque son le 2026-11-28, et le 2026-12-05 pour les vrais
+sons de la voie (joints, aiguilles, crissement en courbe, roulement acier) : toutes CC0 1.0
+(attribution non exigée, donnée quand même). BigSoundBank : https://bigsoundbank.com/licenses.html —
 « Additional sounds: Joseph SARDIN - BigSoundBank.com ».
 
 """

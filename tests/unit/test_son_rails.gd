@@ -271,3 +271,29 @@ func test_polyphonie_bornee_sans_sauter_un_joint() -> void:
 	verifier_egal(joues, demandes, "aucun joint ni choc d'aiguille sauté (%d / %d)" % [joues, demandes])
 	verifier(max_actifs <= AudioDirector.MAX_SONS_SIMULTANES, "polyphonie bornée (%d sons au plus)" % max_actifs)
 	d.free()
+
+
+## Vrais sons de la voie (12/2026) : courts extraits mono à 32 kHz ; chargés à la bonne durée,
+## boucles bouclées à l'échantillon près dans la fréquence du fichier, provenance réelle.
+func test_vrais_sons_de_la_voie_a_32_khz() -> void:
+	var d := AudioDirector.new()
+	d._charger_manifeste()
+	var origines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/sons/sources_sons.json"))
+	var noms := ["crissement_courbe", "roulement_fer", "compresseur"]
+	for lieu in ["tunnel", "station", "air_libre", "viaduc", "tranchee"]:
+		noms.append("joint_piste_" + lieu)
+	for lieu in ["tunnel", "station", "air_libre"]:
+		noms.append("aiguille_choc_" + lieu)
+	for n in noms:
+		var info: Dictionary = d._info(n)
+		verifier_egal(int(info.get("frequence", 0)), 32000, "%s : 32 kHz" % n)
+		verifier_egal(str(origines[n + ".wav"]["type"]), "enregistrement_traite", "%s : vrai enregistrement" % n)
+		var flux := d._charger_flux(n) as AudioStreamWAV
+		verifier(flux != null, "%s : chargé" % n)
+		if flux == null:
+			continue
+		verifier_egal(flux.mix_rate, 32000, "%s : lu à 32 kHz (pas de changement de hauteur)" % n)
+		verifier_proche(flux.get_length(), float(info["duree_s"]), 0.01, "%s : bonne durée" % n)
+		if bool(info["boucle"]):
+			verifier_egal(flux.loop_end, int(info["echantillons"]), "%s : boucle sur tout le fichier" % n)
+	d.free()

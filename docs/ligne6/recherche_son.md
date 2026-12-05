@@ -195,10 +195,11 @@ ou oiseau). **Aucun passage douteux trouvé, rien retiré** ; à confirmer à l'
 | Roulement des pneus lent / moyen / rapide, grave de caisse, « rails » (roues de guidage), variantes de lieu | **vrai enregistrement modifié** (souffle réduit, vitesse rendue constante, bandes, boucles, lieu pré-calculé) | Freesound 141591, Mxsmanic, MP 89 CA ligne 14, CC0 |
 | Moteurs, onduleurs, freinage électrique, frottement de fin de freinage, fin d'arrêt, détente d'air, ventilation | **vrai enregistrement modifié** | Freesound 141591, CC0 |
 | `grondement_survitesse` | **enregistrement modifié + synthèse** (claquements de panneaux et battement synthétisés) | Freesound 141591 CC0 + projet CC0 |
-| `roulement_fer` (aiguilles) | **enregistrement modifié** (résonances acier ajoutées) | Freesound 141591 CC0 |
-| `joint_piste_*` (joints, 5 lieux) | **synthèse** | projet, CC0 |
-| `aiguille_choc_*` (roues de sécurité, lames et cœur) | **synthèse** | projet, CC0 |
-| `frotteur_rampe`, `crissement_courbe`, `vibration_viaduc`, `vent_tunnel`, `compresseur` | **synthèse** | projet, CC0 |
+| `roulement_fer` (aiguilles) | ~~enregistrement modifié (résonances acier ajoutées)~~ → **vrai** depuis le § 7 | voir § 7 |
+| `joint_piste_*` (joints, 5 lieux) | ~~synthèse~~ → **vrai** depuis le § 7 | voir § 7 |
+| `aiguille_choc_*` (roues de sécurité, lames et cœur) | ~~synthèse~~ → **vrai** depuis le § 7 | voir § 7 |
+| `frotteur_rampe` | **synthèse** (toujours) | projet, CC0 |
+| `crissement_courbe`, `vibration_viaduc`, `vent_tunnel`, `compresseur` | ~~synthèse~~ → **vrais** depuis le § 7 | voir § 7 |
 | Ambiances tunnel / quai / viaduc | **vrais enregistrements modifiés** (lieu pré-calculé) | BigSoundBank 3042, 3515, 1713, 1714, CC0 |
 | Portes, klaxon, crans du manipulateur | **vrais enregistrements modifiés** (sonnerie d'origine retirée des portes) | BigSoundBank 3042, 0277, 0026, 3061, CC0 |
 | Rames du trafic vues de l'extérieur, croisement sur le viaduc | **vrais enregistrements** (ligne 6, viaduc de Bercy), modifiés | BigSoundBank 3595 / 3596, CC0 |
@@ -207,3 +208,125 @@ ou oiseau). **Aucun passage douteux trouvé, rien retiré** ; à confirmer à l'
 | Sonnerie de fermeture, carillon, bips, alertes, radio, bouton, test | **synthèse** (compositions originales) | projet, CC0 |
 
 Rien de RATP / IDFM n'est copié ; crédits dans la page Crédits seulement.
+
+---
+
+# 7. Mise à jour du 05/12/2026 (agent VRAIS SONS) : de vrais enregistrements partout où c'est possible
+
+Demande du joueur : « de vrais sons enregistrés, pas des sons fabriqués », réalisme complet dans
+les courbes et aux aiguillages en tunnel (grincement, choc d'aiguille, écho et résonance du
+tunnel), le son suit toujours la vitesse et l'endroit.
+
+## 7.1 Où j'ai cherché
+
+- **Freesound** (pages publiques ; aperçus « HQ » mp3 publics, même œuvre et même licence que
+  l'original) : une quarantaine de recherches (« rail joint », « clickety clack », « train switch »,
+  « railway points », « metro squeal », « wheel squeal », « flange squeal », « metro interior »,
+  « metro paris », « montreal metro », « metro marseille », « metro mexico », « metro santiago »,
+  « sapporo subway », « VAL », « TGV », « TER », « train air compressor »…). Licences relues sur la
+  page de chaque son retenu (CC0 ou CC BY 4.0 seulement ; rien en NC / ND).
+- **BigSoundBank** (CC0) : recherches « metro », « train », « tram », « rail », « subway ».
+- **Wikimedia Commons** : API et téléchargement (`upload.wikimedia.org`) refusés avec une
+  **erreur 429** depuis l'environnement de l'agent (un seul essai espacé, User-Agent honnête) ;
+  rien contourné. Les fichiers de Lodaï (MP 89 CA, CC BY-SA 4.0, § 4) restent à intégrer plus
+  tard.
+- archive.org et Sonniss : rien de plus précis que Freesound / BigSoundBank pour ces bruits.
+
+## 7.2 Analyse (je ne peux pas écouter)
+
+Chaque fichier candidat est décodé (ffmpeg) et analysé en Python (numpy / scipy) :
+spectrogramme (vérifié à l'œil, image par image), niveau dans la bande 300 Hz - 5 kHz, souffle
+5-10 kHz, écrêtage, **chocs** (pointe de 8 ms dans la bande téléphone au-dessus de la médiane
+glissante d'1 s : émergence, fond, centroïde, part au-dessus de 300 Hz, chocs voisins), **raies
+de crissement** (raie étroite > 18 dB au-dessus du voisinage, 0,8-8 kHz) et **voix probable**
+(modulation syllabique 3-8 Hz + voisement 85-300 Hz ; témoins : foule BigSoundBank 3515 = 18 %
+des secondes, trajet bavard Freesound 141592 = 2 %). Sont rejetés : tout passage avec buzzer de
+portes, sonnerie, annonce ou voix, tout choc pendant un arrêt en station (portes, voyageurs),
+tout extrait écrêté.
+
+Pièges évités grâce à l'analyse :
+- Freesound 141591 (MP 89, ligne 14) : ses seuls chocs nets (75-97 s) tombent **pendant l'arrêt
+  en station** (avant la détente d'air de 98 s) : portes ou voyageurs, pas la voie → rejetés.
+- BigSoundBank 2727 (« Train car ») : nombreux chocs nets, mais **train arrêté** (fond à -48 dB) :
+  bagages, portes, pas des joints → rejeté.
+- BigSoundBank 3040 : le buzzer de fermeture des portes (raies 300-3 000 Hz à 37-40 s et
+  101,6-104,8 s) et les claquements de portes qui suivent (105-108 s) sont exclus.
+- Métros sur pneus (Marseille 399530, Santiago 420824 / 450288, Mexico 645672, Montréal
+  850806) : très peu de chocs, tous sourds (centroïde 170-250 Hz, 90 % de l'énergie sous 300 Hz) :
+  c'est ce qu'on attend du pneu, mais inaudible sur un haut-parleur d'iPhone et trop rare pour
+  en tirer un bon extrait.
+
+## 7.3 Ce qui est retenu (chaque son → vrai ou synthétisé)
+
+| Son du jeu | Origine maintenant | Source, extrait, licence | Fidèle / ressemblant |
+|---|---|---|---|
+| `joint_piste_tunnel / _station / _air_libre / _viaduc / _tranchee` | **VRAI** choc de joint | BigSoundBank 3040 « Old metro interior » (Joseph Sardin, CC0), 125,875-126,235 s : rame du métro de Paris qui accélère en souterrain (ligne non précisée) ; les chocs y vont **par paires espacées de 0,22-0,25 s** (les deux essieux d'un bogie sur un joint) ; choc isolé, émergence 15 dB | RESSEMBLANT : roues en acier (la ligne 6 roule sur pneus : choc adouci, passe-bas 4,5 kHz) |
+| `aiguille_choc_tunnel / _station` | **VRAI** choc acier sur appareil de voie | BigSoundBank 3040, 30,47-30,95 s (approche de station, choc le plus net : 21 dB) | FIDÈLE dans le principe : sur la ligne 6, aux aiguilles, ce sont des roues **en acier** (roues de sécurité) qui touchent les rails |
+| `aiguille_choc_air_libre` | **VRAI** | Freesound 698204 « Tram passing through the switch » (alexdarek, CC0), 12,52-12,80 s, tramway qui franchit lentement une aiguille à l'air libre | RESSEMBLANT (tramway, pas MP 89) |
+| `crissement_courbe` | **VRAI** crissement en courbe | Freesound 807112 « GREENLINE_001 » (bit101, CC0) : « MBTA Green Line in downtown Boston screeching as it rounds a corner » (tunnel du centre de Boston), 2,9-6,45 s : raies stables 1,57 et 2,81 kHz, aucune voix ; bande 600-4 800 Hz, boucle de 2,8 s | RESSEMBLANT (roues en acier ; sur pneus, le grincement vient des roues de guidage et du pneu qui ripe) |
+| `roulement_fer` (zone d'aiguille) | **VRAI** roulement acier sur rail | BigSoundBank 3040, 62-79 s (palier sans choc ni voix), bande 120-5 000 Hz, boucle de 4 s ; vitesse de référence **estimée** 40 km/h | FIDÈLE (rame de Paris en souterrain) |
+| `vent_tunnel` | **VRAI** (grave du roulement réel) | Freesound 141591 (MP 89 CA ligne 14, CC0), 131-148 s, bande 60-900 Hz | FIDÈLE (MP 89 en tunnel) |
+| `vibration_viaduc` | **VRAI** | BigSoundBank 3595 « Subway underpass #1 » (CC0) : **rame de la ligne 6 sur le viaduc de Bercy**, bande 45-1 100 Hz (grondement du tablier), boucle de 2 s | FIDÈLE (bon viaduc, bonne ligne) mais entendu de la rue, pas de la cabine |
+| `compresseur` | **VRAI** | Freesound 349145 « Tilt Train Compressor » (Yoyodaman234, CC0), 6-28 s, compresseur sous la caisse d'un train, passe-bas 2,5 kHz (à travers le plancher) | RESSEMBLANT (pas une MP 89) |
+| Écho et résonance du tunnel, voûte de station, tablier et façades du viaduc, murs de la tranchée sur les chocs | **calcul** appliqué aux vrais chocs (Safari n'a pas d'effet en temps réel : réponses pré-calculées comme avant) | — | ESTIMÉ. Les chocs du tunnel ont en plus leur **vraie** acoustique de tunnel (enregistrés en tunnel) |
+| `frotteur_rampe` (frotteur qui quitte la barre de guidage) | **synthèse** (inchangé) | aucun enregistrement libre d'un frotteur de métro sur pneus trouvé | ESTIMÉ |
+| `joint_rail` (lames d'aiguille qui se verrouillent au terminus) | **synthèse** (inchangé) | seul candidat : levier d'aiguille manuel de 1971 (Freesound 334139, CC BY 4.0) : pas le même bruit qu'un moteur d'aiguille → refusé | ESTIMÉ |
+| `grondement_survitesse` | vrai roulement MP 89 + claquements de caisse **synthétisés** (inchangé) | Freesound 141591 | RESSEMBLANT |
+| `croisement_tunnel` | vrai passage (BSB 3596) + coup de pression **synthétisé** (inchangé) | BigSoundBank 3596 | RESSEMBLANT |
+| `choc` (collision), sonnerie de fermeture, carillon, bips, alertes, radio, bouton, test | **synthèse** (inchangé) : signaux et compositions originales, jamais de son RATP | projet, CC0 | — |
+| Tout le reste (roulement des pneus, moteurs, freins, portes, klaxon, crans, ambiances, rames du trafic, enregistrements du joueur) | **vrais** (inchangé, voir § 6) | | |
+
+Traitement des chocs réels : extrait de 0,3 à 0,5 s, passe-haut 40 Hz, passe-bas, puis une
+**enveloppe qui suit la décroissance naturelle du choc** (0,07 s pour un joint, 0,12 s pour une
+aiguille) : le bruit de roulement enregistré autour s'éteint avec le choc au lieu de s'arrêter
+net (le jeu a déjà son propre roulement). Le jeu garde **le même système** qu'avant : un joint
+tous les 15 m (estimé), motif 2 essieux puis bogie suivant, force 0,22 → 1,0 et hauteur 0,8 → 1,5
+selon la vitesse, plus fort en survitesse ; aux aiguilles, chocs aux lames et au cœur (positions
+OSM) ; crissement selon le rayon, la vitesse, l'accélération latérale et la survitesse ; une
+version de chaque choc par lieu.
+
+Mémoire de l'iPhone : les nouveaux extraits sont en WAV **mono 32 kHz**, courts (0,3 à 1,4 s pour
+les chocs, 2 à 8 s pour les boucles) ; ces 13 fichiers pèsent 2,1 Mo au total (contre 2,6 Mo
+pour les anciens ; `vent_tunnel` et `vibration_viaduc` restent à 44,1 kHz).
+
+## 7.4 Mesures après le passage aux vrais sons
+
+Méthode : le vrai `AudioDirector` tourne sans haut-parleur à vitesse constante dans chaque
+lieu ; niveau « téléphone » = `volume_db` du lecteur + niveau du fichier dans la bande
+300 Hz - 5 kHz (manifeste) ; joints et aiguilles = pointe la plus forte (25 ms), roulement =
+somme des boucles de roulement. Script : même calcul que `tests/unit/test_son_rails.gd`.
+« Avant » = sons synthétisés du § 2 mesurés de la même façon (les chiffres du § 3 venaient
+d'un rejeu Python, pas comparables un à un).
+
+| lieu | km/h | roulement (dB) | joints avant → vrais | émergence des joints avant → vrais | aiguilles : émergence avant → vrais |
+|---|---|---|---|---|---|
+| tunnel | 10 | -39.2 | -24.2 → **-26.2** | +15.0 → **+13.0** dB | +18.4 → **+20.9** dB |
+| tunnel | 30 | -28.2 | -19.7 → **-21.7** | +8.5 → **+6.5** dB | +10.2 → **+12.7** dB |
+| tunnel | 50 | -25.7 | -16.8 → **-18.8** | +8.9 → **+6.9** dB | +9.8 → **+12.3** dB |
+| tunnel | 70 | -23.1 | -14.6 → **-16.6** | +8.6 → **+6.5** dB | +8.9 → **+11.4** dB |
+| tunnel | 85 | -23.1 | -12.6 → **-14.7** | +10.5 → **+8.5** dB | +9.8 → **+12.3** dB |
+| station | 10 | -41.3 | -26.6 → **-25.6** | +14.8 → **+15.7** dB | +20.0 → **+21.4** dB |
+| station | 30 | -30.8 | -22.1 → **-21.2** | +8.7 → **+9.6** dB | +12.3 → **+13.7** dB |
+| station | 50 | -28.3 | -19.1 → **-18.2** | +9.2 → **+10.1** dB | +12.0 → **+13.3** dB |
+| station | 70 | -25.7 | -17.0 → **-16.0** | +8.7 → **+9.7** dB | +11.0 → **+12.4** dB |
+| station | 85 | -25.7 | -15.0 → **-14.1** | +10.7 → **+11.6** dB | +11.9 → **+13.3** dB |
+| viaduc | 10 | -43.7 | -26.0 → **-24.3** | +17.7 → **+19.4** dB | +24.3 → **+21.8** dB |
+| viaduc | 30 | -33.9 | -21.6 → **-19.8** | +12.4 → **+14.1** dB | +17.3 → **+14.8** dB |
+| viaduc | 50 | -31.7 | -18.6 → **-16.9** | +13.1 → **+14.8** dB | +17.2 → **+14.7** dB |
+| viaduc | 70 | -29.2 | -16.4 → **-14.7** | +12.7 → **+14.5** dB | +16.3 → **+13.8** dB |
+| viaduc | 85 | -29.2 | -14.5 → **-12.8** | +14.6 → **+16.4** dB | +17.2 → **+14.6** dB |
+| tranchee | 10 | -42.7 | -26.1 → **-25.7** | +16.6 → **+17.0** dB | +21.9 → **+24.4** dB |
+| tranchee | 30 | -32.4 | -21.6 → **-21.2** | +10.8 → **+11.2** dB | +14.4 → **+16.9** dB |
+| tranchee | 50 | -30.1 | -18.7 → **-18.3** | +11.4 → **+11.8** dB | +14.2 → **+16.7** dB |
+| tranchee | 70 | -27.5 | -16.5 → **-16.1** | +11.0 → **+11.4** dB | +13.3 → **+15.8** dB |
+| tranchee | 85 | -27.5 | -14.6 → **-14.2** | +13.0 → **+13.4** dB | +14.2 → **+16.7** dB |
+
+Le nouveau mélange garde l'équilibre voulu par le joueur (joints nettement au-dessus du
+roulement, de +6 à +19 dB ; aiguilles +11 à +24 dB), à ±2 dB de l'ancien. Crissement en courbe
+(boucle réelle normalisée au même niveau RMS) : identique à avant, -43 dB (R = 300 m, 30 km/h)
+→ -25 dB (R ≤ 150 m à 70 km/h, au niveau du roulement), plus aigu et plus fort en survitesse.
+
+
+Limite honnête : mesures de signal, pas une écoute. **À confirmer à l'oreille par le joueur**,
+surtout : le choc de joint (roues en acier adouci, alors que la ligne 6 roule sur pneus) et le
+crissement (tramway / métro léger de Boston, pas une MP 89).

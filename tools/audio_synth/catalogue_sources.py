@@ -22,12 +22,15 @@ def _bsb(numero, page, titre, materiel, fmt="FLAC 48 kHz / 24 bits", auteur="Jos
             "format": fmt, "utilise": utilise}
 
 
-def _fs(ident, auteur, titre, materiel, utilise=True):
+CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/"
+
+
+def _fs(ident, auteur, titre, materiel, utilise=True, licence="CC0 1.0", licence_url=CC0):
     num, suffixe = ident.split("_")
     return {"titre": titre, "auteur": f"{auteur} (Freesound)",
             "page": f"https://freesound.org/people/{auteur}/sounds/{num}/",
             "fichier": f"https://cdn.freesound.org/previews/{num[:-3]}/{num}_{suffixe}-hq.mp3",
-            "licence": "CC0 1.0", "licence_url": CC0, "materiel": materiel,
+            "licence": licence, "licence_url": licence_url, "materiel": materiel,
             "format": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
             "utilise": utilise}
 
@@ -43,6 +46,21 @@ SOURCES = {
                      "ligne 1, quai : piste pour l'étape C (rames croisées)", utilise=False),
     "fs_656616": _fs("656616_10443988", "ValentinPetiteau", "Passing metro - Paris - platform.wav",
                      "arrivée et départ vus du quai : piste pour l'étape C", utilise=False),
+    # Vrais sons de la voie (agent VRAIS SONS, 05/12/2026 ; licences vérifiées ce jour-là sur
+    # chaque page ; analyse de chaque extrait : docs/ligne6/recherche_son.md § 7).
+    "bsb_3040": _bsb(3040, "old-metro-interior-s3040.html", "Old metro interior",
+                     "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, "
+                     "souterrain (mots-clés de la page : Parisian, Subway), "
+                     "Neumann KM184 ORTF : joints de rail et appareils de voie"),
+    "fs_807112": _fs("807112_15082719", "bit101", "GREENLINE_001",
+                     "MBTA Green Line (Boston), rame qui crisse dans une courbe du tunnel du "
+                     "centre-ville"),
+    "fs_698204": _fs("698204_10586310", "alexdarek", "Tram passing through the switch",
+                     "tramway qui part du terminus et franchit lentement une aiguille, à l'air "
+                     "libre, Tascam DR100 Mk3"),
+    "fs_349145": _fs("349145_2792951", "Yoyodaman234", "Tilt Train Compressor",
+                     "compresseur d'air sous la caisse d'un train pendulaire, enregistré de "
+                     "l'extérieur, Zoom H6"),
     "bsb_3042": _bsb(3042, "recent-metro-interior-s3042.html", "Recent metro, interior",
                      "rame parisienne récente (modèle non précisé), intérieur, Neumann KM184 ORTF"),
     "bsb_3595": _bsb(3595, "subway-underpass-1-s3595.html", "Subway underpass #1",

@@ -1,18 +1,63 @@
 {
   "aiguille_choc_air_libre.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "alexdarek (Freesound)",
+        "extrait_s": [
+          12.52,
+          12.8
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "tramway qui part du terminus et franchit lentement une aiguille, à l'air libre, Tascam DR100 Mk3",
+        "modifications": "un choc (roues de tramway sur une aiguille, à l'air libre), mono, passe-bande 40-5 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
+        "titre": "Tram passing through the switch",
+        "url": "https://freesound.org/people/alexdarek/sounds/698204/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "aiguille_choc_station.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          30.47,
+          30.95
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "aiguille_choc_tunnel.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          30.47,
+          30.95
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc (roues en acier d'une rame de Paris sur un appareil de voie, en tunnel), mono, passe-bande 40-7 000 Hz, bruit de fond éteint avec le choc (enveloppe 0,12 s), fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "alerte.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
@@ -134,9 +179,24 @@
     "type": "enregistrement_traite"
   },
   "compresseur.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Yoyodaman234 (Freesound)",
+        "extrait_s": [
+          6.0,
+          28.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "compresseur d'air sous la caisse d'un train pendulaire, enregistré de l'extérieur, Zoom H6",
+        "modifications": "régime stable, mono, souffle réduit, passe-bas doux 2 500 Hz (entendu à travers le plancher), boucle de 6 s en fondu long",
+        "titre": "Tilt Train Compressor",
+        "url": "https://freesound.org/people/Yoyodaman234/sounds/349145/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "cran.wav": {
     "licence": "CC0 1.0",
@@ -179,9 +239,24 @@
     "type": "enregistrement_traite"
   },
   "crissement_courbe.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "bit101 (Freesound)",
+        "extrait_s": [
+          2.9,
+          6.45
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MBTA Green Line (Boston), rame qui crisse dans une courbe du tunnel du centre-ville",
+        "modifications": "chant de crissement le plus régulier, mono, passe-bande 600-4 800 Hz, boucle en fondu de 0,6 s",
+        "titre": "GREENLINE_001",
+        "url": "https://freesound.org/people/bit101/sounds/807112/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "croisement_tunnel.wav": {
     "licence": "CC0 1.0",
@@ -289,29 +364,104 @@
     "type": "enregistrement_traite"
   },
   "joint_piste_air_libre.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          125.875,
+          126.235
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; à l'air libre : graves de paroi allégés, rien au-dessus de 6 kHz",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "joint_piste_station.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          125.875,
+          126.235
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; voûte de station ajoutée par calcul (traîne 1,8 s)",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "joint_piste_tranchee.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          125.875,
+          126.235
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; échos courts des deux murs ajoutés par calcul",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "joint_piste_tunnel.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          125.875,
+          126.235
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; réponse du tunnel ajoutée par calcul (réverbération courte et sombre)",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "joint_piste_viaduc.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin (BigSoundBank)",
+        "extrait_s": [
+          125.875,
+          126.235
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "un choc de joint (roues en acier, en tunnel), mono, passe-bande 40-4 500 Hz (pneu : choc plus sourd), bruit de fond éteint avec le choc (enveloppe 0,07 s), fondus ; vibration du tablier métallique (modes 58-415 Hz) et échos des façades ajoutés par calcul",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "joint_rail.wav": {
     "auteur": "projet metro-simulator (tools/audio_synth)",
@@ -607,18 +757,18 @@
     "licence": "CC0 1.0",
     "sources": [
       {
-        "auteur": "Mxsmanic (Freesound)",
+        "auteur": "Joseph Sardin (BigSoundBank)",
         "extrait_s": [
-          114.5,
-          126.0
+          62.0,
+          79.0
         ],
-        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "format_source": "FLAC 48 kHz / 24 bits",
         "licence": "CC0 1.0",
-        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
-        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 150-3500 Hz ; résonances acier sur acier ajoutées (roues de sécurité sur les rails de l'aiguille), battement",
-        "titre": "Paris Métro Line 14 ride between two stations (I)",
-        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame ancienne du métro de Paris (roues en acier ; ligne non précisée), intérieur, souterrain (mots-clés de la page : Parisian, Subway), Neumann KM184 ORTF : joints de rail et appareils de voie",
+        "modifications": "palier sans choc, mono, réduction douce du souffle au-dessus de 3 kHz, passe-bande 120-5 000 Hz, boucle en fondu long",
+        "titre": "Old metro interior",
+        "url": "https://bigsoundbank.com/old-metro-interior-s3040.html"
       }
     ],
     "type": "enregistrement_traite"
@@ -879,9 +1029,24 @@
     "type": "synthese"
   },
   "vent_tunnel.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Mxsmanic (Freesound)",
+        "extrait_s": [
+          131.0,
+          148.0
+        ],
+        "format_source": "aperçu MP3 « hq » de Freesound (original non téléchargé)",
+        "licence": "CC0 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "materiel": "MP 89 CA (pneus, même bogie et traction que la MP 89 CC), intérieur, Zoom H4n",
+        "modifications": "réduction douce du souffle au-dessus de 3 kHz (plancher -12 dB), passe-bas doux 8 kHz, passe-haut 30 Hz, raies auxiliaires retirées, vitesse rendue constante, boucle en fondu long ; bande 60-900 Hz ; seulement le grondement de l'air et du tunnel (60-900 Hz)",
+        "titre": "Paris Métro Line 14 ride between two stations (I)",
+        "url": "https://freesound.org/people/Mxsmanic/sounds/141591/"
+      }
+    ],
+    "type": "enregistrement_traite"
   },
   "ventilation_cabine.wav": {
     "licence": "CC0 1.0",
@@ -904,8 +1069,23 @@
     "type": "enregistrement_traite"
   },
   "vibration_viaduc.wav": {
-    "auteur": "projet metro-simulator (tools/audio_synth)",
     "licence": "CC0 1.0",
-    "type": "synthese"
+    "sources": [
+      {
+        "auteur": "Joseph Sardin & Axeline T. (BigSoundBank)",
+        "extrait_s": [
+          2.0,
+          4.45
+        ],
+        "format_source": "FLAC 48 kHz / 24 bits",
+        "licence": "CC0 1.0",
+        "licence_url": "https://bigsoundbank.com/licenses.html",
+        "materiel": "rame de la ligne 6 passant sur le viaduc de Bercy, vue de la rue, Zoom H4e",
+        "modifications": "plateau du passage, mono, seulement la bande 45-1 100 Hz (grondement du tablier métallique), boucle",
+        "titre": "Subway underpass #1",
+        "url": "https://bigsoundbank.com/subway-underpass-1-s3595.html"
+      }
+    ],
+    "type": "enregistrement_traite"
   }
 }
